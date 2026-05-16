@@ -1,0 +1,2545 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_ru.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('ru'),
+  ];
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get language;
+
+  /// No description provided for @appName.
+  ///
+  /// In en, this message translates to:
+  /// **'SafeBox'**
+  String get appName;
+
+  /// No description provided for @login.
+  ///
+  /// In en, this message translates to:
+  /// **'Login'**
+  String get login;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @description.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get description;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get apply;
+
+  /// No description provided for @error.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get error;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get deleted;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// No description provided for @clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @discover.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover'**
+  String get discover;
+
+  /// No description provided for @stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stop;
+
+  /// No description provided for @checkAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Check all'**
+  String get checkAll;
+
+  /// No description provided for @uncheckAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Uncheck all'**
+  String get uncheckAll;
+
+  /// No description provided for @yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get yes;
+
+  /// No description provided for @no.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get no;
+
+  /// No description provided for @refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refresh;
+
+  /// No description provided for @restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restore;
+
+  /// No description provided for @rollback.
+  ///
+  /// In en, this message translates to:
+  /// **'Rollback'**
+  String get rollback;
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
+
+  /// No description provided for @disable.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable'**
+  String get disable;
+
+  /// Enter selected length
+  ///
+  /// In en, this message translates to:
+  /// **'Selected: {count}'**
+  String selectedCount(int count);
+
+  /// No description provided for @minutesPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'min.'**
+  String get minutesPrefix;
+
+  /// No description provided for @secondsPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'sec.'**
+  String get secondsPrefix;
+
+  /// No description provided for @piecesPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'pcs.'**
+  String get piecesPrefix;
+
+  /// Enter error message
+  ///
+  /// In en, this message translates to:
+  /// **'Error: {message}'**
+  String errorMsg(String message);
+
+  /// No description provided for @enterValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter value'**
+  String get enterValue;
+
+  /// Enter unnecessary state
+  ///
+  /// In en, this message translates to:
+  /// **'State \"{state}\" not supported'**
+  String notInCaseError(String state);
+
+  /// No description provided for @loginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter master-password'**
+  String get loginTitle;
+
+  /// No description provided for @loginLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Master-password'**
+  String get loginLabel;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In'**
+  String get signIn;
+
+  /// No description provided for @authReasonText.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter to SafeBox'**
+  String get authReasonText;
+
+  /// No description provided for @appInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'SafeBox is a secure storage for your confidential data: passwords, bank details, personal notes and other sensitive information. The application uses strong encryption, ensuring that your data remains inaccessible to outsiders. All information is stored locally on your device, without being transferred to external servers. Access to the content is protected by a master password or biometric authentication (fingerprint or face recognition). SafeBox provides maximum privacy: You are in full control of your data, and its security is backed by modern cryptographic technologies.'**
+  String get appInfo;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'SafeBox does not collect or transfer your personal or confidential data to third parties. All information is stored exclusively on your device and encrypted using modern cryptographic algorithms. Access to the data is possible only after entering the master password or passing biometric verification. Deleting an application permanently deletes all the data stored in it. We will notify you of any changes to the privacy policy directly in the app.'**
+  String get privacyPolicy;
+
+  /// No description provided for @cannotCheckAuthException.
+  ///
+  /// In en, this message translates to:
+  /// **'Device does not support biometrics verification'**
+  String get cannotCheckAuthException;
+
+  /// No description provided for @biometricsNotSupportedInDeviceException.
+  ///
+  /// In en, this message translates to:
+  /// **'Device does not support credential switching'**
+  String get biometricsNotSupportedInDeviceException;
+
+  /// No description provided for @chekcBiometricsNotSetsException.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometrics verification is not configured on the device'**
+  String get chekcBiometricsNotSetsException;
+
+  /// No description provided for @attempsErrorMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many failed attempts'**
+  String get attempsErrorMessage;
+
+  /// No description provided for @notAuthenticatedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t confirm identity'**
+  String get notAuthenticatedMessage;
+
+  /// Enter lockout duration
+  ///
+  /// In en, this message translates to:
+  /// **'Access is blocked for {message}'**
+  String lockoutMessage(String message);
+
+  /// No description provided for @invalidPasswordError.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid master password'**
+  String get invalidPasswordError;
+
+  /// No description provided for @enterPasswordMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the master password to access the data'**
+  String get enterPasswordMsg;
+
+  /// No description provided for @createPasswordMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a master password. Don\'t forget him!'**
+  String get createPasswordMsg;
+
+  /// No description provided for @biometricsPluginNotSupportedWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometrics are unavailable'**
+  String get biometricsPluginNotSupportedWarning;
+
+  /// No description provided for @disabledWidgetBiometricsText.
+  ///
+  /// In en, this message translates to:
+  /// **'Not supported'**
+  String get disabledWidgetBiometricsText;
+
+  /// No description provided for @disabledWidgetBiometricsInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'In-app biometric authentication is not supported by the operating system.'**
+  String get disabledWidgetBiometricsInfo;
+
+  /// No description provided for @loadingMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading...'**
+  String get loadingMsg;
+
+  /// No description provided for @initMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Initialization...'**
+  String get initMsg;
+
+  /// No description provided for @initError.
+  ///
+  /// In en, this message translates to:
+  /// **'Initialization error'**
+  String get initError;
+
+  /// No description provided for @passwordsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords'**
+  String get passwordsTab;
+
+  /// No description provided for @bankCardsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank cards'**
+  String get bankCardsTab;
+
+  /// No description provided for @generatorTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Generator'**
+  String get generatorTab;
+
+  /// No description provided for @settingsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTab;
+
+  /// No description provided for @othersCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Others'**
+  String get othersCategory;
+
+  /// No description provided for @removeQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete?'**
+  String get removeQuestion;
+
+  /// Enter url
+  ///
+  /// In en, this message translates to:
+  /// **'Delete password for {url}?'**
+  String removePasswordQuestion(String url);
+
+  /// Enter card number
+  ///
+  /// In en, this message translates to:
+  /// **'Delete card {number}?'**
+  String removeBankCardQuestion(String number);
+
+  /// No description provided for @cardNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Card number'**
+  String get cardNumber;
+
+  /// No description provided for @expirationDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiration date'**
+  String get expirationDate;
+
+  /// No description provided for @ownerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner\'s name'**
+  String get ownerName;
+
+  /// No description provided for @cardName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get cardName;
+
+  /// No description provided for @cardDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get cardDescription;
+
+  /// No description provided for @filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filters;
+
+  /// No description provided for @showAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get showAll;
+
+  /// No description provided for @enterSearchQuery.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter search query'**
+  String get enterSearchQuery;
+
+  /// No description provided for @passwordCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Password has been copied'**
+  String get passwordCopied;
+
+  /// No description provided for @generatorTabTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords generator'**
+  String get generatorTabTitle;
+
+  /// No description provided for @passwordLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Password length:'**
+  String get passwordLength;
+
+  /// No description provided for @uppercase.
+  ///
+  /// In en, this message translates to:
+  /// **'Uppercase'**
+  String get uppercase;
+
+  /// No description provided for @lowercase.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowercase'**
+  String get lowercase;
+
+  /// No description provided for @numbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbers'**
+  String get numbers;
+
+  /// No description provided for @symbols.
+  ///
+  /// In en, this message translates to:
+  /// **'Sybmols'**
+  String get symbols;
+
+  /// No description provided for @excludeAmbigious.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclude ambigious (0,O,l,1)'**
+  String get excludeAmbigious;
+
+  /// No description provided for @generate.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate'**
+  String get generate;
+
+  /// No description provided for @generatedPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Generated password:'**
+  String get generatedPassword;
+
+  /// No description provided for @passphraseGenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Password phrase generator'**
+  String get passphraseGenTitle;
+
+  /// No description provided for @passphraseCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Password phrase has been copied'**
+  String get passphraseCopied;
+
+  /// No description provided for @wordsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Words count:'**
+  String get wordsCount;
+
+  /// No description provided for @addYourWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your word'**
+  String get addYourWord;
+
+  /// No description provided for @yourWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Your words:'**
+  String get yourWords;
+
+  /// No description provided for @passphraseDelimiter.
+  ///
+  /// In en, this message translates to:
+  /// **'Delimiter'**
+  String get passphraseDelimiter;
+
+  /// No description provided for @generatedPassphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Generated password phrase:'**
+  String get generatedPassphrase;
+
+  /// No description provided for @appSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App settings'**
+  String get appSettingsTitle;
+
+  /// No description provided for @safety.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety'**
+  String get safety;
+
+  /// No description provided for @biometrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometrics'**
+  String get biometrics;
+
+  /// No description provided for @biometricsUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Face or fingerprint unlock'**
+  String get biometricsUnlock;
+
+  /// No description provided for @autolock.
+  ///
+  /// In en, this message translates to:
+  /// **'Autolock'**
+  String get autolock;
+
+  /// No description provided for @idleBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Block application when idle'**
+  String get idleBlock;
+
+  /// No description provided for @timeBeforeBlocking.
+  ///
+  /// In en, this message translates to:
+  /// **'Time before blocking'**
+  String get timeBeforeBlocking;
+
+  /// No description provided for @lockSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock session'**
+  String get lockSession;
+
+  /// No description provided for @lockSessionDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock session immediately when app is minimized'**
+  String get lockSessionDescription;
+
+  /// No description provided for @storage.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get storage;
+
+  /// No description provided for @synchronization.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronization'**
+  String get synchronization;
+
+  /// No description provided for @forceSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Force synchronization of passwords'**
+  String get forceSync;
+
+  /// No description provided for @exportImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export/Import'**
+  String get exportImport;
+
+  /// No description provided for @clearData.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear data'**
+  String get clearData;
+
+  /// No description provided for @aboutApp.
+  ///
+  /// In en, this message translates to:
+  /// **'About app'**
+  String get aboutApp;
+
+  /// No description provided for @version.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get version;
+
+  /// No description provided for @developer.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer'**
+  String get developer;
+
+  /// No description provided for @license.
+  ///
+  /// In en, this message translates to:
+  /// **'License'**
+  String get license;
+
+  /// No description provided for @clearAllQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all?'**
+  String get clearAllQuestion;
+
+  /// No description provided for @clearAllQuestionDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'All saved data will be permanently deleted. Are you sure?'**
+  String get clearAllQuestionDescription;
+
+  /// No description provided for @allDataCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'All data cleared'**
+  String get allDataCleared;
+
+  /// No description provided for @enterPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter password'**
+  String get enterPassword;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
+  /// No description provided for @emptyFieldError.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty field'**
+  String get emptyFieldError;
+
+  /// No description provided for @addTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Add tag'**
+  String get addTag;
+
+  /// No description provided for @loginIsRequiredError.
+  ///
+  /// In en, this message translates to:
+  /// **'Login is required'**
+  String get loginIsRequiredError;
+
+  /// No description provided for @fileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The file was saved successfully'**
+  String get fileSaved;
+
+  /// No description provided for @selectFileForImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Select file for import'**
+  String get selectFileForImport;
+
+  /// No description provided for @dataImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Data was successfully imported'**
+  String get dataImported;
+
+  /// No description provided for @exportPasswords.
+  ///
+  /// In en, this message translates to:
+  /// **'Export passwords'**
+  String get exportPasswords;
+
+  /// No description provided for @importPasswords.
+  ///
+  /// In en, this message translates to:
+  /// **'Import passwords'**
+  String get importPasswords;
+
+  /// Enter selected file path
+  ///
+  /// In en, this message translates to:
+  /// **'File is selected: {file}'**
+  String selectedFileMessage(String file);
+
+  /// No description provided for @securityStatsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Password Security Statistics'**
+  String get securityStatsTitle;
+
+  /// No description provided for @noDataError.
+  ///
+  /// In en, this message translates to:
+  /// **'No data'**
+  String get noDataError;
+
+  /// Enter total count of passwords and count of weak passwords
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords analyzed {totalCount}\nNon-secure passwords: {weakCount}'**
+  String statsSummaryMessage(int totalCount, int weakCount);
+
+  /// No description provided for @tipsLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase your password length (at least 8-12 characters)'**
+  String get tipsLength;
+
+  /// No description provided for @tipsUppercase.
+  ///
+  /// In en, this message translates to:
+  /// **'Add uppercase letters (A-Z)'**
+  String get tipsUppercase;
+
+  /// No description provided for @tipsLowercase.
+  ///
+  /// In en, this message translates to:
+  /// **'Add lowercase letters (a-z)'**
+  String get tipsLowercase;
+
+  /// No description provided for @tipsNumbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least one digit (0-9)'**
+  String get tipsNumbers;
+
+  /// No description provided for @tipsSpecialSymbols.
+  ///
+  /// In en, this message translates to:
+  /// **'Add special characters (e.g., !, #, \$, %)'**
+  String get tipsSpecialSymbols;
+
+  /// No description provided for @tipsCommonPatterns.
+  ///
+  /// In en, this message translates to:
+  /// **'Avoid simple combinations (12345, qwerty, password)'**
+  String get tipsCommonPatterns;
+
+  /// No description provided for @tipsNotVeryStrong.
+  ///
+  /// In en, this message translates to:
+  /// **'A password is good, but the longer it is, the harder it is to crack'**
+  String get tipsNotVeryStrong;
+
+  /// No description provided for @veryWeakLevelText.
+  ///
+  /// In en, this message translates to:
+  /// **'Extremely unreliable password.\nYou need to increase the length and add special characters'**
+  String get veryWeakLevelText;
+
+  /// No description provided for @weakLevelText.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak password.\nAdd special characters and letters in different registers'**
+  String get weakLevelText;
+
+  /// No description provided for @moderateLevelText.
+  ///
+  /// In en, this message translates to:
+  /// **'Average reliability.\nIt is recommended to increase the length to 16+ characters'**
+  String get moderateLevelText;
+
+  /// No description provided for @strongLevelText.
+  ///
+  /// In en, this message translates to:
+  /// **'A strong password.\nContains all types of characters'**
+  String get strongLevelText;
+
+  /// No description provided for @veryStrongLevelText.
+  ///
+  /// In en, this message translates to:
+  /// **'Great password!\nMeets all safety requirements'**
+  String get veryStrongLevelText;
+
+  /// No description provided for @discoverDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover devices'**
+  String get discoverDevices;
+
+  /// No description provided for @searchMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover...'**
+  String get searchMsg;
+
+  /// Enter discovered count
+  ///
+  /// In en, this message translates to:
+  /// **'Devices found: {count}'**
+  String discoveredCountMessage(int count);
+
+  /// No description provided for @devicesNotFoundMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices not found'**
+  String get devicesNotFoundMsg;
+
+  /// Enter device IP to sync with
+  ///
+  /// In en, this message translates to:
+  /// **'Start synchronization with {device}'**
+  String startSyncWith(String device);
+
+  /// No description provided for @passwordsSynchronized.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords was synchronized'**
+  String get passwordsSynchronized;
+
+  /// No description provided for @selectLeastOneCharError.
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one character type'**
+  String get selectLeastOneCharError;
+
+  /// No description provided for @personalizationSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Personalization'**
+  String get personalizationSettings;
+
+  /// No description provided for @languageSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'App language'**
+  String get languageSettings;
+
+  /// No description provided for @themeSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'App theme'**
+  String get themeSettings;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// Enter file path
+  ///
+  /// In en, this message translates to:
+  /// **'File saved to {path}'**
+  String savedToMessage(String path);
+
+  /// No description provided for @syncConfirmDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronization request'**
+  String get syncConfirmDialogTitle;
+
+  /// No description provided for @syncConfirmDialogQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Perform two-way synchronization?'**
+  String get syncConfirmDialogQuestion;
+
+  /// Enter time and time prefix
+  ///
+  /// In en, this message translates to:
+  /// **'Time left: {time} {prefix}'**
+  String syncConfirmDialogTimer(int time, String prefix);
+
+  /// No description provided for @syncConfirmDialogCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Only send'**
+  String get syncConfirmDialogCancel;
+
+  /// No description provided for @syncConfirmDialogAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-way sync'**
+  String get syncConfirmDialogAccept;
+
+  /// No description provided for @notificationsSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsSettingsTitle;
+
+  /// No description provided for @notificationsSettingsEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable notifications'**
+  String get notificationsSettingsEnable;
+
+  /// No description provided for @notificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update passwords'**
+  String get notificationTitle;
+
+  /// No description provided for @notificationMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your passwords to update them'**
+  String get notificationMessage;
+
+  /// No description provided for @notificationChannelDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'SafeBox notifications channel'**
+  String get notificationChannelDescription;
+
+  /// No description provided for @inAppNotificationMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords need to be updated'**
+  String get inAppNotificationMessage;
+
+  /// No description provided for @backgroundSyncSettingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Background sync'**
+  String get backgroundSyncSettingTitle;
+
+  /// No description provided for @backgroundSyncSettingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'On/Off background synchronization'**
+  String get backgroundSyncSettingSubtitle;
+
+  /// No description provided for @syncPeriodSettingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Period of synchronization'**
+  String get syncPeriodSettingTitle;
+
+  /// No description provided for @periodSettingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get periodSettingLabel;
+
+  /// No description provided for @periodSettingEmptyValueError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter value'**
+  String get periodSettingEmptyValueError;
+
+  /// Enter period type, period number and valid min value and max value
+  ///
+  /// In en, this message translates to:
+  /// **'Period {type} cannot be {number} (must be from {min} to {max})'**
+  String periodSettingInvalidValueError(
+    String type,
+    int number,
+    int min,
+    int max,
+  );
+
+  /// No description provided for @periodMs.
+  ///
+  /// In en, this message translates to:
+  /// **'ms.'**
+  String get periodMs;
+
+  /// No description provided for @periodSec.
+  ///
+  /// In en, this message translates to:
+  /// **'sec.'**
+  String get periodSec;
+
+  /// No description provided for @periodMin.
+  ///
+  /// In en, this message translates to:
+  /// **'min.'**
+  String get periodMin;
+
+  /// No description provided for @periodH.
+  ///
+  /// In en, this message translates to:
+  /// **'h.'**
+  String get periodH;
+
+  /// No description provided for @periodD.
+  ///
+  /// In en, this message translates to:
+  /// **'d.'**
+  String get periodD;
+
+  /// No description provided for @exportSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Data exported successfully!'**
+  String get exportSuccess;
+
+  /// No description provided for @shareFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Share file'**
+  String get shareFile;
+
+  /// No description provided for @selectDir.
+  ///
+  /// In en, this message translates to:
+  /// **'Select directory'**
+  String get selectDir;
+
+  /// No description provided for @exportData.
+  ///
+  /// In en, this message translates to:
+  /// **'Export data'**
+  String get exportData;
+
+  /// No description provided for @importData.
+  ///
+  /// In en, this message translates to:
+  /// **'Import data'**
+  String get importData;
+
+  /// No description provided for @removeAfterImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove file after import'**
+  String get removeAfterImport;
+
+  /// No description provided for @removeTempFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove temp file'**
+  String get removeTempFile;
+
+  /// No description provided for @conflictsSimilarError.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple conflicts for one record'**
+  String get conflictsSimilarError;
+
+  /// No description provided for @conflictsResolutionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Conflicts resolution'**
+  String get conflictsResolutionTitle;
+
+  /// No description provided for @conflictsResolutionCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Old'**
+  String get conflictsResolutionCurrent;
+
+  /// No description provided for @conflictsResolutionImported.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get conflictsResolutionImported;
+
+  /// No description provided for @importResultEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty file'**
+  String get importResultEmpty;
+
+  /// No description provided for @importResultNoPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to find password'**
+  String get importResultNoPassword;
+
+  /// No description provided for @importResultSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Data imported successfully!'**
+  String get importResultSuccess;
+
+  /// Enter import error
+  ///
+  /// In en, this message translates to:
+  /// **'Error importing: {err}'**
+  String importResultError(String err);
+
+  /// No description provided for @resolutionRefuseBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Refuse both'**
+  String get resolutionRefuseBoth;
+
+  /// No description provided for @resolutionKeepOld.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep old'**
+  String get resolutionKeepOld;
+
+  /// No description provided for @resolutionAcceptNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept new'**
+  String get resolutionAcceptNew;
+
+  /// Enter remaining seconds
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronization request ({seconds} sec.)'**
+  String syncRequestNotify(int seconds);
+
+  /// Enter PasswordItem identificator
+  ///
+  /// In en, this message translates to:
+  /// **'Update password error: item with id = \"{id}\" not found in repository'**
+  String updatePasswordError(String id);
+
+  /// No description provided for @noItemsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No items found'**
+  String get noItemsFound;
+
+  /// Enter domain name
+  ///
+  /// In en, this message translates to:
+  /// **'No passwords found for {domain}'**
+  String domainPasswordsEmptyError(String domain);
+
+  /// No description provided for @invalidDataError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error: Invalid data'**
+  String get invalidDataError;
+
+  /// No description provided for @notAllowedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Not allowed'**
+  String get notAllowedMsg;
+
+  /// No description provided for @selectFileToAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Select file to allow'**
+  String get selectFileToAllow;
+
+  /// Enter joined allowed formats
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid file format. Allowed: {formats}'**
+  String ivalidFileFormatError(String formats);
+
+  /// No description provided for @dragDropTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag file or click to select'**
+  String get dragDropTooltip;
+
+  /// No description provided for @pickFileForImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Select file to import'**
+  String get pickFileForImport;
+
+  /// No description provided for @qrCode.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code'**
+  String get qrCode;
+
+  /// No description provided for @qrSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'SafeBox QR code synchronization'**
+  String get qrSemantics;
+
+  /// No description provided for @scanSomeoneElseQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan someone else\'s QR code'**
+  String get scanSomeoneElseQr;
+
+  /// No description provided for @qrScanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning QR code'**
+  String get qrScanning;
+
+  /// No description provided for @qrScanningNotSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning QR code not supported'**
+  String get qrScanningNotSupported;
+
+  /// No description provided for @undoDeletionQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo deletion?'**
+  String get undoDeletionQuestion;
+
+  /// No description provided for @selectDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Select deleted'**
+  String get selectDeleted;
+
+  /// Enter IP address
+  ///
+  /// In en, this message translates to:
+  /// **'My IP: {ip}'**
+  String myIP(String ip);
+
+  /// Enter IP address
+  ///
+  /// In en, this message translates to:
+  /// **'Last IP: {ip}'**
+  String lastIp(String ip);
+
+  /// No description provided for @favoriteDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite devices'**
+  String get favoriteDevices;
+
+  /// No description provided for @removeFromFavQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favorites?'**
+  String get removeFromFavQuestion;
+
+  /// No description provided for @updateStatuses.
+  ///
+  /// In en, this message translates to:
+  /// **'Update statuses'**
+  String get updateStatuses;
+
+  /// No description provided for @emptyList.
+  ///
+  /// In en, this message translates to:
+  /// **'List is empty'**
+  String get emptyList;
+
+  /// No description provided for @favDevTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the device on your local network or scan its QR code to add it to your favorites for quick access.'**
+  String get favDevTip;
+
+  /// Enter any device property
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to {device}...'**
+  String handleConnectingTitle(String device);
+
+  /// No description provided for @discoverTargetDeviceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The device address has changed. Searching the local network...'**
+  String get discoverTargetDeviceTitle;
+
+  /// No description provided for @deviceNotFoundMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Device not found :с'**
+  String get deviceNotFoundMsg;
+
+  /// No description provided for @authExAuthInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication is already in progress, please wait'**
+  String get authExAuthInProgress;
+
+  /// No description provided for @authExUiUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not display the login window. Please try again'**
+  String get authExUiUnavailable;
+
+  /// No description provided for @authExUserCanceled.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric login was canceled'**
+  String get authExUserCanceled;
+
+  /// No description provided for @authExTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication timed out. Please try again'**
+  String get authExTimeout;
+
+  /// No description provided for @authExSystemCanceled.
+  ///
+  /// In en, this message translates to:
+  /// **'Login interrupted by the system. Did you switch apps?'**
+  String get authExSystemCanceled;
+
+  /// No description provided for @authExNoCredentialsSet.
+  ///
+  /// In en, this message translates to:
+  /// **'No PIN or passcode set up on this device'**
+  String get authExNoCredentialsSet;
+
+  /// No description provided for @authExNoBiometricsEnrolled.
+  ///
+  /// In en, this message translates to:
+  /// **'No fingerprints or face data registered on this device'**
+  String get authExNoBiometricsEnrolled;
+
+  /// No description provided for @authExNoBiometricHardware.
+  ///
+  /// In en, this message translates to:
+  /// **'This device does not support biometric login'**
+  String get authExNoBiometricHardware;
+
+  /// No description provided for @authExBiometricHardwareTemporarilyUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The sensor is temporarily unavailable. Please try again in a moment'**
+  String get authExBiometricHardwareTemporarilyUnavailable;
+
+  /// No description provided for @authExTemporaryLockout.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many failed attempts. Please wait a bit and try again'**
+  String get authExTemporaryLockout;
+
+  /// No description provided for @authExBiometricLockout.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometrics locked due to too many failures. Unlock with your device PIN to re-enable'**
+  String get authExBiometricLockout;
+
+  /// No description provided for @authExUserRequestedFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Switching to password entry as requested'**
+  String get authExUserRequestedFallback;
+
+  /// No description provided for @authExDeviceError.
+  ///
+  /// In en, this message translates to:
+  /// **'A device error occurred. Please use your master password'**
+  String get authExDeviceError;
+
+  /// No description provided for @authExUnknownError.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please log in using your password'**
+  String get authExUnknownError;
+
+  /// No description provided for @androidAuthMsgBiometricHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Touch the sensor to log in'**
+  String get androidAuthMsgBiometricHint;
+
+  /// No description provided for @androidAuthMsgBiometricNotRecognized.
+  ///
+  /// In en, this message translates to:
+  /// **'Fingerprint not recognized. Please try again'**
+  String get androidAuthMsgBiometricNotRecognized;
+
+  /// No description provided for @androidAuthMsgBiometricRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric authentication required'**
+  String get androidAuthMsgBiometricRequiredTitle;
+
+  /// No description provided for @androidAuthMsgBiometricSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Success'**
+  String get androidAuthMsgBiometricSuccess;
+
+  /// No description provided for @androidAuthMsgCancelButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get androidAuthMsgCancelButton;
+
+  /// No description provided for @androidAuthMsgDeviceCredentialsRequiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN or device password required'**
+  String get androidAuthMsgDeviceCredentialsRequiredTitle;
+
+  /// No description provided for @androidAuthMsgDeviceCredentialsSetupDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Please set up a screen lock in your device settings'**
+  String get androidAuthMsgDeviceCredentialsSetupDescription;
+
+  /// No description provided for @androidAuthMsgGoToSettingsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get androidAuthMsgGoToSettingsButton;
+
+  /// No description provided for @androidAuthMsgGoToSettingsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometrics are not set up on this device. Open settings to add them'**
+  String get androidAuthMsgGoToSettingsDescription;
+
+  /// No description provided for @androidAuthMsgSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete biometrics'**
+  String get androidAuthMsgSignInTitle;
+
+  /// No description provided for @emptyListPasswordsTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new password, import your database, or sync with another device on the network to get started'**
+  String get emptyListPasswordsTip;
+
+  /// No description provided for @emptyListBankCardsTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Your wallet is currently empty — add your first bank card by clicking the create button'**
+  String get emptyListBankCardsTip;
+
+  /// No description provided for @emptyListDevicesTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Make sure your devices are connected to the same network, and click the discover button again to refresh the list'**
+  String get emptyListDevicesTip;
+
+  /// No description provided for @emptyListForExportTip.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no password for export'**
+  String get emptyListForExportTip;
+
+  /// Enter any device property
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronization with device {device} has started'**
+  String syncStartedMessage(String device);
+
+  /// Enter any device property
+  ///
+  /// In en, this message translates to:
+  /// **'Device Editor {device}'**
+  String deviceEditorTitle(String device);
+
+  /// No description provided for @deviceEditorNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Device name...'**
+  String get deviceEditorNameHint;
+
+  /// No description provided for @selectSyncType.
+  ///
+  /// In en, this message translates to:
+  /// **'Select sync type'**
+  String get selectSyncType;
+
+  /// Enter remaining time
+  ///
+  /// In en, this message translates to:
+  /// **'{sec} sec. left'**
+  String syncTimeLeftMessage(String sec);
+
+  /// No description provided for @syncTypeCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Call off'**
+  String get syncTypeCancel;
+
+  /// No description provided for @syncTypeSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get syncTypeSend;
+
+  /// No description provided for @syncTypeTwoWay.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-Way'**
+  String get syncTypeTwoWay;
+
+  /// No description provided for @twoFATitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor authentication'**
+  String get twoFATitle;
+
+  /// No description provided for @twoFASubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'TOTP-codes (Time-based One-Time Password)'**
+  String get twoFASubtitle;
+
+  /// No description provided for @secureKeyboardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure Keyboard'**
+  String get secureKeyboardTitle;
+
+  /// No description provided for @secureKeyboardSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use secure keyboard instead of regular keyboard to enter master password'**
+  String get secureKeyboardSubtitle;
+
+  /// No description provided for @changingHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'History of changes'**
+  String get changingHistoryTitle;
+
+  /// No description provided for @noItemHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no history of changes to the item'**
+  String get noItemHistory;
+
+  /// Enter time of the version that was restored
+  ///
+  /// In en, this message translates to:
+  /// **'Restored to {time}'**
+  String restoredToMessage(String time);
+
+  /// No description provided for @syncErrorEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Request body is empty!'**
+  String get syncErrorEmptyBody;
+
+  /// Enter remaining seconds
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronization has a waiting period. Try after {time} sec.'**
+  String syncErrorCooldown(int time);
+
+  /// No description provided for @noHistoryVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'No change history records'**
+  String get noHistoryVersions;
+
+  /// No description provided for @filterByTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by change time'**
+  String get filterByTime;
+
+  /// No description provided for @clearFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filter'**
+  String get clearFilter;
+
+  /// No description provided for @rollbackAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Rollback everything'**
+  String get rollbackAll;
+
+  /// No description provided for @deleteCurrentHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all current history'**
+  String get deleteCurrentHistory;
+
+  /// No description provided for @deleteAllHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the entire history'**
+  String get deleteAllHistory;
+
+  /// No description provided for @deleteHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete history'**
+  String get deleteHistory;
+
+  /// Enter records count
+  ///
+  /// In en, this message translates to:
+  /// **'Total: {count}'**
+  String totalRecords(int count);
+
+  /// No description provided for @noChangeSessionsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No modification sessions found on the selected date'**
+  String get noChangeSessionsFound;
+
+  /// Enter info about device (e.g. id)
+  ///
+  /// In en, this message translates to:
+  /// **'Device: {deviceInfo}'**
+  String versionDeviceInfo(String deviceInfo);
+
+  /// Enter change type
+  ///
+  /// In en, this message translates to:
+  /// **'Change type: {changeType, select, manual{Manual} sync{Synchronization} rollback{Rollback} other{Unknown}}'**
+  String versionChangeType(String changeType);
+
+  /// Enter item type and item id
+  ///
+  /// In en, this message translates to:
+  /// **'{type, select, PasswordItem{Password: {itemId}} BankCardItem{Map: {itemId}} other{{type}: {itemId}}}'**
+  String versionsOfItemTypeInfo(String type, String itemId);
+
+  /// Enter restored count and version time
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure? This will restore {count} {count, plural, one{{count} element} many{{count}elements} other{{count} elements}} to the state before {dateTime}'**
+  String rollbackAllQuestion(int count, String dateTime);
+
+  /// No description provided for @rollbackSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes were successfully canceled'**
+  String get rollbackSuccessfully;
+
+  /// Enter version time
+  ///
+  /// In en, this message translates to:
+  /// **'You Are you sure? This will permanently remove the version from {dateTime}'**
+  String deleteVersionQuestion(String dateTime);
+
+  /// No description provided for @versionDeleteSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Version successfully deleted'**
+  String get versionDeleteSuccessfully;
+
+  /// Enter filter mode name
+  ///
+  /// In en, this message translates to:
+  /// **'{mode, select, showAll{Display all} showPinnedOnly{Pinned only} showDuplicates{Display duplicates} showWeakOnly{Only weak ones} other{Unknown}}'**
+  String passwordsFilterMode(String mode);
+
+  /// Enter sort type name
+  ///
+  /// In en, this message translates to:
+  /// **'{type, select, groupByDomain{Group by domain} lastEdited{Sort by date of change} byName{Sort by name} byStrength{Sort by reliability} other{Unknown}}'**
+  String passwordsSortType(String type);
+
+  /// No description provided for @recoveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency Recovery'**
+  String get recoveryTitle;
+
+  /// No description provided for @loadFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload file'**
+  String get loadFile;
+
+  /// Enter loaded count and total needed value
+  ///
+  /// In en, this message translates to:
+  /// **'Loaded {count} of {total} shares needed'**
+  String sharesLoadingProgress(int count, int total);
+
+  /// No description provided for @loadedShares.
+  ///
+  /// In en, this message translates to:
+  /// **'Loaded Shares:'**
+  String get loadedShares;
+
+  /// Enter index of share item
+  ///
+  /// In en, this message translates to:
+  /// **'Share {index}'**
+  String shareItemTitle(int index);
+
+  /// Enter count of shares
+  ///
+  /// In en, this message translates to:
+  /// **'Restore with {count} shares'**
+  String restoreWithShares(int count);
+
+  /// No description provided for @loadShareFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Load emergency share file'**
+  String get loadShareFile;
+
+  /// No description provided for @selectShareFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Select .txt file containing data for emergency recovery'**
+  String get selectShareFile;
+
+  /// No description provided for @selectFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Select files'**
+  String get selectFiles;
+
+  /// Enter count of shares
+  ///
+  /// In en, this message translates to:
+  /// **'Total {count} {count, plural, one{share} many{shares} other{pcs.}} uploaded'**
+  String totalLoadedShares(int count);
+
+  /// No description provided for @switchToScanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to scanner'**
+  String get switchToScanner;
+
+  /// No description provided for @selectShareFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Select file(s) for emergency recovery'**
+  String get selectShareFiles;
+
+  /// Enter load error
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load file {error}'**
+  String faildToLoadFileError(String error);
+
+  /// No description provided for @invalidShareFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid data format for emergency access'**
+  String get invalidShareFormat;
+
+  /// No description provided for @shareHasBeenLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'This share has already been uploaded'**
+  String get shareHasBeenLoaded;
+
+  /// No description provided for @restoreFromSharesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to restore. Please check that the files for emergency access are correct'**
+  String get restoreFromSharesFailed;
+
+  /// Enter index of loaded item
+  ///
+  /// In en, this message translates to:
+  /// **'Share {index} has been uploaded!'**
+  String shareLoaded(int index);
+
+  /// No description provided for @sharesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency Shares'**
+  String get sharesTitle;
+
+  /// No description provided for @shareQRs.
+  ///
+  /// In en, this message translates to:
+  /// **'Share all QR codes'**
+  String get shareQRs;
+
+  /// Generated qr codes count
+  ///
+  /// In en, this message translates to:
+  /// **'{count} {count, plural, other{unknown} one{QR code} many{QR codes}} generated'**
+  String generatedQrCodes(int count);
+
+  /// Needed shares count
+  ///
+  /// In en, this message translates to:
+  /// **'At least {count} are needed for recovery'**
+  String neededSharesCount(int count);
+
+  /// Enter index
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency Share {index}'**
+  String emergencyShareItem(int index);
+
+  /// No description provided for @shareSuggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Give to family member (home safe), Store with lawyer/notary, Bank safe deposit box, Give to close friend, Personal backup safe, Work colleague (HR), Digital vault backup, Relatives in other city, Accountant/advisor'**
+  String get shareSuggestions;
+
+  /// No description provided for @storeInSecureLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Store in secure location {index}'**
+  String storeInSecureLocation(int index);
+
+  /// No description provided for @emergencyShareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SafeBox emergency share {index}'**
+  String emergencyShareTitle(int index);
+
+  /// No description provided for @emergencyShareDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'This is emergency share {index} for SafeBox. Store it securely.'**
+  String emergencyShareDescription(int index);
+
+  /// No description provided for @emergencySharesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SafeBox emergency shares'**
+  String get emergencySharesTitle;
+
+  /// Enter count of shares and how many need to restore
+  ///
+  /// In en, this message translates to:
+  /// **'These are all {count} emergency shares. Any {needed} can restore access.'**
+  String emergencySharesDescription(int count, int needed);
+
+  /// No description provided for @qrSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code saved locally'**
+  String get qrSaved;
+
+  /// No description provided for @useBiometricsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Use biometrics'**
+  String get useBiometricsTooltip;
+
+  /// No description provided for @recoverFromBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from backup'**
+  String get recoverFromBackup;
+
+  /// No description provided for @emergencyRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency Recovery'**
+  String get emergencyRecovery;
+
+  /// No description provided for @clearAllData.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all data'**
+  String get clearAllData;
+
+  /// No description provided for @restoreAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore access'**
+  String get restoreAccess;
+
+  /// No description provided for @enterRecoveryPhraseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your 12-word recovery phrase to restore data access'**
+  String get enterRecoveryPhraseHint;
+
+  /// No description provided for @recoveryPhraseHintAddition.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter words separated by spaces...'**
+  String get recoveryPhraseHintAddition;
+
+  /// No description provided for @invalidRecoveryPhrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid recovery phrase'**
+  String get invalidRecoveryPhrase;
+
+  /// No description provided for @backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get backup;
+
+  /// No description provided for @digitalLegacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital Legacy'**
+  String get digitalLegacy;
+
+  /// No description provided for @digitalLegacyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup emergency access for trusted people'**
+  String get digitalLegacyDescription;
+
+  /// No description provided for @backupSavedInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup phrase is saved! Write it down!'**
+  String get backupSavedInfo;
+
+  /// No description provided for @backupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SafeBox Backup'**
+  String get backupTitle;
+
+  /// No description provided for @writeDownDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Write down these 12 words in order. They can restore access if you forget your master password'**
+  String get writeDownDescription;
+
+  /// No description provided for @backupOkButton.
+  ///
+  /// In en, this message translates to:
+  /// **'I wrote this phrase down'**
+  String get backupOkButton;
+
+  /// No description provided for @recoverySetttings.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery parameters'**
+  String get recoverySetttings;
+
+  /// No description provided for @recoverySettingsQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'How many shares are needed for recovery?'**
+  String get recoverySettingsQuestion;
+
+  /// Enter shares count
+  ///
+  /// In en, this message translates to:
+  /// **'{count} {count, plural, other{unknown} one{share} many{shares}}'**
+  String recoveryShareItem(int count);
+
+  /// No description provided for @otpTitile.
+  ///
+  /// In en, this message translates to:
+  /// **'SafeBox 2FA'**
+  String get otpTitile;
+
+  /// No description provided for @emptyOtpAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'List of account entries is empty. Add first code'**
+  String get emptyOtpAccounts;
+
+  /// No description provided for @emptyAccountError.
+  ///
+  /// In en, this message translates to:
+  /// **'Account code is empty!'**
+  String get emptyAccountError;
+
+  /// No description provided for @copyOtpCodeSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied'**
+  String get copyOtpCodeSuccess;
+
+  /// No description provided for @deleteOtpAccountQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account?'**
+  String get deleteOtpAccountQuestion;
+
+  /// No description provided for @deleteOtpAccountDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'You lose access to {account} if you don\'t have the key'**
+  String deleteOtpAccountDescription(String account);
+
+  /// No description provided for @newOtpAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'New account'**
+  String get newOtpAccount;
+
+  /// No description provided for @otpAccountNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name: GitHub...'**
+  String get otpAccountNameHint;
+
+  /// No description provided for @otpAccountKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Secret key...'**
+  String get otpAccountKeyHint;
+
+  /// No description provided for @generatingEmergencyShares.
+  ///
+  /// In en, this message translates to:
+  /// **'Generating emergency shares...'**
+  String get generatingEmergencyShares;
+
+  /// No description provided for @emergencyAccessSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency access setup'**
+  String get emergencyAccessSetup;
+
+  /// No description provided for @emergencyAccessFirstInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Split your master key into {count} shares. '**
+  String emergencyAccessFirstInfo(int count);
+
+  /// No description provided for @emergencyAccessSecondInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Any {count} of them can restore access'**
+  String emergencyAccessSecondInfo(int count);
+
+  /// No description provided for @numberOfShares.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of shares'**
+  String get numberOfShares;
+
+  /// No description provided for @sharesCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} {count, plural, other{unknown} one{share} many{shares}}'**
+  String sharesCountLabel(int count);
+
+  /// No description provided for @sharesCountSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'More shares = more places to store, but harder to manage'**
+  String get sharesCountSetting;
+
+  /// No description provided for @thresholdTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum recovery shares (threshold value)'**
+  String get thresholdTitle;
+
+  /// No description provided for @securityLevelHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get securityLevelHigh;
+
+  /// No description provided for @securityLevelMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get securityLevelMedium;
+
+  /// No description provided for @securityLevelInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Security level: {level}'**
+  String securityLevelInfo(String level);
+
+  /// No description provided for @sharesCountExplanationFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'With {threshold}-of-{total}, you can lose up to {lost} {lost, plural, other{unknown} one{share} many{shares}} and still recover access. '**
+  String sharesCountExplanationFirst(int threshold, int total, int lost);
+
+  /// No description provided for @sharesCountExplanationSecond.
+  ///
+  /// In en, this message translates to:
+  /// **'An attacker would need to steal at least {threshold} {threshold, plural, other{unknown} one{share} many{shares}} to compromise data'**
+  String sharesCountExplanationSecond(int threshold);
+
+  /// No description provided for @generateEmergencyQRs.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate emergency QR codes'**
+  String get generateEmergencyQRs;
+
+  /// No description provided for @emergencyQRsExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep QR codes secure! Anyone with {count} {count, plural, other{unknown} one{code} many{codes}} can access all the data'**
+  String emergencyQRsExplanation(int count);
+
+  /// No description provided for @qrSharesHints.
+  ///
+  /// In en, this message translates to:
+  /// **'You have {count} QR codes. Distribute them as follows:'**
+  String qrSharesHints(int count);
+
+  /// No description provided for @qrSharesExplanationFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Any {count} of these {total} QR codes can recover the data. '**
+  String qrSharesExplanationFirst(int count, int total);
+
+  /// No description provided for @qrSharesExplanationSecond.
+  ///
+  /// In en, this message translates to:
+  /// **'Store each QR code in different physical location!'**
+  String get qrSharesExplanationSecond;
+
+  /// No description provided for @openFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Open directory'**
+  String get openFolder;
+
+  /// No description provided for @versionComparison.
+  ///
+  /// In en, this message translates to:
+  /// **'Version comparison'**
+  String get versionComparison;
+
+  /// No description provided for @beforeModifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Before modifying'**
+  String get beforeModifying;
+
+  /// No description provided for @currentVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Current version'**
+  String get currentVersion;
+
+  /// No description provided for @didNotExistsBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Item did not exist before'**
+  String get didNotExistsBefore;
+
+  /// No description provided for @itemNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Item not found'**
+  String get itemNotFound;
+
+  /// No description provided for @whatWasValueBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Was: {value}'**
+  String whatWasValueBefore(String value);
+
+  /// No description provided for @deleteVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete version'**
+  String get deleteVersion;
+
+  /// No description provided for @resetPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get resetPassword;
+
+  /// No description provided for @enterRecoveryCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a recovery phrase (12 words) and set a new master password'**
+  String get enterRecoveryCode;
+
+  /// No description provided for @recoveryPhrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery phrase'**
+  String get recoveryPhrase;
+
+  /// No description provided for @recoveryPhraseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 12 words separated by spaces...'**
+  String get recoveryPhraseHint;
+
+  /// No description provided for @newMasterPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New master password'**
+  String get newMasterPassword;
+
+  /// No description provided for @confirmNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm new password'**
+  String get confirmNewPassword;
+
+  /// No description provided for @resetBtnResettingState.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset...'**
+  String get resetBtnResettingState;
+
+  /// No description provided for @invalidRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid recovery phrase'**
+  String get invalidRecovery;
+
+  /// No description provided for @passwordAtLeastLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must contain at least {number} characters'**
+  String passwordAtLeastLength(int number);
+
+  /// No description provided for @passwordsNotMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords don\'t match'**
+  String get passwordsNotMatch;
+
+  /// No description provided for @successPasswordResetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Password successfully reset! Log in with a new password'**
+  String get successPasswordResetting;
+
+  /// No description provided for @resettingPasswordError.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect recovery phrase or reset failed'**
+  String get resettingPasswordError;
+
+  /// No description provided for @invalidPhraseError.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset failed. Check recovery phrase'**
+  String get invalidPhraseError;
+
+  /// No description provided for @forgotPasswordBtnQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPasswordBtnQuestion;
+
+  /// No description provided for @shamirSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Shamir Secret Sharing Settings'**
+  String get shamirSettings;
+
+  /// No description provided for @trustedPersonName.
+  ///
+  /// In en, this message translates to:
+  /// **'Trusted Person Name'**
+  String get trustedPersonName;
+
+  /// No description provided for @trustedPersonNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., John Smith'**
+  String get trustedPersonNameHint;
+
+  /// No description provided for @emergencyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency Code'**
+  String get emergencyCode;
+
+  /// No description provided for @emergencyCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'6-8 digit code'**
+  String get emergencyCodeHint;
+
+  /// No description provided for @emergencyCodeHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Share this code with your trusted person'**
+  String get emergencyCodeHelper;
+
+  /// No description provided for @inactivityPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactivity Period'**
+  String get inactivityPeriod;
+
+  /// No description provided for @days.
+  ///
+  /// In en, this message translates to:
+  /// **'days'**
+  String get days;
+
+  /// No description provided for @inactivityPeriodDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'After this many days without opening SafeBox, emergency mode activates'**
+  String get inactivityPeriodDescription;
+
+  /// No description provided for @emergencyAccessDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your trusted person can recover access using the emergency code and shares'**
+  String get emergencyAccessDescription;
+
+  /// No description provided for @emergencyAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency Access'**
+  String get emergencyAccess;
+
+  /// No description provided for @emergencyModeActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency Mode Active'**
+  String get emergencyModeActive;
+
+  /// No description provided for @emergencyModeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'The owner has been inactive for {inactivityDays} days'**
+  String emergencyModeDescription(int inactivityDays);
+
+  /// No description provided for @emergencyModeContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact {trustedPerson} for the emergency code'**
+  String emergencyModeContact(String trustedPerson);
+
+  /// No description provided for @enterTrustedPersonName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter trusted person name'**
+  String get enterTrustedPersonName;
+
+  /// No description provided for @emergencyModeDescriptionLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency mode activated due to prolonged inactivity.\nPlease use the emergency shares (QR codes or text files) that were distributed during setup to restore access.'**
+  String get emergencyModeDescriptionLong;
+
+  /// No description provided for @restoreAccessWithShares.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Access with Shares'**
+  String get restoreAccessWithShares;
+
+  /// No description provided for @fileNotFoundOrReadError.
+  ///
+  /// In en, this message translates to:
+  /// **'File not found or reading error: {error}'**
+  String fileNotFoundOrReadError(Object error);
+
+  /// No description provided for @howManySharesNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'How many shares are needed to restore access?'**
+  String get howManySharesNeeded;
+
+  /// No description provided for @sharesValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} shares'**
+  String sharesValue(int value);
+
+  /// No description provided for @recoveryPhraseUsedOrInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery phrase has already been used or is invalid'**
+  String get recoveryPhraseUsedOrInvalid;
+
+  /// No description provided for @disableEmergencyAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable Emergency Access'**
+  String get disableEmergencyAccess;
+
+  /// No description provided for @disableEmergencyAccessConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This will remove all emergency access settings. Trusted persons will no longer be able to recover your data. Are you sure?'**
+  String get disableEmergencyAccessConfirm;
+
+  /// No description provided for @emergencyAccessDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency access disabled'**
+  String get emergencyAccessDisabled;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'ru'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'ru':
+      return AppLocalizationsRu();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

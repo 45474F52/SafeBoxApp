@@ -1,0 +1,1 @@
+enum SyncDecision { cancel, sendOnly, fullSync }

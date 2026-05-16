@@ -1,0 +1,934 @@
+{
+    "@@locale": "en",
+    "language": "English",
+    "appName": "SafeBox",
+    "login": "Login",
+    "password": "Password",
+    "description": "Description",
+    "save": "Save",
+    "cancel": "Cancel",
+    "apply": "Apply",
+    "error": "Error",
+    "delete": "Delete",
+    "deleted": "Deleted",
+    "close": "Close",
+    "search": "Search",
+    "copy": "Copy",
+    "clear": "Clear",
+    "add": "Add",
+    "edit": "Edit",
+    "discover": "Discover",
+    "stop": "Stop",
+    "checkAll": "Check all",
+    "uncheckAll": "Uncheck all",
+    "yes": "Yes",
+    "no": "No",
+    "refresh": "Refresh",
+    "restore": "Restore",
+    "rollback": "Rollback",
+    "share": "Share",
+    "disable": "Disable",
+    "selectedCount": "Selected: {count}",
+    "@selectedCount": {
+        "description": "Enter selected length",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "minutesPrefix": "min.",
+    "secondsPrefix": "sec.",
+    "piecesPrefix": "pcs.",
+    "errorMsg": "Error: {message}",
+    "@errorMsg": {
+        "description": "Enter error message",
+        "placeholders": {
+            "message": {
+                "type": "String"
+            }
+        }
+    },
+    "enterValue": "Enter value",
+    "notInCaseError": "State \"{state}\" not supported",
+    "@notInCaseError": {
+        "description": "Enter unnecessary state",
+        "placeholders": {
+            "state": {
+                "type": "String"
+            }
+        }
+    },
+    "loginTitle": "Enter master-password",
+    "loginLabel": "Master-password",
+    "signIn": "Sign In",
+    "authReasonText": "Enter to SafeBox",
+    "appInfo": "SafeBox is a secure storage for your confidential data: passwords, bank details, personal notes and other sensitive information. The application uses strong encryption, ensuring that your data remains inaccessible to outsiders. All information is stored locally on your device, without being transferred to external servers. Access to the content is protected by a master password or biometric authentication (fingerprint or face recognition). SafeBox provides maximum privacy: You are in full control of your data, and its security is backed by modern cryptographic technologies.",
+    "privacyPolicy": "SafeBox does not collect or transfer your personal or confidential data to third parties. All information is stored exclusively on your device and encrypted using modern cryptographic algorithms. Access to the data is possible only after entering the master password or passing biometric verification. Deleting an application permanently deletes all the data stored in it. We will notify you of any changes to the privacy policy directly in the app.",
+    "cannotCheckAuthException": "Device does not support biometrics verification",
+    "biometricsNotSupportedInDeviceException": "Device does not support credential switching",
+    "chekcBiometricsNotSetsException": "Biometrics verification is not configured on the device",
+    "attempsErrorMessage": "Too many failed attempts",
+    "notAuthenticatedMessage": "Couldn't confirm identity",
+    "lockoutMessage": "Access is blocked for {message}",
+    "@lockoutMessage": {
+        "description": "Enter lockout duration",
+        "placeholders": {
+            "message": {
+                "type": "String"
+            }
+        }
+    },
+    "invalidPasswordError": "Invalid master password",
+    "enterPasswordMsg": "Enter the master password to access the data",
+    "createPasswordMsg": "Create a master password. Don't forget him!",
+    "biometricsPluginNotSupportedWarning": "Biometrics are unavailable",
+    "disabledWidgetBiometricsText": "Not supported",
+    "disabledWidgetBiometricsInfo": "In-app biometric authentication is not supported by the operating system.",
+    "loadingMsg": "Loading...",
+    "initMsg": "Initialization...",
+    "initError": "Initialization error",
+    "passwordsTab": "Passwords",
+    "bankCardsTab": "Bank cards",
+    "generatorTab": "Generator",
+    "settingsTab": "Settings",
+    "othersCategory": "Others",
+    "removeQuestion": "Delete?",
+    "removePasswordQuestion": "Delete password for {url}?",
+    "@removePasswordQuestion": {
+        "description": "Enter url",
+        "placeholders": {
+            "url": {
+                "type": "String"
+            }
+        }
+    },
+    "removeBankCardQuestion": "Delete card {number}?",
+    "@removeBankCardQuestion": {
+        "description": "Enter card number",
+        "placeholders": {
+            "number": {
+                "type": "String"
+            }
+        }
+    },
+    "cardNumber": "Card number",
+    "expirationDate": "Expiration date",
+    "ownerName": "Owner's name",
+    "cardName": "Name",
+    "cardDescription": "Description",
+    "filters": "Filters",
+    "showAll": "Show all",
+    "enterSearchQuery": "Enter search query",
+    "passwordCopied": "Password has been copied",
+    "generatorTabTitle": "Passwords generator",
+    "passwordLength": "Password length:",
+    "uppercase": "Uppercase",
+    "lowercase": "Lowercase",
+    "numbers": "Numbers",
+    "symbols": "Sybmols",
+    "excludeAmbigious": "Exclude ambigious (0,O,l,1)",
+    "generate": "Generate",
+    "generatedPassword": "Generated password:",
+    "passphraseGenTitle": "Password phrase generator",
+    "passphraseCopied": "Password phrase has been copied",
+    "wordsCount": "Words count:",
+    "addYourWord": "Add your word",
+    "yourWords": "Your words:",
+    "passphraseDelimiter": "Delimiter",
+    "generatedPassphrase": "Generated password phrase:",
+    "appSettingsTitle": "App settings",
+    "safety": "Safety",
+    "biometrics": "Biometrics",
+    "biometricsUnlock": "Face or fingerprint unlock",
+    "autolock": "Autolock",
+    "idleBlock": "Block application when idle",
+    "timeBeforeBlocking": "Time before blocking",
+    "lockSession": "Lock session",
+    "lockSessionDescription": "Lock session immediately when app is minimized",
+    "storage": "Storage",
+    "synchronization": "Synchronization",
+    "forceSync": "Force synchronization of passwords",
+    "exportImport": "Export/Import",
+    "clearData": "Clear data",
+    "aboutApp": "About app",
+    "version": "Version",
+    "developer": "Developer",
+    "license": "License",
+    "clearAllQuestion": "Clear all?",
+    "clearAllQuestionDescription": "All saved data will be permanently deleted. Are you sure?",
+    "allDataCleared": "All data cleared",
+    "enterPassword": "Enter password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "emptyFieldError": "Empty field",
+    "addTag": "Add tag",
+    "loginIsRequiredError": "Login is required",
+    "fileSaved": "The file was saved successfully",
+    "selectFileForImport": "Select file for import",
+    "dataImported": "Data was successfully imported",
+    "exportPasswords": "Export passwords",
+    "importPasswords": "Import passwords",
+    "selectedFileMessage": "File is selected: {file}",
+    "@selectedFileMessage": {
+        "description": "Enter selected file path",
+        "placeholders": {
+            "file": {
+                "type": "String"
+            }
+        }
+    },
+    "securityStatsTitle": "Password Security Statistics",
+    "noDataError": "No data",
+    "statsSummaryMessage": "Passwords analyzed {totalCount}\nNon-secure passwords: {weakCount}",
+    "@statsSummaryMessage": {
+        "description": "Enter total count of passwords and count of weak passwords",
+        "placeholders": {
+            "totalCount": {
+                "type": "int"
+            },
+            "weakCount": {
+                "type": "int"
+            }
+        }
+    },
+    "tipsLength": "Increase your password length (at least 8-12 characters)",
+    "tipsUppercase": "Add uppercase letters (A-Z)",
+    "tipsLowercase": "Add lowercase letters (a-z)",
+    "tipsNumbers": "Use at least one digit (0-9)",
+    "tipsSpecialSymbols": "Add special characters (e.g., !, #, $, %)",
+    "tipsCommonPatterns": "Avoid simple combinations (12345, qwerty, password)",
+    "tipsNotVeryStrong": "A password is good, but the longer it is, the harder it is to crack",
+    "veryWeakLevelText": "Extremely unreliable password.\nYou need to increase the length and add special characters",
+    "weakLevelText": "Weak password.\nAdd special characters and letters in different registers",
+    "moderateLevelText": "Average reliability.\nIt is recommended to increase the length to 16+ characters",
+    "strongLevelText": "A strong password.\nContains all types of characters",
+    "veryStrongLevelText": "Great password!\nMeets all safety requirements",
+    "discoverDevices": "Discover devices",
+    "searchMsg": "Discover...",
+    "discoveredCountMessage": "Devices found: {count}",
+    "@discoveredCountMessage": {
+        "description": "Enter discovered count",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "devicesNotFoundMsg": "Devices not found",
+    "startSyncWith": "Start synchronization with {device}",
+    "@startSyncWith": {
+        "description": "Enter device IP to sync with",
+        "placeholders": {
+            "device": {
+                "type": "String"
+            }
+        }
+    },
+    "passwordsSynchronized": "Passwords was synchronized",
+    "selectLeastOneCharError": "Select at least one character type",
+    "personalizationSettings": "Personalization",
+    "languageSettings": "App language",
+    "themeSettings": "App theme",
+    "themeSystem": "System",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "savedToMessage": "File saved to {path}",
+    "@savedToMessage": {
+        "description": "Enter file path",
+        "placeholders": {
+            "path": {
+                "type": "String"
+            }
+        }
+    },
+    "syncConfirmDialogTitle": "Synchronization request",
+    "syncConfirmDialogQuestion": "Perform two-way synchronization?",
+    "syncConfirmDialogTimer": "Time left: {time} {prefix}",
+    "@syncConfirmDialogTimer": {
+        "description": "Enter time and time prefix",
+        "placeholders": {
+            "time": {
+                "type": "int"
+            },
+            "prefix": {
+                "type": "String"
+            }
+        }
+    },
+    "syncConfirmDialogCancel": "Only send",
+    "syncConfirmDialogAccept": "Two-way sync",
+    "notificationsSettingsTitle": "Notifications",
+    "notificationsSettingsEnable": "Enable notifications",
+    "notificationTitle": "Update passwords",
+    "notificationMessage": "Check your passwords to update them",
+    "notificationChannelDescription": "SafeBox notifications channel",
+    "inAppNotificationMessage": "Passwords need to be updated",
+    "backgroundSyncSettingTitle": "Background sync",
+    "backgroundSyncSettingSubtitle": "On/Off background synchronization",
+    "syncPeriodSettingTitle": "Period of synchronization",
+    "periodSettingLabel": "Period",
+    "periodSettingEmptyValueError": "Enter value",
+    "periodSettingInvalidValueError": "Period {type} cannot be {number} (must be from {min} to {max})",
+    "@periodSettingInvalidValueError": {
+        "description": "Enter period type, period number and valid min value and max value",
+        "placeholders": {
+            "type": {
+                "type": "String"
+            },
+            "number": {
+                "type": "int"
+            },
+            "min": {
+                "type": "int"
+            },
+            "max": {
+                "type": "int"
+            }
+        }
+    },
+    "periodMs": "ms.",
+    "periodSec": "sec.",
+    "periodMin": "min.",
+    "periodH": "h.",
+    "periodD": "d.",
+    "exportSuccess": "Data exported successfully!",
+    "shareFile": "Share file",
+    "selectDir": "Select directory",
+    "exportData": "Export data",
+    "importData": "Import data",
+    "removeAfterImport": "Remove file after import",
+    "removeTempFile": "Remove temp file",
+    "conflictsSimilarError": "Multiple conflicts for one record",
+    "conflictsResolutionTitle": "Conflicts resolution",
+    "conflictsResolutionCurrent": "Old",
+    "conflictsResolutionImported": "New",
+    "importResultEmpty": "Empty file",
+    "importResultNoPassword": "Unable to find password",
+    "importResultSuccess": "Data imported successfully!",
+    "importResultError": "Error importing: {err}",
+    "@importResultError": {
+        "description": "Enter import error",
+        "placeholders": {
+            "err": {
+                "type": "String"
+            }
+        }
+    },
+    "resolutionRefuseBoth": "Refuse both",
+    "resolutionKeepOld": "Keep old",
+    "resolutionAcceptNew": "Accept new",
+    "syncRequestNotify": "Synchronization request ({seconds} sec.)",
+    "@syncRequestNotify": {
+        "description": "Enter remaining seconds",
+        "placeholders": {
+            "seconds": {
+                "type": "int"
+            }
+        }
+    },
+    "updatePasswordError": "Update password error: item with id = \"{id}\" not found in repository",
+    "@updatePasswordError": {
+        "description": "Enter PasswordItem identificator",
+        "placeholders": {
+            "id": {
+                "type": "String"
+            }
+        }
+    },
+    "noItemsFound": "No items found",
+    "domainPasswordsEmptyError": "No passwords found for {domain}",
+    "@domainPasswordsEmptyError": {
+        "description": "Enter domain name",
+        "placeholders": {
+            "domain": {
+                "type": "String"
+            }
+        }
+    },
+    "invalidDataError": "Error: Invalid data",
+    "notAllowedMsg": "Not allowed",
+    "selectFileToAllow": "Select file to allow",
+    "ivalidFileFormatError": "Invalid file format. Allowed: {formats}",
+    "@ivalidFileFormatError": {
+        "description": "Enter joined allowed formats",
+        "placeholders": {
+            "formats": {
+                "type": "String"
+            }
+        }
+    },
+    "dragDropTooltip": "Drag file or click to select",
+    "pickFileForImport": "Select file to import",
+    "qrCode": "QR code",
+    "qrSemantics": "SafeBox QR code synchronization",
+    "scanSomeoneElseQr": "Scan someone else's QR code",
+    "qrScanning": "Scanning QR code",
+    "qrScanningNotSupported": "Scanning QR code not supported",
+    "undoDeletionQuestion": "Undo deletion?",
+    "selectDeleted": "Select deleted",
+    "myIP": "My IP: {ip}",
+    "@myIP": {
+        "description": "Enter IP address",
+        "placeholders": {
+            "ip": {
+                "type": "String"
+            }
+        }
+    },
+    "lastIp": "Last IP: {ip}",
+    "@lastIp": {
+        "description": "Enter IP address",
+        "placeholders": {
+            "ip": {
+                "type": "String"
+            }
+        }
+    },
+    "favoriteDevices": "Favorite devices",
+    "removeFromFavQuestion": "Remove from favorites?",
+    "updateStatuses": "Update statuses",
+    "emptyList": "List is empty",
+    "favDevTip": "Find the device on your local network or scan its QR code to add it to your favorites for quick access.",
+    "handleConnectingTitle": "Connecting to {device}...",
+    "@handleConnectingTitle": {
+        "description": "Enter any device property",
+        "placeholders": {
+            "device": {
+                "type": "String"
+            }
+        }
+    },
+    "discoverTargetDeviceTitle": "The device address has changed. Searching the local network...",
+    "deviceNotFoundMsg": "Device not found :с",
+    "authExAuthInProgress": "Authentication is already in progress, please wait",
+    "authExUiUnavailable": "Could not display the login window. Please try again",
+    "authExUserCanceled": "Biometric login was canceled",
+    "authExTimeout": "Authentication timed out. Please try again",
+    "authExSystemCanceled": "Login interrupted by the system. Did you switch apps?",
+    "authExNoCredentialsSet": "No PIN or passcode set up on this device",
+    "authExNoBiometricsEnrolled": "No fingerprints or face data registered on this device",
+    "authExNoBiometricHardware": "This device does not support biometric login",
+    "authExBiometricHardwareTemporarilyUnavailable": "The sensor is temporarily unavailable. Please try again in a moment",
+    "authExTemporaryLockout": "Too many failed attempts. Please wait a bit and try again",
+    "authExBiometricLockout": "Biometrics locked due to too many failures. Unlock with your device PIN to re-enable",
+    "authExUserRequestedFallback": "Switching to password entry as requested",
+    "authExDeviceError": "A device error occurred. Please use your master password",
+    "authExUnknownError": "Something went wrong. Please log in using your password",
+    "androidAuthMsgBiometricHint": "Touch the sensor to log in",
+    "androidAuthMsgBiometricNotRecognized": "Fingerprint not recognized. Please try again",
+    "androidAuthMsgBiometricRequiredTitle": "Biometric authentication required",
+    "androidAuthMsgBiometricSuccess": "Success",
+    "androidAuthMsgCancelButton": "Cancel",
+    "androidAuthMsgDeviceCredentialsRequiredTitle": "PIN or device password required",
+    "androidAuthMsgDeviceCredentialsSetupDescription": "Please set up a screen lock in your device settings",
+    "androidAuthMsgGoToSettingsButton": "Settings",
+    "androidAuthMsgGoToSettingsDescription": "Biometrics are not set up on this device. Open settings to add them",
+    "androidAuthMsgSignInTitle": "Complete biometrics",
+    "emptyListPasswordsTip": "Create a new password, import your database, or sync with another device on the network to get started",
+    "emptyListBankCardsTip": "Your wallet is currently empty — add your first bank card by clicking the create button",
+    "emptyListDevicesTip": "Make sure your devices are connected to the same network, and click the discover button again to refresh the list",
+    "emptyListForExportTip": "There is no password for export",
+    "syncStartedMessage": "Synchronization with device {device} has started",
+    "@syncStartedMessage": {
+        "description": "Enter any device property",
+        "placeholders": {
+            "device": {
+                "type": "String"
+            }
+        }
+    },
+    "deviceEditorTitle": "Device Editor {device}",
+    "@deviceEditorTitle": {
+        "description": "Enter any device property",
+        "placeholders": {
+            "device": {
+                "type": "String"
+            }
+        }
+    },
+    "deviceEditorNameHint": "Device name...",
+    "selectSyncType": "Select sync type",
+    "syncTimeLeftMessage": "{sec} sec. left",
+    "@syncTimeLeftMessage": {
+        "description": "Enter remaining time",
+        "placeholders": {
+            "sec": {
+                "type": "String"
+            }
+        }
+    },
+    "syncTypeCancel": "Call off",
+    "syncTypeSend": "Send",
+    "syncTypeTwoWay": "Two-Way",
+    "twoFATitle": "Two-factor authentication",
+    "twoFASubtitle": "TOTP-codes (Time-based One-Time Password)",
+    "secureKeyboardTitle": "Secure Keyboard",
+    "secureKeyboardSubtitle": "Use secure keyboard instead of regular keyboard to enter master password",
+    "changingHistoryTitle": "History of changes",
+    "noItemHistory": "There is no history of changes to the item",
+    "restoredToMessage": "Restored to {time}",
+    "@restoredToMessage": {
+        "description": "Enter time of the version that was restored",
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "syncErrorEmptyBody": "Request body is empty!",
+    "syncErrorCooldown": "Synchronization has a waiting period. Try after {time} sec.",
+    "@syncErrorCooldown": {
+        "description": "Enter remaining seconds",
+        "placeholders": {
+            "time": {
+                "type": "int"
+            }
+        }
+    },
+    "noHistoryVersions": "No change history records",
+    "filterByTime": "Filter by change time",
+    "clearFilter": "Clear filter",
+    "rollbackAll": "Rollback everything",
+    "deleteCurrentHistory": "Delete all current history",
+    "deleteAllHistory": "Delete the entire history",
+    "deleteHistory": "Delete history",
+    "totalRecords": "Total: {count}",
+    "@totalRecords": {
+        "description": "Enter records count",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "noChangeSessionsFound": "No modification sessions found on the selected date",
+    "versionDeviceInfo": "Device: {deviceInfo}",
+    "@versionDeviceInfo": {
+        "description": "Enter info about device (e.g. id)",
+        "placeholders": {
+            "deviceInfo": {
+                "type": "String"
+            }
+        }
+    },
+    "versionChangeType": "Change type: {changeType, select, manual{Manual} sync{Synchronization} rollback{Rollback} other{Unknown}}",
+    "@versionChangeType": {
+        "description": "Enter change type",
+        "placeholders": {
+            "changeType": {
+                "type": "String"
+            }
+        }
+    },
+    "versionsOfItemTypeInfo": "{type, select, PasswordItem{Password: {itemId}} BankCardItem{Map: {itemId}} other{{type}: {itemId}}}",
+    "@versionsOfItemTypeInfo": {
+        "description": "Enter item type and item id",
+        "placeholders": {
+            "type": {
+                "type": "String"
+            },
+            "itemId": {
+                "type": "String"
+            }
+        }
+    },
+    "rollbackAllQuestion": "Are you sure? This will restore {count} {count, plural, one{{count} element} many{{count}elements} other{{count} elements}} to the state before {dateTime}",
+    "@rollbackAllQuestion": {
+        "description": "Enter restored count and version time",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            },
+            "dateTime": {
+                "type": "String"
+            }
+        }
+    },
+    "rollbackSuccessfully": "Changes were successfully canceled",
+    "deleteVersionQuestion": "You Are you sure? This will permanently remove the version from {dateTime}",
+    "@deleteVersionQuestion": {
+        "description": "Enter version time",
+        "placeholders": {
+            "dateTime": {
+                "type": "String"
+            }
+        }
+    },
+    "versionDeleteSuccessfully": "Version successfully deleted",
+    "passwordsFilterMode": "{mode, select, showAll{Display all} showPinnedOnly{Pinned only} showDuplicates{Display duplicates} showWeakOnly{Only weak ones} other{Unknown}}",
+    "@passwordsFilterMode": {
+        "description": "Enter filter mode name",
+        "placeholders": {
+            "mode": {
+                "type": "String"
+            }
+        }
+    },
+    "passwordsSortType": "{type, select, groupByDomain{Group by domain} lastEdited{Sort by date of change} byName{Sort by name} byStrength{Sort by reliability} other{Unknown}}",
+    "@passwordsSortType": {
+        "description": "Enter sort type name",
+        "placeholders": {
+            "type": {
+                "type": "String"
+            }
+        }
+    },
+    "recoveryTitle": "Emergency Recovery",
+    "loadFile": "Upload file",
+    "sharesLoadingProgress": "Loaded {count} of {total} shares needed",
+    "@sharesLoadingProgress": {
+        "description": "Enter loaded count and total needed value",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "loadedShares": "Loaded Shares:",
+    "shareItemTitle": "Share {index}",
+    "@shareItemTitle": {
+        "description": "Enter index of share item",
+        "placeholders": {
+            "index": {
+                "type": "int"
+            }
+        }
+    },
+    "restoreWithShares": "Restore with {count} shares",
+    "@restoreWithShares": {
+        "description": "Enter count of shares",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "loadShareFile": "Load emergency share file",
+    "selectShareFile": "Select .txt file containing data for emergency recovery",
+    "selectFiles": "Select files",
+    "totalLoadedShares": "Total {count} {count, plural, one{share} many{shares} other{pcs.}} uploaded",
+    "@totalLoadedShares": {
+        "description": "Enter count of shares",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "switchToScanner": "Switch to scanner",
+    "selectShareFiles": "Select file(s) for emergency recovery",
+    "faildToLoadFileError": "Failed to load file {error}",
+    "@faildToLoadFileError": {
+        "description": "Enter load error",
+        "placeholders": {
+            "error": {
+                "type": "String"
+            }
+        }
+    },
+    "invalidShareFormat": "Invalid data format for emergency access",
+    "shareHasBeenLoaded": "This share has already been uploaded",
+    "restoreFromSharesFailed": "Failed to restore. Please check that the files for emergency access are correct",
+    "shareLoaded": "Share {index} has been uploaded!",
+    "@shareLoaded": {
+        "description": "Enter index of loaded item",
+        "placeholders": {
+            "index": {
+                "type": "int"
+            }
+        }
+    },
+    "sharesTitle": "Emergency Shares",
+    "shareQRs": "Share all QR codes",
+    "generatedQrCodes": "{count} {count, plural, other{unknown} one{QR code} many{QR codes}} generated",
+    "@generatedQrCodes": {
+        "description": "Generated qr codes count",
+        "placeholders": {
+            "count": {
+              "type": "int",
+              "example": "1" 
+            }
+        }
+    },
+    "neededSharesCount": "At least {count} are needed for recovery",
+    "@neededSharesCount": {
+      "description": "Needed shares count",
+      "placeholders": {
+        "count": {
+          "type": "int"
+        }
+      }
+    },
+    "emergencyShareItem": "Emergency Share {index}",
+    "@emergencyShareItem": {
+        "description": "Enter index",
+        "placeholders": {
+            "index": {
+                "type": "int"
+            }
+        }
+    },
+    "shareSuggestions": "Give to family member (home safe), Store with lawyer/notary, Bank safe deposit box, Give to close friend, Personal backup safe, Work colleague (HR), Digital vault backup, Relatives in other city, Accountant/advisor",
+    "storeInSecureLocation": "Store in secure location {index}",
+    "@storeInSecureLocation": {
+        "placeholders": {
+            "index": {
+                "type": "int"
+            }
+        }
+    },
+    "emergencyShareTitle": "SafeBox emergency share {index}",
+    "@emergencyShareTitle": {
+        "placeholders": {
+            "index": {
+                "type": "int"
+            }
+        }
+    },
+    "emergencyShareDescription": "This is emergency share {index} for SafeBox. Store it securely.",
+    "@emergencyShareDescription": {
+        "placeholders": {
+            "index": {
+                "type": "int"
+            }
+        }
+    },
+    "emergencySharesTitle": "SafeBox emergency shares",
+    "emergencySharesDescription": "These are all {count} emergency shares. Any {needed} can restore access.",
+    "@emergencySharesDescription": {
+        "description": "Enter count of shares and how many need to restore",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            },
+            "needed": {
+                "type": "int"
+            }
+        }
+    },
+    "qrSaved": "QR code saved locally",
+    "useBiometricsTooltip": "Use biometrics",
+    "recoverFromBackup": "Restore from backup",
+    "emergencyRecovery": "Emergency Recovery",
+    "clearAllData": "Clear all data",
+    "restoreAccess": "Restore access",
+    "enterRecoveryPhraseHint": "Enter your 12-word recovery phrase to restore data access",
+    "recoveryPhraseHintAddition": "Enter words separated by spaces...",
+    "invalidRecoveryPhrase": "Invalid recovery phrase",
+    "backup": "Backup",
+    "digitalLegacy": "Digital Legacy",
+    "digitalLegacyDescription": "Setup emergency access for trusted people",
+    "backupSavedInfo": "Backup phrase is saved! Write it down!",
+    "backupTitle": "SafeBox Backup",
+    "writeDownDescription": "Write down these 12 words in order. They can restore access if you forget your master password",
+    "backupOkButton": "I wrote this phrase down",
+    "recoverySetttings": "Recovery parameters",
+    "recoverySettingsQuestion": "How many shares are needed for recovery?",
+    "recoveryShareItem": "{count} {count, plural, other{unknown} one{share} many{shares}}",
+    "@recoveryShareItem": {
+        "description": "Enter shares count",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "otpTitile": "SafeBox 2FA",
+    "emptyOtpAccounts": "List of account entries is empty. Add first code",
+    "emptyAccountError": "Account code is empty!",
+    "copyOtpCodeSuccess": "Code copied",
+    "deleteOtpAccountQuestion": "Delete account?",
+    "deleteOtpAccountDescription": "You lose access to {account} if you don't have the key",
+    "@deleteOtpAccountDescription": {
+        "placeholders": {
+            "account": {
+                "type": "String"
+            }
+        }
+    },
+    "newOtpAccount": "New account",
+    "otpAccountNameHint": "Name: GitHub...",
+    "otpAccountKeyHint": "Secret key...",
+    "generatingEmergencyShares": "Generating emergency shares...",
+    "emergencyAccessSetup": "Emergency access setup",
+    "emergencyAccessFirstInfo": "Split your master key into {count} shares. ",
+    "@emergencyAccessFirstInfo": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "emergencyAccessSecondInfo": "Any {count} of them can restore access",
+    "@emergencyAccessSecondInfo": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "numberOfShares": "Number of shares",
+    "sharesCountLabel": "{count} {count, plural, other{unknown} one{share} many{shares}}",
+    "@sharesCountLabel": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "sharesCountSetting": "More shares = more places to store, but harder to manage",
+    "thresholdTitle": "Minimum recovery shares (threshold value)",
+    "securityLevelHigh": "High",
+        "securityLevelMedium": "Medium",
+        "securityLevelInfo": "Security level: {level}",
+        "@securityLevelInfo": {
+            "placeholders": {
+                "level": {
+                    "type": "String"
+                }
+            }
+        },
+    "sharesCountExplanationFirst": "With {threshold}-of-{total}, you can lose up to {lost} {lost, plural, other{unknown} one{share} many{shares}} and still recover access. ",
+    "@sharesCountExplanationFirst": {
+        "placeholders": {
+            "threshold": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            },
+            "lost": {
+                "type": "int"
+            }
+        }
+    },
+    "sharesCountExplanationSecond": "An attacker would need to steal at least {threshold} {threshold, plural, other{unknown} one{share} many{shares}} to compromise data",
+    "@sharesCountExplanationSecond": {
+        "placeholders": {
+            "threshold": {
+                "type": "int"
+            }
+        }
+    },
+    "generateEmergencyQRs": "Generate emergency QR codes",
+    "emergencyQRsExplanation": "Keep QR codes secure! Anyone with {count} {count, plural, other{unknown} one{code} many{codes}} can access all the data",
+    "@emergencyQRsExplanation": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "qrSharesHints": "You have {count} QR codes. Distribute them as follows:",
+    "@qrSharesHints": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "qrSharesExplanationFirst": "Any {count} of these {total} QR codes can recover the data. ",
+    "@qrSharesExplanationFirst": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "qrSharesExplanationSecond": "Store each QR code in different physical location!",
+    "openFolder": "Open directory","versionComparison": "Version comparison",
+    "beforeModifying": "Before modifying",
+    "currentVersion": "Current version",
+    "didNotExistsBefore": "Item did not exist before",
+    "itemNotFound": "Item not found",
+    "whatWasValueBefore": "Was: {value}",
+    "@whatWasValueBefore": {
+        "placeholders": {
+            "value": {
+                "type": "String"
+            }
+        }
+    },
+    "deleteVersion": "Delete version",
+    "resetPassword": "Reset password",
+    "enterRecoveryCode": "Enter a recovery phrase (12 words) and set a new master password",
+    "recoveryPhrase": "Recovery phrase",
+    "recoveryPhraseHint": "Enter 12 words separated by spaces...",
+    "newMasterPassword": "New master password",
+    "confirmNewPassword": "Confirm new password",
+    "resetBtnResettingState": "Reset...",
+    "invalidRecovery": "Invalid recovery phrase",
+    "passwordAtLeastLength": "Password must contain at least {number} characters",
+    "@passwordAtLeastLength": {
+        "placeholders": {
+            "number": {
+                "type": "int"
+            }
+        }
+    },
+    "passwordsNotMatch": "Passwords don't match",
+    "successPasswordResetting": "Password successfully reset! Log in with a new password",
+    "resettingPasswordError": "Incorrect recovery phrase or reset failed",
+    "invalidPhraseError": "Reset failed. Check recovery phrase",
+    "forgotPasswordBtnQuestion": "Forgot password?",
+    "shamirSettings": "Shamir Secret Sharing Settings",
+    "trustedPersonName": "Trusted Person Name",
+    "trustedPersonNameHint": "e.g., John Smith",
+    "emergencyCode": "Emergency Code",
+    "emergencyCodeHint": "6-8 digit code",
+    "emergencyCodeHelper": "Share this code with your trusted person",
+    "inactivityPeriod": "Inactivity Period",
+    "days": "days",
+    "inactivityPeriodDescription": "After this many days without opening SafeBox, emergency mode activates",
+    "emergencyAccessDescription": "Your trusted person can recover access using the emergency code and shares",
+    "emergencyAccess": "Emergency Access",
+    "emergencyModeActive": "Emergency Mode Active",
+    "emergencyModeDescription": "The owner has been inactive for {inactivityDays} days",
+    "@emergencyModeDescription": {
+        "placeholders": {
+            "inactivityDays": {
+                "type": "int"
+            }
+        }
+    },
+    "emergencyModeContact": "Contact {trustedPerson} for the emergency code",
+    "@emergencyModeContact": {
+        "placeholders": {
+            "trustedPerson": {
+                "type": "String"
+            }
+        }
+    },
+
+    "enterTrustedPersonName": "Enter trusted person name",
+    "emergencyModeDescriptionLong": "Emergency mode activated due to prolonged inactivity.\nPlease use the emergency shares (QR codes or text files) that were distributed during setup to restore access.",
+    "restoreAccessWithShares": "Restore Access with Shares",
+    "fileNotFoundOrReadError": "File not found or reading error: {error}",
+    "@fileNotFoundOrReadError": {
+        "placeholders": {
+            "error": {
+
+            }
+        }
+    },
+    "howManySharesNeeded": "How many shares are needed to restore access?",
+    "sharesValue": "{value} shares",
+    "@sharesValue": {
+        "placeholders": {
+            "value": {
+                "type": "int"
+            }
+        }
+    },
+    "recoveryPhraseUsedOrInvalid": "Recovery phrase has already been used or is invalid",
+    "disableEmergencyAccess": "Disable Emergency Access",
+    "disableEmergencyAccessConfirm": "This will remove all emergency access settings. Trusted persons will no longer be able to recover your data. Are you sure?",
+    "emergencyAccessDisabled": "Emergency access disabled"
+}

@@ -1,0 +1,1 @@
+enum ImportStatus { waiting, success, error }

@@ -1,0 +1,133 @@
+import 'package:encrypt/encrypt.dart' as encrypt;
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:safebox/l10n/app_localizations.dart';
+import 'package:safebox/services/api/api_server.dart';
+import 'package:safebox/services/app_settings.dart';
+import 'package:safebox/services/auth/auth_manager.dart';
+import 'package:safebox/services/auth/biometric_auth.dart';
+import 'package:safebox/services/auth/login_attempt_manager.dart';
+import 'package:safebox/services/helpers/snackbar_provider.dart';
+import 'package:safebox/services/log/app_logger.dart';
+import 'package:uuid/uuid.dart';
+
+class LoginHandler {
+  final BuildContext context;
+  final AppLocalizations strings;
+  final BiometricAuth? biometricAuth;
+  final Function(encrypt.Key) onSuccess;
+  final VoidCallback? onFailure;
+  final VoidCallback? onLockout;
+  final Function(bool)? onLoadingChanged;
+  
+  bool _isLoading = false;
+  
+  LoginHandler({
+    required this.context,
+    required this.strings,
+    this.biometricAuth,
+    required this.onSuccess,
+    this.onFailure,
+    this.onLockout,
+    this.onLoadingChanged,
+  });
+  
+  bool get isLoading => _isLoading;
+  
+  Future<bool> canAttempt() async {
+    if (await LoginAttemptManager.canAttemptLogin()) return true;
+    onLockout?.call();
+    return false;
+  }
+  
+  Future<void> loginWithPassword(String password) async {
+    if (!await canAttempt()) return;
+    if (password.isEmpty) return;
+    
+    _setLoading(true);
+    
+    try {
+      final result = await AuthManager.loginWithMasterPassword(password);
+      
+      if (result.isSuccess && result.key != null) {
+        await LoginAttemptManager.resetAttempts();
+        ApiServer.unlock(Uuid().v4());
+        onSuccess(result.key!);
+      } else {
+        ApiServer.lock();
+        await _handleFailure();
+      }
+    } catch (e) {
+      _showError(e);
+    } finally {
+      _setLoading(false);
+    }
+  }
+  
+  Future<void> loginWithBiometrics() async {
+    if (biometricAuth == null) return;
+    if (!await canAttempt()) return;
+    
+    _setLoading(true);
+    
+    try {
+      final key = await AuthManager.loginWithBiometrics(biometricAuth!);
+      
+      if (key != null) {
+        await LoginAttemptManager.resetAttempts();
+        ApiServer.unlock(Uuid().v4());
+        onSuccess(key);
+      } else {
+        ApiServer.lock();
+        await _handleFailure();
+      }
+    } catch (e) {
+      AppLogger.error('Getting error: $e');
+      _showError(e);
+    } finally {
+      _setLoading(false);
+    }
+  }
+  
+  Future<void> checkAndAutoBiometrics(Function(bool) onAvailabilityChanged) async {
+    if (biometricAuth == null) return;
+    
+    try {
+      if (AppSettings.biometricsEnabled.cached) {
+        final isAvailable = await biometricAuth!.isBiometricsAvailable();
+        onAvailabilityChanged(isAvailable);
+      }
+    } on MissingPluginException {
+      await AppSettings.biometricsEnabled.set(false);
+      _showWarning(strings.biometricsPluginNotSupportedWarning);
+    } catch (e) {
+      _showError(e);
+    }
+  }
+  
+  Future<void> _handleFailure() async {
+    await LoginAttemptManager.incrementAttempts();
+    if (!await LoginAttemptManager.canAttemptLogin()) {
+      onLockout?.call();
+    } else {
+      onFailure?.call();
+    }
+  }
+  
+  void _setLoading(bool loading) {
+    _isLoading = loading;
+    onLoadingChanged?.call(loading);
+  }
+  
+  void _showError(dynamic error) {
+    if (context.mounted) {
+      SnackBarProvider.showError(context, error);
+    }
+  }
+  
+  void _showWarning(String message) {
+    if (context.mounted) {
+      SnackBarProvider.showWarning(context, message);
+    }
+  }
+}

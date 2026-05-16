@@ -1,0 +1,4 @@
+enum SyncErrorType {
+  cooldown,
+  emptyBody
+}

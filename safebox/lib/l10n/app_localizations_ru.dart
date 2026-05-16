@@ -1,0 +1,1531 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Russian (`ru`).
+class AppLocalizationsRu extends AppLocalizations {
+  AppLocalizationsRu([String locale = 'ru']) : super(locale);
+
+  @override
+  String get language => 'Русский';
+
+  @override
+  String get appName => 'SafeBox';
+
+  @override
+  String get login => 'Логин';
+
+  @override
+  String get password => 'Пароль';
+
+  @override
+  String get description => 'Описание';
+
+  @override
+  String get save => 'Сохранить';
+
+  @override
+  String get cancel => 'Отмена';
+
+  @override
+  String get apply => 'Применить';
+
+  @override
+  String get error => 'Ошибка';
+
+  @override
+  String get delete => 'Удалить';
+
+  @override
+  String get deleted => 'Удалено';
+
+  @override
+  String get close => 'Закрыть';
+
+  @override
+  String get search => 'Поиск';
+
+  @override
+  String get copy => 'Скопировать';
+
+  @override
+  String get clear => 'Очистить';
+
+  @override
+  String get add => 'Добавить';
+
+  @override
+  String get edit => 'Редактировать';
+
+  @override
+  String get discover => 'Обнаружить';
+
+  @override
+  String get stop => 'Стоп';
+
+  @override
+  String get checkAll => 'Выбрать все';
+
+  @override
+  String get uncheckAll => 'Отменить выбор';
+
+  @override
+  String get yes => 'Да';
+
+  @override
+  String get no => 'Нет';
+
+  @override
+  String get refresh => 'Обновить';
+
+  @override
+  String get restore => 'Восстановить';
+
+  @override
+  String get rollback => 'Откатить';
+
+  @override
+  String get share => 'Поделиться';
+
+  @override
+  String get disable => 'Отключить';
+
+  @override
+  String selectedCount(int count) {
+    return 'Выбрано: $count';
+  }
+
+  @override
+  String get minutesPrefix => 'мин.';
+
+  @override
+  String get secondsPrefix => 'сек.';
+
+  @override
+  String get piecesPrefix => 'шт.';
+
+  @override
+  String errorMsg(String message) {
+    return 'Ошибка: $message';
+  }
+
+  @override
+  String get enterValue => 'Введите значение';
+
+  @override
+  String notInCaseError(String state) {
+    return 'Состояние \"$state\" не поддерживается';
+  }
+
+  @override
+  String get loginTitle => 'Введите мастер-пароль';
+
+  @override
+  String get loginLabel => 'Мастер-пароль';
+
+  @override
+  String get signIn => 'Войти';
+
+  @override
+  String get authReasonText => 'Вход в SafeBox';
+
+  @override
+  String get appInfo =>
+      'SafeBox — безопасное хранилище для ваших конфиденциальных данных: паролей, банковских реквизитов, личных заметок и другой чувствительной информации. Приложение использует надёжное шифрование, гарантируя, что ваши данные останутся недоступными для посторонних. Вся информация хранится локально на вашем устройстве — без передачи на внешние серверы. Доступ к содержимому защищён мастер‑паролем либо биометрической аутентификацией (отпечатком пальца или распознаванием лица). SafeBox обеспечивает максимальную приватность: вы полностью контролируете свои данные, а их безопасность подкреплена современными криптографическими технологиями.';
+
+  @override
+  String get privacyPolicy =>
+      'SafeBox не собирает и не передаёт третьим лицам ваши персональные или конфиденциальные данные. Вся информация хранится исключительно на вашем устройстве и шифруется с использованием современных криптографических алгоритмов. Доступ к данным возможен только после ввода мастер‑пароля или прохождения биометрической проверки. Удаление приложения приводит к безвозвратному удалению всех хранящихся в нём данных. О любых изменениях в политике конфиденциальности мы уведомим вас непосредственно в приложении.';
+
+  @override
+  String get cannotCheckAuthException =>
+      'Устройство не поддерживает проверку биометрии';
+
+  @override
+  String get biometricsNotSupportedInDeviceException =>
+      'Устройство не поддерживает переключение на учётные данные';
+
+  @override
+  String get chekcBiometricsNotSetsException =>
+      'Проверка биометрии не настроена на устройстве';
+
+  @override
+  String get attempsErrorMessage => 'Слишком много неудачных попыток';
+
+  @override
+  String get notAuthenticatedMessage => 'Не удалось подтвердить личность';
+
+  @override
+  String lockoutMessage(String message) {
+    return 'Доступ заблокирован на $message';
+  }
+
+  @override
+  String get invalidPasswordError => 'Неверный мастер-пароль';
+
+  @override
+  String get enterPasswordMsg => 'Введите мастер-пароль для доступа к данным';
+
+  @override
+  String get createPasswordMsg => 'Придумайте мастер-пароль. Не забудьте его!';
+
+  @override
+  String get biometricsPluginNotSupportedWarning => 'Биометрия недоступна';
+
+  @override
+  String get disabledWidgetBiometricsText => 'Не поддерживается';
+
+  @override
+  String get disabledWidgetBiometricsInfo =>
+      'Аутентификация в приложении по биометрии не поддерживается операционной системой.';
+
+  @override
+  String get loadingMsg => 'Загрузка...';
+
+  @override
+  String get initMsg => 'Инициализация...';
+
+  @override
+  String get initError => 'Ошибка инициализации';
+
+  @override
+  String get passwordsTab => 'Пароли';
+
+  @override
+  String get bankCardsTab => 'Карты';
+
+  @override
+  String get generatorTab => 'Генератор';
+
+  @override
+  String get settingsTab => 'Настройки';
+
+  @override
+  String get othersCategory => 'Другие';
+
+  @override
+  String get removeQuestion => 'Удалить?';
+
+  @override
+  String removePasswordQuestion(String url) {
+    return 'Удалить пароль для $url?';
+  }
+
+  @override
+  String removeBankCardQuestion(String number) {
+    return 'Удалить карту $number?';
+  }
+
+  @override
+  String get cardNumber => 'Номер карты';
+
+  @override
+  String get expirationDate => 'Срок действия';
+
+  @override
+  String get ownerName => 'Имя владельца';
+
+  @override
+  String get cardName => 'Название';
+
+  @override
+  String get cardDescription => 'Описание';
+
+  @override
+  String get filters => 'Фильтры';
+
+  @override
+  String get showAll => 'Показать все';
+
+  @override
+  String get enterSearchQuery => 'Введите поисковый запрос';
+
+  @override
+  String get passwordCopied => 'Пароль скопирован';
+
+  @override
+  String get generatorTabTitle => 'Генератор паролей';
+
+  @override
+  String get passwordLength => 'Длина пароля:';
+
+  @override
+  String get uppercase => 'Заглавные';
+
+  @override
+  String get lowercase => 'Строчные';
+
+  @override
+  String get numbers => 'Цифры';
+
+  @override
+  String get symbols => 'Сиволы';
+
+  @override
+  String get excludeAmbigious => 'Исключить похожие (0,O,l,1)';
+
+  @override
+  String get generate => 'Сгенерировать';
+
+  @override
+  String get generatedPassword => 'Сгенерированный пароль:';
+
+  @override
+  String get passphraseGenTitle => 'Генератор парольных фраз';
+
+  @override
+  String get passphraseCopied => 'Парольная фраза скопирована';
+
+  @override
+  String get wordsCount => 'Количество слов:';
+
+  @override
+  String get addYourWord => 'Добавьте своё слово';
+
+  @override
+  String get yourWords => 'Ваши слова:';
+
+  @override
+  String get passphraseDelimiter => 'Разделитель';
+
+  @override
+  String get generatedPassphrase => 'Сгенерированная парольная фраза:';
+
+  @override
+  String get appSettingsTitle => 'Настройки приложения';
+
+  @override
+  String get safety => 'Безопасность';
+
+  @override
+  String get biometrics => 'Биометрия';
+
+  @override
+  String get biometricsUnlock => 'Разблокировка по лицу или отпечатку';
+
+  @override
+  String get autolock => 'Автоблокировка';
+
+  @override
+  String get idleBlock => 'Блокировать приложение при бездействии';
+
+  @override
+  String get timeBeforeBlocking => 'Время до блокировки';
+
+  @override
+  String get lockSession => 'Блокировать сессию';
+
+  @override
+  String get lockSessionDescription =>
+      'Блокировать сессию сразу при сворачивании приложения';
+
+  @override
+  String get storage => 'Хранилище';
+
+  @override
+  String get synchronization => 'Синхронизация';
+
+  @override
+  String get forceSync => 'Принудительно синхронизировать пароли';
+
+  @override
+  String get exportImport => 'Экспорт/Импорт';
+
+  @override
+  String get clearData => 'Очистить данные';
+
+  @override
+  String get aboutApp => 'О приложении';
+
+  @override
+  String get version => 'Версия';
+
+  @override
+  String get developer => 'Разработчик';
+
+  @override
+  String get license => 'Лицензия';
+
+  @override
+  String get clearAllQuestion => 'Очистить всё?';
+
+  @override
+  String get clearAllQuestionDescription =>
+      'Все сохранённые данные будут безвозвратно удалены. Вы уверены?';
+
+  @override
+  String get allDataCleared => 'Все данные очищены';
+
+  @override
+  String get enterPassword => 'Введите пароль';
+
+  @override
+  String get showPassword => 'Показать пароль';
+
+  @override
+  String get hidePassword => 'Скрыть пароль';
+
+  @override
+  String get emptyFieldError => 'Поле пустое';
+
+  @override
+  String get addTag => 'Добавить тег';
+
+  @override
+  String get loginIsRequiredError => 'Логин обязателен';
+
+  @override
+  String get fileSaved => 'Файл успешно сохранён';
+
+  @override
+  String get selectFileForImport => 'Выберите файл для импорта';
+
+  @override
+  String get dataImported => 'Данные успешно импортированы';
+
+  @override
+  String get exportPasswords => 'Экспортировать пароли';
+
+  @override
+  String get importPasswords => 'Импортировать пароли';
+
+  @override
+  String selectedFileMessage(String file) {
+    return 'Выбран файл: $file';
+  }
+
+  @override
+  String get securityStatsTitle => 'Статистика безопасности паролей';
+
+  @override
+  String get noDataError => 'Нет данных';
+
+  @override
+  String statsSummaryMessage(int totalCount, int weakCount) {
+    return 'Проанализировано паролей $totalCount\nНенадёжных паролей: $weakCount';
+  }
+
+  @override
+  String get tipsLength => 'Увеличьте длину пароля (минимум 8–12 символов)';
+
+  @override
+  String get tipsUppercase => 'Добавьте заглавные буквы (A–Z)';
+
+  @override
+  String get tipsLowercase => 'Добавьте строчные буквы (a–z)';
+
+  @override
+  String get tipsNumbers => 'Используйте хотя бы одну цифру (0–9)';
+
+  @override
+  String get tipsSpecialSymbols =>
+      'Добавьте спецсимволы (например, !, #, \$, %)';
+
+  @override
+  String get tipsCommonPatterns =>
+      'Избегайте простых комбинаций (12345, qwerty, password)';
+
+  @override
+  String get tipsNotVeryStrong =>
+      'Пароль хороший, но чем он длиннее, тем сложнее его взломать';
+
+  @override
+  String get veryWeakLevelText =>
+      'Крайне ненадёжный пароль.\nНужно увеличить длину и добавить спецсимволы';
+
+  @override
+  String get weakLevelText =>
+      'Слабый пароль.\nДобавьте спецсимволы и буквы в разных регистрах';
+
+  @override
+  String get moderateLevelText =>
+      'Средняя надёжность.\nРекомендуется увеличить длину до 16+ символов';
+
+  @override
+  String get strongLevelText => 'Надёжный пароль.\nСодержит все типы символов';
+
+  @override
+  String get veryStrongLevelText =>
+      'Отличный пароль!\nСоответствует всем требованиям безопасности';
+
+  @override
+  String get discoverDevices => 'Поиск устройств';
+
+  @override
+  String get searchMsg => 'Поиск...';
+
+  @override
+  String discoveredCountMessage(int count) {
+    return 'Найдено устройств: $count';
+  }
+
+  @override
+  String get devicesNotFoundMsg => 'Устройства не обнаружены';
+
+  @override
+  String startSyncWith(String device) {
+    return 'Начать синхронизацию с $device';
+  }
+
+  @override
+  String get passwordsSynchronized => 'Пароли синхронизированы';
+
+  @override
+  String get selectLeastOneCharError => 'Выберите хотя бы один тип символов';
+
+  @override
+  String get personalizationSettings => 'Персонализация';
+
+  @override
+  String get languageSettings => 'Язык приложения';
+
+  @override
+  String get themeSettings => 'Тема приложения';
+
+  @override
+  String get themeSystem => 'Системная';
+
+  @override
+  String get themeLight => 'Светлая';
+
+  @override
+  String get themeDark => 'Тёмная';
+
+  @override
+  String savedToMessage(String path) {
+    return 'Файл сохранён в $path';
+  }
+
+  @override
+  String get syncConfirmDialogTitle => 'Запрос на синхронизацию';
+
+  @override
+  String get syncConfirmDialogQuestion =>
+      'Выполнить двустороннюю синхронизацию?';
+
+  @override
+  String syncConfirmDialogTimer(int time, String prefix) {
+    return 'Осталось времени: $time $prefix';
+  }
+
+  @override
+  String get syncConfirmDialogCancel => 'Только отправить';
+
+  @override
+  String get syncConfirmDialogAccept => 'Двусторонняя синхронизация';
+
+  @override
+  String get notificationsSettingsTitle => 'Уведомления';
+
+  @override
+  String get notificationsSettingsEnable => 'Включить уведомления';
+
+  @override
+  String get notificationTitle => 'Обновите пароли';
+
+  @override
+  String get notificationMessage => 'Проверьте свои пароли, чтобы обновить их';
+
+  @override
+  String get notificationChannelDescription => 'Канал уведомлений SafeBox';
+
+  @override
+  String get inAppNotificationMessage => 'Нужно обновить пароли';
+
+  @override
+  String get backgroundSyncSettingTitle => 'Фоновая синхронизация';
+
+  @override
+  String get backgroundSyncSettingSubtitle => 'Вкл/Выкл фоновую синхронизацию';
+
+  @override
+  String get syncPeriodSettingTitle => 'Период синхронизации';
+
+  @override
+  String get periodSettingLabel => 'Период';
+
+  @override
+  String get periodSettingEmptyValueError => 'Введите значение';
+
+  @override
+  String periodSettingInvalidValueError(
+    String type,
+    int number,
+    int min,
+    int max,
+  ) {
+    return 'Период $type не может быть $number (должен быть от $min до $max)';
+  }
+
+  @override
+  String get periodMs => 'мс.';
+
+  @override
+  String get periodSec => 'сек.';
+
+  @override
+  String get periodMin => 'мин.';
+
+  @override
+  String get periodH => 'ч.';
+
+  @override
+  String get periodD => 'д.';
+
+  @override
+  String get exportSuccess => 'Данные успешно экспортированы!';
+
+  @override
+  String get shareFile => 'Поделиться файлом';
+
+  @override
+  String get selectDir => 'Выбрать директорию';
+
+  @override
+  String get exportData => 'Экспортировать данные';
+
+  @override
+  String get importData => 'Импортировать данные';
+
+  @override
+  String get removeAfterImport => 'Удалить файл после импорта';
+
+  @override
+  String get removeTempFile => 'Удалить временный файл';
+
+  @override
+  String get conflictsSimilarError => 'Много конфликтов по одной записи';
+
+  @override
+  String get conflictsResolutionTitle => 'Разрешение конфликтов';
+
+  @override
+  String get conflictsResolutionCurrent => 'Старый';
+
+  @override
+  String get conflictsResolutionImported => 'Новый';
+
+  @override
+  String get importResultEmpty => 'Пустой файл';
+
+  @override
+  String get importResultNoPassword => 'Не удалось найти пароль';
+
+  @override
+  String get importResultSuccess => 'Данные успешно импортированы!';
+
+  @override
+  String importResultError(String err) {
+    return 'Ошибка при импортировании: $err';
+  }
+
+  @override
+  String get resolutionRefuseBoth => 'Удалить оба';
+
+  @override
+  String get resolutionKeepOld => 'Оставить старый';
+
+  @override
+  String get resolutionAcceptNew => 'Принять новый';
+
+  @override
+  String syncRequestNotify(int seconds) {
+    return 'Запрос на синхронизацию ($seconds сек.)';
+  }
+
+  @override
+  String updatePasswordError(String id) {
+    return 'Ошибка обновления пароля: элемент с id = \"$id\" не найден в репозитории';
+  }
+
+  @override
+  String get noItemsFound => 'Элементы не найдены';
+
+  @override
+  String domainPasswordsEmptyError(String domain) {
+    return 'Пароли для $domain не найдены';
+  }
+
+  @override
+  String get invalidDataError => 'Ошибка: Неверные данные';
+
+  @override
+  String get notAllowedMsg => 'Не разрешено';
+
+  @override
+  String get selectFileToAllow => 'Выберите файл, чтобы разрешить';
+
+  @override
+  String ivalidFileFormatError(String formats) {
+    return 'Неверный формат файла. Разрешены: $formats';
+  }
+
+  @override
+  String get dragDropTooltip => 'Перетащите файл или нажмите для выбора';
+
+  @override
+  String get pickFileForImport => 'Выберите файл для импорта';
+
+  @override
+  String get qrCode => 'QR-код';
+
+  @override
+  String get qrSemantics => 'SafeBox QR-код снхронизации';
+
+  @override
+  String get scanSomeoneElseQr => 'Сканировать чужой QR-код';
+
+  @override
+  String get qrScanning => 'Сканирование QR-кода';
+
+  @override
+  String get qrScanningNotSupported => 'Сканирование QR-кода не поддерживается';
+
+  @override
+  String get undoDeletionQuestion => 'Отменить удаление?';
+
+  @override
+  String get selectDeleted => 'Выбрать удалённые';
+
+  @override
+  String myIP(String ip) {
+    return 'Мой IP: $ip';
+  }
+
+  @override
+  String lastIp(String ip) {
+    return 'Последний IP: $ip';
+  }
+
+  @override
+  String get favoriteDevices => 'Избранные устройства';
+
+  @override
+  String get removeFromFavQuestion => 'Удалить из избранного?';
+
+  @override
+  String get updateStatuses => 'Обновить статусы';
+
+  @override
+  String get emptyList => 'Список пуст';
+
+  @override
+  String get favDevTip =>
+      'Найдите устройство в локальной сети или отсканируйте его QR-код, чтобы добавить его в избранное для быстрого доступа.';
+
+  @override
+  String handleConnectingTitle(String device) {
+    return 'Подключение к $device...';
+  }
+
+  @override
+  String get discoverTargetDeviceTitle =>
+      'Адрес устройства изменился. Выполняю поиск по локальной сети...';
+
+  @override
+  String get deviceNotFoundMsg => 'Устройство не найдено :с';
+
+  @override
+  String get authExAuthInProgress => 'Авторизация уже идет, подождите секунду';
+
+  @override
+  String get authExUiUnavailable =>
+      'Не удалось открыть окно входа. Пожалуйста, попробуйте еще раз';
+
+  @override
+  String get authExUserCanceled => 'Вы отменили вход по биометрии';
+
+  @override
+  String get authExTimeout =>
+      'Время ожидания вышло. Попробуйте приложить палец снова';
+
+  @override
+  String get authExSystemCanceled =>
+      'Вход прерван системой. Возможно, вы свернули приложение';
+
+  @override
+  String get authExNoCredentialsSet =>
+      'В настройках телефона не установлен пароль или PIN-код';
+
+  @override
+  String get authExNoBiometricsEnrolled =>
+      'В системе не зарегистрированы отпечатки пальцев или лицо';
+
+  @override
+  String get authExNoBiometricHardware =>
+      'Ваше устройство не поддерживает вход по отпечатку или лицу';
+
+  @override
+  String get authExBiometricHardwareTemporarilyUnavailable =>
+      'Датчик временно недоступен. Попробуйте еще раз через мгновение';
+
+  @override
+  String get authExTemporaryLockout =>
+      'Слишком много неудачных попыток. Подождите немного и попробуйте снова';
+
+  @override
+  String get authExBiometricLockout =>
+      'Биометрия заблокирована из-за частых ошибок. Введите PIN-код устройства, чтобы разблокировать её';
+
+  @override
+  String get authExUserRequestedFallback =>
+      'Использование основного пароля вместо биометрии';
+
+  @override
+  String get authExDeviceError =>
+      'Произошла ошибка устройства. Попробуйте зайти по паролю';
+
+  @override
+  String get authExUnknownError =>
+      'Что-то пошло не так. Пожалуйста, попробуйте войти по паролю';
+
+  @override
+  String get androidAuthMsgBiometricHint => 'Приложите палец к датчику';
+
+  @override
+  String get androidAuthMsgBiometricNotRecognized =>
+      'Отпечаток не распознан. Попробуйте еще раз';
+
+  @override
+  String get androidAuthMsgBiometricRequiredTitle =>
+      'Требуется биометрическое подтверждение';
+
+  @override
+  String get androidAuthMsgBiometricSuccess => 'Личность подтверждена';
+
+  @override
+  String get androidAuthMsgCancelButton => 'Отмена';
+
+  @override
+  String get androidAuthMsgDeviceCredentialsRequiredTitle =>
+      'Требуется PIN-код или пароль устройства';
+
+  @override
+  String get androidAuthMsgDeviceCredentialsSetupDescription =>
+      'Пожалуйста, настройте защиту в параметрах телефона';
+
+  @override
+  String get androidAuthMsgGoToSettingsButton => 'Настройки';
+
+  @override
+  String get androidAuthMsgGoToSettingsDescription =>
+      'Биометрия не настроена на вашем устройстве. Откройте настройки, чтобы добавить её';
+
+  @override
+  String get androidAuthMsgSignInTitle => 'Пройдите биометрию';
+
+  @override
+  String get emptyListPasswordsTip =>
+      'Создайте новый пароль, импортируйте базу или синхронизируйтесь с другим устройством в сети, чтобы начать работу';
+
+  @override
+  String get emptyListBankCardsTip =>
+      'Ваш кошелек пока пуст — добавьте свою первую банковскую карту, нажав на кнопку создания';
+
+  @override
+  String get emptyListDevicesTip =>
+      'Убедитесь, что устройства подключены к той же сети, и нажмите кнопку обнаружения ещё раз для обновления списка';
+
+  @override
+  String get emptyListForExportTip => 'Нет ни одного пароля для экспорта';
+
+  @override
+  String syncStartedMessage(String device) {
+    return 'Синхронизация с устройством $device начата';
+  }
+
+  @override
+  String deviceEditorTitle(String device) {
+    return 'Редактор устройства $device';
+  }
+
+  @override
+  String get deviceEditorNameHint => 'Название устройства...';
+
+  @override
+  String get selectSyncType => 'Выберите тип синхронизации';
+
+  @override
+  String syncTimeLeftMessage(String sec) {
+    return 'Осталось $sec сек.';
+  }
+
+  @override
+  String get syncTypeCancel => 'Отменить';
+
+  @override
+  String get syncTypeSend => 'Отправить';
+
+  @override
+  String get syncTypeTwoWay => 'Двусторонняя';
+
+  @override
+  String get twoFATitle => 'Двухфакторная аутентификация';
+
+  @override
+  String get twoFASubtitle =>
+      'TOTP-коды (одноразовые пароли, устанавливаемые на основе времени)';
+
+  @override
+  String get secureKeyboardTitle => 'Защищенная клавиатура';
+
+  @override
+  String get secureKeyboardSubtitle =>
+      'Использовать защищённую клавиатуру вместо обычной для ввода мастер-пароля';
+
+  @override
+  String get changingHistoryTitle => 'История изменения';
+
+  @override
+  String get noItemHistory => 'Нет истории изменения объекта';
+
+  @override
+  String restoredToMessage(String time) {
+    return 'Восстановлено до $time';
+  }
+
+  @override
+  String get syncErrorEmptyBody => 'Тело запроса пустое!';
+
+  @override
+  String syncErrorCooldown(int time) {
+    return 'Синхронизация имеет период ожидания. Попробуйте через $time сек.';
+  }
+
+  @override
+  String get noHistoryVersions => 'Нет записей истории изменения';
+
+  @override
+  String get filterByTime => 'Фильтровать по времени изменения';
+
+  @override
+  String get clearFilter => 'Очистить фильтр';
+
+  @override
+  String get rollbackAll => 'Откатить всё';
+
+  @override
+  String get deleteCurrentHistory => 'Удалить всю текущую историю';
+
+  @override
+  String get deleteAllHistory => 'Удалить всю историю';
+
+  @override
+  String get deleteHistory => 'Удалить историю';
+
+  @override
+  String totalRecords(int count) {
+    return 'Всего: $count';
+  }
+
+  @override
+  String get noChangeSessionsFound =>
+      'На выбранную дату не найдено ни одной сессии изменения';
+
+  @override
+  String versionDeviceInfo(String deviceInfo) {
+    return 'Устройство: $deviceInfo';
+  }
+
+  @override
+  String versionChangeType(String changeType) {
+    String _temp0 = intl.Intl.selectLogic(changeType, {
+      'manual': 'Вручную',
+      'sync': 'Синхронизация',
+      'rollback': 'Откат',
+      'other': 'Неизвестно',
+    });
+    return 'Тип изменения: $_temp0';
+  }
+
+  @override
+  String versionsOfItemTypeInfo(String type, String itemId) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'PasswordItem': 'Пароль: $itemId',
+      'BankCardItem': 'Карта: $itemId',
+      'other': '$type: $itemId',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String rollbackAllQuestion(int count, String dateTime) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count элемента',
+      many: '$count элементов',
+      few: '$count элемента',
+      one: '$count элемент',
+    );
+    return 'Вы уверены? Это восстановит $count $_temp0 в состояние до $dateTime';
+  }
+
+  @override
+  String get rollbackSuccessfully => 'Изменения успешно отменены';
+
+  @override
+  String deleteVersionQuestion(String dateTime) {
+    return 'Вы уверены? Это навсегда удалит версию от $dateTime';
+  }
+
+  @override
+  String get versionDeleteSuccessfully => 'Версия успешно удалена';
+
+  @override
+  String passwordsFilterMode(String mode) {
+    String _temp0 = intl.Intl.selectLogic(mode, {
+      'showAll': 'Отобразить все',
+      'showPinnedOnly': 'Только закреплённые',
+      'showDuplicates': 'Отобразить дупликаты',
+      'showWeakOnly': 'Только слабые',
+      'other': 'Неизвестно',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String passwordsSortType(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'groupByDomain': 'Группировать по домену',
+      'lastEdited': 'Сортировать по дате изменения',
+      'byName': 'Сортировать по имени',
+      'byStrength': 'Сортировать по надёжности',
+      'other': 'Неизвестно',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get recoveryTitle => 'Аварийное восстановление';
+
+  @override
+  String get loadFile => 'Загрузить файл';
+
+  @override
+  String sharesLoadingProgress(int count, int total) {
+    return 'Загружено $count из $total необходимых частей';
+  }
+
+  @override
+  String get loadedShares => 'Загруженные части:';
+
+  @override
+  String shareItemTitle(int index) {
+    return 'Часть $index';
+  }
+
+  @override
+  String restoreWithShares(int count) {
+    return 'Восстановить с помощью $count частей';
+  }
+
+  @override
+  String get loadShareFile => 'Загрузить аварийный файл';
+
+  @override
+  String get selectShareFile =>
+      'Выберите .txt-файл, содержащий данные для аварийного восстановления';
+
+  @override
+  String get selectFiles => 'Выберите файлы';
+
+  @override
+  String totalLoadedShares(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'шт.',
+      many: 'частей',
+      few: 'части',
+      one: 'часть',
+    );
+    return 'Всего загружено $count $_temp0';
+  }
+
+  @override
+  String get switchToScanner => 'Переключиться на сканер';
+
+  @override
+  String get selectShareFiles =>
+      'Выберите файл(ы) для аварийного восстановления';
+
+  @override
+  String faildToLoadFileError(String error) {
+    return 'Не удалось загрузить файл $error';
+  }
+
+  @override
+  String get invalidShareFormat =>
+      'Не верный формат данных для аварийного доступа';
+
+  @override
+  String get shareHasBeenLoaded => 'Эта часть уже загружена';
+
+  @override
+  String get restoreFromSharesFailed =>
+      'не удалось восстановить. Пожалуйста, проверьте, что файлы для аварийного доступа верны';
+
+  @override
+  String shareLoaded(int index) {
+    return 'Часть $index загружена!';
+  }
+
+  @override
+  String get sharesTitle => 'Файлы восстановления';
+
+  @override
+  String get shareQRs => 'Поделиться всеми QR-кодами';
+
+  @override
+  String generatedQrCodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      many: 'QR кодов сгенерировано',
+      few: 'QR кода сгенерировано',
+      one: 'QR код сгенерирован',
+      other: 'неизвестно',
+    );
+    return '$count $_temp0';
+  }
+
+  @override
+  String neededSharesCount(int count) {
+    return 'Для восстановления необходимо как минимум $count';
+  }
+
+  @override
+  String emergencyShareItem(int index) {
+    return 'Часть $index';
+  }
+
+  @override
+  String get shareSuggestions =>
+      'Передайте члену семьи (домашний сейф), Храните у юриста/нотариуса, Банковская ячейка, Подарите близкому другу, Персональный резервный сейф, Коллега по работе, Резервное цифровое хранилище, Родственники в другом городе, Бухгалтер/Консультант';
+
+  @override
+  String storeInSecureLocation(int index) {
+    return 'Храните в безопасном месте $index';
+  }
+
+  @override
+  String emergencyShareTitle(int index) {
+    return 'Файл экстренного доступа к SafeBox $index';
+  }
+
+  @override
+  String emergencyShareDescription(int index) {
+    return 'Это файл $index для экстренного доступа SafeBox. Храните его в надежном месте.';
+  }
+
+  @override
+  String get emergencySharesTitle => 'Файлы экстренного доступа к SafeBox';
+
+  @override
+  String emergencySharesDescription(int count, int needed) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      many: 'файлов',
+      few: 'файла',
+      other: 'неизвестно',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      needed,
+      locale: localeName,
+      many: 'частей',
+      few: 'части',
+      other: 'неизвестно',
+    );
+    return '$count $_temp0 - это все части для экстренного доступа к SafeBox. Любые $needed $_temp1 могут восстановить доступ.';
+  }
+
+  @override
+  String get qrSaved => 'QR-код сохранен';
+
+  @override
+  String get useBiometricsTooltip => 'Использовать биометрию';
+
+  @override
+  String get recoverFromBackup => 'Восстановление из резервной копии';
+
+  @override
+  String get emergencyRecovery => 'Аварийное восстановление';
+
+  @override
+  String get clearAllData => 'Удалить все данные';
+
+  @override
+  String get restoreAccess => 'Восстановить доступ';
+
+  @override
+  String get enterRecoveryPhraseHint =>
+      'Введите свою фразу для восстановления из 12 слов, чтобы восстановить доступ к данным';
+
+  @override
+  String get recoveryPhraseHintAddition =>
+      'Вводите слова, разделенные пробелами...';
+
+  @override
+  String get invalidRecoveryPhrase => 'Недопустимая фраза для восстановления';
+
+  @override
+  String get backup => 'Резервная копия';
+
+  @override
+  String get digitalLegacy => 'Цифровое наследие';
+
+  @override
+  String get digitalLegacyDescription =>
+      'Настройка экстренного доступа для доверенных лиц';
+
+  @override
+  String get backupSavedInfo => 'Запасная фраза сохранена! Запишите её!';
+
+  @override
+  String get backupTitle => 'Резервная копия SafeBox';
+
+  @override
+  String get writeDownDescription =>
+      'Запишите эти 12 слов по порядку. Они могут восстановить доступ, если вы забудете свой мастер-пароль';
+
+  @override
+  String get backupOkButton => 'Я записал эту фразу';
+
+  @override
+  String get recoverySetttings => 'Параметры восстановления';
+
+  @override
+  String get recoverySettingsQuestion =>
+      'Сколько частей необходимо для восстановления?';
+
+  @override
+  String recoveryShareItem(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      many: 'частей',
+      few: 'части',
+      one: 'часть',
+      other: 'неизвестно',
+    );
+    return '$count $_temp0';
+  }
+
+  @override
+  String get otpTitile => 'SafeBox 2FA';
+
+  @override
+  String get emptyOtpAccounts =>
+      'Список записей аккаунтов пуст. Добавьте первый код';
+
+  @override
+  String get emptyAccountError => 'Код аккаунта пуст!';
+
+  @override
+  String get copyOtpCodeSuccess => 'Код скопирован';
+
+  @override
+  String get deleteOtpAccountQuestion => 'Удалить аккаунт?';
+
+  @override
+  String deleteOtpAccountDescription(String account) {
+    return 'Вы теряете доступ к $account, если у вас нет ключа';
+  }
+
+  @override
+  String get newOtpAccount => 'Новый аккаунт';
+
+  @override
+  String get otpAccountNameHint => 'Название: GitHub...';
+
+  @override
+  String get otpAccountKeyHint => 'Секретный ключ...';
+
+  @override
+  String get generatingEmergencyShares =>
+      'Генерирование частей для восстановления доступа...';
+
+  @override
+  String get emergencyAccessSetup => 'Настройка аварийного доступа';
+
+  @override
+  String emergencyAccessFirstInfo(int count) {
+    return 'Разделите свой мастер-ключ на $count частей. ';
+  }
+
+  @override
+  String emergencyAccessSecondInfo(int count) {
+    return 'Любые $count из них могут восстановить доступ';
+  }
+
+  @override
+  String get numberOfShares => 'Количество частей';
+
+  @override
+  String sharesCountLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      many: 'частей',
+      few: 'части',
+      one: 'часть',
+      other: 'неизвестно',
+    );
+    return '$count $_temp0';
+  }
+
+  @override
+  String get sharesCountSetting =>
+      'Больше частей = больше мест для хранения, но сложнее управлять';
+
+  @override
+  String get thresholdTitle =>
+      'Минимум частей для восстановления (пороговое значение)';
+
+  @override
+  String get securityLevelHigh => 'Высокий';
+
+  @override
+  String get securityLevelMedium => 'Средний';
+
+  @override
+  String securityLevelInfo(String level) {
+    return 'Уровень безопасности: $level';
+  }
+
+  @override
+  String sharesCountExplanationFirst(int threshold, int total, int lost) {
+    String _temp0 = intl.Intl.pluralLogic(
+      lost,
+      locale: localeName,
+      many: 'частей',
+      few: 'частей',
+      one: 'части',
+      other: 'неизвестно',
+    );
+    return 'При использовании $threshold из $total вы можете потерять до $lost $_temp0 и при этом восстановить доступ. ';
+  }
+
+  @override
+  String sharesCountExplanationSecond(int threshold) {
+    String _temp0 = intl.Intl.pluralLogic(
+      threshold,
+      locale: localeName,
+      many: 'частей',
+      few: 'части',
+      one: 'часть',
+      other: 'неизвестно',
+    );
+    return 'Злоумышленнику потребуется украсть как минимум $threshold $_temp0, чтобы скомпрометировать данные';
+  }
+
+  @override
+  String get generateEmergencyQRs => 'Сгенерировать экстренные QR-коды';
+
+  @override
+  String emergencyQRsExplanation(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      many: 'кодов',
+      few: 'кода',
+      one: 'код',
+      other: 'неизвестно',
+    );
+    return 'Храните QR-коды в безопасности! Любой, у кого есть $count $_temp0, может получить доступ ко всем данным';
+  }
+
+  @override
+  String qrSharesHints(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      many: 'QR-кодов',
+      few: 'QR-кода',
+      one: 'QR-код',
+      other: 'неизвестно',
+    );
+    return 'У вас есть $count $_temp0. Распределите их следующим образом:';
+  }
+
+  @override
+  String qrSharesExplanationFirst(int count, int total) {
+    return 'Любые $count из этих $total QR-кодов могут восстановить данные. ';
+  }
+
+  @override
+  String get qrSharesExplanationSecond =>
+      'Храните каждый QR-код в разных местах!';
+
+  @override
+  String get openFolder => 'Открыть директорию';
+
+  @override
+  String get versionComparison => 'Сравнение версий';
+
+  @override
+  String get beforeModifying => 'До изменений';
+
+  @override
+  String get currentVersion => 'Текущая версия';
+
+  @override
+  String get didNotExistsBefore => 'Элемент не существовал раньше';
+
+  @override
+  String get itemNotFound => 'Элемент не найден';
+
+  @override
+  String whatWasValueBefore(String value) {
+    return 'Было: $value';
+  }
+
+  @override
+  String get deleteVersion => 'Удалить версию';
+
+  @override
+  String get resetPassword => 'Сбросить пароль';
+
+  @override
+  String get enterRecoveryCode =>
+      'Введите фразу для восстановления (12 слов) и установите новый мастер-пароль';
+
+  @override
+  String get recoveryPhrase => 'Фраза для восстановления';
+
+  @override
+  String get recoveryPhraseHint => 'Введите 12 слов, разделенных пробелами...';
+
+  @override
+  String get newMasterPassword => 'Новый мастер-пароль';
+
+  @override
+  String get confirmNewPassword => 'Подтвердите новый пароль';
+
+  @override
+  String get resetBtnResettingState => 'Сброс...';
+
+  @override
+  String get invalidRecovery => 'Недопустимая фраза для восстановления';
+
+  @override
+  String passwordAtLeastLength(int number) {
+    String _temp0 = intl.Intl.pluralLogic(
+      number,
+      locale: localeName,
+      many: 'символов',
+      few: 'символов',
+      one: 'символа',
+      other: 'неизвестно',
+    );
+    return 'Пароль должен содержать не менее $number $_temp0';
+  }
+
+  @override
+  String get passwordsNotMatch => 'Пароли не совпадают';
+
+  @override
+  String get successPasswordResetting =>
+      'Пароль успешно сброшен! Войдите в систему с новым паролем';
+
+  @override
+  String get resettingPasswordError =>
+      'Неверная фраза для восстановления или сбой при сбросе';
+
+  @override
+  String get invalidPhraseError =>
+      'Сброс не удался. Проверьте фразу для восстановления';
+
+  @override
+  String get forgotPasswordBtnQuestion => 'Забыли пароль?';
+
+  @override
+  String get shamirSettings => 'Настройки Shamir Secret Sharing';
+
+  @override
+  String get trustedPersonName => 'Имя доверенного лица';
+
+  @override
+  String get trustedPersonNameHint => 'например, Иван Петров';
+
+  @override
+  String get emergencyCode => 'Экстренный код';
+
+  @override
+  String get emergencyCodeHint => 'код из 6-8 цифр';
+
+  @override
+  String get emergencyCodeHelper => 'Передайте этот код доверенному лицу';
+
+  @override
+  String get inactivityPeriod => 'Период неактивности';
+
+  @override
+  String get days => 'дней';
+
+  @override
+  String get inactivityPeriodDescription =>
+      'Через столько дней без открытия SafeBox активируется экстренный режим';
+
+  @override
+  String get emergencyAccessDescription =>
+      'Доверенное лицо может восстановить доступ, используя экстренный код и части ключа';
+
+  @override
+  String get emergencyAccess => 'Экстренный доступ';
+
+  @override
+  String get emergencyModeActive => 'Экстренный режим активен';
+
+  @override
+  String emergencyModeDescription(int inactivityDays) {
+    return 'Владелец неактивен в течение $inactivityDays дней';
+  }
+
+  @override
+  String emergencyModeContact(String trustedPerson) {
+    return 'Свяжитесь с $trustedPerson для получения экстренного кода';
+  }
+
+  @override
+  String get enterTrustedPersonName => 'Введите имя доверенного лица';
+
+  @override
+  String get emergencyModeDescriptionLong =>
+      'Экстренный режим активирован из-за длительной неактивности.\nПожалуйста, используйте экстренные части (QR-коды или текстовые файлы), которые были распространены при настройке, для восстановления доступа.';
+
+  @override
+  String get restoreAccessWithShares => 'Восстановить доступ через части';
+
+  @override
+  String fileNotFoundOrReadError(Object error) {
+    return 'Файл не найден или ошибка чтения: $error';
+  }
+
+  @override
+  String get howManySharesNeeded =>
+      'Сколько частей необходимо для восстановления доступа?';
+
+  @override
+  String sharesValue(int value) {
+    return '$value частей';
+  }
+
+  @override
+  String get recoveryPhraseUsedOrInvalid =>
+      'Резервная фраза уже была использована или недействительна';
+
+  @override
+  String get disableEmergencyAccess => 'Отключить экстренный доступ';
+
+  @override
+  String get disableEmergencyAccessConfirm =>
+      'Это удалит все настройки экстренного доступа. Доверенные лица больше не смогут восстановить ваши данные. Вы уверены?';
+
+  @override
+  String get emergencyAccessDisabled => 'Экстренный доступ отключён';
+}

@@ -1,0 +1,90 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+import 'package:safebox/custom_controls/disabled_widget.dart';
+import 'package:safebox/custom_controls/sync/qr_scanner_page.dart';
+import 'package:safebox/l10n/strings.dart';
+import 'package:safebox/models/sync/device.dart';
+import 'package:safebox/services/sync/device_info_service.dart';
+import 'package:safebox/services/sync/discoverer.dart';
+
+final class QrCodeView extends StatefulWidget {
+  const QrCodeView({super.key});
+
+  @override
+  State<StatefulWidget> createState() => _QrCodeViewState();
+}
+
+final class _QrCodeViewState extends State<QrCodeView> {
+  Device? _currentDevice;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDevice();
+  }
+
+  void _loadDevice() async {
+    final device = await DeviceInfoService.getCurrentDeviceRecord();
+    setState(() => _currentDevice = device);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(strings.qrCode)),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (_currentDevice != null && _currentDevice!.lastIp.isNotEmpty) ...[
+              QrImageView(
+                data: Discoverer.generateMessage(Discoverer.greetingMsg, _currentDevice!),
+                size: 250.0,
+                backgroundColor: Colors.white,
+                semanticsLabel: strings.qrSemantics,
+              ),
+              const SizedBox(height: 10),
+              Text(
+                strings.myIP(_currentDevice!.lastIp),
+                style: const TextStyle(color: Colors.grey),
+              ),
+            ] else
+              const CircularProgressIndicator(),
+            const Spacer(),
+            Padding(
+              padding: const EdgeInsets.all(24.0),
+              child: DisabledWidget(
+                text: strings.notAllowedMsg,
+                description: strings.qrScanningNotSupported,
+                useBottomPadding: false,
+                textOnTop: true,
+                borderColor: Colors.transparent,
+                isActive: (Platform.isAndroid || Platform.isIOS),
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 60),
+                  ),
+                  icon: const Icon(Icons.qr_code_scanner),
+                  label: Text(strings.scanSomeoneElseQr),
+                  onPressed: () => _openScanner(context),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _openScanner(BuildContext context) async {
+    final device = await Navigator.of(context).push<Device>(
+      MaterialPageRoute(builder: (context) => const QrScannerPage()),
+    );
+    if ((device != null && device.lastIp.isNotEmpty) && context.mounted) {
+      Navigator.pop(context, device);
+    }
+  }
+}

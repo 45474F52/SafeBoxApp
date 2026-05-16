@@ -1,0 +1,139 @@
+import 'package:flutter/material.dart';
+import 'package:safebox/l10n/strings.dart';
+import 'package:safebox/custom_controls/tags_input.dart';
+import 'package:safebox/models/database/password_item.dart';
+import 'package:safebox/custom_controls/password_form_field.dart';
+
+class EditPasswordScreen extends StatefulWidget {
+  final PasswordItem? item;
+
+  const EditPasswordScreen({super.key, this.item});
+
+  @override
+  State<EditPasswordScreen> createState() => _EditPasswordScreenState();
+}
+
+class _EditPasswordScreenState extends State<EditPasswordScreen> {
+  late final _strings = Strings.of(context);
+  late PasswordItem _item;
+  late TextEditingController _passwordCtrl;
+
+  final _formKey = GlobalKey<FormState>();
+
+  @override
+  void initState() {
+    super.initState();
+
+    _item = widget.item ?? PasswordItem.nullObject();
+    _passwordCtrl = TextEditingController(text: _item.password);
+  }
+
+  @override
+  void dispose() {
+    _passwordCtrl.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final isValid = _formKey.currentState?.validate();
+
+    if (isValid == true) {
+      _formKey.currentState!.save();
+      _save();
+    }
+  }
+
+  void _save() {
+    Navigator.pop(
+      context,
+      PasswordItem(
+        id: widget.item?.id,
+        login: _item.login,
+        password: _passwordCtrl.text,
+        url: _item.url,
+        description: _item.description,
+        tags: _item.tags,
+        pinned: _item.pinState,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      resizeToAvoidBottomInset: false,
+      appBar: AppBar(
+        title: Text(widget.item == null ? _strings.add : _strings.edit),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(32.0),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextFormField(
+                initialValue: _item.url,
+                onSaved: (url) => _item = _item.copyWith(url: url),
+                decoration: const InputDecoration(
+                  labelText: 'URL',
+                  prefixIcon: Icon(Icons.link),
+                ),
+                keyboardType: TextInputType.url,
+              ),
+              SizedBox(height: 16),
+              TextFormField(
+                initialValue: _item.login,
+                onSaved: (login) => _item = _item.copyWith(login: login),
+                decoration: InputDecoration(
+                  labelText: _strings.login,
+                  prefixIcon: Icon(Icons.person),
+                ),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return _strings.loginIsRequiredError;
+                  }
+                  return null;
+                },
+              ),
+              SizedBox(height: 16),
+              PasswordFormField(controller: _passwordCtrl, useIcon: true),
+              SizedBox(height: 16),
+              TextFormField(
+                initialValue: _item.description,
+                onSaved: (value) => _item = _item.copyWith(description: value),
+                keyboardType: TextInputType.multiline,
+                decoration: InputDecoration(
+                  labelText: _strings.description,
+                  prefixIcon: Icon(Icons.info_outline),
+                ),
+                maxLines: 2,
+                minLines: 1,
+              ),
+              SizedBox(height: 16.0),
+              TagsInput(
+                item: _item,
+                onUpdate: <T>(item) => setState(() => _item = item),
+              ),
+              const Spacer(),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 10.0,
+                children: [
+                  ElevatedButton(
+                    onPressed: _submit,
+                    child: Text(_strings.save),
+                  ),
+                  ElevatedButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: Text(_strings.close),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

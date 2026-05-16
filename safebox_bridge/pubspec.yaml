@@ -1,0 +1,9 @@
+name: safebox_bridge
+description: Background service for SafeBox autofill
+version: 1.5.0
+
+environment:
+  sdk: ^3.11.5
+
+dev_dependencies:
+  lints: ^6.0.0

@@ -1,0 +1,165 @@
+flutter_native_splash:
+  # Шаги для изменения заставки:
+  # 1. Изменить содержимое файла.
+  # 2. Выполнить команду в терминале: dart run flutter_native_splash:create
+  # 3. Готово!
+
+  # Примечание:
+  # - если возникли какие-то проблемы, может помочь очистка проекта:
+  # flutter clean ; flutter pub get
+  # - чтобы вернуть заставку по-умолчанию:
+  # dart run flutter_native_splash:remove
+
+  # ВАЖНО: Эти параметры не влияют на конфигурацию Android 12 и поздних версий.
+  # Конфигурация для них настраивается в отдельной секции android_12
+
+  #======================================================================
+  
+  # Раскомментировать, если нужно отключить этот пакет для платформ:
+  # android: false
+  ios: false
+  web: false
+  
+  #======================================================================
+
+  #! Для всех платформ, КРОМЕ Android 12+:
+
+  #========[ОБЯЗАТЕЛЬНЫЕ]============
+
+  # Общий цвет для всех платформ:
+  # ВНИМАНИЕ: если этот параметр не используется, необходимо использовать background_image!
+  # Но нужно выбрать что-то одно.
+
+  color: "#e3e3e3"
+  color_dark: "#1c1c1c"
+  
+  # Специфичный для платформы цвет (переопределяет общий если активен):
+  #color_android: "#42a5f5"
+  #color_dark_android: "#042a49"
+  #color_ios: "#42a5f5"
+  #color_dark_ios: "#042a49"
+  #color_web: "#42a5f5"
+  #color_dark_web: "#042a49"
+
+  # Общее фоновое изображение для всех платформ:
+  # ВНИМАНИЕ: если этот параметр не используется, необходимо использовать color!
+  # Но нужно выбрать что-то одно.
+  
+  #background_image:      "assets/background.png"
+  #background_image_dark: "assets/dark-background.png"
+
+  # Специфичное для платформы фоновое изображение (переопределяет общее если активно):
+  #background_image_android:      "assets/background-android.png"
+  #background_image_dark_android: "assets/dark-background-android.png"
+  #background_image_ios:          "assets/background-ios.png"
+  #background_image_dark_ios:     "assets/dark-background-ios.png"
+  #background_image_web:          "assets/background-web.png"
+  #background_image_dark_web:     "assets/dark-background-web.png"
+
+  #========[НЕ ОБЯЗАТЕЛЬНЫЕ]============
+
+  # Общее изображение загрузочного окна для всех платформ:
+  # Это должен быть .png файл с плотностью пикселей - 4x.
+
+  image:                assets/icons/appicon.png
+  image_dark:           assets/icons/appicon.png
+  
+  # Специфичное для платформы изображение (переопределяет общее если активно):
+  #image_android:       assets/splash-android.png
+  #image_dark_android:  assets/splash-invert-android.png
+  #image_ios:           assets/splash-ios.png
+  #image_dark_ios:      assets/splash-invert-ios.png
+  #image_web:           assets/splash-web.gif
+  #image_dark_web:      assets/splash-invert-web.gif  
+
+  # Выравнивание изображения:
+
+  # Android:
+  # Можно использовать: bottom, center, center_horizontal, center_vertical, 
+  # clip_horizontal, clip_vertical, end, fill, fill_horizontal, fill_vertical,
+  # left, right, start, top.
+  # Можно комбинировать: `android_gravity: fill|clip_vertical`.
+
+  android_gravity: center
+
+  # iOS:
+  # scaleToFill, scaleAspectFit, scaleAspectFill, center,
+  # top, bottom, left, right, topLeft, topRight, bottomLeft, bottomRight.
+
+  #ios_content_mode: center
+
+  # Web:
+  # center, contain, stretch, cover.
+  #web_image_mode: center
+
+  # Общая фирменная символика для всех платформ (только .png):
+  #branding:      assets/icons/appicon.png
+  #branding_dark: assets/icons/appicon.png
+
+  # Платформозависимая символика (переопределяет общую):
+  #branding_android:      assets/brand-android.png
+  #branding_dark_android: assets/dart_dark-android.png
+  #branding_ios:          assets/brand-ios.png
+  #branding_dark_ios:     assets/dart_dark-ios.png
+  #branding_web:          assets/brand-web.gif
+  #branding_dark_web:     assets/dart_dark-web.gif
+
+  # Позиция фирменной символики:
+  # Можно использовать: bottom, bottomRight, bottomLeft.
+
+  # Примечание: Отступ для web пока недоступен.
+
+  #branding_mode: bottom                # По-умолчанию bottom
+  #branding_bottom_padding: 24          # По-умолчанию 0
+  #branding_bottom_padding_android: 24  # По-умолчанию 0
+  #branding_bottom_padding_ios: 24      # По-умолчанию 0
+
+  # Ориентация экрана:
+  # Другие варианты можно найти здесь:
+  # https://developer.android.com/guide/topics/manifest/activity-element#screen
+
+  #android_screen_orientation: sensorLandscape
+
+  # Скрывает панель уведомлений на Android.
+  # На iOS она скрывается по-умолчанию.
+  # Не влияет на web, т.к. там нет панели уведомлений.
+  fullscreen: true                # По-умолчанию false
+
+  # Если нужно не скрывать панель уведомлений: для Android установить fullscreen: false,
+  # но для iOS, нужно добавить этот код в flutter main():
+  # WidgetsFlutterBinding.ensureInitialized(); 
+  # SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: [SystemUiOverlay.bottom, SystemUiOverlay.top], );
+    
+  #! ВАЖНАЯ ИНФОРМАЦИЯ ДЛЯ IOS:
+  # Если название(я) файла(ов) info.plist менялось, нужно перечислить эти названия ниже.
+  # При этом в примере удалять только `#`, пробелы оставлять как есть.
+  #info_plist_files:
+  #  - 'ios/Runner/Info-Debug.plist'
+  #  - 'ios/Runner/Info-Release.plist'
+
+  #========[НАСТРОЙКА ANDROID 12+]============
+  
+  #! Конфигурация ANDROID 12+:
+  android_12:
+    # Цвет фона
+    color: "#e3e3e3"
+    color_dark: "#1c1c1c"
+
+    # Центральный логотип
+    # Если параметр не задан, то будет использоваться `app's launcher icon`. 
+    # Важно то, что заставка будет обрезана по кругу по центру экрана
+    # С ФОНОМ: 960×960 px (помещается внутри круга диаметром 640 px)    
+    # БЕЗ ФОНА: 1152×1152 px (помещается внутри круга диаметром 768px)
+    # По этому наиболее важные детали логотипа должны быть в пределах округлой области.
+
+    image: assets/icons/appicon.png
+    image_dark: assets/icons/appicon.png
+
+    # Фоновый цвет центрального логотипа
+    icon_background_color: "#e3e3e3"
+    icon_background_color_dark: "#1c1c1c"
+
+    # Фирменная символика:
+    # Размеры изображения для брендинга должны быть 800x320 пикселей.
+    #branding:      assets/dart.png      
+    #branding_dark: assets/dart_dark.png
