@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -8,6 +7,7 @@ import 'package:safebox/custom_controls/login_dialog.dart';
 import 'package:safebox/main.dart' as main;
 import 'package:safebox/models/settings/lock_option.dart';
 import 'package:safebox/services/app_settings.dart';
+import 'package:safebox/services/helpers/platform_extensions.dart';
 import 'package:safebox/services/session_manager.dart';
 
 final class InactivityShell extends StatefulWidget {
@@ -49,7 +49,7 @@ final class _InactivityShellState extends State<InactivityShell>
       return;
     }
 
-    bool pauseInit = (Platform.isAndroid || Platform.isIOS)
+    bool pauseInit = PlatformExtensions.isMobile
         ? (state == AppLifecycleState.paused)
         : (state == AppLifecycleState.paused ||
               state == AppLifecycleState.hidden);

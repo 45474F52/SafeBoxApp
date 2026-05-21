@@ -8,6 +8,7 @@ import 'package:safebox/l10n/app_localizations.dart';
 import 'package:safebox/l10n/strings.dart';
 import 'package:safebox/services/helpers/app_files_helper.dart';
 import 'package:safebox/services/helpers/path_helper.dart';
+import 'package:safebox/services/helpers/platform_extensions.dart';
 import 'package:safebox/services/log/app_logger.dart';
 import 'package:safebox/services/recover/shamir_secret_sharing.dart';
 import 'package:safebox/services/recover/digital_legacy_service.dart';
@@ -24,14 +25,14 @@ final class EmergencyRecoveryScreen extends StatefulWidget {
 
 class _EmergencyRecoveryScreenState extends State<EmergencyRecoveryScreen> {
   final List<String> _loadedShares = [];
-  final _scannerController = Platform.isAndroid
+  final _scannerController = PlatformExtensions.isMobile
       ? MobileScannerController()
       : null;
   int? _threshold;
   bool _isLoadingConfig = true;
   bool _isConfigLoaded = false;
 
-  bool get _canScan => Platform.isAndroid;
+  bool get _canScan => PlatformExtensions.isMobile;
   bool _useScanner = false;
 
   @override

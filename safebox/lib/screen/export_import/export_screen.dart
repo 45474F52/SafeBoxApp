@@ -17,6 +17,7 @@ import 'package:safebox/services/export_import/export_choice.dart';
 import 'package:safebox/services/export_import/export_provider.dart';
 import 'package:safebox/services/export_import/import_item.dart';
 import 'package:safebox/services/export_import/import_status.dart';
+import 'package:safebox/services/helpers/platform_extensions.dart';
 import 'package:safebox/services/helpers/snackbar_provider.dart';
 import 'package:safebox/services/session_manager.dart';
 import 'package:safebox/services/storage/passwords_repository.dart';
@@ -509,7 +510,7 @@ final class _ExportScreenState extends State<ExportScreen> {
                       },
                     ),
                     const SizedBox(height: 8.0),
-                    if (!Platform.isLinux) ...[
+                    if (PlatformExtensions.isMobile) ...[
                       SwitchListTile(
                         title: Text(strings.shareFile),
                         value: shareFile,

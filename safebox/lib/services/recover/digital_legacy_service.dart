@@ -12,6 +12,7 @@ import 'package:safebox/l10n/strings.dart';
 import 'package:safebox/models/digital_legacy_config.dart';
 import 'package:safebox/services/helpers/app_files_helper.dart';
 import 'package:safebox/services/helpers/path_helper.dart';
+import 'package:safebox/services/helpers/platform_extensions.dart';
 import 'package:safebox/services/helpers/snackbar_provider.dart';
 import 'package:safebox/services/log/app_logger.dart';
 import 'package:safebox/services/recover/shamir_secret_sharing.dart';
@@ -207,7 +208,7 @@ final class DigitalLegacyService {
             ),
           ),
           actions: [
-            if (Platform.isAndroid || Platform.isIOS) ...[
+            if (PlatformExtensions.isMobile) ...[
               TextButton.icon(
                 onPressed: () => _shareQRsDigitally(strings),
                 icon: const Icon(Icons.share),

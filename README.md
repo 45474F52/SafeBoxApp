@@ -80,10 +80,13 @@ Stable releases are available via the [Releases](https://github.com/45474F52/Saf
 3.  **Updates:** Maintain the latest version to benefit from cryptographic patches and autofill compatibility updates.
 
 ## License
-**MIT License** — Free for personal and commercial use with attribution.
+[MIT License](LICENSE) — Free for personal and commercial use with attribution.
 
 ## 📜 Third - party component licenses
 The project uses open libraries. The full texts of the licenses and copyright notices are available in the file [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+
+## 🛡️ Security policy
+[Security_Policy.md](SECURITY.md)
 
 ---
 # 🇷🇺 Русский
@@ -160,7 +163,10 @@ SafeBox обеспечивает надежную экосистему для а
 3.  **Обновления:** Поддерживайте актуальную версию для получения криптографических патчей и обновлений совместимости автозаполнения.
 
 ## Лицензия
-**MIT License** — Свободное использование для личных и коммерческих целей при условии указания авторства.
+[MIT License](LICENSE) — Свободное использование для личных и коммерческих целей при условии указания авторства.
 
 ## 📜 Лицензии сторонних компонентов
 Проект использует открытые библиотеки. Полные тексты лицензий и уведомления об авторских правах доступны в файле [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+
+## 🛡️ Политика безопасности
+[Security_Policy.md](SECURITY.md)

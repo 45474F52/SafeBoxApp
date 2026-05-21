@@ -1,9 +1,8 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:safebox/l10n/strings.dart';
 import 'package:safebox/models/sync/device.dart';
 import 'package:safebox/models/sync/device_type.dart';
+import 'package:safebox/services/helpers/platform_extensions.dart';
 
 final class DeviceCard extends StatelessWidget {
   final Device device;
@@ -22,8 +21,6 @@ final class DeviceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final bool isMobile = Platform.isAndroid || Platform.isIOS;
-
     Widget cardContent = Container(
       margin: const EdgeInsets.only(bottom: 12.0),
       decoration: BoxDecoration(
@@ -51,7 +48,7 @@ final class DeviceCard extends StatelessWidget {
           vertical: 8.0,
         ),
         onTap: onTap,
-        onLongPress: isMobile ? onEdit : null,
+        onLongPress: PlatformExtensions.isMobile ? onEdit : null,
         leading: Stack(
           children: [
             Container(
@@ -94,7 +91,7 @@ final class DeviceCard extends StatelessWidget {
           strings.lastIp(device.lastIp),
           style: const TextStyle(fontSize: 12.0, color: Colors.grey),
         ),
-        trailing: isMobile
+        trailing: PlatformExtensions.isMobile
             ? const Icon(Icons.chevron_right, color: Colors.grey)
             : Row(
                 mainAxisSize: MainAxisSize.min,
@@ -115,7 +112,7 @@ final class DeviceCard extends StatelessWidget {
       ),
     );
 
-    if (isMobile) {
+    if (PlatformExtensions.isMobile) {
       return Dismissible(
         key: ValueKey(device.id),
         direction: DismissDirection.endToStart,

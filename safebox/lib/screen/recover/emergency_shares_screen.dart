@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:safebox/l10n/app_localizations.dart';
 import 'package:safebox/l10n/strings.dart';
+import 'package:safebox/services/helpers/platform_extensions.dart';
 import 'package:safebox/services/helpers/snackbar_provider.dart';
 import 'package:safebox/services/recover/digital_legacy_service.dart';
 import 'package:share_plus/share_plus.dart';
@@ -23,9 +24,9 @@ final class EmergencySharesScreen extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.share),
-            onPressed: !Platform.isAndroid
-                ? null
-                : () => _shareAll(context, strings),
+            onPressed: PlatformExtensions.isMobile
+                ? () => _shareAll(context, strings)
+                : null,
             tooltip: strings.shareQRs,
           ),
         ],
@@ -133,9 +134,9 @@ final class EmergencySharesScreen extends StatelessWidget {
               children: [
                 Expanded(
                   child: OutlinedButton.icon(
-                    onPressed: !Platform.isAndroid
-                        ? null
-                        : () => _shareSingle(context, strings, index, file),
+                    onPressed: PlatformExtensions.isMobile
+                        ? () => _shareSingle(context, strings, index, file)
+                        : null,
                     icon: const Icon(Icons.share),
                     label: Text(strings.share),
                   ),

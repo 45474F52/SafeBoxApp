@@ -1,8 +1,6 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:encrypt/encrypt.dart' as encrypt;
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:safebox/custom_controls/sync/sync_confirm_dialog.dart';
@@ -13,6 +11,7 @@ import 'package:safebox/main.dart' as main;
 import 'package:safebox/models/sync/sync_result.dart';
 import 'package:safebox/models/sync/sync_result_type.dart';
 import 'package:safebox/services/app_settings.dart';
+import 'package:safebox/services/helpers/platform_extensions.dart';
 import 'package:safebox/services/helpers/snackbar_provider.dart';
 import 'package:safebox/services/passwords/strength/password_security_checker.dart';
 import 'package:safebox/services/session_manager.dart';
@@ -34,10 +33,6 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   Future<void>? _initFuture;
-
-  bool _isMobilePlatform() {
-    return Platform.isAndroid || Platform.isIOS;
-  }
 
   @override
   void initState() {
@@ -136,7 +131,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             body: TabBarView(
-              physics: kIsWeb || _isMobilePlatform()
+              physics: PlatformExtensions.isMobile
                   ? const AlwaysScrollableScrollPhysics()
                   : const NeverScrollableScrollPhysics(),
               children: [

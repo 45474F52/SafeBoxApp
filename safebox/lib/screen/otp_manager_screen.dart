@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +9,7 @@ import 'package:safebox/custom_controls/empty_list_info.dart';
 import 'package:safebox/l10n/app_localizations.dart';
 import 'package:safebox/l10n/strings.dart';
 import 'package:safebox/models/otp_account.dart';
+import 'package:safebox/services/helpers/platform_extensions.dart';
 import 'package:safebox/services/helpers/snackbar_provider.dart';
 import 'package:safebox/services/otp/two_factor_auth_codes_generator.dart';
 
@@ -52,7 +52,7 @@ final class _OtpManagerScreenState extends State<OtpManagerScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.qr_code_scanner),
-            onPressed: (Platform.isAndroid || Platform.isIOS) ? _scanQR : null,
+            onPressed: PlatformExtensions.isMobile ? _scanQR : null,
           ),
         ],
       ),

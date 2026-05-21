@@ -1,11 +1,10 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:safebox/custom_controls/disabled_widget.dart';
 import 'package:safebox/custom_controls/sync/qr_scanner_page.dart';
 import 'package:safebox/l10n/strings.dart';
 import 'package:safebox/models/sync/device.dart';
+import 'package:safebox/services/helpers/platform_extensions.dart';
 import 'package:safebox/services/sync/device_info_service.dart';
 import 'package:safebox/services/sync/discoverer.dart';
 
@@ -62,7 +61,7 @@ final class _QrCodeViewState extends State<QrCodeView> {
                 useBottomPadding: false,
                 textOnTop: true,
                 borderColor: Colors.transparent,
-                isActive: (Platform.isAndroid || Platform.isIOS),
+                isActive: PlatformExtensions.isMobile,
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     minimumSize: const Size(double.infinity, 60),

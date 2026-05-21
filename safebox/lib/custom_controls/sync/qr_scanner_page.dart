@@ -1,8 +1,7 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:safebox/l10n/strings.dart';
+import 'package:safebox/services/helpers/platform_extensions.dart';
 import 'package:safebox/services/helpers/snackbar_provider.dart';
 import 'package:safebox/services/log/app_logger.dart';
 import 'package:safebox/services/sync/discoverer.dart';
@@ -15,7 +14,7 @@ class QrScannerPage extends StatelessWidget {
     final strings = Strings.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(strings.qrScanning)),
-      body: (Platform.isAndroid || Platform.isIOS)
+      body: PlatformExtensions.isMobile
           ? MobileScanner(
               onDetect: (capture) {
                 final barcode = capture.barcodes.first;

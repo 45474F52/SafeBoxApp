@@ -2,7 +2,7 @@ name: safebox
 description: "Modern password manager and secure storage with P2P sinchronization."
 
 publish_to: 'none'
-version: 0.9.7
+version: 0.9.8
 
 platforms:
   android:

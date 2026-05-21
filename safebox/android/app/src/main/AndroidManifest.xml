@@ -28,6 +28,21 @@
             </intent-filter>
         </activity>
 
+        <service
+            android:name=".SafeBoxAutofillService"
+            android:label="SafeBox Autofill"
+            android:exported="true"
+            android:permission="android.permission.BIND_AUTOFILL_SERVICE">
+
+            <intent-filter>
+                <action android:name="android.service.autofill.AutofillService" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.autofill"
+                android:resource="@xml/autofill_service" />
+        </service>
+
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />

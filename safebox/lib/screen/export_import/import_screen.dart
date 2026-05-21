@@ -20,6 +20,7 @@ import 'package:safebox/services/export_import/import_conflict_resolution.dart';
 import 'package:safebox/services/export_import/import_item.dart';
 import 'package:safebox/services/export_import/import_result.dart';
 import 'package:safebox/services/export_import/import_status.dart';
+import 'package:safebox/services/helpers/platform_extensions.dart';
 import 'package:safebox/services/helpers/snackbar_provider.dart';
 import 'package:safebox/services/session_manager.dart';
 import 'package:safebox/services/storage/passwords_repository.dart';
@@ -53,7 +54,7 @@ final class _ImportScreenState extends State<ImportScreen> {
         ),
         child: Column(
           children: [
-            if (!Platform.isAndroid) ...[
+            if (!PlatformExtensions.isMobile) ...[
               DragDropZone(
                 onFileValidated: (path) {
                   setState(() {

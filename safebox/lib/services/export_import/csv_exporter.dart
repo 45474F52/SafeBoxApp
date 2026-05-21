@@ -6,6 +6,7 @@ import 'package:safebox/models/database/password_item.dart';
 import 'package:safebox/services/export_import/csv_converter.dart';
 import 'package:safebox/services/export_import/export_provider.dart';
 import 'package:safebox/services/helpers/path_helper.dart';
+import 'package:safebox/services/helpers/platform_extensions.dart';
 import 'package:share_plus/share_plus.dart';
 
 abstract final class CsvExporter {
@@ -27,7 +28,7 @@ abstract final class CsvExporter {
       ),
     );
     await file.writeAsString(csv);
-    if (!Platform.isLinux && share) {
+    if (PlatformExtensions.isMobile && share) {
       await SharePlus.instance.share(
         ShareParams(
           title: 'Title',

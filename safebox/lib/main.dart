@@ -14,6 +14,7 @@ import 'package:safebox/services/api/api_server.dart';
 import 'package:safebox/services/api/bridge_launcher.dart';
 import 'package:safebox/services/api/tray_service.dart';
 import 'package:safebox/services/app_settings.dart';
+import 'package:safebox/services/autofill_service_handler.dart';
 import 'package:safebox/services/helpers/env.dart';
 import 'package:safebox/services/log/app_logger.dart';
 import 'package:safebox/services/sync/device_info_service.dart';
@@ -23,6 +24,7 @@ import 'package:safebox/services/session_manager.dart';
 import 'package:safebox/services/theme_provider.dart';
 import 'package:window_manager/window_manager.dart';
 import 'l10n/app_localizations.dart';
+import 'package:safebox/services/helpers/platform_extensions.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
 bool _isAppRunning = false;
@@ -41,7 +43,7 @@ void main(List<String> args) async {
   bool isTrayMode = args.contains('--tray');
 
   if (isTrayMode) {
-    if (Platform.isWindows || Platform.isLinux) {
+    if (PlatformExtensions.isDesktop) {
       await TrayService.instance.init(
         onShow: () {
           if (_isAppRunning == false) {
@@ -63,6 +65,11 @@ void main(List<String> args) async {
       throw UnimplementedError();
     }
   } else {
+    if (Platform.isAndroid) {
+      final locale = PlatformDispatcher.instance.locale;
+      final strings = await AppLocalizations.delegate.load(locale);
+      AutofillServiceHandler.register(strings);
+    }
     _isAppRunning = true;
     runApp(const SafeBoxApp());
   }
@@ -76,8 +83,8 @@ Future<void> _initializeAsync() async {
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
     ]),
-    if (Platform.isWindows || Platform.isLinux) BridgeLauncher.startProcess(),
-    if (Platform.isWindows || Platform.isLinux) ApiServer.start(),
+    if (PlatformExtensions.isDesktop) BridgeLauncher.startProcess(),
+    if (PlatformExtensions.isDesktop) ApiServer.start(),
     DeviceInfoService.init(),
     AppSettings.load(),
   ]);
@@ -112,7 +119,7 @@ final class SafeBoxApp extends StatelessWidget {
             navigatorKey: navigatorKey,
             builder: (context, child) {
               if (kDebugMode) {
-                return Platform.isAndroid
+                return PlatformExtensions.isMobile
                     ? Listener(
                         behavior: HitTestBehavior.translucent,
                         onPointerDown: (_) =>
