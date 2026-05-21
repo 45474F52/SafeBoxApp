@@ -57,7 +57,7 @@ This document defines the security architecture, threat model, vulnerability rep
 I encourage security researchers to report vulnerabilities responsibly. Please follow this process:
 
 1. **Do not** disclose publicly before coordinated fix release.
-2. Send details to: **egor.dev1312@gmail.com** or via [GitHub Security Advisories](https://github.com/45474F52/SafeBoxApp/security/advisories).
+2. Send details to: **dev.aes.274@gmail.com** or via [GitHub Security Advisories](https://github.com/45474F52/SafeBoxApp/security/advisories).
 3. Include:
    - Vulnerability type and affected component
    - Steps to reproduce (minimal, isolated)
@@ -175,7 +175,7 @@ If you suspect compromise:
 Я приветствую сообщения от исследователей безопасности. Пожалуйста, следуйте этому процессу:
 
 1. **Не публикуйте** информацию об уязвимости до согласованного выпуска исправления.
-2. Отправьте детали на: **egor.dev1312@gmail.com** или через [GitHub Security Advisories](https://github.com/45474F52/SafeBoxApp/security/advisories).
+2. Отправьте детали на: **dev.aes.274@gmail.com** или через [GitHub Security Advisories](https://github.com/45474F52/SafeBoxApp/security/advisories).
 3. Укажите:
    - Тип уязвимости и затронутый компонент
    - Шаги для воспроизведения (минимальные, изолированные)
@@ -244,6 +244,6 @@ If you suspect compromise:
 
 > **Последнее обновление**: Май 2026  
 > **Контакты для вопросов безопасности**:  
->- [Email](egor.dev1312@gmail.com)  
+>- [Email](dev.aes.274@gmail.com)  
 >- [GitHub Security Advisories](https://github.com/45474F52/SafeBox/security/advisories)  
 ㅤ
