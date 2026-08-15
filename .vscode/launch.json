@@ -1,0 +1,47 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Linux Debug",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "debug",
+            "deviceId": "linux"
+        },
+        {
+            "name": "Linux Profile",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "profile",
+            "deviceId": "linux"
+        },
+        {
+            "name": "Linux Release",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "release",
+            "deviceId": "linux"
+        },
+        {
+            "name": "Android Debug",
+            "request": "launch",
+            "type": "dart",
+            "deviceId": "6335c1e5"
+        },
+        {
+            "name": "Oppo Debug",
+            "request": "launch",
+            "type": "dart",
+            "deviceId": "KB7X99INEQZ9UWTS"
+        }
+    ],
+    "compounds":[
+        {
+            "name": "Debug Linux + Android",
+            "configurations": [
+                "Linux Debug",
+                "Android Debug"
+            ]
+        }
+    ],
+}

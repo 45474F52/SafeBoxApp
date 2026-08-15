@@ -125,7 +125,7 @@ class _DigitalLegacySetupScreenState extends State<DigitalLegacySetupScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
+            Wrap(
               children: [
                 Icon(Icons.family_restroom, color: Colors.blue[700]),
                 const SizedBox(width: 8),
@@ -347,7 +347,7 @@ class _DigitalLegacySetupScreenState extends State<DigitalLegacySetupScreen> {
       decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
       child: Column(
         children: [
-          Row(
+          Wrap(
             children: [
               Icon(Icons.security, color: securityColor),
               const SizedBox(width: 8),

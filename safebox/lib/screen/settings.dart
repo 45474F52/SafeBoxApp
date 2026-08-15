@@ -7,7 +7,6 @@ import 'package:safebox/screen/recover/digital_legacy_setup_screen.dart';
 import 'package:safebox/screen/recover/setup_backup_screen.dart';
 import 'package:safebox/screen/export_import/export_screen.dart';
 import 'package:safebox/screen/export_import/import_screen.dart';
-import 'package:safebox/screen/otp_manager_screen.dart';
 import 'package:safebox/screen/splash_screen.dart';
 import 'package:safebox/services/app_values.dart';
 import 'package:safebox/services/auth/biometric_auth.dart';
@@ -53,7 +52,7 @@ class _SettingsTabState extends State<SettingsTab> with AutomaticKeepAliveClient
   late LocaleProvider _localeProvider;
   late ThemeProvider _themeProvider;
 
-  late Future<String?> _biometricsSupportFuture;
+  late Future<List> _futures;
   bool _initialized = false;
 
   @override
@@ -61,7 +60,7 @@ class _SettingsTabState extends State<SettingsTab> with AutomaticKeepAliveClient
 
   void _initData() {
     final strings = Strings.of(context);
-    _biometricsSupportFuture = _checkBiometricsSupport(strings);
+    _futures = Future.wait([_checkBiometricsSupport(strings), DigitalLegacyService.hasEmergencyAccess()]);
     _initialized = true;
   }
 
@@ -90,7 +89,7 @@ class _SettingsTabState extends State<SettingsTab> with AutomaticKeepAliveClient
     final sync = session.synchronizer;
 
     return FutureBuilder(
-      future: _biometricsSupportFuture,
+      future: _futures,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return _buildSkeleton(strings);
@@ -102,36 +101,42 @@ class _SettingsTabState extends State<SettingsTab> with AutomaticKeepAliveClient
           );
         }
 
-        final notSupportedReason = snapshot.data;
+        final notSupportedReason = snapshot.requireData.first as String?;
+        final hasEmergencyAccess = snapshot.requireData.last as bool;
 
-        return ListView(
-          padding: const EdgeInsets.all(16.0),
-          children: [
-            Text(
-              strings.appSettingsTitle,
-              style: const TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(strings.settingsTab),
+          ),
+          body: ListView(
+            padding: const EdgeInsets.all(16.0),
+            children: [
+              Text(
+                strings.appSettingsTitle,
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
-            const SizedBox(height: 24),
-            
-            _buildSafetyGroup(strings, notSupportedReason),
-            const SizedBox(height: 16),
-            _buildStorageGroup(strings, sync, pRepo, cRepo),
-            const SizedBox(height: 16),
-            _buildPersonalizationGroup(strings),
-            const SizedBox(height: 16),
-            _buildNotificationsGroup(strings),
-            const SizedBox(height: 16),
-            _buildAboutGroup(strings),
-          ],
+              const SizedBox(height: 24),
+              
+              _buildSafetyGroup(strings, notSupportedReason, hasEmergencyAccess),
+              const SizedBox(height: 16),
+              _buildStorageGroup(strings, sync, pRepo, cRepo),
+              const SizedBox(height: 16),
+              _buildPersonalizationGroup(strings),
+              const SizedBox(height: 16),
+              _buildNotificationsGroup(strings),
+              const SizedBox(height: 16),
+              _buildAboutGroup(strings),
+            ],
+          ),
         );
       },
     );
   }
 
-  Widget _buildSafetyGroup(AppLocalizations strings, String? notSupportedReason) {
+  Widget _buildSafetyGroup(AppLocalizations strings, String? notSupportedReason, bool hasEmergencyAccess) {
     return SettingsGroup(
       titleIcon: const Icon(Icons.shield),
       titleText: strings.safety,
@@ -198,17 +203,6 @@ class _SettingsTabState extends State<SettingsTab> with AutomaticKeepAliveClient
               if (mounted) setState(() {});
             },
           ),
-        ButtonSetting(
-          title: strings.twoFATitle,
-          subtitle: strings.twoFASubtitle,
-          trailingIcon: const Icon(Icons.health_and_safety),
-          onInteract: (_) => Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => const OtpManagerScreen(),
-            ),
-          ),
-        ),
         BooleanSetting(
           title: strings.secureKeyboardTitle,
           subtitle: strings.secureKeyboardSubtitle,
@@ -243,8 +237,8 @@ class _SettingsTabState extends State<SettingsTab> with AutomaticKeepAliveClient
             );
           },
         ),
-        
         ButtonSetting(
+          visible: hasEmergencyAccess,
           title: strings.disableEmergencyAccess,
           titleStyle: const TextStyle(color: Colors.red),
           trailingIcon: const Icon(Icons.delete_forever, color: Colors.red),
@@ -273,6 +267,7 @@ class _SettingsTabState extends State<SettingsTab> with AutomaticKeepAliveClient
             if (confirmed == true) {
               await DigitalLegacyService.disableEmergencyAccess();
               if (mounted) {
+                setState(() {});
                 SnackBarProvider.showInfo(context, strings.emergencyAccessDisabled);
               }
             }

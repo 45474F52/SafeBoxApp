@@ -19,9 +19,10 @@ import 'package:safebox/services/sync/sync_decision.dart';
 import 'package:safebox/services/theme_provider.dart';
 import 'package:safebox/tabs/bank_cards.dart';
 import 'package:safebox/services/sync/background_worker.dart';
+import 'package:safebox/tabs/otp_manager_screen.dart';
 import 'package:safebox/tabs/passwords.dart';
 import 'package:safebox/tabs/pass_gen.dart';
-import 'package:safebox/tabs/settings.dart';
+import 'package:safebox/screen/settings.dart';
 
 class HomeScreen extends StatefulWidget {
   final encrypt.Key encryptedKey;
@@ -73,7 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
       Tab(icon: const Icon(Icons.lock), text: strings.passwordsTab),
       Tab(icon: const Icon(Icons.create), text: strings.generatorTab),
       Tab(icon: const Icon(Icons.credit_card), text: strings.bankCardsTab),
-      Tab(icon: const Icon(Icons.settings), text: strings.settingsTab),
+      Tab(icon: const Icon(Icons.health_and_safety), text: '2FA'),
     ];
 
     return FutureBuilder(
@@ -81,7 +82,9 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return Scaffold(
-            appBar: AppBar(title: Text(strings.loadingMsg)),
+            appBar: AppBar(
+              title: Text(strings.loadingMsg),
+            ),
             body: Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -129,6 +132,18 @@ class _HomeScreenState extends State<HomeScreen> {
                 tabs: tabs,
                 overlayColor: WidgetStateProperty.all(Colors.transparent),
               ),
+              actions: [
+                TextButton.icon(
+                  icon: const Icon(Icons.settings),
+                  label: Text(strings.settingsTab),
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => SettingsTab(secret: widget.encryptedKey),
+                    ),
+                  ),
+                ),
+              ],
             ),
             body: TabBarView(
               physics: PlatformExtensions.isMobile
@@ -138,7 +153,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 const PasswordsTab(),
                 const PasswordGeneratorTab(),
                 const BankCardsTab(),
-                SettingsTab(secret: widget.encryptedKey),
+                const OtpManagerScreen(),
               ],
             ),
           ),

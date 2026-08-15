@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:safebox/l10n/app_localizations.dart';
 import 'package:safebox/l10n/strings.dart';
+import 'package:safebox/services/app_values.dart';
 import 'package:safebox/services/helpers/platform_extensions.dart';
 import 'package:safebox/services/helpers/snackbar_provider.dart';
 import 'package:safebox/services/recover/digital_legacy_service.dart';
@@ -75,6 +76,7 @@ final class EmergencySharesScreen extends StatelessWidget {
     int index,
     File file,
   ) {
+    final isNarrowScreen = MediaQuery.widthOf(context) <= ScreenSize.tablet.minWidth;
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
       elevation: 4,
@@ -133,7 +135,12 @@ final class EmergencySharesScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 Expanded(
-                  child: OutlinedButton.icon(
+                  child: isNarrowScreen ? IconButton(
+                    icon: const Icon(Icons.share),
+                    onPressed: PlatformExtensions.isMobile
+                        ? () => _shareSingle(context, strings, index, file)
+                        : null,
+                  ) : OutlinedButton.icon(
                     onPressed: PlatformExtensions.isMobile
                         ? () => _shareSingle(context, strings, index, file)
                         : null,
@@ -143,7 +150,10 @@ final class EmergencySharesScreen extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: OutlinedButton.icon(
+                  child: isNarrowScreen ? IconButton(
+                    icon: const Icon(Icons.save_alt),
+                    onPressed: () => _saveToGalleryInfo(context, strings),
+                  ) : OutlinedButton.icon(
                     onPressed: () => _saveToGalleryInfo(context, strings),
                     icon: const Icon(Icons.save_alt),
                     label: Text(strings.save),

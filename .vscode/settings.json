@@ -1,0 +1,9 @@
+{
+    "arb-editor.suppressedWarnings": [
+        "missing_metadata_for_key"
+    ],
+    "files.associations": {
+        "string": "cpp"
+    },
+    "cmake.sourceDirectory": "/home/diego/Development/vscode/flutter/safeboxapp/safebox/linux",
+}

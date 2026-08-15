@@ -162,6 +162,10 @@ final class DigitalLegacyService {
     await _storage.delete(key: _configKey);
   }
 
+  static Future<bool> hasEmergencyAccess() async {
+    return await getConfig() != null;
+  }
+
   // ==================== UI методы ====================
   
   void _showDistributionInstructions(BuildContext context) {

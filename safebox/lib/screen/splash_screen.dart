@@ -147,36 +147,24 @@ class _SplashScreenState extends State<SplashScreen>
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  AnimatedBuilder(
-                    animation: _animationController,
-                    builder: (context, child) {
-                      return Transform.scale(
-                        scale: _scaleAnimation.value,
-                        child: Transform.rotate(
-                          angle: _rotationAnimation.value * 2 * 3.14159,
-                          child: child,
+                  Container(
+                    width: 120,
+                    height: 120,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withAlpha(76),
+                          blurRadius: 20,
+                          spreadRadius: 5,
                         ),
-                      );
-                    },
-                    child: Container(
-                      width: 120,
-                      height: 120,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withAlpha(76),
-                            blurRadius: 20,
-                            spreadRadius: 5,
-                          ),
-                        ],
-                      ),
-                      child: Icon(
-                        Icons.lock_outline,
-                        size: 60,
-                        color: Colors.deepPurple.shade700,
-                      ),
+                      ],
+                    ),
+                    child: Icon(
+                      Icons.lock_outline,
+                      size: 60,
+                      color: Colors.deepPurple.shade700,
                     ),
                   ),
                   const SizedBox(height: 32),
