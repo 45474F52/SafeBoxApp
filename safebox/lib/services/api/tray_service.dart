@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:safebox/services/log/app_logger.dart';
+import 'package:safebox/core/logging/app_logger.dart';
 import 'package:tray_manager/tray_manager.dart';
 import 'package:window_manager/window_manager.dart';
 

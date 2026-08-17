@@ -1,4 +1,4 @@
-import 'package:safebox/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
 
 enum ImportConflictResolution {
   refuseBoth,

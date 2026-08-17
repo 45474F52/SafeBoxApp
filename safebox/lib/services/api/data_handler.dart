@@ -1,8 +1,9 @@
 import 'package:encrypt/encrypt.dart' as encrypt;
-import 'package:safebox/services/storage/passwords_storage.dart';
+import 'package:safebox/data/storage/passwords_storage.dart';
+import 'package:safebox/domain/vault/entities/password_item.dart';
 
 abstract final class DataHandler {
-  static Future<List<Map<String, dynamic>>> getPasswordsForDomain(
+  static Future<List<dynamic>> getPasswordsForDomain(
     String domain,
     encrypt.Key key,
   ) async {
@@ -11,10 +12,19 @@ abstract final class DataHandler {
 
     final domainPasswords = passwords
         .where((p) => _extractDomain(p.url).contains(domain))
-        .map((p) => p.toJson())
+        .map(_toMinimalJson)
         .toList();
 
     return domainPasswords;
+  }
+
+  static Map<String, dynamic> _toMinimalJson(PasswordItem p) {
+    return {
+      'id': p.id,
+      'login': p.login,
+      'password': p.password,
+      'url': p.url,
+    };
   }
 
   static String _extractDomain(String url) {

@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:safebox/custom_controls/login_dialog.dart';
+import 'package:safebox/shared/custom_controls/login_dialog.dart';
 import 'package:safebox/main.dart' as main;
 import 'package:safebox/models/settings/lock_option.dart';
-import 'package:safebox/services/app_settings.dart';
-import 'package:safebox/services/helpers/platform_extensions.dart';
+import 'package:safebox/app/settings/app_settings.dart';
+import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/services/session_manager.dart';
 
 final class InactivityShell extends StatefulWidget {
@@ -126,22 +126,24 @@ final class _InactivityShellState extends State<InactivityShell>
     if (_isDialogShowing) {
       return;
     }
-
-    final sessionManager = main.navigatorKey.currentContext!.read<SessionManager>();
-
+  
+    final sessionManager =
+        main.navigatorKey.currentContext!.read<SessionManager>();
+  
     if (sessionManager.windowIsHidden.value) {
-      sessionManager.logout();
+      // Полный teardown: ключ, серверы, репозитории.
+      await sessionManager.logout();
       return;
     }
-
+  
     _isDialogShowing = true;
-
+  
     await showDialog(
       context: main.navigatorKey.currentContext!,
       barrierDismissible: false,
       builder: (context) => const LoginDialog(),
     );
-
+  
     _isDialogShowing = false;
     _resetTimer();
   }

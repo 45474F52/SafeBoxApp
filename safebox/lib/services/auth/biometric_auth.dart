@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:local_auth/local_auth.dart';
 import 'package:local_auth_android/local_auth_android.dart';
 import 'package:local_auth_platform_interface/local_auth_platform_interface.dart';
-import 'package:safebox/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
 
 import 'package:safebox/models/exceptions/biometrics_exception.dart';
 

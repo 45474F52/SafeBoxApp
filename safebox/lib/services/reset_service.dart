@@ -1,14 +1,14 @@
 import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
-import 'package:safebox/services/helpers/app_files_helper.dart';
-import 'package:safebox/services/helpers/path_helper.dart';
-import 'package:safebox/services/log/app_logger.dart';
+import 'package:safebox/core/utils/app_files_helper.dart';
+import 'package:safebox/core/utils/path_helper.dart';
+import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/services/recover/digital_legacy_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:safebox/services/app_settings.dart';
-import 'package:safebox/services/security/secure_key_manager.dart';
-import 'package:safebox/services/sync/device_persistence.dart';
+import 'package:safebox/app/settings/app_settings.dart';
+import 'package:safebox/core/security/legacy/secure_key_manager.dart';
+import 'package:safebox/data/sync/pairing/device_persistence.dart';
 
 abstract final class ResetService {
   static bool _isDataReset = false;
@@ -18,8 +18,6 @@ abstract final class ResetService {
     
     await Future.wait([
       SecureKeyManager.deleteEncryptedKey(),
-      SecureKeyManager.deleteValidationSignature(),
-      SecureKeyManager.deleteMnemonicBackup(),
       SecureKeyManager.removeBiometrics(),
 
       AppSettings.clear(),

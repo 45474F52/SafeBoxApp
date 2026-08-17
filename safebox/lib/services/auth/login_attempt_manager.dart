@@ -3,34 +3,66 @@ import 'package:shared_preferences/shared_preferences.dart';
 class LoginAttemptManager {
   static const _attemptsKey = 'sb_login_attempts';
   static const _lockoutKey = 'sb_lockout_time';
-  static const _maxAttempts = 5;
-  static const _lockoutDiration = 1;
 
   static final _prefs = SharedPreferencesAsync();
 
-  static Future<bool> canAttemptLogin() async {
-    final now = DateTime.now().microsecondsSinceEpoch;
-    final lockoutTime = await getLockoutTime();
+  /// (порог попыток, длительность локирования).
+  /// Порог срабатывает, когда attempts >= threshold.
+  static const List<(int, Duration)> _tiers = [
+    (5, Duration(seconds: 30)),
+    (10, Duration(minutes: 5)),
+    (15, Duration(minutes: 30)),
+    (20, Duration(hours: 2)),
+  ];
 
-    if (lockoutTime != null && now >= lockoutTime) {
+  static Duration _lockoutForAttempts(int attempts) {
+    var duration = Duration.zero;
+
+    for (final (threshold, tierDuration) in _tiers) {
+      if (attempts >= threshold) {
+        duration = tierDuration;
+      } else {
+        break;
+      }
+    }
+
+    return duration;
+  }
+
+  /// Возвращает оставшееся время локирования в секундах.
+  /// 0 — локирования нет, попытка разрешена.
+  static Future<int> getRemainingLockoutSeconds() async {
+    final lockoutTime = await _getLockoutTime();
+
+    if (lockoutTime == null) return 0;
+
+    final remaining = lockoutTime - DateTime.now().microsecondsSinceEpoch;
+
+    if (remaining <= 0) {
+      // Локирование истекло — сбрасываем счётчик.
       await resetAttempts();
-      return true;
+      return 0;
     }
 
-    if (lockoutTime != null && now < lockoutTime) {
-      return false;
-    }
+    return remaining ~/ Duration.microsecondsPerSecond;
+  }
 
-    final attempts = await _getAttemptsCount();
-    return attempts < _maxAttempts;
+  static Future<bool> canAttemptLogin() async {
+    return (await getRemainingLockoutSeconds()) == 0;
   }
 
   static Future<void> incrementAttempts() async {
-    final attempts = await _getAttemptsCount();
-    await _prefs.setInt(_attemptsKey, (attempts + 1));
+    final attempts = await _getAttemptsCount() + 1;
 
-    if (attempts + 1 >= _maxAttempts) {
-      await _setLockoutTime();
+    await _prefs.setInt(_attemptsKey, attempts);
+
+    final lockout = _lockoutForAttempts(attempts);
+
+    if (lockout > Duration.zero) {
+      final lockoutTime =
+          DateTime.now().add(lockout).microsecondsSinceEpoch;
+
+      await _prefs.setInt(_lockoutKey, lockoutTime);
     }
   }
 
@@ -43,14 +75,7 @@ class LoginAttemptManager {
     return await _prefs.getInt(_attemptsKey) ?? 0;
   }
 
-  static Future<int?> getLockoutTime() async {
+  static Future<int?> _getLockoutTime() async {
     return await _prefs.getInt(_lockoutKey);
-  }
-
-  static Future<void> _setLockoutTime() async {
-    final lockoutTime = DateTime.now()
-        .add(Duration(minutes: _lockoutDiration))
-        .microsecondsSinceEpoch;
-    await _prefs.setInt(_lockoutKey, lockoutTime);
   }
 }

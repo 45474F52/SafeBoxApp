@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:csv/csv.dart';
-import 'package:safebox/l10n/app_localizations.dart';
-import 'package:safebox/models/database/password_item.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/domain/vault/entities/password_item.dart';
 import 'package:safebox/services/export_import/import_result.dart';
 
 abstract final class CsvImporter {

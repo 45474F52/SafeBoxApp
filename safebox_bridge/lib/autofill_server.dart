@@ -108,6 +108,12 @@ final class AutofillServer {
         Uri.parse('http://127.0.0.1:${Env.appPort}/lookup'),
       );
       appReq.headers.contentType = ContentType.json;
+
+      final token = _sessionToken;
+      if (token != null) {
+        appReq.headers.set('authorization', 'Bearer $token');
+      }
+
       appReq.write(body);
 
       print('Sent to SafeBox');

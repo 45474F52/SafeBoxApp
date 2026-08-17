@@ -1,5 +1,5 @@
 import 'package:local_auth_platform_interface/types/auth_exception.dart';
-import 'package:safebox/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
 
 class BiometricsException implements Exception {
   final String _message;

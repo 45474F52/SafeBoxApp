@@ -29,21 +29,25 @@ This document defines the security architecture, threat model, vulnerability rep
 ### 2.1 Cryptographic Specifications
 | Component | Algorithm / Standard | Parameters |
 |-----------|---------------------|------------|
-| Data encryption | AES-256-GCM | 256-bit key, 12-byte IV per record, authenticated encryption |
-| Key derivation | PBKDF2-HMAC-SHA256 | 300,000 iterations, unique cryptographic salt per user |
-| Password validation | HMAC-SHA256 | Master key verification without exposure |
-| Transit encryption | Hybrid (AES-256-GCM + ephemeral key exchange) | QR-based pairing or manual IP discovery |
-| Secure storage | Platform-native: Android Keystore / Windows DPAPI / Linux keyring | Hardware-backed where available |
+| Data encryption|AES-256-GCM|256-bit key, 12-byte IV per record, versioned envelope (v1) with AAD bound to file purpose and vault generation|
+| Key derivation|Argon2id|64 MiB memory, 3 iterations, parallelism 4, unique salt; legacy PBKDF2-HMAC-SHA256 (300k) vaults automatically re-wrapped on first login|
+| Key separation|HKDF-SHA256|Distinct subkeys for storage, version history, and MAC|
+| Password validation|HMAC-SHA256|HKDF-separated MAC key, constant-time comparison, no key material in logs|
+| Transit encryption|ECDH P-256 + HKDF + AES-256-GCM|Ephemeral per-session keys; AAD bound to session token and route; SAS code for out-of-band MITM detection|
+| Secure storage|Platform-native: Android Keystore / Windows DPAPI / Linux keyring|Hardware-backed where available|
 
 ### 2.2 Key Management
-- **Master Key**: Derived from user master password via PBKDF2; never stored on disk.
-- **Session Keys**: Volatile in-memory storage; cleared on app termination, OS lock, or inactivity timeout.
-- **Recovery**: BIP39 mnemonic (12 words) or Shamir Secret Sharing (configurable M-of-N, default 3-of-5).
+* **Master Key**: Random 256-bit master key wrapped under an Argon2id-derived key; never persisted in plaintext; volatile in-memory copy zeroed on logout/lock.
+* **Subkeys**: storage, history, and MAC keys derived via HKDF; a vault generation identifier included in AAD prevents rollback to old snapshots.
+* **Session Keys**: per-sync-session ECDH keys and 5-minute bearer tokens; destroyed with the session. Cleared on app termination, OS lock, or inactivity timeout.
 
 ### 2.3 Attack Surface Mitigation
 | Vector | Mitigation |
 |--------|------------|
-| Brute-force on master password | Progressive delay + hard lockout after 5 failed attempts |
+| Brute-force on master password|Progressive backoff (30 s → 5 min → 30 min → 2 h) on UI login and `/unlock-without-ui`; per-prompt cooldown on `/prompt-unlock`|
+| Local process impersonation on localhost API|Bearer session tokens on `/lookup`; Host-header allowlist (anti-DNS-rebinding); bridge authenticated with a per-launch secret passed via process environment|
+| Vault rollback / tampering|Generation-id + purpose binding in AAD with GCM authentication tags; corrupted files recovered from atomic-write backup (`.bak`)|
+| Pairing spoofing (rogue device / QR)|Mutual confirmation dialogs and SAS code comparison; passive LAN eavesdropping neutralized by ECDH|
 | Memory scraping | Sensitive keys zeroed after use; no swap/file caching |
 | Screen capture / recording | OS-level `FLAG_SECURE` (Android)|
 | Local network eavesdropping | End-to-end encryption; no plaintext transmission |
@@ -111,6 +115,7 @@ If you suspect compromise:
 | Biometric template | Platform secure enclave | Hardware-bound | OS-managed |
 | Sync metadata | Local cache | AES-256-GCM | Until sync completion |
 | Telemetry / analytics | **None collected** | N/A | N/A |
+| Version history|Local encrypted snapshots|AES-256-GCM (HKDF history subkey)|Per-item retention (auto-trim)|
 
 **Zero-knowledge guarantee**: SafeBox developer cannot access, recover, or decrypt user data under any circumstances.
 
@@ -147,21 +152,25 @@ If you suspect compromise:
 ### 2.1 Криптографические спецификации
 | Компонент | Алгоритм / Стандарт | Параметры |
 |-----------|---------------------|-----------|
-| Шифрование данных | AES-256-GCM | Ключ 256 бит, уникальный 12-байтный IV на запись, аутентифицированное шифрование |
-| Вывод ключа | PBKDF2-HMAC-SHA256 | 300 000 итераций, уникальная криптографическая соль на пользователя |
-| Валидация пароля | HMAC-SHA256 | Проверка мастер-ключа без его раскрытия |
-| Шифрование при передаче | Гибридное (AES-256-GCM + эфемерный обмен ключами) | Сопряжение через QR-код или ручной ввод IP |
-| Безопасное хранение | Нативные механизмы платформы: Android Keystore / Windows DPAPI / Linux keyring | Аппаратная защита при наличии |
+| Шифрование данных|AES-256-GCM|Ключ 256 бит, 12-байтный IV на запись, версионированный конверт (v1) с AAD, привязанным к назначению файла и поколению vault'а|
+| Вывод ключа|Argon2id|64 МиБ памяти, 3 итерации, параллелизм 4, уникальная соль; legacy PBKDF2-HMAC-SHA256 (300k) автоматически перешифровывается при первом входе|
+| Разделение ключей|HKDF-SHA256|Отдельные подключи для хранилища, истории версий и MAC|
+| Валидация пароля|HMAC-SHA256|Разделённый MAC-ключ (HKDF), constant-time сравнение, материалы ключей не логируются|
+| Шифрование при передаче|ECDH P-256 + HKDF + AES-256-GCM|Эфемерные сессионные ключи; AAD привязан к токену сессии и роуту; SAS-код для внеполосного выявления MITM|
+| Безопасное хранение|Нативные механизмы платформы: Android Keystore / Windows DPAPI / Linux keyring|Аппаратная защита при наличии|
 
 ### 2.2 Управление ключами
-- **Мастер-ключ**: Выводится из мастер-пароля пользователя через PBKDF2; никогда не сохраняется на диске.
-- **Сессионные ключи**: Хранение только в оперативной памяти; очистка при завершении приложения, блокировке ОС или таймауте бездействия.
-- **Восстановление**: Мнемоника BIP39 (12 слов) или схема разделения секрета Шамира (настраиваемая M-из-N, по умолчанию 3-из-5).
+* **Мастер-ключ**: Случайный 256-битный мастер-ключ, обёрнутый под ключом из Argon2id; в открытом виде на диске не хранится; копия в ОЗУ обнуляется при выходе/блокировке.
+* **Подключи**: ключи хранилища, истории и MAC выводятся через HKDF; идентификатор поколения vault'а в AAD исключает откат к старым снепшотам.
+* **Сессионные ключи**: ECDH-ключ на каждую sync-сессию и bearer-токены с TTL 5 минут; уничтожаются вместе с сессией. Очистка при завершении приложения, блокировке ОС или таймауте бездействия.
 
 ### 2.3 Защита от векторов атак
 | Вектор | Мера защиты |
 |--------|-------------|
-| Брутфорс мастер-пароля | Прогрессивная задержка + жёсткая блокировка после 5 неудачных попыток |
+| Брутфорс мастер-пароля|Прогрессивный backoff (30 с → 5 мин → 30 мин → 2 ч) на UI-логине и `/unlock-without-ui`; cooldown на `/prompt-unlock`|
+| Подмена локального процесса на localhost API|Bearer-токены сессии на `/lookup`; allowlist заголовка Host (анти-DNS-rebinding); бридж аутентифицируется одноразовым секретом, переданным через окружение процесса|
+| Откат / подмена vault'а|Generation-id и назначение файла в AAD + теги аутентификации GCM; повреждённые файлы восстанавливаются из резерва атомарной записи (`.bak`)|
+| Спуфинг сопряжения (чужое устройство / QR)|Взаимные диалоги подтверждения и сравнение SAS-кода; пассивное прослушивание LAN нейтрализовано ECDH|
 | Чтение памяти | Обнуление чувствительных ключей после использования; отсутствие в swap/файлах |
 | Скриншоты / запись экрана | Защита на уровне ОС: `FLAG_SECURE` (Android) |
 | Прослушивание локальной сети | Сквозное шифрование; передача данных только в зашифрованном виде |
@@ -229,6 +238,7 @@ If you suspect compromise:
 | Биометрический шаблон | Защищённый ансамбль платформы | Привязка к аппаратному обеспечению | Управляется ОС |
 | Метаданные синхронизации | Локальный кэш | AES-256-GCM | До завершения синхронизации |
 | Телеметрия / аналитика | **Не собирается** | Н/Д | Н/Д |
+| История версий|Локальные зашифрованные снепшоты|AES-256-GCM (HKDF-подключ истории)|Per-item хранение (авто-trim)|
 
 **Гарантия нулевого разглашения**: Разработчик SafeBox не имеет технической возможности получить доступ, восстановить или расшифровать данные пользователей ни при каких обстоятельствах.
 
@@ -242,7 +252,7 @@ If you suspect compromise:
 
 ---
 
-> **Последнее обновление**: Май 2026  
+> **Последнее обновление**: Август 2026  
 > **Контакты для вопросов безопасности**:  
 >- [Email](dev.aes.274@gmail.com)  
 >- [GitHub Security Advisories](https://github.com/45474F52/SafeBox/security/advisories)  

@@ -5,15 +5,21 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:safebox/main.dart' as main;
 import 'package:safebox/services/api/autofill_request_queue.dart';
+import 'package:safebox/services/api/bridge_secret.dart';
 import 'package:safebox/services/api/data_handler.dart';
-import 'package:safebox/services/helpers/env.dart';
-import 'package:safebox/services/log/app_logger.dart';
-import 'package:safebox/services/security/secure_key_manager.dart';
+import 'package:safebox/core/utils/env.dart';
+import 'package:safebox/core/logging/app_logger.dart';
+import 'package:safebox/core/security/legacy/secure_key_manager.dart';
+import 'package:safebox/services/auth/login_attempt_manager.dart';
 import 'package:uuid/uuid.dart';
 import 'package:window_manager/window_manager.dart';
 
 abstract final class ApiServer {
+  static const _promptCooldown = Duration(seconds: 10);
+
   static HttpServer? _server;
+  static String? _authToken;
+  static DateTime? _nextAllowedPrompt;
 
   static Future<void> start() async {
     final port = Env.apiPort;
@@ -34,35 +40,116 @@ abstract final class ApiServer {
 
   static Future<void> stop() async {
     await _server?.close();
+    _server = null;
   }
 
   static void unlock(String newToken) {
+    _authToken = newToken;
     _syncCoreState('unlock', token: newToken);
   }
 
   static void lock() {
+    _authToken = null;
     SecureKeyManager.clearCurrentKey();
     _syncCoreState('lock');
+  }
+
+  /// Anti-DNS-rebinding: принимаем только прямые запросы к loopback.
+  /// Браузерная страница на attacker.com после rebinding пришлёт
+  /// Host: attacker.com — и будет отклонена.
+  static bool _isHostAllowed(HttpRequest request) {
+    final host = request.headers.value('host');
+
+    if (host == null || host.isEmpty) return false;
+
+    var hostname = host;
+
+    if (hostname.startsWith('[')) {
+      final end = hostname.indexOf(']');
+      if (end <= 0) return false;
+      hostname = hostname.substring(1, end);
+    } else if (hostname.contains(':')) {
+      hostname = hostname.split(':').first;
+    }
+
+    hostname = hostname.toLowerCase();
+
+    return hostname == '127.0.0.1' ||
+        hostname == 'localhost' ||
+        hostname == '::1';
+  }
+
+  /// Bearer-токен обязателен для защищённых эндпоинтов.
+  static bool _isAuthorized(HttpRequest request) {
+    final token = _authToken;
+
+    if (token == null) return false;
+
+    final header = request.headers.value('authorization');
+
+    if (header == null || !header.startsWith('Bearer ')) {
+      return false;
+    }
+
+    return _constantTimeEquals(header.substring(7), token);
+  }
+
+  static bool _constantTimeEquals(String a, String b) {
+    final aBytes = utf8.encode(a);
+    final bBytes = utf8.encode(b);
+
+    if (aBytes.length != bBytes.length) return false;
+
+    var result = 0;
+
+    for (var i = 0; i < aBytes.length; i++) {
+      result |= aBytes[i] ^ bBytes[i];
+    }
+
+    return result == 0;
+  }
+
+  static bool get _isPromptCoolingDown {
+    final next = _nextAllowedPrompt;
+
+    return next != null && DateTime.now().isBefore(next);
   }
 
   static Future<void> _syncCoreState(String action, {String? token}) async {
     try {
       final client = HttpClient();
+
       final request = await client.postUrl(
         Uri.parse('http://127.0.0.1:${Env.bridgePort}/sync'),
       );
+
       request.headers.contentType = ContentType.json;
+
+      final secret = BridgeSecret.current;
+
+      if (secret != null) {
+        request.headers.set('authorization', 'Bearer $secret');
+      }
+
       request.write(json.encode({'action': action, 'token': token}));
+
       await request.close();
       client.close();
     } catch (_) {}
   }
 
   static Future<void> _handleRequest(HttpRequest request) async {
+    if (!_isHostAllowed(request)) {
+      return _respond(request, HttpStatus.forbidden, {
+        'error': 'host not allowed',
+      });
+    }
+
     switch (request.uri.path) {
       case '/ping':
         _respond(request, HttpStatus.ok, {'status': 'ok'});
         break;
+
       case '/lookup':
         if (request.method == 'POST') {
           await _lookupData(request);
@@ -72,6 +159,7 @@ abstract final class ApiServer {
           });
         }
         break;
+
       case '/prompt-unlock':
         if (request.method == 'POST') {
           await _handlePromptUnlock(request);
@@ -81,6 +169,7 @@ abstract final class ApiServer {
           });
         }
         break;
+
       case '/unlock-without-ui':
         if (request.method == 'POST') {
           await _handleUnlockWithoutUI(request);
@@ -90,9 +179,9 @@ abstract final class ApiServer {
           });
         }
         break;
+
       default:
         _respond(request, HttpStatus.notFound, {'error': 'not found'});
-        break;
     }
   }
 
@@ -104,27 +193,32 @@ abstract final class ApiServer {
   }
 
   static Future<void> _lookupData(HttpRequest request) async {
+    if (SecureKeyManager.getCurrentKey() == null) {
+      return _respond(request, HttpStatus.unauthorized, {'error': 'locked'});
+    }
+
+    // пароли только предъявителю валидного токена.
+    if (!_isAuthorized(request)) {
+      return _respond(request, HttpStatus.unauthorized, {
+        'error': 'invalid token',
+      });
+    }
+
     final body = json.decode(await utf8.decoder.bind(request).join());
     final url = body['url'] as String;
     final domain = Uri.tryParse(url)?.host ?? url;
 
-    final key = SecureKeyManager.getCurrentKey();
-    if (key != null) {
-      try {
-        final credentials = await DataHandler.getPasswordsForDomain(
-          domain,
-          key,
-        );
+    try {
+      final credentials = await DataHandler.getPasswordsForDomain(
+        domain,
+        SecureKeyManager.getCurrentKey()!,
+      );
 
-        _respond(request, HttpStatus.ok, credentials);
-      } catch (e) {
-        AppLogger.error('Error getting passwords: $e');
-        _sendError(request, e.toString());
-      }
-      return;
+      _respond(request, HttpStatus.ok, credentials);
+    } catch (e) {
+      AppLogger.error('Error getting passwords: $e');
+      _sendError(request, e.toString());
     }
-
-    _respond(request, HttpStatus.unauthorized, {'error': 'locked'});
   }
 
   static void _respond(HttpRequest request, int code, dynamic data) {
@@ -135,6 +229,15 @@ abstract final class ApiServer {
   }
 
   static Future<void> _handlePromptUnlock(HttpRequest request) async {
+    // Rate-limit: не чаще раза в 10 секунд.
+    if (_isPromptCoolingDown) {
+      return _respond(request, HttpStatus.tooManyRequests, {
+        'error': 'cooldown',
+      });
+    }
+
+    _nextAllowedPrompt = DateTime.now().add(_promptCooldown);
+
     await windowManager.setAlwaysOnTop(true);
     await windowManager.show();
     await windowManager.focus();
@@ -163,17 +266,16 @@ abstract final class ApiServer {
       }
 
       await AutofillRequestQueue().resolveAll((domain) async {
-        final credentials = await DataHandler.getPasswordsForDomain(
-          domain,
-          key,
-        );
+        final credentials = (await DataHandler.getPasswordsForDomain(domain, key))
+          .cast<Map<String, dynamic>>();
 
         if (credentials.length > 1 && context.mounted) {
           final selected = await _showAccountSelectionDialog(
             context,
             credentials,
           );
-          return selected != null ? [selected] : [];
+
+          return selected != null ? [selected] : <Map<String, dynamic>>[];
         }
 
         return credentials;
@@ -191,6 +293,13 @@ abstract final class ApiServer {
   }
 
   static Future<void> _handleUnlockWithoutUI(HttpRequest request) async {
+    // ГЛАВНЫЙ ФИКС: брутфорс теперь ограничен LoginAttemptManager.
+    if (!await LoginAttemptManager.canAttemptLogin()) {
+      return _respond(request, HttpStatus.tooManyRequests, {
+        'error': 'lockout',
+      });
+    }
+
     final body = json.decode(await utf8.decoder.bind(request).join());
     final password = body['password'] as String?;
 
@@ -201,13 +310,19 @@ abstract final class ApiServer {
     }
 
     final success = await SecureKeyManager.loginWithPassword(password);
+
     if (!success) {
+      await LoginAttemptManager.incrementAttempts();
+
       return _respond(request, HttpStatus.unauthorized, {
         'error': 'Invalid password',
       });
     }
 
+    await LoginAttemptManager.resetAttempts();
+
     final key = SecureKeyManager.getCurrentKey();
+
     if (key == null) {
       return _respond(request, HttpStatus.internalServerError, {
         'error': 'Key error',
@@ -215,6 +330,7 @@ abstract final class ApiServer {
     }
 
     final newToken = const Uuid().v4();
+
     unlock(newToken);
 
     _respond(request, HttpStatus.ok, {'status': 'unlocked', 'token': newToken});

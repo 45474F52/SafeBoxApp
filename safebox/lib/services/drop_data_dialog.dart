@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:safebox/l10n/app_localizations.dart';
-import 'package:safebox/services/helpers/snackbar_provider.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/core/utils/snackbar_provider.dart';
 
 Future<T?> dropDataDialogConfirmation<T>(
   BuildContext context,

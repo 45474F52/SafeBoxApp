@@ -1,9 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:safebox/services/helpers/env.dart';
-import 'package:safebox/services/helpers/path_helper.dart';
-import 'package:safebox/services/log/app_logger.dart';
+import 'package:safebox/core/utils/env.dart';
+import 'package:safebox/core/utils/path_helper.dart';
+import 'package:safebox/core/logging/app_logger.dart';
+import 'package:safebox/services/api/bridge_secret.dart';
 
 abstract final class BridgeLauncher {
   static Process? _bridgeProcess;
@@ -11,7 +12,10 @@ abstract final class BridgeLauncher {
   static Future<void> startProcess() async {
     try {
       if (await _isBridgeRunning()) {
-        return;
+        // Старая инстанция от предыдущего запуска не знает новый
+        // секрет — перезапускаем бридж.
+        await _requestShutdown();
+        await _waitForStop();
       }
 
       AppLogger.info('Start Bridge Process');
@@ -22,10 +26,19 @@ abstract final class BridgeLauncher {
         await Process.run('chmod', ['+x', bridgePath]);
       }
 
-      _bridgeProcess = await Process.start(bridgePath, [
-        '--port', Env.bridgePort.toString(),
-        '--appPort', Env.apiPort.toString(),
-      ], runInShell: true);
+      // Секрет передаётся через ENV, а не CLI: аргументы видны в ps.
+      final secret = BridgeSecret.generate();
+
+      _bridgeProcess = await Process.start(
+        bridgePath,
+        [
+          '--port', Env.bridgePort.toString(),
+          '--appPort', Env.apiPort.toString(),
+        ],
+        runInShell: true,
+        environment: {'SAFEBOX_BRIDGE_SECRET': secret},
+        includeParentEnvironment: true,
+      );
 
       _bridgeProcess!.stdout.listen((data) {
         AppLogger.info('[Bridge] ${String.fromCharCodes(data)}');
@@ -42,12 +55,15 @@ abstract final class BridgeLauncher {
   static Future<bool> _isBridgeRunning() async {
     try {
       final client = HttpClient();
+
       final request = await client.get(
         InternetAddress.loopbackIPv4.host,
         Env.bridgePort,
         '/ping',
       );
+
       final response = await request.close();
+
       return response.statusCode == HttpStatus.ok;
     } catch (e) {
       AppLogger.error('Is Bridge Running error: $e');
@@ -55,28 +71,42 @@ abstract final class BridgeLauncher {
     }
   }
 
-  static Future<void> stopProcess() async {
-    if (_bridgeProcess == null) {
-      return;
-    }
-    
+  static Future<void> _requestShutdown() async {
     try {
       final client = HttpClient();
-      final request = await client.post(
-        InternetAddress.loopbackIPv4.host,
-        Env.bridgePort,
-        '/shutdown',
+
+      final request = await client.postUrl(
+        Uri.parse('http://127.0.0.1:${Env.bridgePort}/shutdown'),
       );
+
       await request.close();
-    } catch (e) {
-      AppLogger.error('Stop Bridge error: $e');
+      client.close();
+    } catch (_) {
+      // best effort
     }
+  }
+
+  static Future<void> _waitForStop({
+    Duration timeout = const Duration(seconds: 3),
+  }) async {
+    final deadline = DateTime.now().add(timeout);
+
+    while (DateTime.now().isBefore(deadline)) {
+      if (!await _isBridgeRunning()) return;
+      await Future.delayed(const Duration(milliseconds: 200));
+    }
+  }
+
+  static Future<void> stopProcess() async {
+    await _requestShutdown();
 
     if (_bridgeProcess != null) {
       _bridgeProcess!.kill();
       await _bridgeProcess!.exitCode;
       _bridgeProcess = null;
     }
+
+    BridgeSecret.clear();
   }
 }
 

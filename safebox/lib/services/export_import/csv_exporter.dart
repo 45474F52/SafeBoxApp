@@ -2,11 +2,11 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:safebox/models/database/password_item.dart';
+import 'package:safebox/domain/vault/entities/password_item.dart';
 import 'package:safebox/services/export_import/csv_converter.dart';
 import 'package:safebox/services/export_import/export_provider.dart';
-import 'package:safebox/services/helpers/path_helper.dart';
-import 'package:safebox/services/helpers/platform_extensions.dart';
+import 'package:safebox/core/utils/path_helper.dart';
+import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:share_plus/share_plus.dart';
 
 abstract final class CsvExporter {

@@ -1,14 +1,14 @@
 import 'package:encrypt/encrypt.dart' as encrypt;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:safebox/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/services/api/api_server.dart';
-import 'package:safebox/services/app_settings.dart';
+import 'package:safebox/app/settings/app_settings.dart';
 import 'package:safebox/services/auth/auth_manager.dart';
 import 'package:safebox/services/auth/biometric_auth.dart';
 import 'package:safebox/services/auth/login_attempt_manager.dart';
-import 'package:safebox/services/helpers/snackbar_provider.dart';
-import 'package:safebox/services/log/app_logger.dart';
+import 'package:safebox/core/utils/snackbar_provider.dart';
+import 'package:safebox/core/logging/app_logger.dart';
 import 'package:uuid/uuid.dart';
 
 class LoginHandler {
@@ -17,7 +17,7 @@ class LoginHandler {
   final BiometricAuth? biometricAuth;
   final Function(encrypt.Key) onSuccess;
   final VoidCallback? onFailure;
-  final VoidCallback? onLockout;
+  final void Function(int remainingSeconds)? onLockout;
   final Function(bool)? onLoadingChanged;
   
   bool _isLoading = false;
@@ -35,9 +35,14 @@ class LoginHandler {
   bool get isLoading => _isLoading;
   
   Future<bool> canAttempt() async {
-    if (await LoginAttemptManager.canAttemptLogin()) return true;
-    onLockout?.call();
-    return false;
+    final remaining = await LoginAttemptManager.getRemainingLockoutSeconds();
+
+    if (remaining > 0) {
+      onLockout?.call(remaining);
+      return false;
+    }
+
+    return true;
   }
   
   Future<void> loginWithPassword(String password) async {
@@ -107,8 +112,12 @@ class LoginHandler {
   
   Future<void> _handleFailure() async {
     await LoginAttemptManager.incrementAttempts();
-    if (!await LoginAttemptManager.canAttemptLogin()) {
-      onLockout?.call();
+
+    final remaining =
+        await LoginAttemptManager.getRemainingLockoutSeconds();
+
+    if (remaining > 0) {
+      onLockout?.call(remaining);
     } else {
       onFailure?.call();
     }

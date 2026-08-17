@@ -1,9 +1,9 @@
 import 'package:flutter/services.dart';
-import 'package:safebox/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/services/api/data_handler.dart';
 import 'package:safebox/services/auth/biometric_auth.dart';
-import 'package:safebox/services/log/app_logger.dart';
-import 'package:safebox/services/security/secure_key_manager.dart';
+import 'package:safebox/core/logging/app_logger.dart';
+import 'package:safebox/core/security/legacy/secure_key_manager.dart';
 
 abstract final class AutofillServiceHandler {
   static const _channel = MethodChannel('com.safebox.autofill/methods');
@@ -41,8 +41,9 @@ abstract final class AutofillServiceHandler {
       if (key == null) {
         return null;
       }
-
-      return await DataHandler.getPasswordsForDomain(domain, key);
+  
+      return (await DataHandler.getPasswordsForDomain(domain, key))
+        .cast<Map<String, dynamic>>();
     } catch (e) {
       AppLogger.error('[Autofill] Lookup error: $e');
       return null;

@@ -1,6 +1,6 @@
-import 'package:safebox/models/database/password_item.dart';
+import 'package:safebox/domain/vault/entities/password_item.dart';
 import 'package:safebox/models/passwords_filtering.dart';
-import 'package:safebox/services/helpers/uri_helper.dart';
+import 'package:safebox/core/utils/uri_helper.dart';
 import 'package:safebox/services/passwords/strength/password_security_checker.dart';
 
 abstract final class PasswordsSortService {

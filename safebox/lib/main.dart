@@ -7,29 +7,29 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:provider/provider.dart';
-import 'package:safebox/l10n/locale_provider.dart';
-import 'package:safebox/l10n/strings.dart';
-import 'package:safebox/screen/splash_screen.dart';
+import 'package:safebox/app/l10n/locale_provider.dart';
+import 'package:safebox/app/l10n/strings.dart';
+import 'package:safebox/features/screen/splash_screen.dart';
 import 'package:safebox/services/api/api_server.dart';
 import 'package:safebox/services/api/bridge_launcher.dart';
 import 'package:safebox/services/api/tray_service.dart';
-import 'package:safebox/services/app_settings.dart';
+import 'package:safebox/app/settings/app_settings.dart';
 import 'package:safebox/services/autofill_service_handler.dart';
-import 'package:safebox/services/helpers/env.dart';
-import 'package:safebox/services/log/app_logger.dart';
-import 'package:safebox/services/sync/device_info_service.dart';
+import 'package:safebox/core/utils/env.dart';
+import 'package:safebox/core/logging/app_logger.dart';
+import 'package:safebox/data/sync/pairing/device_info_service.dart';
 import 'package:safebox/services/global_keybindings_handler.dart';
 import 'package:safebox/services/inactivity_shell.dart';
 import 'package:safebox/services/session_manager.dart';
-import 'package:safebox/services/theme_provider.dart';
+import 'package:safebox/app/theme/theme_provider.dart';
 import 'package:window_manager/window_manager.dart';
-import 'l10n/app_localizations.dart';
-import 'package:safebox/services/helpers/platform_extensions.dart';
+import 'app/l10n/app_localizations.dart';
+import 'package:safebox/core/utils/platform_extensions.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
 bool _isAppRunning = false;
 
-void main(List<String> args) async {
+Future<void> main(List<String> args) async {
   final binding = WidgetsFlutterBinding.ensureInitialized();
 
   WidgetsBinding.instance.addObserver(_AppExitObserver());
@@ -38,56 +38,94 @@ void main(List<String> args) async {
     FlutterNativeSplash.preserve(widgetsBinding: binding);
   }
 
+  // ФАЗА 1: конфигурация. Без портов приложение бессмысленно —
+  // пусть падает с понятной ошибкой.
   await Env.load();
 
-  bool isTrayMode = args.contains('--tray');
+  // ФАЗА 2: desktop-инфраструктура.
+  if (PlatformExtensions.isDesktop) {
+    await windowManager.ensureInitialized();
+
+    // Бридж и API-сервер стартуют ДО UI: autofill из браузера
+    // должен работать, даже когда приложение скрыто в трее.
+    await BridgeLauncher.startProcess();
+    await _tryStartApiServer();
+  }
+
+  // ФАЗА 3: настройки и идентичность устройства — строго ДО runApp:
+  // ThemeProvider/LocaleProvider читают AppSettings.*.cached в конструкторе,
+  // InactivityShell — в initState. Раньше они получали дефолты.
+  await _initAppData();
+
+  final isTrayMode = args.contains('--tray');
 
   if (isTrayMode) {
-    if (PlatformExtensions.isDesktop) {
-      await TrayService.instance.init(
-        onShow: () {
-          if (_isAppRunning == false) {
-            _isAppRunning = true;
-            runApp(const SafeBoxApp());
-          } else {
-            windowManager.show();
-            windowManager.focus();
-          }
-        },
-        onQuit: () async {
-          await ApiServer.stop();
-          await BridgeLauncher.stopProcess();
-          await windowManager.destroy();
-          exit(0);
-        },
-      );
-    } else {
-      throw UnimplementedError();
+    if (!PlatformExtensions.isDesktop) {
+      throw UnimplementedError('--tray is supported only on desktop');
     }
+
+    await TrayService.instance.init(
+      onShow: () {
+        if (!_isAppRunning) {
+          _isAppRunning = true;
+          runApp(const SafeBoxApp());
+        } else {
+          windowManager.show();
+          windowManager.focus();
+        }
+      },
+      onQuit: _quit,
+    );
   } else {
     if (Platform.isAndroid) {
       final locale = PlatformDispatcher.instance.locale;
       final strings = await AppLocalizations.delegate.load(locale);
       AutofillServiceHandler.register(strings);
     }
+
     _isAppRunning = true;
     runApp(const SafeBoxApp());
   }
-
-  unawaited(_initializeAsync());
 }
 
-Future<void> _initializeAsync() async {
+/// Порт ApiServer может быть занят (второй инстанс) —
+/// не причина убивать весь запуск. Autofill просто будет
+/// отвечать «SafeBox unavailable», приложение работает.
+Future<void> _tryStartApiServer() async {
+  try {
+    await ApiServer.start();
+  } catch (e) {
+    AppLogger.error('ApiServer start failed: $e');
+  }
+}
+
+/// Ошибки здесь не фатальны: Setting.cached останутся дефолтными,
+/// а DeviceInfoService.getCurrentDeviceRecord() умеет self-heal.
+Future<void> _initAppData() async {
   await Future.wait([
-    SystemChrome.setPreferredOrientations([
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-    ]),
-    if (PlatformExtensions.isDesktop) BridgeLauncher.startProcess(),
-    if (PlatformExtensions.isDesktop) ApiServer.start(),
-    DeviceInfoService.init(),
-    AppSettings.load(),
+    if (Platform.isAndroid)
+      SystemChrome.setPreferredOrientations([
+        DeviceOrientation.portraitUp,
+        DeviceOrientation.portraitDown,
+      ]),
+    _guarded(() => DeviceInfoService.init()),
+    _guarded(() => AppSettings.load()),
   ]);
+}
+
+Future<void> _guarded(Future<void> Function() init) async {
+  try {
+    await init();
+  } catch (e) {
+    AppLogger.error('Init error: $e');
+  }
+}
+
+Future<void> _quit() async {
+  await ApiServer.stop();
+  await BridgeLauncher.stopProcess();
+  await windowManager.destroy();
+  exit(0);
 }
 
 final class SafeBoxApp extends StatelessWidget {

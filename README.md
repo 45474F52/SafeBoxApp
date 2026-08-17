@@ -35,18 +35,21 @@ SafeBox provides a robust ecosystem for seamless credential injection across pla
 
 | Layer | Implementation Specification |
 | :--- | :--- |
-| **Encryption** | AES-256-GCM with Authenticated Encryption for data at rest. |
-| **Key Derivation** | PBKDF2-HMAC-SHA256 with unique cryptographic salt (300,000 iterations). |
-| **Authentication** | Master password validation via HMAC-SHA256. |
-| **Session Management** | Volatile in-memory key storage. Auto-termination on inactivity, app switch, or OS lock. |
-| **Anti-Brute Force** | Progressive delay mechanism and hard lockout after 5 consecutive failed attempts. |
-| **Privacy Shield** | OS-level screenshot/screen recording protection and zero-telemetry policy. |
+| **Encryption**|AES-256-GCM for data at rest; versioned envelope with 12-byte IV and AAD bound to file purpose and vault generation (tamper & rollback protection).|
+| **Key Derivation**|Argon2id (64 MiB, 3 iterations, parallelism 4) with unique salt. Legacy PBKDF2-HMAC-SHA256 (300,000 iterations) vaults are transparently re-wrapped on first successful login.|
+| **Authentication**|Master key validation via HMAC-SHA256 with an HKDF-separated MAC key and constant-time comparison.|
+| **Session Management**|Volatile in-memory key storage with full teardown on logout/lock (sync server stopped, bridge token invalidated). Auto-termination on inactivity, app switch, or OS lock.|
+| **Anti-Brute Force**|Progressive backoff: 30 s / 5 min / 30 min / 2 h lockouts as failed attempts accumulate; enforced on UI login and local API unlock alike.|
+| **Privacy Shield**|OS-level screenshot/screen recording protection and zero-telemetry policy.|
+| **Storage Reliability**|Atomic writes with automatic previous-version backup and corruption recovery.|
 
 ## P2P Synchronization
-*   **Local Network Only:** Direct device-to-device communication via HTTP/WebSocket. No relay servers.
-*   **Pairing:** Secure channel establishment via QR-code exchange or IP discovery.
-*   **Conflict Resolution:** Hybrid encryption for transit data with version history and rollback capabilities.
-*   **Rate Limiting:** Automated temporary ban mechanism to prevent network abuse.
+* **Local Network Only**: Direct device-to-device communication over HTTP. No relay servers, no internet access.
+* **Pairing**: QR-code exchange or UDP discovery, mutual user confirmation on both devices, and SAS code (short authentication string) comparison to detect man-in-the-middle attempts.
+* **Transport Security**: Ephemeral ECDH (P-256) key exchange; payloads encrypted with AES-256-GCM under a per-session key with AAD bound to the session token and route.
+* **Sessions**: Short-lived bearer tokens (5-minute TTL); unauthenticated requests rejected, handshake spam throttled with cooldowns.
+* **Conflict Resolution**: Last-write-wins merge with tombstone propagation; encrypted version history with per-item rollback.
+* **Rate Limiting**: Automated temporary ban mechanism to prevent network abuse.
 
 ## Backup, Recovery & Legacy
 
@@ -118,18 +121,21 @@ SafeBox обеспечивает надежную экосистему для а
 
 | Уровень | Спецификация реализации |
 | :--- | :--- |
-| **Шифрование** | AES-256-GCM с аутентифицированным шифрованием для данных на диске. |
-| **Вывод ключа** | PBKDF2-HMAC-SHA256 с уникальной криптографической солью (300,000 итераций). |
-| **Аутентификация** | Валидация мастер-пароля через HMAC-SHA256. |
-| **Управление сессией** | Хранение ключей в оперативной памяти. Автоблокировка при бездействии, сворачивании приложения или блокировке ОС. |
-| **Защита от брутфорса** | Механизм прогрессивной задержки и жесткая блокировка после 5 неудачных попыток. |
-| **Защита приватности** | Защита от скриншотов и записи экрана на уровне ОС, политика нулевой телеметрии. |
+| **Шифрование**|AES-256-GCM для данных на диске; версионированный конверт с 12-байтным IV и AAD, привязанным к назначению файла и поколению vault'а (защита от подмены и отката).|
+| **Вывод ключа**|Argon2id (64 МиБ, 3 итерации, параллелизм 4) с уникальной солью. Vault'ы на legacy PBKDF2-HMAC-SHA256 (300 000 итераций) прозрачно перешифровываются при первом успешном входе.|
+| **Аутентификация**|Валидация мастер-ключа через HMAC-SHA256 с разделённым MAC-ключом (HKDF) и constant-time сравнением.|
+| **Управление сессией**|Ключи только в оперативной памяти с полным teardown при выходе/блокировке (sync-сервер останавливается, токен бриджа инвалидируется). Автоблокировка при бездействии, сворачивании или блокировке ОС.|
+| **Защита от брутфорса**|Прогрессивный backoff: блокировки 30 с / 5 мин / 30 мин / 2 ч по мере накопления неудачных попыток; действует на UI-логин и локальный API разблокировки.|
+| **Защита приватности**|Защита от скриншотов и записи экрана на уровне ОС, политика нулевой телеметрии.|
+| **Надёжность хранения**|Атомарная запись с автоматическим резервом предыдущей версии и восстановлением при повреждении.|
 
 ## P2P Синхронизация
-*   **Только локальная сеть:** Прямая связь между устройствами через HTTP/WebSocket. Без серверов-ретрансляторов.
-*   **Сопряжение:** Установление защищенного канала через обмен QR-кодами или обнаружение по IP.
-*   **Разрешение конфликтов:** Гибридное шифрование данных при передаче, ведение истории версий и возможность отката.
-*   **Лимитирование:** Автоматический механизм временной блокировки для предотвращения злоупотреблений сетью.
+* **Только** локальная сеть: Прямая связь между устройствами по HTTP. Без серверов-ретрансляторов и интернета.
+* **Сопряжение**: Обмен QR-кодами или UDP-обнаружение, взаимное подтверждение на обоих устройствах и сравнение SAS-кода для выявления MITM-атак.
+* **Безопасность** транспорта: Эфемерный обмен ключами ECDH (P-256); данные шифруются AES-256-GCM на сессионном ключе с AAD, привязанным к токену сессии и роуту.
+* **Сессии**: Короткоживущие bearer-токены (TTL 5 минут); неавторизованные запросы отклоняются, спам handshake ограничивается cooldown'ом.
+* **Разрешение** конфликтов: Last-write-wins слияние с распространением удалений (tombstone); зашифрованная история версий с откатом по элементу.
+* **Лимитирование**: Автоматический механизм временной блокировки для предотвращения злоупотреблений сетью.
 
 ## Резервное копирование, Восстановление и Наследие
 

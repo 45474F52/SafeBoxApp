@@ -1,4 +1,4 @@
-import 'package:safebox/models/database/password_item.dart';
+import 'package:safebox/domain/vault/entities/password_item.dart';
 import 'package:safebox/services/export_import/export_provider.dart';
 
 final class ImportChoice {

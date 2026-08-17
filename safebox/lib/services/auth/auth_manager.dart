@@ -1,9 +1,9 @@
 import 'package:encrypt/encrypt.dart' as encrypt;
 import 'package:safebox/models/login_result.dart';
 import 'package:safebox/services/auth/biometric_auth.dart';
-import 'package:safebox/services/log/app_logger.dart';
+import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/services/recover/digital_legacy_service.dart';
-import 'package:safebox/services/security/secure_key_manager.dart';
+import 'package:safebox/core/security/legacy/secure_key_manager.dart';
 
 abstract final class AuthManager {
   

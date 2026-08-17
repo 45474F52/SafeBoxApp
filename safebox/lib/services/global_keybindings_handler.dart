@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:safebox/custom_controls/debug_log_overlay.dart';
+import 'package:safebox/shared/custom_controls/debug_log_overlay.dart';
 import 'package:safebox/main.dart' show navigatorKey;
 
 abstract final class GlobalKeybindingsHandler {

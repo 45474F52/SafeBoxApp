@@ -354,6 +354,14 @@ flutter
 
 ---
 
+## hashlib
+
+**Version:** 2.4.2
+
+{name: hashlib, sha256: b998d270c41c782d4e75e8fd19c8f43b64070f65bfeb528bbf886bb253cbb35b, url: https://pub.dev}
+
+---
+
 ## hex
 
 **Version:** 0.2.0
