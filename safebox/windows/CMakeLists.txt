@@ -1,6 +1,11 @@
 cmake_minimum_required(VERSION 3.14)
 project(safebox LANGUAGES CXX)
 
+# MSVC 14.51+ (VS 2026): local_auth_windows всё ещё компилируется с /await
+# и <experimental/coroutine>. Макрос глушит static_assert STL1011.
+# Убрать, когда плагин перейдёт на C++20 coroutines.
+add_compile_definitions(_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS)
+
 set(BINARY_NAME "safebox")
 
 cmake_policy(VERSION 3.14...3.25)

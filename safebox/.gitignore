@@ -67,3 +67,5 @@ android/settings.gradle.kts
 macos/
 web/
 ios/
+# Widget Preview related
+.widget_preview/

@@ -58,13 +58,10 @@ final class EcdhKeyExchange {
     required ECPublicKey remotePublicKey,
     Uint8List? info,
   }) {
-    final agreement = ECDHBasicAgreement()
-      ..init(PrivateKeyParameter(privateKey) as ECPrivateKey);
+    final agreement = ECDHBasicAgreement()..init(privateKey);
 
     final sharedSecret = _bigIntToBytes(
-      agreement.calculateAgreement(
-        PublicKeyParameter(remotePublicKey) as ECPublicKey,
-      ),
+      agreement.calculateAgreement(remotePublicKey),
       32,
     );
 
@@ -95,7 +92,7 @@ final class EcdhKeyExchange {
 
     var value = number;
 
-    for (var i = length - 1; i >= i; i--) {
+    for (var i = length - 1; i >= 0; i--) {
       result[i] = (value & BigInt.from(0xff)).toInt();
       value = value >> 8;
     }

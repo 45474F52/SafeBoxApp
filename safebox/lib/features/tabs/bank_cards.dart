@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:safebox/core/utils/undo_manager.dart';
 import 'package:safebox/shared/custom_controls/empty_list_info.dart';
 import 'package:safebox/shared/custom_controls/layout_changer.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
@@ -8,7 +9,6 @@ import 'package:safebox/domain/vault/entities/bank_card.dart';
 import 'package:safebox/services/app_values.dart';
 import 'package:safebox/services/drop_data_dialog.dart';
 import 'package:safebox/core/utils/strings_masker.dart';
-import 'package:safebox/core/utils/undo_notification.dart';
 import 'package:safebox/features/screen/edit_data/edit_bank_card_screen.dart';
 import 'package:safebox/services/session_manager.dart';
 import 'package:safebox/data/vault/repositories/bank_card_repository.dart';
@@ -21,13 +21,7 @@ class BankCardsTab extends StatefulWidget {
 }
 
 class _BankCardsTabState extends State<BankCardsTab> {
-  final _undoManager = UndoNotification();
-
-  @override
-  void dispose() {
-    _undoManager.dispose();
-    super.dispose();
-  }
+  final _undoManager = UndoManager<BankCard>();
 
   void _addItem(BankCardsRepository repository) async {
     final item = await Navigator.push<BankCard>(
@@ -247,27 +241,15 @@ class _BankCardsTabState extends State<BankCardsTab> {
                               ),
                             );
 
-                            if (confirmed == true) {
-                              if (context.mounted) {
-                                try {
-                                  _undoManager.startAction(
-                                    context: context,
-                                    undoDuration: const Duration(seconds: 10),
-                                    item: '${item.title}: ${item.number}',
-                                    beforeTimer: () async {
-                                      repository.tempHide(item.id);
-                                    },
-                                    afterTimer: () async {
-                                      await repository.confirmDelete(item);
-                                    },
-                                    undo: () {
-                                      repository.restoreItem(item);
-                                    },
-                                  );
-                                } catch (_) {
-                                  _undoManager.dispose();
-                                }
-                              }
+                            if (confirmed == true && context.mounted) {
+                              _undoManager.deleteWithUndo(
+                                context: context,
+                                item: item,
+                                duration: const Duration(seconds: 10),
+                                getItemInfo: (i) => '${item.title}: ${item.number}',
+                                onDelete: () async => await repository.confirmDelete(item),
+                                onRestore: (i) async => await repository.restoreItem(i),
+                              );
                             }
                           },
                         ),

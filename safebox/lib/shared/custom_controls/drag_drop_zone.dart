@@ -115,15 +115,17 @@ final class _DragDropZoneState extends State<DragDropZone> {
     });
 
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final result = await FilePickerPlatform.instance.pickFile(
         dialogTitle: strings.pickFileForImport,
-        lockParentWindow: true,
         type: FileType.custom,
         allowedExtensions: widget.allowedExtensions.toList(),
+        windowsOptions: WindowsOptions(lockParentWindow: true),
+        androidOptions: AndroidOptions(),
+        linuxOptions: LinuxOptions(lockParentWindow: true),
       );
 
-      if (result != null && result.files.first.path != null) {
-        widget.onFileValidated?.call(result.files.first.path!);
+      if (result != null && result.path != null) {
+        widget.onFileValidated?.call(result.path!);
       }
     } finally {
       if (mounted) {

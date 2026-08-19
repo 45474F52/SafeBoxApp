@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'package:encrypt/encrypt.dart' as encrypt;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -255,17 +254,19 @@ class _EmergencyRecoveryScreenState extends State<EmergencyRecoveryScreen> {
 
   Future<void> _loadShareFiles(AppLocalizations strings) async {
     try {
-      FilePickerResult? result = await FilePicker.platform.pickFiles(
+      final files = await FilePickerPlatform.instance.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['txt'],
-        allowMultiple: true,
         dialogTitle: strings.selectShareFiles,
+        windowsOptions: WindowsOptions(lockParentWindow: true),
+        androidOptions: AndroidOptions(),
+        linuxOptions: LinuxOptions(lockParentWindow: true),
       );
 
-      if (result != null) {
-        for (final file in result.files) {
+      if (files.isNotEmpty) {
+        for (final file in files) {
           if (file.path != null) {
-            final content = await File(file.path!).readAsString();
+            final content = utf8.decode(await file.readAsBytes());
             final share = content.trim();
             _addShare(strings, share);
           }

@@ -447,8 +447,11 @@ final class _ExportScreenState extends State<ExportScreen> {
   }
 
   Future<Directory?> _pickDir(AppLocalizations strings) async {
-    final result = await FilePicker.platform.getDirectoryPath(
+    final result = await FilePickerPlatform.instance.getDirectoryPath(
       dialogTitle: strings.selectDir,
+      windowsOptions: WindowsOptions(lockParentWindow: true),
+      androidOptions: AndroidOptions(),
+      linuxOptions: LinuxOptions(lockParentWindow: true),
     );
 
     if (result == null) {

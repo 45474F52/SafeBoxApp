@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
+import 'package:safebox/data/sync/pairing/device_info_service.dart';
 import 'package:safebox/domain/sync/entities/device.dart';
 import 'package:safebox/domain/sync/entities/device_type.dart';
 import 'package:safebox/core/utils/network_helper.dart';
@@ -20,8 +21,10 @@ class Discoverer {
   RawDatagramSocket? _socket;
   StreamController<Device>? _controller;
 
+
   void addDeviceManually(Device device) {
     if (_controller != null && !_controller!.isClosed) {
+      if (device.id == DeviceInfoService.localId) return;
       if (_foundDevices.add(device)) {
         _controller?.add(device);
       }
@@ -55,11 +58,12 @@ class Discoverer {
       final msg = String.fromCharCodes(datagram.data).trim();
 
       final device = parseMsg(msg, sourceAddress: datagram.address.address);
+      if (device == null) return;
 
-      if (device != null && device.lastIp != myIP) {
-        if (_foundDevices.add(device)) {
-          _controller?.add(device);
-        }
+      if (device.id == DeviceInfoService.localId || device.lastIp == myIP) return;
+      
+      if (_foundDevices.add(device)) {
+        _controller?.add(device);
       }
     });
 

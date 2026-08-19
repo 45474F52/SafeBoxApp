@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:local_auth/local_auth.dart';
 import 'package:local_auth_android/local_auth_android.dart';
-import 'package:local_auth_platform_interface/local_auth_platform_interface.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 
 import 'package:safebox/models/exceptions/biometrics_exception.dart';
@@ -40,23 +39,13 @@ class BiometricAuth {
     try {
       return await _auth.authenticate(
         localizedReason: strings.authReasonText,
-        options: AuthenticationOptions(
-          useErrorDialogs: true,
-          stickyAuth: true,
-          sensitiveTransaction: true,
-          biometricOnly: !Platform.isWindows,
-        ),
+        biometricOnly: !Platform.isWindows,
+        sensitiveTransaction: true,
+        persistAcrossBackgrounding: true,
         authMessages: [
           AndroidAuthMessages(
-            biometricHint: strings.androidAuthMsgBiometricHint,
-            biometricNotRecognized: strings.androidAuthMsgBiometricNotRecognized,
-            biometricRequiredTitle: strings.androidAuthMsgBiometricRequiredTitle,
-            biometricSuccess: strings.androidAuthMsgBiometricSuccess,
+            signInHint: strings.androidAuthMsgBiometricHint,
             cancelButton: strings.androidAuthMsgCancelButton,
-            deviceCredentialsRequiredTitle: strings.androidAuthMsgDeviceCredentialsRequiredTitle,
-            deviceCredentialsSetupDescription: strings.androidAuthMsgDeviceCredentialsSetupDescription,
-            goToSettingsButton: strings.androidAuthMsgGoToSettingsButton,
-            goToSettingsDescription: strings.androidAuthMsgGoToSettingsDescription,
             signInTitle: strings.androidAuthMsgSignInTitle,
           ),
         ]

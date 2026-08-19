@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:safebox/core/utils/undo_manager.dart';
 import 'package:safebox/shared/custom_controls/disabled_widget.dart';
 import 'package:safebox/shared/custom_controls/empty_list_info.dart';
 import 'package:safebox/shared/custom_controls/layout_changer.dart';
@@ -14,7 +15,6 @@ import 'package:safebox/features/screen/history/sync_history_screen.dart';
 import 'package:safebox/features/screen/history/version_history_screen.dart';
 import 'package:safebox/services/app_values.dart';
 import 'package:safebox/services/drop_data_dialog.dart';
-import 'package:safebox/core/utils/undo_notification.dart';
 import 'package:safebox/core/utils/uri_helper.dart';
 import 'package:safebox/services/passwords/passwords_sorting.dart';
 import 'package:safebox/services/session_manager.dart';
@@ -28,7 +28,7 @@ class PasswordsTab extends StatefulWidget {
 }
 
 class _PasswordsTabState extends State<PasswordsTab> {
-  final _undoManager = UndoNotification();
+  final _undoManager = UndoManager<PasswordItem>();
   String _searchQuery = '';
   Map<String, bool> _filters = {};
   bool _showAll = true;
@@ -37,12 +37,6 @@ class _PasswordsTabState extends State<PasswordsTab> {
   void initState() {
     super.initState();
     context.read<SessionManager>().passwordsRepository.init();
-  }
-
-  @override
-  void dispose() {
-    _undoManager.dispose();
-    super.dispose();
   }
 
   PasswordsSortType _currentSort = PasswordsSortType.groupByDomain;
@@ -406,27 +400,15 @@ class _PasswordsTabState extends State<PasswordsTab> {
                               ),
                             );
 
-                            if (confirmed == true) {
-                              if (context.mounted) {
-                                try {
-                                  _undoManager.startAction(
-                                    context: context,
-                                    undoDuration: const Duration(seconds: 10),
-                                    item: item.login,
-                                    beforeTimer: () {
-                                      repository.tempHide(item.id);
-                                    },
-                                    afterTimer: () async {
-                                      await repository.confirmDelete(item);
-                                    },
-                                    undo: () {
-                                      repository.restoreItem(item);
-                                    },
-                                  );
-                                } catch (_) {
-                                  _undoManager.dispose();
-                                }
-                              }
+                            if (confirmed == true && context.mounted) {
+                              _undoManager.deleteWithUndo(
+                                context: context,
+                                item: item,
+                                duration: const Duration(seconds: 10),
+                                getItemInfo: (i) => i.login.isEmpty ? i.url : i.login,
+                                onDelete: () async => await repository.confirmDelete(item),
+                                onRestore: (i) async => await repository.restoreItem(i),
+                              );
                             }
                           },
                         ),

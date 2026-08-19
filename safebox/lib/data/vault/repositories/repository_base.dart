@@ -107,16 +107,24 @@ abstract class RepositoryBase<T extends StorableItem<T>>
     notifyListeners();
   }
 
-  void tempHide(String id) {
-    _items.removeWhere((item) => item.id == id);
-    notifyListeners();
-  }
-
-  void restoreItem(T item) {
-    if (!_items.any((i) => i.id == item.id)) {
+  Future<void> restoreItem(T item) async {
+    final index = _items.indexWhere((e) => e.id == item.id);
+    
+    if (index != -1) {
+      // Элемент найден в списке, но он помечен как удаленный.
+      // Мы должны "снять" с него пометку удаления.
+      final restoredItem = item.copyWith(
+        deletedAt: null,
+        nullAsValue: true, // Важно для data-классов (freezed), чтобы явно записать null
+        updatedAt: DateTime.now().toUtc(),
+      );
+      
+      _items[index] = restoredItem;
+      await _notifyAndSave(); // Это вызовет notifyListeners() и обновит UI!
+    } else {
+      // Fallback: на случай, если элемент был полностью удален из списка (например, при очистке)
       _items.add(item);
-      _items.sort((a, b) => a.lastUpdate.compareTo(b.lastUpdate));
-      notifyListeners();
+      await _notifyAndSave();
     }
   }
 

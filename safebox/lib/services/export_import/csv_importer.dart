@@ -18,12 +18,11 @@ abstract final class CsvImporter {
       final fields = await input
           .transform(utf8.decoder)
           .transform(
-            CsvToListConverter(
-              shouldParseNumbers: false,
+            Csv(
               fieldDelimiter: separator,
-              textDelimiter: '"',
-              eol: '\n',
-            ),
+              quoteCharacter: '"',
+              dynamicTyping: false,
+            ).decoder,
           )
           .toList();
 
@@ -61,7 +60,7 @@ abstract final class CsvImporter {
       int deletedAtIdx = _findColumn(headers, [
         'delete',
         'deleted',
-        'deletedAt',
+        'deleted_at',
       ]);
       int tagsIdx = _findColumn(headers, [
         'tags',
@@ -92,12 +91,9 @@ abstract final class CsvImporter {
             description: _getValue(row, noteIdx, ''),
             deletedAt: DateTime.tryParse(_getValue(row, deletedAtIdx, '')),
             tags: _getValue(row, tagsIdx, ''),
+            updatedAt: DateTime.now().toUtc(),
           ),
         );
-      }
-
-      for (final i in imported) {
-        i.updatedAt == DateTime.now().toUtc();
       }
 
       return ImportResult(

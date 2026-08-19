@@ -115,14 +115,17 @@ final class _ImportScreenState extends State<ImportScreen> {
   }
 
   Future<void> _pickFile() async {
-    final result = await FilePicker.platform.pickFiles(
+    final file = await FilePickerPlatform.instance.pickFile(
       type: FileType.custom,
       allowedExtensions: ['csv'],
+      windowsOptions: WindowsOptions(lockParentWindow: true),
+      androidOptions: AndroidOptions(),
+      linuxOptions: LinuxOptions(lockParentWindow: true),
     );
 
-    if (result != null) {
+    if (file != null && file.path != null) {
       setState(() {
-        _selectedFile = result.files.single.path;
+        _selectedFile = file.path;
       });
 
       await _setImportedItems();
