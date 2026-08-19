@@ -9,6 +9,7 @@ import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:provider/provider.dart';
 import 'package:safebox/app/l10n/locale_provider.dart';
 import 'package:safebox/app/l10n/strings.dart';
+import 'package:safebox/app/theme/app_theme.dart';
 import 'package:safebox/features/screen/splash_screen.dart';
 import 'package:safebox/services/api/api_server.dart';
 import 'package:safebox/services/api/bridge_launcher.dart';
@@ -150,8 +151,8 @@ final class SafeBoxApp extends StatelessWidget {
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             locale: localeProvider.locale,
             themeMode: themeProvider.theme,
-            theme: ThemeData.light(useMaterial3: true),
-            darkTheme: ThemeData.dark(useMaterial3: true),
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
             home: const SplashScreen(),
             debugShowCheckedModeBanner: false,
             navigatorKey: navigatorKey,

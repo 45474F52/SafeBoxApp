@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:safebox/app/theme/app_colors.dart';
 import 'package:safebox/core/utils/undo_manager.dart';
 import 'package:safebox/shared/custom_controls/disabled_widget.dart';
 import 'package:safebox/shared/custom_controls/empty_list_info.dart';
@@ -50,15 +51,19 @@ class _PasswordsTabState extends State<PasswordsTab> {
       _searchQuery,
       _filterMode,
     );
-    
+
     // Потом сортируем
-    items = PasswordsSortService.sort(items, _currentSort, ascending: _sortAscending);
-    
+    items = PasswordsSortService.sort(
+      items,
+      _currentSort,
+      ascending: _sortAscending,
+    );
+
     // Применяем доменную группировку только если нужно для UI
     if (_currentSort == PasswordsSortType.groupByDomain) {
       items = PasswordsSortService.sort(items, PasswordsSortType.groupByDomain);
     }
-    
+
     return items;
   }
 
@@ -147,74 +152,134 @@ class _PasswordsTabState extends State<PasswordsTab> {
             actions: items.isEmpty
                 ? null
                 : [
-                    IconButton(
-                      icon: const Icon(Icons.history),
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => SyncHistoryScreen<PasswordItem>(
-                              currentItems: items,
-                              history: repository.history,
-                              factory: PasswordItem.fromJson,
-                              onRollbackItem: (item) async {
-                                await repository.addOrUpdate(item, trackHistory: false);
-                              },
-                              onRollbackItems: (items) async {
-                                for (final item in items) {
-                                  await repository.addOrUpdate(item, trackHistory: false);
-                                }
-                              },
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.sort),
-                      onPressed: () => showModalBottomSheet(
-                        context: context,
-                        builder: (context) => PasswordSortBottomsheet(
-                          currentSort: _currentSort,
-                          currentFilter: _filterMode,
-                          ascending: _sortAscending,
-                          onSortChanged: (type, ascending) {
-                            setState(() {
-                              _currentSort = type;
-                              _sortAscending = ascending;
-                            });
-                          },
-                          onFilterChanged: (filter) {
-                            setState(() {
-                              _filterMode = filter;
-                            });
-                          },
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.filter_list),
-                      onPressed: () => _showFilterDialog(strings),
-                    ),
+                    // Поиск (самое важное)
                     IconButton(
                       icon: const Icon(Icons.search),
                       onPressed: () => _showSearchDialog(strings),
                     ),
-                    IconButton(
-                      icon: const Icon(Icons.analytics),
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                const PasswordSecurityScreen(),
-                          ),
-                        );
+
+                    // Меню "Ещё" для остальных действий
+                    PopupMenuButton<String>(
+                      icon: const Icon(Icons.more_vert),
+                      onSelected: (value) {
+                        switch (value) {
+                          case 'history':
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    SyncHistoryScreen<PasswordItem>(
+                                      currentItems: items,
+                                      history: repository.history,
+                                      factory: PasswordItem.fromJson,
+                                      onRollbackItem: (item) async {
+                                        await repository.addOrUpdate(
+                                          item,
+                                          trackHistory: false,
+                                        );
+                                      },
+                                      onRollbackItems: (items) async {
+                                        for (final item in items) {
+                                          await repository.addOrUpdate(
+                                            item,
+                                            trackHistory: false,
+                                          );
+                                        }
+                                      },
+                                    ),
+                              ),
+                            );
+                            break;
+                          case 'sort':
+                            showModalBottomSheet(
+                              context: context,
+                              builder: (context) => PasswordSortBottomsheet(
+                                currentSort: _currentSort,
+                                currentFilter: _filterMode,
+                                ascending: _sortAscending,
+                                onSortChanged: (type, ascending) {
+                                  setState(() {
+                                    _currentSort = type;
+                                    _sortAscending = ascending;
+                                  });
+                                },
+                                onFilterChanged: (filter) {
+                                  setState(() {
+                                    _filterMode = filter;
+                                  });
+                                },
+                              ),
+                            );
+                            break;
+                          case 'filter':
+                            _showFilterDialog(strings);
+                            break;
+                          case 'analytics':
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    const PasswordSecurityScreen(),
+                              ),
+                            );
+                            break;
+                          case 'clear':
+                            _confirmClearData(strings, repository);
+                            break;
+                        }
                       },
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.delete, color: Colors.red),
-                      onPressed: () => _confirmClearData(strings, repository),
+                      itemBuilder: (context) => [
+                        PopupMenuItem(
+                          value: 'history',
+                          child: ListTile(
+                            leading: const Icon(Icons.history, size: 20.0),
+                            title: Text("strings.history"), // TODO: translate
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                        ),
+                        PopupMenuItem(
+                          value: 'sort',
+                          child: ListTile(
+                            leading: const Icon(Icons.sort, size: 20.0),
+                            title: Text("strings.sort"), // TODO: translate
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                        ),
+                        PopupMenuItem(
+                          value: 'filter',
+                          child: ListTile(
+                            leading: const Icon(Icons.filter_list, size: 20.0),
+                            title: Text("strings.filters"), // TODO: translate
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                        ),
+                        const PopupMenuDivider(),
+                        PopupMenuItem(
+                          value: 'analytics',
+                          child: ListTile(
+                            leading: const Icon(Icons.analytics, size: 20.0),
+                            title: Text(
+                              "strings.securityAnalysis",
+                            ), // TODO: translate
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                        ),
+                        PopupMenuItem(
+                          value: 'clear', // TODO: translate
+                          child: ListTile(
+                            leading: Icon(
+                              Icons.delete,
+                              color: context.colors.iconError,
+                              size: 20.0,
+                            ),
+                            title: Text(
+                              strings.clearData,
+                              style: TextStyle(color: context.colors.textError),
+                            ),
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
           ),
@@ -278,9 +343,7 @@ class _PasswordsTabState extends State<PasswordsTab> {
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16.0,
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurface.withAlpha(135),
+                                color: context.colors.textSecondary,
                               ),
                             ),
                           ),
@@ -365,7 +428,8 @@ class _PasswordsTabState extends State<PasswordsTab> {
                                       itemId: item.id,
                                       history: repository.history,
                                       rollbackFactory: PasswordItem.fromJson,
-                                      onSaveRestoredItem: repository.addOrUpdate,
+                                      onSaveRestoredItem:
+                                          repository.addOrUpdate,
                                     );
                                   },
                                 ),
@@ -405,9 +469,12 @@ class _PasswordsTabState extends State<PasswordsTab> {
                                 context: context,
                                 item: item,
                                 duration: const Duration(seconds: 10),
-                                getItemInfo: (i) => i.login.isEmpty ? i.url : i.login,
-                                onDelete: () async => await repository.confirmDelete(item),
-                                onRestore: (i) async => await repository.restoreItem(i),
+                                getItemInfo: (i) =>
+                                    i.login.isEmpty ? i.url : i.login,
+                                onDelete: () async =>
+                                    await repository.confirmDelete(item),
+                                onRestore: (i) async =>
+                                    await repository.restoreItem(i),
                               );
                             }
                           },

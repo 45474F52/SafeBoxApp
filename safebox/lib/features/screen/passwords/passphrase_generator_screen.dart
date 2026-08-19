@@ -1,9 +1,9 @@
 import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../../app/l10n/strings.dart';
-import '../../../core/utils/snackbar_provider.dart';
+import 'package:safebox/app/l10n/strings.dart';
+import 'package:safebox/app/theme/app_colors.dart';
+import 'package:safebox/core/utils/snackbar_provider.dart';
 
 class PassphraseGeneratorScreen extends StatefulWidget {
   const PassphraseGeneratorScreen({super.key});
@@ -22,30 +22,10 @@ class _PassphraseGeneratorScreenState extends State<PassphraseGeneratorScreen> {
 
   final _wordController = TextEditingController();
   final List<String> _defaultWordList = [
-    'apple',
-    'banana',
-    'cherry',
-    'date',
-    'elderberry',
-    'fig',
-    'grape',
-    'honeydew',
-    'kiwi',
-    'lemon',
-    'mango',
-    'nectarine',
-    'orange',
-    'papaya',
-    'quince',
-    'raspberry',
-    'strawberry',
-    'tangerine',
-    'ugli',
-    'vanilla',
-    'watermelon',
-    'xigua',
-    'yam',
-    'zucchini',
+    'apple', 'banana', 'cherry', 'date', 'elderberry', 'fig', 'grape',
+    'honeydew', 'kiwi', 'lemon', 'mango', 'nectarine', 'orange', 'papaya',
+    'quince', 'raspberry', 'strawberry', 'tangerine', 'ugli', 'vanilla',
+    'watermelon', 'xigua', 'yam', 'zucchini',
   ];
 
   void _generatePassphrase() {
@@ -95,126 +75,186 @@ class _PassphraseGeneratorScreenState extends State<PassphraseGeneratorScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      resizeToAvoidBottomInset: false,
-      appBar: AppBar(title: Text(_strings.passphraseGenTitle)),
-      body: Padding(
+      appBar: AppBar(
+        title: Text(_strings.passphraseGenTitle),
+      ),
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(_strings.wordsCount),
-            Slider(
-              value: _wordCount.toDouble(),
-              min: 2.0,
-              max: 8.0,
-              divisions: 6,
-              label: _wordCount.toString(),
-              showValueIndicator: ShowValueIndicator.alwaysVisible,
-              onChanged: (value) => setState(() => _wordCount = value.round()),
+            // Количество слов
+            _buildSectionTitle(_strings.wordsCount),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  children: [
+                    Slider(
+                      value: _wordCount.toDouble(),
+                      min: 2.0,
+                      max: 8.0,
+                      divisions: 6,
+                      label: _wordCount.toString(),
+                      onChanged: (value) => setState(() => _wordCount = value.round()),
+                    ),
+                    Text(
+                      '$_wordCount слов', // TODO: translate
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                  ],
+                ),
+              ),
             ),
-            const SizedBox(height: 16.0),
+            const SizedBox(height: 24.0),
 
+            // Добавление своих слов
+            _buildSectionTitle(_strings.addYourWord),
             TextField(
               controller: _wordController,
               decoration: InputDecoration(
-                labelText: _strings.addYourWord,
+                hintText: 'Введите слово', // TODO: translate
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12.0),
+                ),
                 suffixIcon: IconButton(
                   onPressed: _addCustomWord,
-                  icon: Icon(Icons.add),
+                  icon: const Icon(Icons.add_circle),
                 ),
               ),
+              onSubmitted: (_) => _addCustomWord(),
             ),
             const SizedBox(height: 16.0),
 
+            // Разделитель
+            _buildSectionTitle(_strings.passphraseDelimiter),
             TextField(
               maxLength: 1,
               decoration: InputDecoration(
-                labelText: _strings.passphraseDelimiter,
+                hintText: '-',
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12.0),
+                ),
               ),
               onSubmitted: (value) => setState(() => _delimiter = value),
             ),
-            const SizedBox(height: 16.0),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(_strings.yourWords),
-                TextButton.icon(
-                  onPressed: () => setState(() {
-                    _customWords.clear();
-                  }),
-                  label: Text(_strings.clear),
-                  icon: Icon(Icons.delete),
-                ),
-              ],
-            ),
-
-            Flexible(
-              fit: FlexFit.loose,
-              flex: 1,
-              child: ListView.builder(
-                shrinkWrap: true,
-                physics: ClampingScrollPhysics(),
-                itemCount: _customWords.length,
-                itemBuilder: (context, index) {
-                  return ListTile(
-                    title: Text(_customWords[index]),
-                    trailing: IconButton(
-                      onPressed: () =>
-                          setState(() => _customWords.removeAt(index)),
-                      icon: Icon(Icons.delete),
-                    ),
-                  );
-                },
-              ),
-            ),
             const SizedBox(height: 24.0),
 
-            Center(
+            // Список слов
+            if (_customWords.isNotEmpty) ...[
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildSectionTitle(_strings.yourWords),
+                  TextButton.icon(
+                    onPressed: () => setState(() => _customWords.clear()),
+                    icon: const Icon(Icons.delete_sweep, size: 18.0),
+                    label: Text(_strings.clear),
+                  ),
+                ],
+              ),
+              Container(
+                constraints: const BoxConstraints(maxHeight: 200.0),
+                decoration: BoxDecoration(
+                  color: context.colors.cardBackground,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: _customWords.length,
+                  itemBuilder: (context, index) {
+                    return ListTile(
+                      title: Text(_customWords[index]),
+                      trailing: IconButton(
+                        onPressed: () => setState(() => _customWords.removeAt(index)),
+                        icon: const Icon(Icons.close, size: 18.0),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 24.0),
+            ],
+
+            // Кнопка генерации
+            SizedBox(
+              height: 56,
               child: ElevatedButton.icon(
                 onPressed: _generatePassphrase,
-                icon: Icon(Icons.autorenew),
+                icon: const Icon(Icons.autorenew, size: 24.0),
                 label: Text(
                   _strings.generate,
-                  style: TextStyle(fontSize: 18.0),
+                  style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.w600),
                 ),
-              ),
-            ),
-            const SizedBox(height: 24.0),
-
-            Text(_strings.generatedPassphrase),
-            const SizedBox(height: 8.0),
-
-            Card(
-              elevation: 2,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 150),
-                child: Padding(
-                  padding: const EdgeInsets.all(12.0),
-                  child: SelectableText(
-                    _generatedPhrase,
-                    style: const TextStyle(
-                      fontFamily: 'monospace',
-                      fontSize: 16,
-                      letterSpacing: 1.2,
-                      fontWeight: FontWeight.w500,
-                    ),
+                style: ElevatedButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.0),
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: 8.0),
+            const SizedBox(height: 32.0),
 
-            Center(
-              child: TextButton.icon(
-                onPressed: _copyToClipboard,
-                label: Text(_strings.copy),
-                icon: Icon(Icons.copy, size: 16.0),
+            // Результат
+            if (_generatedPhrase.isNotEmpty) ...[
+              _buildSectionTitle(_strings.generatedPassphrase),
+              const SizedBox(height: 8.0),
+              Container(
+                padding: const EdgeInsets.all(20.0),
+                decoration: BoxDecoration(
+                  color: context.colors.primaryContainer.withAlpha(77),
+                  borderRadius: BorderRadius.circular(12.0),
+                  border: Border.all(color: context.colors.borderLight),
+                ),
+                child: SelectableText(
+                  _generatedPhrase,
+                  style: const TextStyle(
+                    fontFamily: 'monospace',
+                    fontSize: 18.0,
+                    letterSpacing: 1.2,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
               ),
-            ),
+              const SizedBox(height: 16.0),
+              SizedBox(
+                height: 48.0,
+                child: OutlinedButton.icon(
+                  onPressed: _copyToClipboard,
+                  icon: const Icon(Icons.copy, size: 20.0),
+                  label: Text(_strings.copy),
+                  style: OutlinedButton.styleFrom(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12.0),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: 16.0),
           ],
         ),
       ),
     );
+  }
+
+  Widget _buildSectionTitle(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8.0),
+      child: Text(
+        title,
+        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w600,
+          color: context.colors.primary,
+        ),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _wordController.dispose();
+    super.dispose();
   }
 }

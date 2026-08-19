@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/l10n/strings.dart';
+import 'package:safebox/app/theme/app_colors.dart';
 import 'package:safebox/domain/vault/contracts/storable_item.dart';
 
 final class UndoManager<T extends StorableItem<T>> {
@@ -110,11 +111,11 @@ final class _UndoOperation<T extends StorableItem<T>> {
         duration: duration + const Duration(milliseconds: 100),
         behavior: SnackBarBehavior.floating,
         showCloseIcon: true,
-        closeIconColor: Colors.white70,
+        closeIconColor: context.colors.textOnPrimary, // ✅ вместо Colors.white70
         dismissDirection: DismissDirection.horizontal,
         action: SnackBarAction(
           label: strings.cancel.toUpperCase(),
-          textColor: Colors.greenAccent,
+          textColor: context.colors.success, // ✅ вместо Colors.greenAccent
           onPressed: () {
             undo();
           },
@@ -157,20 +158,20 @@ final class _UndoOperation<T extends StorableItem<T>> {
                   CircularProgressIndicator(
                     value: 1.0,
                     strokeWidth: 3.0,
-                    color: Colors.grey[400],
+                    color: context.colors.borderLight, // ✅ вместо Colors.grey[400]
                   ),
                   CircularProgressIndicator(
                     value: _remainingSeconds / duration.inSeconds,
                     strokeWidth: 3.0,
-                    color: Colors.green,
+                    color: context.colors.success, // ✅ вместо Colors.green
                     backgroundColor: Colors.transparent,
                   ),
                   Text(
                     '$_remainingSeconds',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14.0,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: context.colors.textOnPrimary, // ✅ вместо Colors.white
                     ),
                   ),
                 ],
@@ -180,9 +181,10 @@ final class _UndoOperation<T extends StorableItem<T>> {
             Expanded(
               child: Text(
                 '${strings.delete}: $itemInfo',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14.0,
                   fontWeight: FontWeight.bold,
+                  color: context.colors.textOnPrimary, // ✅ добавлено
                 ),
                 overflow: TextOverflow.ellipsis,
               ),

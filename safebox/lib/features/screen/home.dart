@@ -3,7 +3,12 @@ import 'dart:async';
 import 'package:encrypt/encrypt.dart' as encrypt;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/theme/app_colors.dart';
 import 'package:safebox/domain/sync/entities/device.dart';
+import 'package:safebox/features/screen/passwords/password_security_screen.dart';
+import 'package:safebox/features/screen/recover/digital_legacy_setup_screen.dart';
+import 'package:safebox/features/screen/recover/setup_backup_screen.dart';
 import 'package:safebox/shared/custom_controls/sync/sync_confirm_dialog.dart';
 import 'package:safebox/shared/custom_controls/sync/sync_initiator_confirm_dialog.dart';
 import 'package:safebox/shared/custom_controls/sync/sync_toast.dart';
@@ -36,34 +41,23 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   Future<void>? _initFuture;
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   @override
   void initState() {
     super.initState();
-
     _initFuture = context.read<SessionManager>().initSession(
       widget.encryptedKey,
       _showSyncNotification,
       _onShelfSendResult,
       requestInitiatorConfirmation: _requestInitiatorConfirmation,
     );
-
     WidgetsBinding.instance.addPostFrameCallback((_) {
       PasswordSecurityChecker.init();
-      
-      final localeProvider = Provider.of<LocaleProvider>(
-        context,
-        listen: false,
-      );
-
-      final themeProvider = Provider.of<ThemeProvider>(
-        context,
-        listen: false
-      );
-
+      final localeProvider = Provider.of<LocaleProvider>(context, listen: false);
+      final themeProvider = Provider.of<ThemeProvider>(context, listen: false);
       localeProvider.locale = AppSettings.locale.cached;
       themeProvider.theme = AppSettings.themeMode.cached;
-
       BackgroundWorker.startAnnouncing();
       BackgroundWorker.startResponder();
     });
@@ -72,12 +66,11 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-
     final tabs = [
-      Tab(icon: const Icon(Icons.lock), text: strings.passwordsTab),
-      Tab(icon: const Icon(Icons.create), text: strings.generatorTab),
-      Tab(icon: const Icon(Icons.credit_card), text: strings.bankCardsTab),
-      Tab(icon: const Icon(Icons.health_and_safety), text: '2FA'),
+      Tab(icon: Icon(Icons.lock, color: context.colors.iconPrimary), text: strings.passwordsTab),
+      Tab(icon: Icon(Icons.create, color: context.colors.iconPrimary), text: strings.generatorTab),
+      Tab(icon: Icon(Icons.credit_card, color: context.colors.iconPrimary), text: strings.bankCardsTab),
+      Tab(icon: Icon(Icons.health_and_safety, color: context.colors.iconPrimary), text: '2FA'), // TODO: translate
     ];
 
     return FutureBuilder(
@@ -85,9 +78,7 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return Scaffold(
-            appBar: AppBar(
-              title: Text(strings.loadingMsg),
-            ),
+            appBar: AppBar(title: Text(strings.loadingMsg)),
             body: Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -100,26 +91,19 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           );
         }
-
         if (snapshot.hasError) {
           return Scaffold(
-            appBar: AppBar(title: Text(strings.error)),
+            appBar: AppBar(title: Text(strings.error, style: TextStyle(color: context.colors.error),)),
             body: Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.error, color: Colors.red, size: 48.0),
+                  Icon(Icons.error, color: context.colors.iconError, size: 48.0),
                   SizedBox(height: 16.0),
                   Text(strings.initError, style: TextStyle(fontSize: 16.0)),
                   Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16.0,
-                      vertical: 8.0,
-                    ),
-                    child: Text(
-                      '${snapshot.error}',
-                      style: TextStyle(color: Colors.grey),
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                    child: Text('${snapshot.error}', style: TextStyle(color: context.colors.textError)),
                   ),
                 ],
               ),
@@ -130,15 +114,19 @@ class _HomeScreenState extends State<HomeScreen> {
         return DefaultTabController(
           length: tabs.length,
           child: Scaffold(
+            key: _scaffoldKey,
             appBar: AppBar(
+              leading: IconButton(
+                icon: const Icon(Icons.menu),
+                onPressed: () => _scaffoldKey.currentState?.openDrawer(),
+              ),
               bottom: TabBar(
                 tabs: tabs,
                 overlayColor: WidgetStateProperty.all(Colors.transparent),
               ),
               actions: [
-                TextButton.icon(
+                IconButton(
                   icon: const Icon(Icons.settings),
-                  label: Text(strings.settingsTab),
                   onPressed: () => Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -148,6 +136,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ],
             ),
+            drawer: _buildDrawer(strings),
             body: TabBarView(
               physics: PlatformExtensions.isMobile
                   ? const AlwaysScrollableScrollPhysics()
@@ -162,6 +151,97 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildDrawer(AppLocalizations strings) {
+    return Drawer(
+      child: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          DrawerHeader(
+            decoration: BoxDecoration(
+              color: context.colors.primary,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Icon(Icons.lock, color: context.colors.textOnPrimary, size: 48),
+                SizedBox(height: 8),
+                Text(
+                  'SafeBox',
+                  style: TextStyle(
+                    color: context.colors.textOnPrimary,
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          ListTile(
+            leading: Icon(Icons.bar_chart, color: context.colors.iconPrimary),
+            title: Text("strings.securityAnalysis"), // TODO: translate
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const PasswordSecurityScreen()),
+              );
+            },
+          ),
+          ListTile(
+            leading: Icon(Icons.import_export, color: context.colors.iconPrimary),
+            title: Text("strings.importExport"), // TODO: translate
+            onTap: () {
+              Navigator.pop(context);
+              // Здесь нужно добавить навигацию на экран импорта/экспорта
+            },
+          ),
+          ListTile(
+            leading: Icon(Icons.sync, color: context.colors.iconPrimary),
+            title: Text(strings.synchronization),
+            onTap: () {
+              Navigator.pop(context);
+              // Здесь нужно добавить навигацию на экран синхронизации
+            },
+          ),
+          ListTile(
+            leading: Icon(Icons.history),
+            title: Text("strings.history"), // TODO: translate
+            onTap: () {
+              Navigator.pop(context);
+              // Здесь нужно добавить навигацию на экран истории
+            },
+          ),
+          Divider(),
+          ListTile(
+            leading: Icon(Icons.backup, color: context.colors.iconPrimary),
+            title: Text(strings.backup),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const SetupBackupScreen()),
+              );
+            },
+          ),
+          ListTile(
+            leading: Icon(Icons.family_restroom, color: context.colors.iconPrimary),
+            title: Text(strings.digitalLegacy),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => DigitalLegacySetupScreen(masterKey: widget.encryptedKey),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 

@@ -2,6 +2,7 @@ import 'package:encrypt/encrypt.dart' as encrypt;
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
+import 'package:safebox/app/theme/app_colors.dart';
 import 'package:safebox/shared/custom_controls/expandable_text.dart';
 import 'package:safebox/shared/custom_controls/secure_keyboard.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
@@ -21,7 +22,7 @@ import 'package:safebox/services/session_manager.dart';
 final class LoginWidget extends StatefulWidget {
   final bool hasMasterPassword;
   final bool isEmergencyModeActive;
-  
+
   const LoginWidget({
     super.key,
     required this.hasMasterPassword,
@@ -124,44 +125,36 @@ final class _LoginWidgetState extends State<LoginWidget> {
     }
 
     return Scaffold(
-          resizeToAvoidBottomInset: true,
-          appBar: _buildAppBar(),
-          body: SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                physics: AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.symmetric(
-                  horizontal: MediaQuery.of(context).size.width > 600
-                      ? 64.0
-                      : 24.0,
-                  vertical: 16.0,
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _buildLogo(),
-                    const SizedBox(height: 32),
-                    _buildPasswordField(),
-                    const SizedBox(height: 16),
-                    if (_useSecureKeyboard) _buildSecureKeyboard(),
-                    _buildHintText(),
-                    const SizedBox(height: 24),
-                    _buildActionButtons(),
-                    if (_hasMasterPassword) ...[
-                      const SizedBox(height: 24),
-                      _buildRecoveryButton(),
-                      const SizedBox(height: 16),
-                      _buildClearDataButton(),
-                    ],
-                    const SizedBox(height: 24),
-                    _buildFooter(),
-                  ],
-                ),
-              ),
+      resizeToAvoidBottomInset: true,
+      appBar: _buildAppBar(),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            physics: AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.symmetric(
+              horizontal: MediaQuery.of(context).size.width > 600 ? 64.0 : 24.0,
+              vertical: 16.0,
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildLogo(),
+                const SizedBox(height: 32),
+                _buildPasswordField(),
+                const SizedBox(height: 16),
+                if (_useSecureKeyboard) _buildSecureKeyboard(),
+                _buildHintText(),
+                const SizedBox(height: 24),
+                _buildActionButtons(),
+                const SizedBox(height: 24),
+                _buildFooter(),
+              ],
             ),
           ),
-        );
+        ),
+      ),
+    );
   }
 
   // ==================== Вспомогательные методы ====================
@@ -177,7 +170,7 @@ final class _LoginWidgetState extends State<LoginWidget> {
             AppGlobals.version,
             style: TextStyle(
               fontSize: 12,
-              color: Colors.grey[600],
+              color: context.colors.textSecondary,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -193,13 +186,13 @@ final class _LoginWidgetState extends State<LoginWidget> {
           width: 80,
           height: 80,
           decoration: BoxDecoration(
-            color: Colors.deepPurple[50],
+            color: context.colors.primaryContainer,
             shape: BoxShape.circle,
           ),
           child: Icon(
             Icons.lock_outline,
             size: 48,
-            color: Colors.deepPurple[400],
+            color: context.colors.iconOnPrimaryContainer,
           ),
         ),
         const SizedBox(height: 16),
@@ -208,7 +201,7 @@ final class _LoginWidgetState extends State<LoginWidget> {
           style: TextStyle(
             fontSize: 28,
             fontWeight: FontWeight.bold,
-            color: Colors.deepPurple[700],
+            color: context.colors.primary,
           ),
         ),
       ],
@@ -226,13 +219,13 @@ final class _LoginWidgetState extends State<LoginWidget> {
       maxLength: 20,
       style: const TextStyle(letterSpacing: 4.0),
       decoration: InputDecoration(
-        prefixIcon: const Icon(Icons.lock),
+        prefixIcon: Icon(Icons.lock, color: context.colors.iconSecondary),
         hintText: _strings.loginLabel,
-        hintStyle: TextStyle(fontSize: 14),
+        hintStyle: TextStyle(fontSize: 14, color: context.colors.textSecondary),
         errorText: _error,
         errorMaxLines: 2,
         filled: true,
-        fillColor: Theme.of(context).colorScheme.primaryContainer,
+        fillColor: context.colors.inputBackground,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
@@ -251,10 +244,12 @@ final class _LoginWidgetState extends State<LoginWidget> {
             _error = _strings.invalidPasswordError;
           });
           return;
-        }
-        else if (_passCtrl.text.trim().length < PasswordSecurityChecker.minLength) {
+        } else if (_passCtrl.text.trim().length <
+            PasswordSecurityChecker.minLength) {
           setState(() {
-            _error = _strings.passwordAtLeastLength(PasswordSecurityChecker.minLength);
+            _error = _strings.passwordAtLeastLength(
+              PasswordSecurityChecker.minLength,
+            );
           });
         }
         await _loginHandler.loginWithPassword(_passCtrl.text.trim());
@@ -272,15 +267,17 @@ final class _LoginWidgetState extends State<LoginWidget> {
       keyWidth: screenHeight < 700.0 ? 26.0 : 30.0,
       backgroundColor: Colors.transparent,
       randomizeLayout: true,
-      onDone: _isLoading ? null : () async {
-        if (_passCtrl.text.trim().isEmpty) {
-          setState(() {
-            _error = _strings.invalidPasswordError;
-          });
-          return;
-        }
-        await _loginHandler.loginWithPassword(_passCtrl.text.trim());
-      },
+      onDone: _isLoading
+          ? null
+          : () async {
+              if (_passCtrl.text.trim().isEmpty) {
+                setState(() {
+                  _error = _strings.invalidPasswordError;
+                });
+                return;
+              }
+              await _loginHandler.loginWithPassword(_passCtrl.text.trim());
+            },
     );
   }
 
@@ -291,16 +288,18 @@ final class _LoginWidgetState extends State<LoginWidget> {
         _hasMasterPassword
             ? _strings.enterPasswordMsg
             : _strings.createPasswordMsg,
-        style: TextStyle(color: Colors.grey[500], fontSize: 13),
+        style: TextStyle(color: context.colors.textSecondary, fontSize: 13),
         textAlign: TextAlign.center,
       ),
     );
   }
 
   Widget _buildActionButtons() {
-    return Row(
+    return Column(
       children: [
-        Expanded(
+        // Основная кнопка входа (фиксированная ширина)
+        SizedBox(
+          width: 320, // Было: Expanded на всю ширину
           child: ElevatedButton(
             onPressed: _isLoading
                 ? null
@@ -316,12 +315,13 @@ final class _LoginWidgetState extends State<LoginWidget> {
                     );
                   },
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.deepPurple,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 14),
+              backgroundColor: context.colors.primary,
+              foregroundColor: context.colors.textOnPrimary,
+              padding: const EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
+              elevation: 2,
             ),
             child: _isLoading
                 ? const SizedBox(
@@ -337,61 +337,72 @@ final class _LoginWidgetState extends State<LoginWidget> {
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
+                      letterSpacing: 0.5,
                     ),
                   ),
           ),
         ),
-        if (_isBiometricAvailable && _hasMasterPassword) ...[
-          const SizedBox(width: 12),
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.grey[100],
-              shape: BoxShape.circle,
+
+        if (_hasMasterPassword) ...[
+          const SizedBox(height: 16),
+
+          if (_isBiometricAvailable) ...[
+            Container(
+              decoration: BoxDecoration(
+                color: context.colors.primaryContainer.withAlpha(128),
+                shape: BoxShape.circle,
+              ),
+              child: IconButton(
+                onPressed: _isLoading
+                    ? null
+                    : () => _loginHandler.loginWithBiometrics(),
+                icon: Icon(Icons.fingerprint, size: 28, color: context.colors.iconOnPrimaryContainer),
+                tooltip: _strings.useBiometricsTooltip,
+              ),
             ),
-            child: IconButton(
-              onPressed: _isLoading
-                  ? null
-                  : () => _loginHandler.loginWithBiometrics(),
-              icon: const Icon(Icons.fingerprint, size: 28),
-              color: Colors.deepPurple,
-              tooltip: _strings.useBiometricsTooltip,
-            ),
+
+            const SizedBox(height: 24),
+          ],
+          
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              TextButton(
+                onPressed: _isLoading
+                    ? null
+                    : () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const ResetPasswordScreen(),
+                          ),
+                        );
+                      },
+                style: TextButton.styleFrom(
+                  foregroundColor: context.colors.textSecondary,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                ),
+                child: Text(
+                  _strings.forgotPasswordBtnQuestion,
+                  style: const TextStyle(fontSize: 13),
+                ),
+              ),
+              Container(width: 1, height: 16, color: context.colors.borderLight),
+              TextButton(
+                onPressed: _isLoading ? null : _onClearData,
+                style: TextButton.styleFrom(
+                  foregroundColor: context.colors.error,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                ),
+                child: Text(
+                  _strings.clearAllData,
+                  style: const TextStyle(fontSize: 13),
+                ),
+              ),
+            ],
           ),
         ],
       ],
-    );
-  }
-
-  Widget _buildRecoveryButton() {
-    return Column(
-      children: [
-        OutlinedButton.icon(
-          icon: const Icon(Icons.lock_reset),
-          label: Text(_strings.forgotPasswordBtnQuestion),
-          onPressed: _isLoading ? null : () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const ResetPasswordScreen(),
-              ),
-            );
-          },
-        ),
-      ],
-    );
-  }
-
-  Widget _buildClearDataButton() {
-    return OutlinedButton.icon(
-      icon: const Icon(Icons.delete_sweep, size: 18),
-      label: Text(_strings.clearAllData),
-      onPressed: _isLoading ? null : _onClearData,
-      style: OutlinedButton.styleFrom(
-        foregroundColor: Colors.red,
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        side: const BorderSide(color: Colors.red),
-      ),
     );
   }
 
@@ -401,8 +412,8 @@ final class _LoginWidgetState extends State<LoginWidget> {
       child: ExpandableText(
         maxExpandableLines: 8,
         text: '${_strings.appInfo}\n\n${_strings.privacyPolicy}',
-        style: TextStyle(fontSize: 11, color: Colors.grey[400]),
-        color: Colors.grey[800],
+        style: TextStyle(fontSize: 11, color: context.colors.textDisabled),
+        color: context.colors.textSecondary,
       ),
     );
   }
@@ -415,9 +426,7 @@ final class _LoginWidgetState extends State<LoginWidget> {
       builder: (context) {
         return AlertDialog(
           title: Text(_strings.clearAllQuestion),
-          content: Text(
-            _strings.clearAllQuestionDescription
-          ),
+          content: Text(_strings.clearAllQuestionDescription),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
@@ -425,7 +434,7 @@ final class _LoginWidgetState extends State<LoginWidget> {
             ),
             TextButton(
               onPressed: () => Navigator.pop(context, true),
-              style: TextButton.styleFrom(foregroundColor: Colors.red),
+              style: TextButton.styleFrom(foregroundColor: context.colors.error),
               child: Text(_strings.clearAllData),
             ),
           ],
