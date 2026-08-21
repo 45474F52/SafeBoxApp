@@ -34,7 +34,7 @@ import 'package:safebox/app/settings/app_settings.dart';
 import 'package:safebox/app/theme/theme_provider.dart';
 import 'package:safebox/core/utils/locale_helper.dart';
 import 'package:safebox/core/utils/snackbar_provider.dart';
-import 'package:safebox/core/security/legacy/secure_key_manager.dart';
+import 'package:safebox/core/security/secure_key_manager.dart';
 
 class SettingsTab extends StatefulWidget {
   final encrypt.Key secret;

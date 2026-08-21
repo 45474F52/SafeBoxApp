@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:safebox/app/l10n/strings.dart';
 import 'package:safebox/features/screen/home.dart';
 import 'package:safebox/features/screen/recover/emergency_recovery_screen.dart';
-import 'package:safebox/core/security/legacy/secure_key_manager.dart';
+import 'package:safebox/core/security/secure_key_manager.dart';
 import 'package:safebox/services/session_manager.dart';
 
 class EmergencyInfoScreen extends StatelessWidget {

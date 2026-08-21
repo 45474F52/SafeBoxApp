@@ -13,7 +13,6 @@ import 'package:safebox/data/vault/repositories/password_repository.dart';
 import 'package:safebox/data/storage/passwords_storage.dart';
 import 'package:safebox/domain/sync/entities/sync_decision.dart';
 import 'package:safebox/data/sync/engine/synchronizer.dart';
-import 'package:safebox/services/api/api_server.dart';
 import 'package:safebox/data/vault/version_history_service.dart';
 
 final class SessionManager extends ChangeNotifier {
@@ -44,10 +43,6 @@ final class SessionManager extends ChangeNotifier {
     // 2. Роняем ссылки на plaintext-данные.
     _passwordsRepository = null;
     _bankCardsRepository = null;
-
-    // 3. Чистим мастер-ключ из памяти и сообщаем бриджу,
-    //    что сессия заблокирована (токен больше не валиден).
-    ApiServer.lock();
 
     stopSession();
     notifyListeners();

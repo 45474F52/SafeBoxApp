@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:safebox/core/utils/env.dart';
 import 'package:safebox/core/utils/path_helper.dart';
 import 'package:safebox/core/logging/app_logger.dart';
-import 'package:safebox/services/api/bridge_secret.dart';
+import 'package:safebox/services/desktop_api/bridge_secret.dart';
 
 abstract final class BridgeLauncher {
   static Process? _bridgeProcess;

@@ -4,12 +4,12 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:safebox/main.dart' as main;
-import 'package:safebox/services/api/autofill_request_queue.dart';
-import 'package:safebox/services/api/bridge_secret.dart';
-import 'package:safebox/services/api/data_handler.dart';
+import 'package:safebox/services/desktop_api/autofill_request_queue.dart';
+import 'package:safebox/services/desktop_api/bridge_secret.dart';
+import 'package:safebox/services/desktop_api/data_handler.dart';
 import 'package:safebox/core/utils/env.dart';
 import 'package:safebox/core/logging/app_logger.dart';
-import 'package:safebox/core/security/legacy/secure_key_manager.dart';
+import 'package:safebox/core/security/secure_key_manager.dart';
 import 'package:safebox/services/auth/login_attempt_manager.dart';
 import 'package:uuid/uuid.dart';
 import 'package:window_manager/window_manager.dart';

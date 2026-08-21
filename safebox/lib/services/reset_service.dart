@@ -7,7 +7,7 @@ import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/services/recover/digital_legacy_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:safebox/app/settings/app_settings.dart';
-import 'package:safebox/core/security/legacy/secure_key_manager.dart';
+import 'package:safebox/core/security/secure_key_manager.dart';
 import 'package:safebox/data/sync/pairing/device_persistence.dart';
 
 abstract final class ResetService {

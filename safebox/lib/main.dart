@@ -11,11 +11,10 @@ import 'package:safebox/app/l10n/locale_provider.dart';
 import 'package:safebox/app/l10n/strings.dart';
 import 'package:safebox/app/theme/app_theme.dart';
 import 'package:safebox/features/screen/splash_screen.dart';
-import 'package:safebox/services/api/api_server.dart';
-import 'package:safebox/services/api/bridge_launcher.dart';
-import 'package:safebox/services/api/tray_service.dart';
+import 'package:safebox/services/desktop_api/api_server.dart';
+import 'package:safebox/services/desktop_api/bridge_launcher.dart';
+import 'package:safebox/services/tray_service.dart';
 import 'package:safebox/app/settings/app_settings.dart';
-import 'package:safebox/services/autofill_service_handler.dart';
 import 'package:safebox/core/utils/env.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/data/sync/pairing/device_info_service.dart';
@@ -78,12 +77,6 @@ Future<void> main(List<String> args) async {
       onQuit: _quit,
     );
   } else {
-    if (Platform.isAndroid) {
-      final locale = PlatformDispatcher.instance.locale;
-      final strings = await AppLocalizations.delegate.load(locale);
-      AutofillServiceHandler.register(strings);
-    }
-
     _isAppRunning = true;
     runApp(const SafeBoxApp());
   }

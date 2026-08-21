@@ -4,7 +4,7 @@ import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:safebox/features/screen/login_widget.dart';
 import 'package:safebox/services/recover/digital_legacy_service.dart';
 import 'package:safebox/services/reset_service.dart';
-import 'package:safebox/core/security/legacy/secure_key_manager.dart';
+import 'package:safebox/core/security/secure_key_manager.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});

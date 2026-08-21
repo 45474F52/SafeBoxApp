@@ -8,7 +8,7 @@ import 'package:safebox/app/l10n/strings.dart';
 import 'package:safebox/core/utils/snackbar_provider.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/services/recover/mnemonics_service.dart';
-import 'package:safebox/core/security/legacy/secure_key_manager.dart';
+import 'package:safebox/core/security/secure_key_manager.dart';
 
 final class SetupBackupScreen extends StatefulWidget {
   const SetupBackupScreen({super.key});

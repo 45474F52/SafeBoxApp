@@ -2,16 +2,17 @@ import 'package:encrypt/encrypt.dart' as encrypt;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
-import 'package:safebox/services/api/api_server.dart';
+import 'package:safebox/core/crypto/vault_generation.dart';
 import 'package:safebox/app/settings/app_settings.dart';
 import 'package:safebox/services/auth/auth_manager.dart';
 import 'package:safebox/services/auth/biometric_auth.dart';
 import 'package:safebox/services/auth/login_attempt_manager.dart';
 import 'package:safebox/core/utils/snackbar_provider.dart';
 import 'package:safebox/core/logging/app_logger.dart';
-import 'package:uuid/uuid.dart';
 
 class LoginHandler {
+  static const autofillChannel = MethodChannel('safebox/autofill_bridge');
+
   final BuildContext context;
   final AppLocalizations strings;
   final BiometricAuth? biometricAuth;
@@ -44,6 +45,22 @@ class LoginHandler {
 
     return true;
   }
+
+  Future<void> _notifyAutofillService(encrypt.Key key) async {
+    final generationId = await VaultGeneration.id();
+    if (generationId == null) {
+      throw ArgumentError.notNull('generationId');
+    }
+
+    await autofillChannel.invokeMethod('saveMasterKey', {
+      'key': key.bytes,
+      'generationId': generationId,
+    });
+  }
+
+  Future<void> _notifyAutofillServiceAboutLock() async {
+    await autofillChannel.invokeMethod('clearMasterKey');
+  }
   
   Future<void> loginWithPassword(String password) async {
     if (!await canAttempt()) return;
@@ -56,10 +73,10 @@ class LoginHandler {
       
       if (result.isSuccess && result.key != null) {
         await LoginAttemptManager.resetAttempts();
-        ApiServer.unlock(Uuid().v4());
+        await _notifyAutofillService(result.key!);
         onSuccess(result.key!);
       } else {
-        ApiServer.lock();
+        await _notifyAutofillServiceAboutLock();
         await _handleFailure();
       }
     } catch (e) {
@@ -80,10 +97,10 @@ class LoginHandler {
       
       if (key != null) {
         await LoginAttemptManager.resetAttempts();
-        ApiServer.unlock(Uuid().v4());
+        await _notifyAutofillService(key);
         onSuccess(key);
       } else {
-        ApiServer.lock();
+        await _notifyAutofillServiceAboutLock();
         await _handleFailure();
       }
     } catch (e) {

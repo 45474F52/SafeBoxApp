@@ -1,6 +1,12 @@
 name: safebox_bridge
-description: Background service for SafeBox autofill
+description: Background service for SafeBox autofill (desktop only)
+
+publish_to: 'none'
 version: 1.5.0
+
+platforms:
+  windows:
+  linux:
 
 environment:
   sdk: ^3.11.5

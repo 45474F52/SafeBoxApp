@@ -6,7 +6,7 @@ import 'package:safebox/app/l10n/strings.dart';
 import 'package:safebox/core/utils/snackbar_provider.dart';
 import 'package:safebox/services/recover/mnemonics_service.dart';
 import 'package:safebox/services/passwords/strength/password_security_checker.dart';
-import 'package:safebox/core/security/legacy/secure_key_manager.dart';
+import 'package:safebox/core/security/secure_key_manager.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
   const ResetPasswordScreen({super.key});
