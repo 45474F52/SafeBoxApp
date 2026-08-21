@@ -5,10 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/theme/app_colors.dart';
+import 'package:safebox/data/sync/engine/synchronizer.dart';
 import 'package:safebox/domain/sync/entities/device.dart';
+import 'package:safebox/features/screen/export_import/export_screen.dart';
+import 'package:safebox/features/screen/export_import/import_screen.dart';
 import 'package:safebox/features/screen/passwords/password_security_screen.dart';
 import 'package:safebox/features/screen/recover/digital_legacy_setup_screen.dart';
 import 'package:safebox/features/screen/recover/setup_backup_screen.dart';
+import 'package:safebox/features/screen/sync/sync_screen.dart';
 import 'package:safebox/shared/custom_controls/sync/sync_confirm_dialog.dart';
 import 'package:safebox/shared/custom_controls/sync/sync_initiator_confirm_dialog.dart';
 import 'package:safebox/shared/custom_controls/sync/sync_toast.dart';
@@ -70,7 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
       Tab(icon: Icon(Icons.lock, color: context.colors.iconPrimary), text: strings.passwordsTab),
       Tab(icon: Icon(Icons.create, color: context.colors.iconPrimary), text: strings.generatorTab),
       Tab(icon: Icon(Icons.credit_card, color: context.colors.iconPrimary), text: strings.bankCardsTab),
-      Tab(icon: Icon(Icons.health_and_safety, color: context.colors.iconPrimary), text: '2FA'), // TODO: translate
+      Tab(icon: Icon(Icons.health_and_safety, color: context.colors.iconPrimary), text: strings.twoFATab),
     ];
 
     return FutureBuilder(
@@ -111,6 +115,8 @@ class _HomeScreenState extends State<HomeScreen> {
           );
         }
 
+        final sync = context.read<SessionManager>().synchronizer;
+
         return DefaultTabController(
           length: tabs.length,
           child: Scaffold(
@@ -136,7 +142,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ],
             ),
-            drawer: _buildDrawer(strings),
+            drawer: _buildDrawer(strings, sync),
             body: TabBarView(
               physics: PlatformExtensions.isMobile
                   ? const AlwaysScrollableScrollPhysics()
@@ -154,7 +160,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildDrawer(AppLocalizations strings) {
+  Widget _buildDrawer(AppLocalizations strings, Synchronizer sync) {
     return Drawer(
       child: ListView(
         padding: EdgeInsets.zero,
@@ -182,7 +188,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           ListTile(
             leading: Icon(Icons.bar_chart, color: context.colors.iconPrimary),
-            title: Text("strings.securityAnalysis"), // TODO: translate
+            title: Text(strings.securityStatsTitle),
             onTap: () {
               Navigator.pop(context);
               Navigator.push(
@@ -193,26 +199,38 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           ListTile(
             leading: Icon(Icons.import_export, color: context.colors.iconPrimary),
-            title: Text("strings.importExport"), // TODO: translate
+            title: Text(strings.importData),
             onTap: () {
-              Navigator.pop(context);
-              // Здесь нужно добавить навигацию на экран импорта/экспорта
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ImportScreen(),
+                ),
+              );
+            },
+          ),
+          ListTile(
+            leading: Icon(Icons.import_export, color: context.colors.iconPrimary),
+            title: Text(strings.exportData),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ExportScreen(),
+                ),
+              );
             },
           ),
           ListTile(
             leading: Icon(Icons.sync, color: context.colors.iconPrimary),
             title: Text(strings.synchronization),
             onTap: () {
-              Navigator.pop(context);
-              // Здесь нужно добавить навигацию на экран синхронизации
-            },
-          ),
-          ListTile(
-            leading: Icon(Icons.history),
-            title: Text("strings.history"), // TODO: translate
-            onTap: () {
-              Navigator.pop(context);
-              // Здесь нужно добавить навигацию на экран истории
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => SyncScreen(synchronizer: sync),
+                ),
+              );
             },
           ),
           Divider(),

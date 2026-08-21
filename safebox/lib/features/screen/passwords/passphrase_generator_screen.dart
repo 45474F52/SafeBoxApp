@@ -74,6 +74,8 @@ class _PassphraseGeneratorScreenState extends State<PassphraseGeneratorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
     return Scaffold(
       appBar: AppBar(
         title: Text(_strings.passphraseGenTitle),
@@ -99,7 +101,7 @@ class _PassphraseGeneratorScreenState extends State<PassphraseGeneratorScreen> {
                       onChanged: (value) => setState(() => _wordCount = value.round()),
                     ),
                     Text(
-                      '$_wordCount слов', // TODO: translate
+                      strings.countOfWords(_wordCount),
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
                   ],
@@ -113,7 +115,7 @@ class _PassphraseGeneratorScreenState extends State<PassphraseGeneratorScreen> {
             TextField(
               controller: _wordController,
               decoration: InputDecoration(
-                hintText: 'Введите слово', // TODO: translate
+                hintText: strings.enterWord,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12.0),
                 ),

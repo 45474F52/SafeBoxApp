@@ -39,7 +39,8 @@
             "name": "Oppo Debug",
             "request": "launch",
             "type": "dart",
-            "deviceId": "KB7X99INEQZ9UWTS"
+            "deviceId": "KB7X99INEQZ9UWTS",
+            "program": "./lib/main.dart"
         }
     ],
     "compounds":[

@@ -56,14 +56,14 @@ class _PasswordSecurityScreenState extends State<PasswordSecurityScreen> {
                   children: [
                     _buildStatItem(
                       '${passwords.length}',
-                      "strings.totalPasswords", // TODO: translate
+                      strings.totalPasswords,
                       Icons.lock_outline,
                       context.colors.primary,
                     ),
                     Container(width: 1.0, height: 40.0, color: context.colors.borderLight),
                     _buildStatItem(
                       '$_weakCount',
-                      "strings.weakPasswords", // TODO: translate
+                      strings.weakPasswordsCount,
                       Icons.warning,
                       _weakCount > 0 ? context.colors.error : context.colors.success,
                     ),

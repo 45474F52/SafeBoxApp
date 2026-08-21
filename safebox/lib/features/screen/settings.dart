@@ -1,7 +1,10 @@
 import 'package:encrypt/encrypt.dart' as encrypt;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:safebox/core/utils/platform_extensions.dart';
+import 'package:safebox/data/sync/engine/synchronizer.dart';
 import 'package:safebox/models/exceptions/biometrics_exception.dart';
 import 'package:safebox/features/screen/recover/digital_legacy_setup_screen.dart';
 import 'package:safebox/features/screen/recover/setup_backup_screen.dart';
@@ -44,6 +47,7 @@ class SettingsTab extends StatefulWidget {
 
 class _SettingsTabState extends State<SettingsTab> with AutomaticKeepAliveClientMixin {
   static final List<LockOption> _lockOptions = [
+    if (kDebugMode) LockOption.fromMinutes(1),
     LockOption.fromMinutes(5),
     LockOption.fromMinutes(25),
     LockOption.fromMinutes(60),
@@ -193,7 +197,7 @@ class _SettingsTabState extends State<SettingsTab> with AutomaticKeepAliveClient
               }
             },
           ),
-        if (AppSettings.autolockEnabled.cached)
+        if (AppSettings.autolockEnabled.cached && PlatformExtensions.isMobile)
           BooleanSetting(
             title: strings.lockSession,
             subtitle: strings.lockSessionDescription,
@@ -279,7 +283,7 @@ class _SettingsTabState extends State<SettingsTab> with AutomaticKeepAliveClient
 
   Widget _buildStorageGroup(
     AppLocalizations strings,
-    dynamic sync,
+    Synchronizer sync,
     PasswordsRepository pRepo,
     BankCardsRepository cRepo,
   ) {

@@ -61,8 +61,8 @@ flutter_native_splash:
   # Общее изображение загрузочного окна для всех платформ:
   # Это должен быть .png файл с плотностью пикселей - 4x.
 
-  image:                assets/icons/appicon.png
-  image_dark:           assets/icons/appicon.png
+  image:                assets/icons/app_icon.png
+  image_dark:           assets/icons/app_icon.png
   
   # Специфичное для платформы изображение (переопределяет общее если активно):
   #image_android:       assets/splash-android.png
@@ -152,8 +152,8 @@ flutter_native_splash:
     # БЕЗ ФОНА: 1152×1152 px (помещается внутри круга диаметром 768px)
     # По этому наиболее важные детали логотипа должны быть в пределах округлой области.
 
-    image: assets/icons/appicon.png
-    image_dark: assets/icons/appicon.png
+    image: assets/icons/app_icon.png
+    image_dark: assets/icons/app_icon.png
 
     # Фоновый цвет центрального логотипа
     icon_background_color: "#e3e3e3"

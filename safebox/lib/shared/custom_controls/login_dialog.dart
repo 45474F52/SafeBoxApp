@@ -63,7 +63,7 @@ final class _LoginDialogState extends State<LoginDialog> {
   Future<void> _showLockoutMessage(int remainingSeconds) async {
     if (mounted) {
       final text = (remainingSeconds / 60) <= 0.0
-          ? '${remainingSeconds} ${_strings.secondsPrefix}'
+          ? '$remainingSeconds ${_strings.secondsPrefix}'
           : '${(remainingSeconds / 60).round()} ${_strings.minutesPrefix}';
 
       SnackBarProvider.showWarning(context, _strings.lockoutMessage(text));

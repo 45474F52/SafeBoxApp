@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/l10n/strings.dart';
 import 'package:safebox/app/theme/app_colors.dart';
+import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/domain/vault/contracts/storable_item.dart';
 
 final class UndoManager<T extends StorableItem<T>> {
@@ -33,7 +34,7 @@ final class UndoManager<T extends StorableItem<T>> {
     _operations[operationId]?.cancel();
 
     onDelete().catchError((e) {
-      print('Ошибка удаления: $e');
+      AppLogger.error('Ошибка удаления: $e');
     });
 
     final operation = _UndoOperation<T>(

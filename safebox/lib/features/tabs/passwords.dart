@@ -233,7 +233,7 @@ class _PasswordsTabState extends State<PasswordsTab> {
                           value: 'history',
                           child: ListTile(
                             leading: const Icon(Icons.history, size: 20.0),
-                            title: Text("strings.history"), // TODO: translate
+                            title: Text(strings.changingHistoryTitle),
                             contentPadding: EdgeInsets.zero,
                           ),
                         ),
@@ -241,7 +241,7 @@ class _PasswordsTabState extends State<PasswordsTab> {
                           value: 'sort',
                           child: ListTile(
                             leading: const Icon(Icons.sort, size: 20.0),
-                            title: Text("strings.sort"), // TODO: translate
+                            title: Text(strings.sort),
                             contentPadding: EdgeInsets.zero,
                           ),
                         ),
@@ -249,7 +249,7 @@ class _PasswordsTabState extends State<PasswordsTab> {
                           value: 'filter',
                           child: ListTile(
                             leading: const Icon(Icons.filter_list, size: 20.0),
-                            title: Text("strings.filters"), // TODO: translate
+                            title: Text(strings.filter),
                             contentPadding: EdgeInsets.zero,
                           ),
                         ),
@@ -259,13 +259,13 @@ class _PasswordsTabState extends State<PasswordsTab> {
                           child: ListTile(
                             leading: const Icon(Icons.analytics, size: 20.0),
                             title: Text(
-                              "strings.securityAnalysis",
-                            ), // TODO: translate
+                              strings.securityStatsTitle,
+                            ),
                             contentPadding: EdgeInsets.zero,
                           ),
                         ),
                         PopupMenuItem(
-                          value: 'clear', // TODO: translate
+                          value: strings.clear,
                           child: ListTile(
                             leading: Icon(
                               Icons.delete,

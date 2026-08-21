@@ -266,6 +266,12 @@ abstract class AppLocalizations {
   /// **'Disable'**
   String get disable;
 
+  /// No description provided for @confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirm;
+
   /// Enter selected length
   ///
   /// In en, this message translates to:
@@ -2508,6 +2514,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Emergency access disabled'**
   String get emergencyAccessDisabled;
+
+  /// No description provided for @twoFATab.
+  ///
+  /// In en, this message translates to:
+  /// **'2FA'**
+  String get twoFATab;
+
+  /// No description provided for @countOfWords.
+  ///
+  /// In en, this message translates to:
+  /// **'{number} {number, plural, other{unknown} one{word} many{words}}'**
+  String countOfWords(int number);
+
+  /// No description provided for @enterWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter word'**
+  String get enterWord;
+
+  /// No description provided for @totalPasswords.
+  ///
+  /// In en, this message translates to:
+  /// **'Total passwords'**
+  String get totalPasswords;
+
+  /// No description provided for @weakPasswordsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak passwords'**
+  String get weakPasswordsCount;
+
+  /// No description provided for @backupCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup created'**
+  String get backupCreated;
+
+  /// No description provided for @backupSuccessInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Now you can restore access to your data if necessary'**
+  String get backupSuccessInfo;
+
+  /// No description provided for @otpUpdateIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Update in {sec} sec.'**
+  String otpUpdateIn(int sec);
+
+  /// No description provided for @genPasLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Length: {number} {number, plural, other{unknown} one{character} many{characters}}'**
+  String genPasLength(int number);
+
+  /// No description provided for @parameters.
+  ///
+  /// In en, this message translates to:
+  /// **'Parameters'**
+  String get parameters;
+
+  /// No description provided for @sort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get sort;
+
+  /// No description provided for @filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get filter;
+
+  /// No description provided for @sasVerifyInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare this code with the one shown on the other device'**
+  String get sasVerifyInstruction;
+
+  /// No description provided for @syncInitiatorConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync with device'**
+  String get syncInitiatorConfirmTitle;
+
+  /// No description provided for @syncInitiatorConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Make sure the codes match. Otherwise, cancel the sync'**
+  String get syncInitiatorConfirmBody;
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get copied;
 }
 
 class _AppLocalizationsDelegate

@@ -28,6 +28,7 @@
     "rollback": "Rollback",
     "share": "Share",
     "disable": "Disable",
+    "confirm": "Confirm",
     "selectedCount": "Selected: {count}",
     "@selectedCount": {
         "description": "Enter selected length",
@@ -930,5 +931,42 @@
     "recoveryPhraseUsedOrInvalid": "Recovery phrase has already been used or is invalid",
     "disableEmergencyAccess": "Disable Emergency Access",
     "disableEmergencyAccessConfirm": "This will remove all emergency access settings. Trusted persons will no longer be able to recover your data. Are you sure?",
-    "emergencyAccessDisabled": "Emergency access disabled"
+    "emergencyAccessDisabled": "Emergency access disabled",
+    "twoFATab": "2FA",
+    "countOfWords": "{number} {number, plural, other{unknown} one{word} many{words}}",
+    "@countOfWords": {
+        "placeholders": {
+            "number": {
+                "type": "int"
+            }
+        }
+    },
+    "enterWord": "Enter word",
+    "totalPasswords": "Total passwords",
+    "weakPasswordsCount": "Weak passwords",
+    "backupCreated": "Backup created",
+    "backupSuccessInfo": "Now you can restore access to your data if necessary",
+    "otpUpdateIn": "Update in {sec} sec.",
+    "@otpUpdateIn": {
+        "placeholders": {
+            "sec": {
+                "type": "int"
+            }
+        }
+    },
+    "genPasLength": "Length: {number} {number, plural, other{unknown} one{character} many{characters}}",
+    "@genPasLength": {
+        "placeholders": {
+            "number": {
+                "type": "int"
+            }
+        }
+    },
+    "parameters": "Parameters",
+    "sort": "Sort",
+    "filter": "Filter",
+    "sasVerifyInstruction": "Compare this code with the one shown on the other device",
+    "syncInitiatorConfirmTitle": "Sync with device",
+    "syncInitiatorConfirmBody": "Make sure the codes match. Otherwise, cancel the sync",
+    "copied": "Copied"
 }

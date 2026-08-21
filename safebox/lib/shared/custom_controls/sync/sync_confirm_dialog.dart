@@ -115,7 +115,7 @@ class _SyncConfirmDialogState extends State<SyncConfirmDialog> {
             child: Column(
               children: [
                 Text(
-                  "strings.sasVerifyInstruction", // TODO: translate
+                  strings.sasVerifyInstruction,
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 12),
                 ),

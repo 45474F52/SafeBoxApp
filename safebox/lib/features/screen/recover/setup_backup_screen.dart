@@ -39,7 +39,7 @@ final class _SetupBackupScreenState extends State<SetupBackupScreen> {
     if (_mnemonic != null) {
       await Clipboard.setData(ClipboardData(text: _mnemonic!));
       setState(() => _copied = true);
-      SnackBarProvider.showSuccess(context, 'Скопировано в буфер обмена');
+      if (mounted) SnackBarProvider.showSuccess(context, 'Скопировано в буфер обмена');
       Future.delayed(const Duration(seconds: 2), () {
         if (mounted) setState(() => _copied = false);
       });
@@ -138,9 +138,8 @@ final class _SetupBackupScreenState extends State<SetupBackupScreen> {
                   Icon(Icons.warning_amber, color: context.colors.textOnErrorContainer, size: 24.0),
                   const SizedBox(width: 12.0),
                   Expanded(
-                    // TODO: translate
                     child: Text(
-                      'Сохраните эту фразу в надежном месте. Без неё вы не сможете восстановить доступ к своим данным.',
+                      strings.writeDownDescription,
                       style: TextStyle(
                         fontSize: 13.0,
                         color: context.colors.textOnErrorContainer,
@@ -227,7 +226,7 @@ final class _SetupBackupScreenState extends State<SetupBackupScreen> {
                           size: 18.0,
                         ),
                         label: Text(
-                          _copied ? 'Скопировано' : 'Копировать фразу',
+                          _copied ? strings.copied : strings.copy,
                         ),
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 12.0),
@@ -293,7 +292,7 @@ final class _SetupBackupScreenState extends State<SetupBackupScreen> {
                     ),
                     const SizedBox(height: 16.0),
                     Text(
-                      'Резервная копия создана', // TODO: translate
+                      strings.backupCreated,
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -301,8 +300,8 @@ final class _SetupBackupScreenState extends State<SetupBackupScreen> {
                       ),
                     ),
                     const SizedBox(height: 8.0),
-                    Text( // TODO: translate
-                      'Теперь вы можете восстановить доступ к своим данным в случае необходимости',
+                    Text(
+                      strings.backupSuccessInfo,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 14.0,

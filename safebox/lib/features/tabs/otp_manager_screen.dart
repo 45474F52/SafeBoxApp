@@ -47,7 +47,6 @@ final class _OtpManagerScreenState extends State<OtpManagerScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(strings.otpTitile),
         actions: [
           if (PlatformExtensions.isMobile)
             IconButton(
@@ -71,7 +70,7 @@ final class _OtpManagerScreenState extends State<OtpManagerScreen> {
               child: ListView.separated(
                 padding: const EdgeInsets.all(16.0),
                 itemCount: _accounts.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 12.0),
+                separatorBuilder: (_, _) => const SizedBox(height: 12.0),
                 itemBuilder: (context, index) {
                   return _buildAccountCard(strings, _accounts[index], index);
                 },
@@ -174,8 +173,8 @@ final class _OtpManagerScreenState extends State<OtpManagerScreen> {
                       ),
                     ),
                     const SizedBox(height: 4.0),
-                    Text( // TODO: translate
-                      'Обновление через $_secondsLeft сек',
+                    Text(
+                      strings.otpUpdateIn(_secondsLeft),
                       style: TextStyle(
                         fontSize: 12.0,
                         color: context.colors.textSecondary,

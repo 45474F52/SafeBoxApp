@@ -25,7 +25,7 @@ final class _SyncInitiatorConfirmDialogState
     final strings = Strings.of(context);
 
     return AlertDialog(
-      title: Text("strings.syncInitiatorConfirmTitle"), // TODO: translate
+      title: Text(strings.syncInitiatorConfirmTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -80,7 +80,7 @@ final class _SyncInitiatorConfirmDialogState
             child: Column(
               children: [
                 Text(
-                  "strings.sasVerifyInstruction", // TODO: translate
+                  strings.sasVerifyInstruction,
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 12),
                 ),
@@ -100,7 +100,7 @@ final class _SyncInitiatorConfirmDialogState
 
           const SizedBox(height: 16),
 
-          Text("strings.syncInitiatorConfirmBody"), // TODO: translate
+          Text(strings.syncInitiatorConfirmBody),
         ],
       ),
       actions: [
@@ -110,7 +110,7 @@ final class _SyncInitiatorConfirmDialogState
         ),
         ElevatedButton(
           onPressed: () => Navigator.pop(context, true),
-          child: Text("strings.confirm"), // TODO: translate
+          child: Text(strings.confirm),
         ),
       ],
     );

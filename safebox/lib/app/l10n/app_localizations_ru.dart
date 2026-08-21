@@ -93,6 +93,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get disable => 'Отключить';
 
   @override
+  String get confirm => 'Подтвердить';
+
+  @override
   String selectedCount(int count) {
     return 'Выбрано: $count';
   }
@@ -1528,4 +1531,77 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get emergencyAccessDisabled => 'Экстренный доступ отключён';
+
+  @override
+  String get twoFATab => '2FA';
+
+  @override
+  String countOfWords(int number) {
+    String _temp0 = intl.Intl.pluralLogic(
+      number,
+      locale: localeName,
+      many: 'слов',
+      few: 'слова',
+      one: 'слово',
+      other: 'неизвестно',
+    );
+    return '$number $_temp0';
+  }
+
+  @override
+  String get enterWord => 'Введите слово';
+
+  @override
+  String get totalPasswords => 'Всего паролей';
+
+  @override
+  String get weakPasswordsCount => 'Слабых паролей';
+
+  @override
+  String get backupCreated => 'Резервная копия создана';
+
+  @override
+  String get backupSuccessInfo =>
+      'Теперь вы можете восстановить доступ к своим данным в случае необходимости';
+
+  @override
+  String otpUpdateIn(int sec) {
+    return 'Обновление через $sec сек.';
+  }
+
+  @override
+  String genPasLength(int number) {
+    String _temp0 = intl.Intl.pluralLogic(
+      number,
+      locale: localeName,
+      many: 'символов',
+      few: 'символа',
+      one: 'символ',
+      other: 'неизвестно',
+    );
+    return 'Длина: $number $_temp0';
+  }
+
+  @override
+  String get parameters => 'Параметры';
+
+  @override
+  String get sort => 'Сортировать';
+
+  @override
+  String get filter => 'Фильтровать';
+
+  @override
+  String get sasVerifyInstruction =>
+      'Сравните этот код с тем, что показан на втором устройстве';
+
+  @override
+  String get syncInitiatorConfirmTitle => 'Синхронизация с устройством';
+
+  @override
+  String get syncInitiatorConfirmBody =>
+      'Убедитесь, что код совпадает. В противном случае отмените синхронизацию';
+
+  @override
+  String get copied => 'Скопировано';
 }

@@ -93,6 +93,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get disable => 'Disable';
 
   @override
+  String get confirm => 'Confirm';
+
+  @override
   String selectedCount(int count) {
     return 'Selected: $count';
   }
@@ -1486,4 +1489,75 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emergencyAccessDisabled => 'Emergency access disabled';
+
+  @override
+  String get twoFATab => '2FA';
+
+  @override
+  String countOfWords(int number) {
+    String _temp0 = intl.Intl.pluralLogic(
+      number,
+      locale: localeName,
+      many: 'words',
+      one: 'word',
+      other: 'unknown',
+    );
+    return '$number $_temp0';
+  }
+
+  @override
+  String get enterWord => 'Enter word';
+
+  @override
+  String get totalPasswords => 'Total passwords';
+
+  @override
+  String get weakPasswordsCount => 'Weak passwords';
+
+  @override
+  String get backupCreated => 'Backup created';
+
+  @override
+  String get backupSuccessInfo =>
+      'Now you can restore access to your data if necessary';
+
+  @override
+  String otpUpdateIn(int sec) {
+    return 'Update in $sec sec.';
+  }
+
+  @override
+  String genPasLength(int number) {
+    String _temp0 = intl.Intl.pluralLogic(
+      number,
+      locale: localeName,
+      many: 'characters',
+      one: 'character',
+      other: 'unknown',
+    );
+    return 'Length: $number $_temp0';
+  }
+
+  @override
+  String get parameters => 'Parameters';
+
+  @override
+  String get sort => 'Sort';
+
+  @override
+  String get filter => 'Filter';
+
+  @override
+  String get sasVerifyInstruction =>
+      'Compare this code with the one shown on the other device';
+
+  @override
+  String get syncInitiatorConfirmTitle => 'Sync with device';
+
+  @override
+  String get syncInitiatorConfirmBody =>
+      'Make sure the codes match. Otherwise, cancel the sync';
+
+  @override
+  String get copied => 'Copied';
 }

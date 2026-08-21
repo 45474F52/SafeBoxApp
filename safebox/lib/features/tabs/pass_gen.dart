@@ -40,7 +40,7 @@ class _PasswordGeneratorTabState extends State<PasswordGeneratorTab> {
 
   @override
   Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
+    final strings = Strings.of(context);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16.0),
@@ -50,7 +50,7 @@ class _PasswordGeneratorTabState extends State<PasswordGeneratorTab> {
           const SizedBox(height: 16.0),
 
           // Заголовок с иконкой
-          Icon(Icons.vpn_key, size: 64.0, color: primary),
+          Icon(Icons.vpn_key, size: 64.0, color: context.colors.iconPrimary),
           const SizedBox(height: 16.0),
           Text(
             _strings.generatorTabTitle,
@@ -78,7 +78,7 @@ class _PasswordGeneratorTabState extends State<PasswordGeneratorTab> {
                         setState(() => _passGen.length = value.round()),
                   ),
                   Text(
-                    'Длина: ${_passGen.length} символов', // TODO: translate
+                    strings.genPasLength(_passGen.length),
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ],
@@ -88,7 +88,7 @@ class _PasswordGeneratorTabState extends State<PasswordGeneratorTab> {
           const SizedBox(height: 24.0),
 
           // Опции генерации
-          _buildSectionTitle('Параметры'), // TODO: translate
+          _buildSectionTitle(strings.parameters),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16.0),
