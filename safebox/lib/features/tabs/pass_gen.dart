@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:safebox/app/theme/app_colors.dart';
 import 'package:safebox/core/utils/snackbar_provider.dart';
 import 'package:safebox/app/l10n/strings.dart';
 import 'package:safebox/features/screen/passwords/passphrase_generator_screen.dart';
+import 'package:safebox/services/clipboard_service.dart';
 import 'package:safebox/services/passwords/password_generator.dart';
 
 class PasswordGeneratorTab extends StatefulWidget {
@@ -31,7 +31,7 @@ class _PasswordGeneratorTabState extends State<PasswordGeneratorTab> {
 
   Future<void> _copyToClipboard() async {
     if (_generatedPassword.isNotEmpty) {
-      await Clipboard.setData(ClipboardData(text: _generatedPassword));
+      await ClipboardService.instance.copy(_generatedPassword);
       if (mounted) {
         SnackBarProvider.showSuccess(context, _strings.passwordCopied);
       }

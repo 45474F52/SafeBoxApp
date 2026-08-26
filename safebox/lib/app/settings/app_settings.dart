@@ -15,6 +15,10 @@ abstract final class AppSettings {
     notificationsEnabled.reCache(),
     deactivateSession.reCache(),
     useSecureKeyboard.reCache(),
+    accentColor.reCache(),
+    allowScreenshots.reCache(),
+    autoclearClipboard.reCache(),
+    clearDelay.reCache(),
   ], eagerError: true);
 
   static Future<void> clear()  => Future.wait([
@@ -26,6 +30,10 @@ abstract final class AppSettings {
     notificationsEnabled.clear(),
     deactivateSession.clear(),
     useSecureKeyboard.clear(),
+    accentColor.clear(),
+    allowScreenshots.clear(),
+    autoclearClipboard.clear(),
+    clearDelay.clear(),
   ], eagerError: true);
 
   static final biometricsEnabled = Setting(
@@ -94,5 +102,33 @@ abstract final class AppSettings {
     getFn: _prefs.getBool,
     setFn: _prefs.setBool,
     defaultValue: true,
+  );
+
+  static final accentColor = Setting(
+    key: 'sb_prefs_accentColor',
+    getFn: _prefs.getString,
+    setFn: _prefs.setString,
+    defaultValue: 'purple',
+  );
+
+  static final allowScreenshots = Setting(
+    key: 'sb_prefs_allowScreenshots',
+    getFn: _prefs.getBool,
+    setFn: _prefs.setBool,
+    defaultValue: false,
+  );
+
+  static final autoclearClipboard = Setting(
+    key: 'sb_prefs_autoclearClipboard',
+    getFn: _prefs.getBool,
+    setFn: _prefs.setBool,
+    defaultValue: false,
+  );
+
+  static final clearDelay = Setting(
+    key: 'sb_prefs_clearDelay',
+    getFn: _prefs.getInt,
+    setFn: _prefs.setInt,
+    defaultValue: 2,
   );
 }

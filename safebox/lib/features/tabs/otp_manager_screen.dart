@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:safebox/app/theme/app_colors.dart';
+import 'package:safebox/services/clipboard_service.dart';
 import 'package:safebox/shared/custom_controls/empty_list_info.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/l10n/strings.dart';
@@ -140,9 +140,12 @@ final class _OtpManagerScreenState extends State<OtpManagerScreen> {
       color: context.colors.cardBackground,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
       child: InkWell(
-        onTap: () {
-          Clipboard.setData(ClipboardData(text: code));
-          SnackBarProvider.showInfo(context, strings.copyOtpCodeSuccess);
+        onTap: () async {
+          await ClipboardService.instance.copy(code);
+
+          if (mounted) {
+            SnackBarProvider.showInfo(context, strings.copyOtpCodeSuccess);
+          }
         },
         borderRadius: BorderRadius.circular(16.0),
         child: Padding(

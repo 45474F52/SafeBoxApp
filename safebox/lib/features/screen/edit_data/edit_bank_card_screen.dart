@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:safebox/app/l10n/strings.dart';
 import 'package:safebox/shared/custom_controls/tags_input.dart';
 import 'package:safebox/domain/vault/entities/bank_card.dart';
@@ -74,41 +75,52 @@ class _EditBankCardScreenState extends State<EditBankCardScreen> {
                 },
               ),
               const SizedBox(height: 16.0),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                mainAxisSize: MainAxisSize.max,
-                spacing: 8.0,
-                children: [
-                  IconButton(
-                    icon: Icon(Icons.calendar_month),
-                    onPressed: () async {
-                      DateTime? picked = await showDatePicker(
-                        context: context,
-                        initialDate: _item.validityPeriod,
-                        firstDate: DateTime(2000),
-                        lastDate: DateTime(2099),
-                        initialEntryMode: DatePickerEntryMode.calendarOnly,
-                        initialDatePickerMode: DatePickerMode.day,
-                      );
-
-                      if (picked != null) {
-                        _item = _item.copyWith(validityPeriod: picked);
-                        setState(() {});
-                      }
-                    },
-                  ),
-                  Expanded(
-                    child: InputDatePickerFormField(
-                      initialDate: _item.validityPeriod,
-                      firstDate: DateTime(2000),
-                      lastDate: DateTime(2099),
-                      onDateSaved: (value) =>
-                          _item = _item.copyWith(validityPeriod: value),
-                      fieldLabelText: _strings.expirationDate,
-                      keyboardType: TextInputType.datetime,
-                    ),
-                  ),
+              TextFormField(
+                initialValue: _item.shortValidityPeriod,
+                decoration: InputDecoration(
+                  labelText: 'Validity period', // TODO: translate
+                  hintText: '__/__',
+                ),
+                keyboardType: TextInputType.datetime,
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(5),
+                  TextInputFormatter.withFunction((before, after) {
+                    String newText = after.text.replaceAll(RegExp(r'[^0-9]'), '');
+                    if (newText.length > 4) {
+                      newText = newText.substring(0, 4);
+                    }
+                    if (newText.length >= 2) {
+                      newText = '${newText.substring(0, 2)}/${newText.substring(2)}';
+                    }
+                    return TextEditingValue(
+                      text: newText,
+                      selection: TextSelection.collapsed(offset: newText.length),
+                    );
+                  })
                 ],
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return _strings.enterValue;
+                  }
+                  final parts = value.split('/');
+                  final month = int.tryParse(parts[0]) ?? 0;
+                  if (month < 1 || month > 12) return 'Invalid month'; // TODO: translate
+                  return null;
+                },
+                onSaved: (date) {
+                  if (date != null && date.trim().length == 5) {
+                    final parts = date.split('/');
+
+                    final month = int.tryParse(parts[0]);
+                    final year = int.tryParse(parts[1]);
+
+                    if (month != null && year != null && month >= 1 && month <= 12) {
+                      final fullYear = 2000 + year; // TODO
+                      
+                      _item = _item.copyWith(validityPeriod: DateTime(fullYear, month + 1, 0, 23, 59, 59));
+                    }
+                  }
+                }
               ),
               const SizedBox(height: 16.0),
               TextFormField(

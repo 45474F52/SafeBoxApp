@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:safebox/app/l10n/strings.dart';
+import 'package:safebox/app/theme/app_colors.dart';
 import 'package:safebox/shared/custom_controls/tags_input.dart';
 import 'package:safebox/domain/vault/entities/password_item.dart';
 import 'package:safebox/shared/custom_controls/password_form_field.dart';
@@ -81,13 +83,13 @@ class _EditPasswordScreenState extends State<EditPasswordScreen> {
                 ),
                 keyboardType: TextInputType.url,
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16.0),
               TextFormField(
                 initialValue: _item.login,
                 onSaved: (login) => _item = _item.copyWith(login: login),
                 decoration: InputDecoration(
                   labelText: _strings.login,
-                  prefixIcon: Icon(Icons.person),
+                  prefixIcon: const Icon(Icons.person),
                 ),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
@@ -96,24 +98,32 @@ class _EditPasswordScreenState extends State<EditPasswordScreen> {
                   return null;
                 },
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16.0),
               PasswordFormField(controller: _passwordCtrl, useIcon: true),
-              SizedBox(height: 16),
+              const SizedBox(height: 16.0),
               TextFormField(
                 initialValue: _item.description,
                 onSaved: (value) => _item = _item.copyWith(description: value),
                 keyboardType: TextInputType.multiline,
                 decoration: InputDecoration(
                   labelText: _strings.description,
-                  prefixIcon: Icon(Icons.info_outline),
+                  prefixIcon: const Icon(Icons.info_outline),
                 ),
                 maxLines: 2,
                 minLines: 1,
               ),
-              SizedBox(height: 16.0),
+              const SizedBox(height: 16.0),
               TagsInput(
                 item: _item,
                 onUpdate: <T>(item) => setState(() => _item = item),
+              ),
+              const SizedBox(height: 8.0),
+              Text(
+                'Last update: ${DateFormat('d MMM yyyy').format(_item.lastUpdate)}', // TODO: translate
+                style: TextStyle(
+                  fontSize: 11.0,
+                  color: context.colors.textDisabled,
+                ),
               ),
               const Spacer(),
               Row(
@@ -125,7 +135,7 @@ class _EditPasswordScreenState extends State<EditPasswordScreen> {
                     child: Text(_strings.save),
                   ),
                   ElevatedButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: Navigator.of(context).pop,
                     child: Text(_strings.close),
                   ),
                 ],

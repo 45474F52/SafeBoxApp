@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:safebox/services/clipboard_service.dart';
 import 'package:safebox/shared/custom_controls/empty_list_info.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/core/logging/log_entry.dart';
@@ -28,7 +28,7 @@ class _DebugLogOverlayState extends State<DebugLogOverlay> {
 
   void _copy(List<LogEntry> filteredLogs) {
     final text = filteredLogs.map((e) => e.toString()).join('\n');
-    Clipboard.setData(ClipboardData(text: text)).then((_) {
+    ClipboardService.instance.copy(text).then((_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

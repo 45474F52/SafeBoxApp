@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
+import 'package:safebox/app/settings/app_settings.dart';
+import 'package:safebox/app/theme/accent_color.dart';
 import 'package:safebox/features/screen/login_widget.dart';
 import 'package:safebox/services/recover/digital_legacy_service.dart';
 import 'package:safebox/services/reset_service.dart';
@@ -60,7 +62,7 @@ class _SplashScreenState extends State<SplashScreen>
     _hasMasterPassword = results.first;
     _isEmergencyModeActive = results.last;
 
-    await Future.delayed(const Duration(seconds: 3));
+    await Future.delayed(const Duration(seconds: 3)); // TODO: splash timeout
 
     if (!mounted) return;
 
@@ -99,7 +101,7 @@ class _SplashScreenState extends State<SplashScreen>
             ),
           );
         },
-        transitionDuration: const Duration(milliseconds: 2000),
+        transitionDuration: const Duration(seconds: 2),
       ),
     );
   }
@@ -113,6 +115,13 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    final savedColorId = AppSettings.accentColor.cached;
+    final accent = AppAccentColor.fromId(savedColorId).color;
+
+    final hsl = HSLColor.fromColor(accent);
+    final dark = hsl.withLightness((hsl.lightness - 0.3).clamp(0.0, 1.0)).toColor();
+    final light = hsl.withLightness((hsl.lightness + 0.2).clamp(0.0, 1.0)).toColor();
+
     return FadeTransition(
       opacity: _fadeOutController.drive(Tween<double>(begin: 1.0, end: 0.0)),
       child: Scaffold(
@@ -122,9 +131,9 @@ class _SplashScreenState extends State<SplashScreen>
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                Colors.deepPurple.shade800,
-                Colors.deepPurple.shade600,
-                Colors.purple.shade500,
+                dark,
+                accent,
+                light,
               ],
             ),
           ),
@@ -135,49 +144,49 @@ class _SplashScreenState extends State<SplashScreen>
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Container(
-                    width: 120,
-                    height: 120,
+                    width: 120.0,
+                    height: 120.0,
                     decoration: BoxDecoration(
                       color: Colors.white,
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withAlpha(76),
-                          blurRadius: 20,
-                          spreadRadius: 5,
+                          blurRadius: 20.0,
+                          spreadRadius: 5.0,
                         ),
                       ],
                     ),
                     child: Icon(
                       Icons.lock_outline,
-                      size: 60,
-                      color: Colors.deepPurple.shade700,
+                      size: 60.0,
+                      color: accent,
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 32.0),
                   // Название с Shimmer эффектом
                   ShimmerWidget(
                     child: Text(
                       'SafeBox',
                       style: TextStyle(
-                        fontSize: 36,
+                        fontSize: 36.0,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
-                        letterSpacing: 2,
+                        letterSpacing: 2.0,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 16.0),
                   // Индикатор загрузки
                   const SizedBox(
-                    width: 40,
-                    height: 40,
+                    width: 40.0,
+                    height: 40.0,
                     child: CircularProgressIndicator(
-                      strokeWidth: 2,
+                      strokeWidth: 2.0,
                       color: Colors.white70,
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 16.0),
                   // Меняющаяся подпись
                   _buildLoadingText(),
                 ],
@@ -207,7 +216,7 @@ class _SplashScreenState extends State<SplashScreen>
           text,
           style: TextStyle(
             color: Colors.white.withAlpha(178),
-            fontSize: 14,
+            fontSize: 14.0,
           ),
         );
       },

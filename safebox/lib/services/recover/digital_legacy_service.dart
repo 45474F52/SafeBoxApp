@@ -9,6 +9,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/l10n/strings.dart';
+import 'package:safebox/app/theme/app_colors.dart';
 import 'package:safebox/models/digital_legacy_config.dart';
 import 'package:safebox/core/utils/app_files_helper.dart';
 import 'package:safebox/core/utils/path_helper.dart';
@@ -47,9 +48,11 @@ final class DigitalLegacyService {
       'threshold': shamir.threshold,
       'totalShares': shamir.totalShares,
     };
+
     final configFile = await AppFilesHelper.initializeFile(
       PathHelper.combineAll(['DigitalLegacy', 'config.json']),
     );
+
     await configFile.writeAsString(jsonEncode(config));
     _files.add(configFile);
 
@@ -68,20 +71,25 @@ final class DigitalLegacyService {
         version: QrVersions.auto,
         errorCorrectionLevel: QrErrorCorrectLevel.H,
       );
+
       final imgBytes = await qr.toImageData(300.0, format: ImageByteFormat.png);
       if (imgBytes == null) {
-        AppLogger.error('QR-image byte data is null');
-        throw Exception('QR image byte data is null');
+        final error = 'QR-image byte data is null';
+        AppLogger.error(error);
+        throw Exception(error);
       }
+
       final data = imgBytes.buffer.asUint8List(
         imgBytes.offsetInBytes,
         imgBytes.lengthInBytes,
       );
+
       final qrPath = PathHelper.combineAll([
         'DigitalLegacy',
         'qr',
         'emergency_share_${i + 1}.png',
       ]);
+
       final qrFile = await AppFilesHelper.initializeFile(qrPath);
       await qrFile.writeAsBytes(data);
       _files.add(qrFile);
@@ -115,7 +123,6 @@ final class DigitalLegacyService {
   }
   
   static Future<void> setup({
-    required String trustedInfo,
     required int inactivityDays,
     required int totalShares,
     required int threshold,
@@ -123,7 +130,6 @@ final class DigitalLegacyService {
     final config = DigitalLegacyConfig(
       isEnabled: true,
       inactivityDays: inactivityDays,
-      trustedInfo: trustedInfo,
       lastActivity: DateTime.now().toUtc(),
       totalShares: totalShares,
       threshold: threshold,
@@ -148,7 +154,6 @@ final class DigitalLegacyService {
     final updatedConfig = DigitalLegacyConfig(
       isEnabled: config.isEnabled,
       inactivityDays: config.inactivityDays,
-      trustedInfo: config.trustedInfo,
       lastActivity: DateTime.now().toUtc(),
       totalShares: config.totalShares,
       threshold: config.threshold,
@@ -182,29 +187,28 @@ final class DigitalLegacyService {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(strings.qrSharesHints(totalShares)),
-                const SizedBox(height: 16),
+                const SizedBox(height: 16.0),
                 ...List.generate(
                   totalShares,
                   (i) => Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.only(bottom: 8.0),
                     child: Text(
                       '${i + 1}️⃣ ${_getDefaultLocation(strings, i)}',
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 16.0),
                 Center(
                   child: Container(
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(12.0),
                     decoration: BoxDecoration(
-                      color: Colors.red,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: Colors.red[900]!),
+                      color: context.colors.errorContainer,
+                      borderRadius: BorderRadius.circular(8.0),
                     ),
                     child: Text(
                       '${strings.qrSharesExplanationFirst(threshold, totalShares)}\n'
                       '${strings.qrSharesExplanationSecond}',
-                      style: const TextStyle(color: Colors.white, fontSize: 12),
+                      style: TextStyle(color: context.colors.textOnErrorContainer, fontSize: 12.0),
                     ),
                   ),
                 ),
@@ -225,6 +229,13 @@ final class DigitalLegacyService {
                 label: Text(strings.openFolder),
               ),
             ],
+            TextButton(
+              onPressed: Navigator.of(context).pop,
+              style: TextButton.styleFrom(
+                foregroundColor: context.colors.textDisabled,
+              ),
+              child: Text('Я уже поделился'), // TODO: translate
+            ),
           ],
         );
       },
@@ -247,6 +258,7 @@ final class DigitalLegacyService {
       _files.first.parent.absolute.path,
       windows: Platform.isWindows,
     );
+    
     try {
       await launchUrl(uri);
     } on PlatformException catch (e) {

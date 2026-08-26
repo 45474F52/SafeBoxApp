@@ -55,7 +55,6 @@ final class _LoginWidgetState extends State<LoginWidget> {
     _hasMasterPassword = widget.hasMasterPassword;
     _isEmergencyModeActive = widget.isEmergencyModeActive;
 
-    _focusNode.requestFocus();
     _useSecureKeyboard = AppSettings.useSecureKeyboard.cached;
 
     PackageInfo.fromPlatform().then((info) {
@@ -85,9 +84,25 @@ final class _LoginWidgetState extends State<LoginWidget> {
     );
   }
 
-  Future<void> _checkBiometricAvailability() async {
+    Future<void> _checkBiometricAvailability() async {
     await _loginHandler.checkAndAutoBiometrics((available) {
+      if (!mounted) return;
+      
       setState(() => _isBiometricAvailable = available);
+
+      if (_hasMasterPassword) {
+        if (available) {
+          // Небольшая задержка (300мс) гарантирует, что виджет полностью 
+          // построен и нет конфликтов с начальным рендером или фокусом.
+          Future.delayed(const Duration(milliseconds: 300), () {
+            if (mounted) {
+              _loginHandler.loginWithBiometrics();
+            }
+          });
+        } else {
+          _focusNode.requestFocus();
+        }
+      }
     });
   }
 
@@ -132,7 +147,7 @@ final class _LoginWidgetState extends State<LoginWidget> {
           child: SingleChildScrollView(
             physics: AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.symmetric(
-              horizontal: MediaQuery.of(context).size.width > 600 ? 64.0 : 24.0,
+              horizontal: MediaQuery.of(context).size.width > 600.0 ? 64.0 : 24.0,
               vertical: 16.0,
             ),
             child: Column(
@@ -140,14 +155,14 @@ final class _LoginWidgetState extends State<LoginWidget> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _buildLogo(),
-                const SizedBox(height: 32),
+                const SizedBox(height: 32.0),
                 _buildPasswordField(),
-                const SizedBox(height: 16),
+                const SizedBox(height: 16.0),
                 if (_useSecureKeyboard) _buildSecureKeyboard(),
                 _buildHintText(),
-                const SizedBox(height: 24),
+                const SizedBox(height: 24.0),
                 _buildActionButtons(),
-                const SizedBox(height: 24),
+                const SizedBox(height: 24.0),
                 _buildFooter(),
               ],
             ),
@@ -251,6 +266,7 @@ final class _LoginWidgetState extends State<LoginWidget> {
               PasswordSecurityChecker.minLength,
             );
           });
+          return;
         }
         await _loginHandler.loginWithPassword(_passCtrl.text.trim());
       },
@@ -273,6 +289,14 @@ final class _LoginWidgetState extends State<LoginWidget> {
               if (_passCtrl.text.trim().isEmpty) {
                 setState(() {
                   _error = _strings.invalidPasswordError;
+                });
+                return;
+              } else if (_passCtrl.text.trim().length <
+                  PasswordSecurityChecker.minLength) {
+                setState(() {
+                  _error = _strings.passwordAtLeastLength(
+                    PasswordSecurityChecker.minLength,
+                  );
                 });
                 return;
               }
@@ -299,7 +323,7 @@ final class _LoginWidgetState extends State<LoginWidget> {
       children: [
         // Основная кнопка входа (фиксированная ширина)
         SizedBox(
-          width: 320, // Было: Expanded на всю ширину
+          width: 320.0,
           child: ElevatedButton(
             onPressed: _isLoading
                 ? null
@@ -395,7 +419,7 @@ final class _LoginWidgetState extends State<LoginWidget> {
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                 ),
                 child: Text(
-                  _strings.clearAllData,
+                  _strings.clearData,
                   style: const TextStyle(fontSize: 13),
                 ),
               ),

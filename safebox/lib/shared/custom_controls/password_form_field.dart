@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:safebox/core/utils/snackbar_provider.dart';
-import '../../app/l10n/strings.dart';
-import '../../services/passwords/password_generator.dart';
+import 'package:safebox/services/clipboard_service.dart';
+import 'package:safebox/app/l10n/strings.dart';
+import 'package:safebox/services/passwords/password_generator.dart';
 
 class PasswordFormField extends StatefulWidget {
   final TextEditingController? controller;
@@ -77,7 +77,7 @@ class _PasswordFormFieldState extends State<PasswordFormField> {
                   return;
                 }
 
-                await Clipboard.setData(ClipboardData(text: _controller.text));
+                await ClipboardService.instance.copy(_controller.text);
 
                 if (context.mounted) {
                   SnackBarProvider.showSuccess(

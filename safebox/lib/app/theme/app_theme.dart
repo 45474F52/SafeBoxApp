@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:safebox/app/theme/accent_color.dart';
 
 /// Конфигурация темы приложения.
 /// 
@@ -7,10 +8,6 @@ import 'package:flutter/material.dart';
 class AppTheme {
   AppTheme._();
 
-  /// Главный цвет приложения (primary color)
-  /// Измените этот цвет, чтобы поменять всю цветовую схему
-  static const Color primaryColor = Color(0xFF6750A4); // Material 3 Purple
-
   /// Вторичный цвет (для акцентов)
   static const Color secondaryColor = Color(0xFF625B71);
 
@@ -18,9 +15,9 @@ class AppTheme {
   static const Color tertiaryColor = Color(0xFF7D5260);
 
   /// Получить светлую тему
-  static ThemeData get lightTheme {
+  static ThemeData getLightTheme(AppAccentColor accentColor) {
     final colorScheme = ColorScheme.fromSeed(
-      seedColor: primaryColor,
+      seedColor: accentColor.color,
       secondary: secondaryColor,
       tertiary: tertiaryColor,
       brightness: Brightness.light,
@@ -35,47 +32,53 @@ class AppTheme {
       appBarTheme: AppBarTheme(
         backgroundColor: colorScheme.surface,
         foregroundColor: colorScheme.onSurface,
-        elevation: 0,
+        elevation: 0.0,
         centerTitle: true,
       ),
 
       // Карточки
       cardTheme: CardThemeData(
         color: colorScheme.surfaceContainerHighest,
-        elevation: 2,
+        elevation: 2.0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(12.0),
         ),
       ),
 
       // Кнопки
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
+          enabledMouseCursor: SystemMouseCursors.click,
+          disabledMouseCursor: SystemMouseCursors.forbidden,
           backgroundColor: colorScheme.primary,
           foregroundColor: colorScheme.onPrimary,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(12.0),
           ),
-          elevation: 2,
+          elevation: 2.0,
         ),
       ),
 
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
+          enabledMouseCursor: SystemMouseCursors.click,
+          disabledMouseCursor: SystemMouseCursors.forbidden,
           foregroundColor: colorScheme.primary,
           side: BorderSide(color: colorScheme.outline),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(12.0),
           ),
         ),
       ),
 
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
+          enabledMouseCursor: SystemMouseCursors.click,
+          disabledMouseCursor: SystemMouseCursors.forbidden,
           foregroundColor: colorScheme.primary,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
         ),
       ),
 
@@ -84,19 +87,25 @@ class AppTheme {
         filled: true,
         fillColor: colorScheme.surfaceContainerHighest,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(12.0),
           borderSide: BorderSide.none,
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
         hintStyle: TextStyle(color: colorScheme.onSurfaceVariant),
       ),
 
       // FAB
       floatingActionButtonTheme: FloatingActionButtonThemeData(
+        mouseCursor: WidgetStateMouseCursor.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return SystemMouseCursors.forbidden;
+          }
+          return SystemMouseCursors.click;
+        }),
         backgroundColor: colorScheme.primary,
         foregroundColor: colorScheme.onPrimary,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(16.0),
         ),
       ),
 
@@ -104,7 +113,7 @@ class AppTheme {
       dialogTheme: DialogThemeData(
         backgroundColor: colorScheme.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(16.0),
         ),
       ),
 
@@ -114,12 +123,18 @@ class AppTheme {
         contentTextStyle: TextStyle(color: colorScheme.inverseSurface),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(8.0),
         ),
       ),
 
       // Чекбоксы
       checkboxTheme: CheckboxThemeData(
+        mouseCursor: WidgetStateMouseCursor.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return SystemMouseCursors.forbidden;
+          }
+          return SystemMouseCursors.click;
+        }),
         fillColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
             return colorScheme.primary;
@@ -127,7 +142,7 @@ class AppTheme {
           return null;
         }),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(4.0),
         ),
       ),
 
@@ -149,16 +164,16 @@ class AppTheme {
       // Разделители
       dividerTheme: DividerThemeData(
         color: colorScheme.outlineVariant.withAlpha(128),
-        thickness: 1,
-        space: 1,
+        thickness: 1.0,
+        space: 1.0,
       ),
     );
   }
 
   /// Получить тёмную тему
-  static ThemeData get darkTheme {
+  static ThemeData getDarkTheme(AppAccentColor accentColor) {
     final colorScheme = ColorScheme.fromSeed(
-      seedColor: primaryColor,
+      seedColor: accentColor.color,
       secondary: secondaryColor,
       tertiary: tertiaryColor,
       brightness: Brightness.dark,
@@ -173,47 +188,53 @@ class AppTheme {
       appBarTheme: AppBarTheme(
         backgroundColor: colorScheme.surface,
         foregroundColor: colorScheme.onSurface,
-        elevation: 0,
+        elevation: 0.0,
         centerTitle: true,
       ),
 
       // Карточки
       cardTheme: CardThemeData(
         color: colorScheme.surfaceContainerHighest,
-        elevation: 2,
+        elevation: 2.0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(12.0),
         ),
       ),
 
       // Кнопки
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
+          enabledMouseCursor: SystemMouseCursors.click,
+          disabledMouseCursor: SystemMouseCursors.forbidden,
           backgroundColor: colorScheme.primary,
           foregroundColor: colorScheme.onPrimary,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(12.0),
           ),
-          elevation: 2,
+          elevation: 2.0,
         ),
       ),
 
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
+          enabledMouseCursor: SystemMouseCursors.click,
+          disabledMouseCursor: SystemMouseCursors.forbidden,
           foregroundColor: colorScheme.primary,
           side: BorderSide(color: colorScheme.outline),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(12.0),
           ),
         ),
       ),
 
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
+          enabledMouseCursor: SystemMouseCursors.click,
+          disabledMouseCursor: SystemMouseCursors.forbidden,
           foregroundColor: colorScheme.primary,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
         ),
       ),
 
@@ -222,19 +243,25 @@ class AppTheme {
         filled: true,
         fillColor: colorScheme.surfaceContainerHighest,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(12.0),
           borderSide: BorderSide.none,
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
         hintStyle: TextStyle(color: colorScheme.onSurfaceVariant),
       ),
 
       // FAB
       floatingActionButtonTheme: FloatingActionButtonThemeData(
+        mouseCursor: WidgetStateMouseCursor.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return SystemMouseCursors.forbidden;
+          }
+          return SystemMouseCursors.click;
+        }),
         backgroundColor: colorScheme.primary,
         foregroundColor: colorScheme.onPrimary,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(16.0),
         ),
       ),
 
@@ -242,7 +269,7 @@ class AppTheme {
       dialogTheme: DialogThemeData(
         backgroundColor: colorScheme.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(16.0),
         ),
       ),
 
@@ -252,12 +279,18 @@ class AppTheme {
         contentTextStyle: TextStyle(color: colorScheme.inverseSurface),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(8.0),
         ),
       ),
 
       // Чекбоксы
       checkboxTheme: CheckboxThemeData(
+        mouseCursor: WidgetStateMouseCursor.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return SystemMouseCursors.forbidden;
+          }
+          return SystemMouseCursors.click;
+        }),
         fillColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
             return colorScheme.primary;
@@ -265,7 +298,7 @@ class AppTheme {
           return null;
         }),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(4.0),
         ),
       ),
 
@@ -287,8 +320,8 @@ class AppTheme {
       // Разделители
       dividerTheme: DividerThemeData(
         color: colorScheme.outlineVariant.withAlpha(128),
-        thickness: 1,
-        space: 1,
+        thickness: 1.0,
+        space: 1.0,
       ),
     );
   }

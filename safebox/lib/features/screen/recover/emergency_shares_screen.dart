@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/l10n/strings.dart';
+import 'package:safebox/app/theme/app_colors.dart';
 import 'package:safebox/services/app_values.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/core/utils/snackbar_provider.dart';
@@ -35,22 +36,22 @@ final class EmergencySharesScreen extends StatelessWidget {
       body: Column(
         children: [
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16.0),
             child: Column(
               children: [
-                const Icon(Icons.check_circle, color: Colors.green, size: 48),
-                const SizedBox(height: 8),
+                Icon(Icons.check_circle, color: context.colors.success, size: 48.0),
+                const SizedBox(height: 8.0),
                 Text(
                   strings.generatedQrCodes(imageFiles.length),
                   style: const TextStyle(
-                    fontSize: 18,
+                    fontSize: 18.0,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 4.0),
                 Text(
                   strings.neededSharesCount(service.shamir.threshold),
-                  style: const TextStyle(fontSize: 14),
+                  style: const TextStyle(fontSize: 14.0),
                 ),
               ],
             ),
@@ -58,7 +59,7 @@ final class EmergencySharesScreen extends StatelessWidget {
 
           Expanded(
             child: ListView.builder(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(16.0),
               itemCount: imageFiles.length,
               itemBuilder: (context, index) {
                 return _buildShareCard(context, strings, index, imageFiles[index]);
@@ -77,26 +78,27 @@ final class EmergencySharesScreen extends StatelessWidget {
     File file,
   ) {
     final isNarrowScreen = MediaQuery.widthOf(context) <= ScreenSize.tablet.minWidth;
+    
     return Card(
-      margin: const EdgeInsets.only(bottom: 16),
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      margin: const EdgeInsets.only(bottom: 16.0),
+      elevation: 4.0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
       child: Column(
         children: [
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16.0),
             decoration: BoxDecoration(
               borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(12),
+                top: Radius.circular(12.0),
               ),
             ),
             child: Row(
               children: [
                 CircleAvatar(
-                  backgroundColor: Colors.deepPurple,
-                  child: Text('${index + 1}'),
+                  backgroundColor: context.colors.primary,
+                  child: Text('${index + 1}', style: TextStyle(color: context.colors.textPrimary)),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 12.0),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,9 +109,9 @@ final class EmergencySharesScreen extends StatelessWidget {
                       ),
                       Text(
                         _getSuggestion(strings, index),
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey,
+                        style: TextStyle(
+                          fontSize: 12.0,
+                          color: context.colors.textDisabled,
                         ),
                       ),
                     ],
@@ -121,16 +123,16 @@ final class EmergencySharesScreen extends StatelessWidget {
 
           // QR код
           Padding(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(24.0),
             child: Container(
               color: Colors.white,
-              padding: EdgeInsets.all(8),
-              child: Image.file(file, height: 200, width: 200),
+              padding: EdgeInsets.all(8.0),
+              child: Image.file(file, height: 200.0, width: 200.0),
             ),
           ),
 
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16.0),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
@@ -148,7 +150,7 @@ final class EmergencySharesScreen extends StatelessWidget {
                     label: Text(strings.share),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 12.0),
                 Expanded(
                   child: isNarrowScreen ? IconButton(
                     icon: const Icon(Icons.save_alt),

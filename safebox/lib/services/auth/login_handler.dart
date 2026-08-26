@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:encrypt/encrypt.dart' as encrypt;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -47,6 +49,8 @@ class LoginHandler {
   }
 
   Future<void> _notifyAutofillService(encrypt.Key key) async {
+    if (!Platform.isAndroid) return;
+    
     final generationId = await VaultGeneration.id();
     if (generationId == null) {
       throw ArgumentError.notNull('generationId');

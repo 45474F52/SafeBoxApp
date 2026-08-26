@@ -9,10 +9,13 @@ import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:provider/provider.dart';
 import 'package:safebox/app/l10n/locale_provider.dart';
 import 'package:safebox/app/l10n/strings.dart';
+import 'package:safebox/app/theme/accent_color_provider.dart';
 import 'package:safebox/app/theme/app_theme.dart';
 import 'package:safebox/features/screen/splash_screen.dart';
+import 'package:safebox/services/clipboard_service.dart';
 import 'package:safebox/services/desktop_api/api_server.dart';
 import 'package:safebox/services/desktop_api/bridge_launcher.dart';
+import 'package:safebox/services/screenshot_service.dart';
 import 'package:safebox/services/tray_service.dart';
 import 'package:safebox/app/settings/app_settings.dart';
 import 'package:safebox/core/utils/env.dart';
@@ -32,17 +35,14 @@ bool _isAppRunning = false;
 Future<void> main(List<String> args) async {
   final binding = WidgetsFlutterBinding.ensureInitialized();
 
-  WidgetsBinding.instance.addObserver(_AppExitObserver());
+  WidgetsBinding.instance.addObserver(_AppLifecycleObserver());
 
   if (Platform.isAndroid) {
     FlutterNativeSplash.preserve(widgetsBinding: binding);
   }
 
-  // ФАЗА 1: конфигурация. Без портов приложение бессмысленно —
-  // пусть падает с понятной ошибкой.
   await Env.load();
 
-  // ФАЗА 2: desktop-инфраструктура.
   if (PlatformExtensions.isDesktop) {
     await windowManager.ensureInitialized();
 
@@ -52,9 +52,6 @@ Future<void> main(List<String> args) async {
     await _tryStartApiServer();
   }
 
-  // ФАЗА 3: настройки и идентичность устройства — строго ДО runApp:
-  // ThemeProvider/LocaleProvider читают AppSettings.*.cached в конструкторе,
-  // InactivityShell — в initState. Раньше они получали дефолты.
   await _initAppData();
 
   final isTrayMode = args.contains('--tray');
@@ -93,8 +90,6 @@ Future<void> _tryStartApiServer() async {
   }
 }
 
-/// Ошибки здесь не фатальны: Setting.cached останутся дефолтными,
-/// а DeviceInfoService.getCurrentDeviceRecord() умеет self-heal.
 Future<void> _initAppData() async {
   await Future.wait([
     if (Platform.isAndroid)
@@ -104,6 +99,8 @@ Future<void> _initAppData() async {
       ]),
     _guarded(() => DeviceInfoService.init()),
     _guarded(() => AppSettings.load()),
+    _guarded(() => ClipboardService.instance.checkOnResume()),
+    _guarded(() => ScreenshotService.initialize())
   ]);
 }
 
@@ -111,7 +108,7 @@ Future<void> _guarded(Future<void> Function() init) async {
   try {
     await init();
   } catch (e) {
-    AppLogger.error('Init error: $e');
+    AppLogger.error('Async init error: $e');
   }
 }
 
@@ -132,11 +129,13 @@ final class SafeBoxApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => LocaleProvider()),
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
         ChangeNotifierProvider(create: (_) => SessionManager()),
+        ChangeNotifierProvider(create: (_) => AccentColorProvider()),
       ],
       child: Builder(
         builder: (context) {
           final localeProvider = Provider.of<LocaleProvider>(context);
           final themeProvider = Provider.of<ThemeProvider>(context);
+          final accentColorProvider = Provider.of<AccentColorProvider>(context);
 
           return MaterialApp(
             onGenerateTitle: (context) => Strings.of(context).appName,
@@ -144,8 +143,8 @@ final class SafeBoxApp extends StatelessWidget {
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             locale: localeProvider.locale,
             themeMode: themeProvider.theme,
-            theme: AppTheme.lightTheme,
-            darkTheme: AppTheme.darkTheme,
+            theme: AppTheme.getLightTheme(accentColorProvider.accentColor),
+            darkTheme: AppTheme.getDarkTheme(accentColorProvider.accentColor),
             home: const SplashScreen(),
             debugShowCheckedModeBanner: false,
             navigatorKey: navigatorKey,
@@ -184,10 +183,20 @@ final class SafeBoxApp extends StatelessWidget {
   }
 }
 
-final class _AppExitObserver extends WidgetsBindingObserver {
+final class _AppLifecycleObserver extends WidgetsBindingObserver {
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      ClipboardService.instance.checkOnResume();
+    } else if (state == AppLifecycleState.detached) {
+      ClipboardService.instance.dispose();
+    }
+  }
+
   @override
   Future<AppExitResponse> didRequestAppExit() async {
     try {
+      await ClipboardService.instance.dispose();
       await BridgeLauncher.stopProcess();
       await ApiServer.stop();
     } catch (e) {

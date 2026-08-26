@@ -34,7 +34,7 @@ final class UndoManager<T extends StorableItem<T>> {
     _operations[operationId]?.cancel();
 
     onDelete().catchError((e) {
-      AppLogger.error('Ошибка удаления: $e');
+      AppLogger.error('<UndoManager> Deleting error: $e');
     });
 
     final operation = _UndoOperation<T>(
@@ -112,11 +112,11 @@ final class _UndoOperation<T extends StorableItem<T>> {
         duration: duration + const Duration(milliseconds: 100),
         behavior: SnackBarBehavior.floating,
         showCloseIcon: true,
-        closeIconColor: context.colors.textOnPrimary, // ✅ вместо Colors.white70
+        closeIconColor: context.colors.textOnPrimary,
         dismissDirection: DismissDirection.horizontal,
         action: SnackBarAction(
           label: strings.cancel.toUpperCase(),
-          textColor: context.colors.success, // ✅ вместо Colors.greenAccent
+          textColor: context.colors.success,
           onPressed: () {
             undo();
           },
@@ -159,12 +159,12 @@ final class _UndoOperation<T extends StorableItem<T>> {
                   CircularProgressIndicator(
                     value: 1.0,
                     strokeWidth: 3.0,
-                    color: context.colors.borderLight, // ✅ вместо Colors.grey[400]
+                    color: context.colors.borderLight,
                   ),
                   CircularProgressIndicator(
                     value: _remainingSeconds / duration.inSeconds,
                     strokeWidth: 3.0,
-                    color: context.colors.success, // ✅ вместо Colors.green
+                    color: context.colors.success,
                     backgroundColor: Colors.transparent,
                   ),
                   Text(
@@ -172,20 +172,20 @@ final class _UndoOperation<T extends StorableItem<T>> {
                     style: TextStyle(
                       fontSize: 14.0,
                       fontWeight: FontWeight.bold,
-                      color: context.colors.textOnPrimary, // ✅ вместо Colors.white
+                      color: context.colors.textOnPrimary,
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: 16.0),
             Expanded(
               child: Text(
                 '${strings.delete}: $itemInfo',
                 style: TextStyle(
                   fontSize: 14.0,
                   fontWeight: FontWeight.bold,
-                  color: context.colors.textOnPrimary, // ✅ добавлено
+                  color: context.colors.textOnPrimary,
                 ),
                 overflow: TextOverflow.ellipsis,
               ),

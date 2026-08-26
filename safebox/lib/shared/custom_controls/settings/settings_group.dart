@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:safebox/shared/custom_controls/settings/settings_item.dart';
 
 class SettingsGroup extends StatefulWidget {
   final Icon titleIcon;
   final String titleText;
-  final List<SettingsItem> children;
+  final List<Widget> children;
   final double bottomPadding;
 
   const SettingsGroup({

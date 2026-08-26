@@ -151,5 +151,12 @@ class BankCard extends StorableItem<BankCard> {
 
     return isSameYear && isSameMonth;
   }
+
+  String get shortValidityPeriod {
+    final month = validityPeriod.month.toString();
+    final year = validityPeriod.year.toString().substring(2);
+
+    return '$month/$year';
+  }
   
 }

@@ -3,6 +3,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:safebox/app/theme/accent_color.dart';
+import 'package:safebox/app/theme/accent_color_provider.dart';
+import 'package:safebox/app/theme/app_colors.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/data/sync/engine/synchronizer.dart';
 import 'package:safebox/models/exceptions/biometrics_exception.dart';
@@ -13,6 +16,7 @@ import 'package:safebox/features/screen/export_import/import_screen.dart';
 import 'package:safebox/features/screen/splash_screen.dart';
 import 'package:safebox/services/app_values.dart';
 import 'package:safebox/services/auth/biometric_auth.dart';
+import 'package:safebox/services/global_keybindings_handler.dart';
 import 'package:safebox/services/recover/digital_legacy_service.dart';
 import 'package:safebox/services/reset_service.dart';
 import 'package:safebox/services/session_manager.dart';
@@ -55,6 +59,7 @@ class _SettingsTabState extends State<SettingsTab> with AutomaticKeepAliveClient
 
   late LocaleProvider _localeProvider;
   late ThemeProvider _themeProvider;
+  late AccentColorProvider _accentColorProvider;
 
   late Future<List> _futures;
   bool _initialized = false;
@@ -74,6 +79,7 @@ class _SettingsTabState extends State<SettingsTab> with AutomaticKeepAliveClient
 
     _localeProvider = Provider.of<LocaleProvider>(context, listen: false);
     _themeProvider = Provider.of<ThemeProvider>(context, listen: false);
+    _accentColorProvider = Provider.of<AccentColorProvider>(context, listen: false);
     
     if (!_initialized) {
       _initData();
@@ -115,23 +121,14 @@ class _SettingsTabState extends State<SettingsTab> with AutomaticKeepAliveClient
           body: ListView(
             padding: const EdgeInsets.all(16.0),
             children: [
-              Text(
-                strings.appSettingsTitle,
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 24),
-              
               _buildSafetyGroup(strings, notSupportedReason, hasEmergencyAccess),
-              const SizedBox(height: 16),
+              const SizedBox(height: 16.0),
               _buildStorageGroup(strings, sync, pRepo, cRepo),
-              const SizedBox(height: 16),
+              const SizedBox(height: 16.0),
               _buildPersonalizationGroup(strings),
-              const SizedBox(height: 16),
+              const SizedBox(height: 16.0),
               _buildNotificationsGroup(strings),
-              const SizedBox(height: 16),
+              const SizedBox(height: 16.0),
               _buildAboutGroup(strings),
             ],
           ),
@@ -216,6 +213,43 @@ class _SettingsTabState extends State<SettingsTab> with AutomaticKeepAliveClient
             if (mounted) setState(() {});
           },
         ),
+        BooleanSetting(
+          title: 'Allow screenshots', //TODO: translate
+          subtitle: 'Allow screenshots', //TODO: translate
+          value: AppSettings.allowScreenshots.cached,
+          onInteract: (value) async {
+            await AppSettings.allowScreenshots.set(value!);
+            if (mounted) setState(() {});
+          },
+        ),
+        BooleanSetting(
+          title: 'Autoclear clipboard', // TODO: translate
+          subtitle: 'Autoclear clipboard', // TODO: translate
+          value: AppSettings.autoclearClipboard.cached,
+          onInteract: (value) async {
+            await AppSettings.autoclearClipboard.set(value!);
+            if (mounted) setState(() {});
+          },
+        ),
+        if (AppSettings.autoclearClipboard.cached)
+          IterableSetting<int>(
+            title: 'Autoclear delay', // TODO: translate
+            initialValue: AppSettings.clearDelay.cached,
+            identifier: AppSettings.clearDelay.cached.toString(),
+            getItemAlias: (item) => '$item ${strings.minutesPrefix}',
+            padding: const EdgeInsets.only(
+              left: 24.0,
+              top: 8.0,
+              bottom: 8.0,
+            ),
+            items: <int>[2, 5, 10, 30, 60],
+            onInteract: (value) async {
+              if (value != null) {
+                await AppSettings.clearDelay.set(value);
+                if (mounted) setState(() {});
+              }
+            },
+          ),
         ButtonSetting(
           title: strings.backup,
           trailingIcon: const Icon(Icons.backup_table),
@@ -244,8 +278,8 @@ class _SettingsTabState extends State<SettingsTab> with AutomaticKeepAliveClient
         ButtonSetting(
           visible: hasEmergencyAccess,
           title: strings.disableEmergencyAccess,
-          titleStyle: const TextStyle(color: Colors.red),
-          trailingIcon: const Icon(Icons.delete_forever, color: Colors.red),
+          titleStyle: TextStyle(color: context.colors.textError),
+          trailingIcon: Icon(Icons.delete_forever, color: context.colors.iconError),
           onInteract: (_) async {
             final confirmed = await showDialog<bool>(
               context: context,
@@ -261,8 +295,11 @@ class _SettingsTabState extends State<SettingsTab> with AutomaticKeepAliveClient
                   ),
                   ElevatedButton(
                     onPressed: () => Navigator.pop(context, true),
-                    style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-                    child: Text(strings.disable),
+                    style: ElevatedButton.styleFrom(backgroundColor: context.colors.errorContainer),
+                    child: Text(
+                      strings.disable,
+                      style: TextStyle(color: context.colors.textOnErrorContainer),
+                    ),
                   ),
                 ],
               ),
@@ -324,8 +361,8 @@ class _SettingsTabState extends State<SettingsTab> with AutomaticKeepAliveClient
         ),
         ButtonSetting(
           title: strings.clearData,
-          titleStyle: const TextStyle(color: Colors.red),
-          trailingIcon: const Icon(Icons.delete, color: Colors.red),
+          titleStyle: TextStyle(color: context.colors.textError),
+          trailingIcon: Icon(Icons.delete, color: context.colors.iconError),
           onInteract: (value) => _onClearData(),
         ),
       ],
@@ -375,6 +412,54 @@ class _SettingsTabState extends State<SettingsTab> with AutomaticKeepAliveClient
               _themeProvider.getName(strings, item),
           items: ThemeMode.values,
         ),
+        Padding(
+          padding: const EdgeInsets.only(
+            left: 24.0,
+            top: 16.0,
+            bottom: 8.0,
+          ),
+          child: Wrap(
+            spacing: 16.0,
+            runSpacing: 16.0,
+            children: AppAccentColor.values.map((item) {
+              final isSelected = _accentColorProvider.accentColor == item;
+
+              return GestureDetector(
+                onTap: () {
+                  _accentColorProvider.accentColor = item;
+                },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  padding: EdgeInsets.all(isSelected ? 3.0 : 0.0),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: isSelected
+                      ? Border.all(color: context.colors.primary, width: 2.5)
+                      : null,
+                  ),
+                  child: Container(
+                    width: 40.0,
+                    height: 40.0,
+                    decoration: BoxDecoration(
+                      color: item.color,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: item.color.withAlpha(77),
+                          blurRadius: 8.0,
+                          offset: const Offset(0.0, 4.0),
+                        ),
+                      ],
+                    ),
+                    child: isSelected
+                      ? Icon(Icons.check, color: context.colors.iconOnPrimary, size: 20.0,)
+                      : null,
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ),
       ],
     );
   }
@@ -403,6 +488,12 @@ class _SettingsTabState extends State<SettingsTab> with AutomaticKeepAliveClient
       titleText: strings.aboutApp,
       bottomPadding: 0.0,
       children: [
+        ButtonSetting(
+          title: 'App logs', // TODO: translate
+          subtitle: 'Open app logs', // TODO: translate
+          trailingIcon: const Icon(Icons.description),
+          onInteract: (_) => GlobalKeybindingsHandler.showDebugOverlay(),
+        ),
         InfoSetting(
           title: strings.version,
           subtitle: 'SafeBox ${AppGlobals.version}',
@@ -439,18 +530,18 @@ class _SettingsTabState extends State<SettingsTab> with AutomaticKeepAliveClient
         Text(
           strings.appSettingsTitle,
           style: const TextStyle(
-            fontSize: 22,
+            fontSize: 22.0,
             fontWeight: FontWeight.bold,
           ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 24.0),
         ...List.generate(5, (index) => Padding(
-          padding: const EdgeInsets.only(bottom: 16),
+          padding: const EdgeInsets.only(bottom: 16.0),
           child: Container(
-            height: 60,
+            height: 60.0,
             decoration: BoxDecoration(
               color: Colors.grey.withAlpha(25),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(12.0),
             ),
           ),
         )),
@@ -490,7 +581,7 @@ class _SettingsTabState extends State<SettingsTab> with AutomaticKeepAliveClient
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            style: TextButton.styleFrom(foregroundColor: context.colors.textError),
             child: Text(strings.clearAllData),
           ),
         ],

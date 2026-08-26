@@ -1,9 +1,9 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:safebox/app/l10n/strings.dart';
 import 'package:safebox/app/theme/app_colors.dart';
 import 'package:safebox/core/utils/snackbar_provider.dart';
+import 'package:safebox/services/clipboard_service.dart';
 
 class PassphraseGeneratorScreen extends StatefulWidget {
   const PassphraseGeneratorScreen({super.key});
@@ -60,7 +60,7 @@ class _PassphraseGeneratorScreenState extends State<PassphraseGeneratorScreen> {
   Future<void> _copyToClipboard() async {
     if (_generatedPhrase.isNotEmpty) {
       try {
-        await Clipboard.setData(ClipboardData(text: _generatedPhrase));
+        await ClipboardService.instance.copy(_generatedPhrase);
         if (mounted) {
           SnackBarProvider.showSuccess(context, _strings.passphraseCopied);
         }

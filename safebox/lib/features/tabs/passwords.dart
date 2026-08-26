@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:safebox/app/theme/app_colors.dart';
 import 'package:safebox/core/utils/undo_manager.dart';
+import 'package:safebox/services/clipboard_service.dart';
 import 'package:safebox/shared/custom_controls/disabled_widget.dart';
 import 'package:safebox/shared/custom_controls/empty_list_info.dart';
 import 'package:safebox/shared/custom_controls/layout_changer.dart';
@@ -417,67 +418,104 @@ class _PasswordsTabState extends State<PasswordsTab> {
                               ],
                             ),
                           ),
-                          trailing: IconButton(
-                            icon: const Icon(Icons.history),
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) {
-                                    return VersionHistoryScreen<PasswordItem>(
-                                      itemId: item.id,
-                                      history: repository.history,
-                                      rollbackFactory: PasswordItem.fromJson,
-                                      onSaveRestoredItem:
-                                          repository.addOrUpdate,
-                                    );
-                                  },
+                          trailing: PopupMenuButton(
+                            icon: const Icon(Icons.more_horiz),
+                            itemBuilder: (context) => <PopupMenuEntry>[
+                              PopupMenuItem(
+                                onTap: () async {
+                                  await ClipboardService.instance.copy(item.login);
+                                },
+                                child: Row(
+                                  spacing: 16.0,
+                                  children: [
+                                    const Icon(Icons.contact_mail),
+                                    Text('Copy login'), // TODO: translate
+                                  ],
                                 ),
-                              );
-                            },
+                              ),
+                              PopupMenuItem(
+                                onTap: () async {
+                                  await ClipboardService.instance.copy(item.password);
+                                },
+                                child: Row(
+                                  spacing: 16.0,
+                                  children: [
+                                    const Icon(Icons.password),
+                                    Text('Copy password'), // TODO: translate
+                                  ],
+                                ),
+                              ),
+                              const PopupMenuDivider(),
+                              PopupMenuItem(
+                                onTap: () async {
+                                  await 
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) {
+                                        return VersionHistoryScreen<PasswordItem>(
+                                          itemId: item.id,
+                                          history: repository.history,
+                                          rollbackFactory: PasswordItem.fromJson,
+                                          onSaveRestoredItem:
+                                              repository.addOrUpdate,
+                                        );
+                                      },
+                                    ),
+                                  );
+                                },
+                                child: Row(
+                                  spacing: 16.0,
+                                  children: [
+                                    const Icon(Icons.history),
+                                    Text('Show history'), // TODO: translate
+                                  ],
+                                ),
+                              ),
+                              PopupMenuItem(
+                                onTap: () {
+                                  _togglePinState(repository, item);
+                                },
+                                child: Row(
+                                  spacing: 16.0,
+                                  children: item.pinState
+                                    ? [
+                                      const Icon(Icons.push_pin_outlined),
+                                      Text('Unpin'), // TODO: translate
+                                    ]
+                                    : [
+                                      const Icon(Icons.push_pin),
+                                      Text('Pin'), // TODO: translate
+                                    ],
+                                ),
+                              ),
+                              PopupMenuItem(
+                                onTap: () async => await _navigateAndSave(repository, item),
+                                child: Row(
+                                  spacing: 16.0,
+                                  children: [
+                                    const Icon(Icons.edit),
+                                    Text('Edit'), // TODO: translate
+                                  ],
+                                ),
+                              ),
+                              PopupMenuItem(
+                                onTap: () async => await _doRemove(repository, item, strings),
+                                child: Row(
+                                  spacing: 16.0,
+                                  children: [
+                                    Icon(Icons.delete, color: context.colors.iconError),
+                                    Text('Remove'), // TODO: translate
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                           onTap: () async {
                             await _navigateAndSave(repository, item);
                           },
-                          onLongPress: () async {
-                            final confirmed = await showDialog<bool>(
-                              context: context,
-                              builder: (context) => AlertDialog(
-                                title: Text(strings.removeQuestion),
-                                content: Text(
-                                  Strings.of(
-                                    context,
-                                  ).removePasswordQuestion(item.url),
-                                ),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () =>
-                                        Navigator.pop(context, false),
-                                    child: Text(strings.cancel),
-                                  ),
-                                  TextButton(
-                                    onPressed: () =>
-                                        Navigator.pop(context, true),
-                                    child: Text(strings.delete),
-                                  ),
-                                ],
-                              ),
-                            );
-
-                            if (confirmed == true && context.mounted) {
-                              _undoManager.deleteWithUndo(
-                                context: context,
-                                item: item,
-                                duration: const Duration(seconds: 10),
-                                getItemInfo: (i) =>
-                                    i.login.isEmpty ? i.url : i.login,
-                                onDelete: () async =>
-                                    await repository.confirmDelete(item),
-                                onRestore: (i) async =>
-                                    await repository.restoreItem(i),
-                              );
-                            }
-                          },
+                          onLongPress: () async =>
+                            await _doRemove(repository, item, strings),
                         ),
                       ],
                     );
@@ -486,6 +524,41 @@ class _PasswordsTabState extends State<PasswordsTab> {
         );
       },
     );
+  }
+
+  Future<void> _doRemove(
+    PasswordsRepository repository,
+    PasswordItem item,
+    AppLocalizations strings,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(strings.removeQuestion),
+        content: Text(strings.removePasswordQuestion(item.url)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(strings.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(strings.delete),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && mounted) {
+      _undoManager.deleteWithUndo(
+        context: context,
+        item: item,
+        duration: const Duration(seconds: 10),
+        getItemInfo: (i) => i.login.isEmpty ? i.url : i.login,
+        onDelete: () async => await repository.confirmDelete(item),
+        onRestore: (i) async => await repository.restoreItem(i),
+      );
+    }
   }
 
   Future<void> _navigateAndSave(

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:safebox/app/theme/app_colors.dart';
+import 'package:safebox/services/clipboard_service.dart';
 import 'package:safebox/shared/custom_controls/blockable_scaffold.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/l10n/strings.dart';
@@ -37,9 +37,9 @@ final class _SetupBackupScreenState extends State<SetupBackupScreen> {
 
   Future<void> _copyToClipboard() async {
     if (_mnemonic != null) {
-      await Clipboard.setData(ClipboardData(text: _mnemonic!));
+      await ClipboardService.instance.copy(_mnemonic!);
       setState(() => _copied = true);
-      if (mounted) SnackBarProvider.showSuccess(context, 'Скопировано в буфер обмена');
+      if (mounted) SnackBarProvider.showSuccess(context, 'Скопировано в буфер обмена'); // TODO: translate
       Future.delayed(const Duration(seconds: 2), () {
         if (mounted) setState(() => _copied = false);
       });
@@ -86,44 +86,6 @@ final class _SetupBackupScreenState extends State<SetupBackupScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SizedBox(height: 16.0),
-
-            // Иконка и заголовок
-            Container(
-              width: 80.0,
-              height: 80.0,
-              margin: const EdgeInsets.only(bottom: 16.0),
-              decoration: BoxDecoration(
-                color: context.colors.successContainer,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.backup,
-                size: 48.0,
-                color: context.colors.success,
-              ),
-            ),
-
-            Text(
-              strings.backupTitle,
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: context.colors.textPrimary
-              ),
-              textAlign: TextAlign.center,
-            ),
-
-            const SizedBox(height: 8.0),
-
-            Text(
-              strings.writeDownDescription,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14.0,
-                color: context.colors.textSecondary,
-              ),
-            ),
-
-            const SizedBox(height: 24.0),
 
             // Предупреждение
             Container(
@@ -193,9 +155,9 @@ final class _SetupBackupScreenState extends State<SetupBackupScreen> {
                               Text(
                                 '$index.',
                                 style: TextStyle(
-                                  fontSize: 11.0,
+                                  fontSize: 14.0,
                                   color: context.colors.textSecondary,
-                                  fontWeight: FontWeight.w500,
+                                  fontWeight: FontWeight.w400,
                                 ),
                               ),
                               const SizedBox(width: 4.0),
