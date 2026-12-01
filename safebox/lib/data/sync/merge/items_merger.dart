@@ -1,6 +1,6 @@
-import 'package:safebox/domain/vault/history/change_type.dart';
-import 'package:safebox/domain/vault/contracts/storable_item.dart';
-import 'package:safebox/data/vault/version_history_service.dart';
+﻿import 'package:safebox/data/history/change_type.dart';
+import 'package:safebox/domain/contracts/storable_item.dart';
+import 'package:safebox/data/history/version_history_service.dart';
 
 /// LWW (Last Write Wins)
 abstract final class ItemsMerger {

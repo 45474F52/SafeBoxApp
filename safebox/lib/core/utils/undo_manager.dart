@@ -1,10 +1,10 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/l10n/strings.dart';
 import 'package:safebox/app/theme/app_colors.dart';
 import 'package:safebox/core/logging/app_logger.dart';
-import 'package:safebox/domain/vault/contracts/storable_item.dart';
+import 'package:safebox/domain/contracts/storable_item.dart';
 
 final class UndoManager<T extends StorableItem<T>> {
   UndoManager._internal();

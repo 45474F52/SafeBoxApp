@@ -1,8 +1,8 @@
-import 'dart:io';
+﻿import 'dart:io';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:safebox/domain/sync/entities/device.dart';
-import 'package:safebox/domain/sync/entities/device_type.dart';
+import 'package:safebox/domain/entities/device.dart';
+import 'package:safebox/domain/entities/device_type.dart';
 import 'package:safebox/core/utils/network_helper.dart';
 import 'package:uuid/uuid.dart';
 

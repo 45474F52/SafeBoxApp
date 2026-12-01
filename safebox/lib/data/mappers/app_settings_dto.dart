@@ -1,0 +1,57 @@
+import 'package:json_annotation/json_annotation.dart';
+import 'package:safebox/data/mappers/dto_utils.dart';
+import 'package:safebox/data/mappers/generator_defaults_dto.dart';
+import 'package:safebox/domain/entities/app_settings.dart';
+import 'package:safebox/domain/entities/generator_defaults.dart';
+
+part 'app_settings_dto.g.dart';
+
+@JsonSerializable(explicitToJson: true, includeIfNull: false)
+final class AppSettingsDto {
+  const AppSettingsDto({
+    this.autoLockSeconds,
+    this.biometricsEnabled,
+    this.theme,
+    this.locale,
+    this.generatorDefaults,
+    this.clipboardClearSeconds,
+  });
+
+  factory AppSettingsDto.fromJson(Map<String, dynamic> json) =>
+      _$AppSettingsDtoFromJson(json);
+
+  final int? autoLockSeconds;
+  final bool? biometricsEnabled;
+  final String? theme;
+  final String? locale;
+  final GeneratorDefaultsDto? generatorDefaults;
+  final int? clipboardClearSeconds;
+
+  Map<String, dynamic> toJson() => _$AppSettingsDtoToJson(this);
+}
+
+abstract final class AppSettingsMapper {
+  static AppSettings toEntity(AppSettingsDto dto) => AppSettings(
+    autoLockTimeout: dto.autoLockSeconds == null
+        ? null
+        : Duration(seconds: dto.autoLockSeconds!),
+    biometricsEnabled: dto.biometricsEnabled ?? false,
+    theme: DtoUtils.enumOr(AppThemeMode.values, dto.theme, AppThemeMode.system),
+    locale: dto.locale,
+    generatorDefaults: dto.generatorDefaults == null
+        ? const GeneratorDefaults()
+        : GeneratorDefaultsMapper.toEntity(dto.generatorDefaults!),
+    clipboardClearSeconds: dto.clipboardClearSeconds ?? 30,
+  );
+
+  static AppSettingsDto fromEntity(AppSettings settings) => AppSettingsDto(
+    autoLockSeconds: settings.autoLockTimeout?.inSeconds,
+    biometricsEnabled: settings.biometricsEnabled,
+    theme: settings.theme.name,
+    locale: settings.locale,
+    generatorDefaults: GeneratorDefaultsMapper.fromEntity(
+      settings.generatorDefaults,
+    ),
+    clipboardClearSeconds: settings.clipboardClearSeconds,
+  );
+}

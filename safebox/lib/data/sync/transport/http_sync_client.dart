@@ -1,9 +1,9 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
 import 'package:safebox/data/sync/protocol/sync_protocol.dart';
-import 'package:safebox/domain/sync/entities/sync_exceptions.dart';
+import 'package:safebox/domain/entities/sync_exceptions.dart';
 
 final class HttpSyncClient {
   const HttpSyncClient({

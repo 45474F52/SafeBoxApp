@@ -1,7 +1,7 @@
-import 'package:safebox/data/sync/protocol/sync_error_type.dart';
-import 'package:safebox/domain/sync/entities/device.dart';
-import 'package:safebox/domain/sync/entities/device_type.dart';
-import 'package:safebox/domain/sync/entities/sync_decision.dart';
+﻿import 'package:safebox/data/sync/protocol/sync_error_type.dart';
+import 'package:safebox/domain/entities/device.dart';
+import 'package:safebox/domain/entities/device_type.dart';
+import 'package:safebox/domain/entities/sync_decision.dart';
 
 final class SyncRoutes {
   static const handshake = '/handshake';

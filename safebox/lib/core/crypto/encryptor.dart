@@ -4,34 +4,26 @@ import 'dart:typed_data';
 import 'package:encrypt/encrypt.dart' as encrypt;
 import 'package:safebox/core/crypto/aes_gcm_cipher.dart';
 import 'package:safebox/core/crypto/vault_envelope.dart';
-import 'package:safebox/core/errors/vault_error.dart';
+import 'package:safebox/core/error/vault_exception.dart';
 
 final class DecryptResult {
-  const DecryptResult({
-    required this.plaintext,
-    required this.legacyFormat,
-  });
+  const DecryptResult({required this.plaintext, required this.legacyFormat});
 
   final String plaintext;
   final bool legacyFormat;
 }
 
 final class Encryptor {
-  Encryptor(
-    encrypt.Key key, {
-    required String purpose,
-    String? generationId,
-  })  : _cipher = AesGcmCipher(key.bytes),
-        _aad = Uint8List.fromList(
-          utf8.encode(
-            generationId == null
-                ? 'safebox-v1|$purpose'
-                : 'safebox-v1|$purpose|$generationId',
-          ),
+  Encryptor(encrypt.Key key, {required String purpose, String? generationId})
+    : _cipher = AesGcmCipher(key.bytes),
+      _aad = Uint8List.fromList(
+        utf8.encode(
+          generationId == null
+              ? 'safebox-v1|$purpose'
+              : 'safebox-v1|$purpose|$generationId',
         ),
-        _fallbackAad = Uint8List.fromList(
-          utf8.encode('safebox-v1|$purpose'),
-        );
+      ),
+      _fallbackAad = Uint8List.fromList(utf8.encode('safebox-v1|$purpose'));
 
   final AesGcmCipher _cipher;
   final Uint8List _aad;
@@ -67,7 +59,10 @@ final class Encryptor {
           associatedData: _aad,
         );
 
-        return DecryptResult(plaintext: utf8.decode(plain), legacyFormat: false);
+        return DecryptResult(
+          plaintext: utf8.decode(plain),
+          legacyFormat: false,
+        );
       } catch (_) {}
 
       // 2. v1, но записан до введения generation id.
@@ -98,7 +93,7 @@ final class Encryptor {
       } catch (_) {}
     }
 
-    throw const VaultDecryptionException(
+    throw const VaultException(
       'Unable to decrypt payload: unknown or tampered format',
     );
   }

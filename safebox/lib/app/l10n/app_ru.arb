@@ -417,5 +417,153 @@
     "sasVerifyInstruction": "Сравните этот код с тем, что показан на втором устройстве",
     "syncInitiatorConfirmTitle": "Синхронизация с устройством",
     "syncInitiatorConfirmBody": "Убедитесь, что код совпадает. В противном случае отмените синхронизацию",
-    "copied": "Скопировано"
+    "copied": "Скопировано",
+    "allowScreenshots": "Разрешить скриншоты",
+    "allowScreenshotsDescription": "Включить или отключить скриншоты в приложении",
+    "autoclearClipboard": "Автоочистка буфера",
+    "autoclearClipboardDescription": "Автоматически очищать буфер после копирования",
+    "autoclearDelay": "Задержка автоочистки",
+    "appLogs": "Логи приложения",
+    "openAppLogs": "Открыть логи приложения",
+    "validityPeriod": "Срок действия",
+    "invalidMonth": "Неверный месяц",
+    "lastUpdate": "Последнее обновление: {date}",
+    "@lastUpdate": {
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "alreadyShared": "Я уже поделился",
+    "copyLogin": "Копировать Логин",
+    "copyPassword": "Копировать Пароль",
+    "showHistory": "Показать Историю",
+    "pin": "Закрепить",
+    "unpin": "Открепить",
+    "remove": "Удалить",
+    "undoPasswordDeleted": "Пароль удалён",
+    "@undoPasswordDeleted": {
+        "description": "Плашка undo: пароль удалён (отложенно)"
+    },
+    "undoCancel": "Отменить",
+    "undoDeleteNow": "Удалить сейчас",
+    "undoApplyNow": "Выполнить сейчас",
+    "undoRetry": "Повторить",
+    "undoMore": "ещё {n}",
+    "@undoMore": {
+        "placeholders": {
+            "n": {
+                "type": "int"
+            }
+        }
+    },
+    "undoCommitFailed": "Не удалось выполнить операцию",
+    "undoUndoFailed": "Не удалось отменить операцию",
+    "undoGenericMessage": "Изменение применено",
+    "passwordsTitle": "Пароли",
+    "passwordsAdd": "Добавить пароль",
+    "passwordsSearchHint": "Поиск по названию, логину, тэгу…",
+    "passwordsEmptyTitle": "Нет паролей",
+    "passwordsEmptyDescription": "Нажмите на кнопку чтобы добавить ваш первый пароль.",
+    "passwordsSearchEmptyTitle": "Ничего не найдено",
+    "passwordsSearchEmptyDescription": "Измените запрос или сбросьте фильтры.",
+    "passwordsResetFilters": "Сбросить фильтры",
+    "passwordsLoadError": "Не удалось загрузить пароли. Попробуйте ещё раз.",
+    "passwordsCopyLogin": "Копировать логин",
+    "passwordsCopyPassword": "Копировать пароль",
+    "passwordsDelete": "Удалить",
+    "passwordsFilterFavorites": "Избранные",
+    "passwordsFilterAllTags": "Все тэги",
+    "passwordsSortName": "По названию",
+    "passwordsSortUpdated": "Недавно обновлённые",
+    "passwordsSortStrength": "По защищённости",
+    "commonRetry": "Повторить",
+    "passwordsEditTitleNew": "Новый пароль",
+    "passwordsEditTitleEdit": "Изменить пароль",
+    "passwordsFieldTitle": "Название",
+    "passwordsFieldUsername": "Логин",
+    "passwordsFieldPassword": "Пароль",
+    "passwordsFieldUrl": "Сайт",
+    "passwordsFieldNotes": "Заметки",
+    "passwordsFieldTotpSeed": "TOTP seed",
+    "passwordsFieldTag": "Тэг",
+    "passwordsFieldFavorite": "Избранное",
+    "passwordsSave": "Сохранить",
+    "passwordsDeleteConfirmTitle": "Удалить пароль?",
+    "passwordsDeleteConfirmMessage": "Запись будет перемещена в раздел «Отменить». Вы сможете восстановить её в течение нескольких секунд.",
+    "passwordsCopied": "Скопировано",
+    "passwordsUnsavedTitle": "Несохранённые изменения",
+    "passwordsUnsavedMessage": "Есть несохраненные изменения. Что вы хотите сделать?",
+    "passwordsUnsavedSave": "Сохранить изменения",
+    "passwordsUnsavedDiscard": "Отменить изменения",
+    "passwordsUnsavedCancel": "Отмена",
+    "passwordNotFound": "Пароль не найден",
+    "passwordLoadFailed": "Не удалось загрузить пароли",
+    "passwordSaveFailed": "Не удалось сохранить пароли",
+    "validationRequired": "Обязательное поле",
+    "validationUrlSoft": "URL выглядит некорректным",
+    "generatorTitle": "Генератор паролей",
+    "generatorLength": "Длина",
+    "generatorLowercase": "Строчные (а-я)",
+    "generatorUppercase": "Прописные (А-Я)",
+    "generatorDigits": "Цифры (0-9)",
+    "generatorSymbols": "Символы (!@#...)",
+    "generatorExcludeSimilar": "Исключить похожие (0O1lI)",
+    "generatorExcludeAmbiguous": "Исключить неоднозначные",
+    "generatorRegenerate": "Регенерировать",
+    "generatorCopy": "Копировать",
+    "generatorUse": "Использовать",
+    "masterPassword": "Мастер-пароль",
+    "confirmPassword": "Подтвердите пароль",
+    "create": "Создать",
+    "createMasterPassword": "Создание мастер-пароля",
+    "loginError": "Неверный мастер-пароль",
+    "createMasterError": "Ошибка при создании мастер-пароля",
+    "fieldRequired": "Обязательное поле",
+    "passwordTooShort": "Минимум 8 символов",
+    "passwordsDoNotMatch": "Пароли не совпадают",
+    "settingsPlaceholder": "Настройки — будут в сессии 4b",
+    "syncPlaceholder": "Синхронизация — позже",
+    "lockVault": "Заблокировать",
+    "import_title": "Импорт из CSV",
+    "import_drag_drop": "Перетащите CSV-файл сюда",
+    "import_pick_file": "Выбрать файл",
+    "import_parsing": "Импортируем…",
+    "import_success": "Импортировано: {count}",
+    "@import_success": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "import_skipped": "Пропущено: {count}",
+    "@import_skipped": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "import_errors_count": "Ошибок: {count}",
+    "@import_errors_count": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "import_failed": "Не удалось импортировать файл",
+    "import_empty": "Файл пуст или не содержит строк данных",
+    "import_retry": "Повторить",
+    "passwordsDeleteAllConfirmTitle": "Удалить все пароли?",
+    "passwordsDeleteAllConfirmMessage": "Будет удалено записей: {count}. Отменить можно в течение 5 секунд.",
+    "@passwordsDeleteAllConfirmMessage": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    }
 }

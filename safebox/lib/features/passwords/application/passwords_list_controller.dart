@@ -1,0 +1,345 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/domain/entities/password_item.dart';
+import 'package:safebox/domain/repositories/passwords_repository.dart';
+import 'package:safebox/shared/undo/undo_controller.dart';
+import 'package:safebox/shared/undo/undo_messages.dart';
+
+import 'passwords_list_state.dart';
+
+final passwordsListControllerProvider =
+    AsyncNotifierProvider.autoDispose<
+      PasswordsListController,
+      PasswordsListViewState
+    >(PasswordsListController.new);
+
+class PasswordsListController extends AsyncNotifier<PasswordsListViewState> {
+  static const _searchDebounce = Duration(milliseconds: 300);
+
+  final Set<String> _pendingDeletes = {};
+  Timer? _searchTimer;
+  List<PasswordItem> _allItems = const [];
+
+  PasswordsRepository get _repo => ref.read(passwordsRepositoryProvider);
+  UndoController get _undo => ref.read(undoControllerProvider.notifier);
+
+  @override
+  Future<PasswordsListViewState> build() async {
+    ref.onDispose(() {
+      _searchTimer?.cancel();
+      _searchTimer = null;
+    });
+    return _reload(const PasswordsListFilters(), isInitial: true);
+  }
+
+  Future<void> refresh() async {
+    final current = state.value;
+    if (current is! PasswordsListLoaded) return;
+    state = AsyncData(current.copyWith(isRefreshing: true));
+    try {
+      final next = await _reload(current.filters, isInitial: false);
+      state = AsyncData(
+        next.copyWith(
+          isRefreshing: false,
+          isSelectionMode: current.isSelectionMode,
+          selectedIds: _visibleSelection(current.selectedIds, next.items),
+        ),
+      );
+    } catch (e, st) {
+      state = AsyncData(current.copyWith(isRefreshing: false));
+      Error.throwWithStackTrace(e, st);
+    }
+  }
+
+  Future<void> retry() async {
+    state = const AsyncLoading();
+    try {
+      final next = await _reload(const PasswordsListFilters(), isInitial: true);
+      state = AsyncData(next);
+    } catch (_) {
+      state = const AsyncData(
+        PasswordsListViewState.error(messageKey: 'passwords.loadError'),
+      );
+    }
+  }
+
+  void setQuery(String raw) {
+    _searchTimer?.cancel();
+    final current = state.value;
+    if (current is! PasswordsListLoaded) return;
+    final query = raw.trim();
+    if (query == current.filters.query) return;
+    state = AsyncData(
+      current.copyWith(filters: current.filters.copyWith(query: query)),
+    );
+    _searchTimer = Timer(_searchDebounce, () {
+      final s = state.value;
+      if (s is! PasswordsListLoaded) return;
+      final items = _applyAll(s.filters);
+      state = AsyncData(
+        s.copyWith(
+          items: items,
+          selectedIds: _visibleSelection(s.selectedIds, items),
+        ),
+      );
+    });
+  }
+
+  void setTag(String? tag) =>
+      _updateFilters((f) => f.copyWith(selectedTag: tag));
+
+  void toggleFavoritesOnly() =>
+      _updateFilters((f) => f.copyWith(favoritesOnly: !f.favoritesOnly));
+
+  void setSort(PasswordsSortBy sortBy) =>
+      _updateFilters((f) => f.copyWith(sortBy: sortBy));
+
+  void resetFilters() => _updateFilters((_) => const PasswordsListFilters());
+
+  // --- Выделение ---
+
+  void toggleSelectionMode() {
+    final s = state.value;
+    if (s is! PasswordsListLoaded) return;
+    state = AsyncData(
+      s.copyWith(isSelectionMode: !s.isSelectionMode, selectedIds: const {}),
+    );
+  }
+
+  /// Включает режим выделения сам (long press).
+  void toggleSelection(String id) {
+    final s = state.value;
+    if (s is! PasswordsListLoaded) return;
+    final next = {...s.selectedIds};
+    if (!next.remove(id)) next.add(id);
+    state = AsyncData(s.copyWith(isSelectionMode: true, selectedIds: next));
+  }
+
+  /// Только видимые записи.
+  void selectAll() {
+    final s = state.value;
+    if (s is! PasswordsListLoaded) return;
+    state = AsyncData(
+      s.copyWith(
+        isSelectionMode: true,
+        selectedIds: s.items.map((e) => e.id).toSet(),
+      ),
+    );
+  }
+
+  /// Снимает выделение, режим не трогает.
+  void clearSelection() {
+    final s = state.value;
+    if (s is! PasswordsListLoaded || s.selectedIds.isEmpty) return;
+    state = AsyncData(s.copyWith(selectedIds: const {}));
+  }
+
+  // --- Удаление ---
+
+  /// Одиночное удаление — без изменений.
+  void delete(PasswordItem item) {
+    if (_pendingDeletes.contains(item.id)) return;
+    final current = state.value;
+    if (current is! PasswordsListLoaded) return;
+    _pendingDeletes.add(item.id);
+    _allItems = _allItems.where((e) => e.id != item.id).toList(growable: false);
+    state = AsyncData(
+      current.copyWith(
+        items: _applyAll(current.filters),
+        totalCount: _allItems.length,
+        availableTags: _collectTags(_allItems),
+        selectedIds: {...current.selectedIds}..remove(item.id),
+      ),
+    );
+    _undo.schedule(
+      messageKey: UndoMessageKeys.passwordDeleted,
+      entityId: item.id,
+      commit: () async {
+        await _repo.delete(item.id);
+        _pendingDeletes.remove(item.id);
+      },
+      undo: () async {
+        await _repo.restore(item.id);
+        _restoreItem(item);
+        _pendingDeletes.remove(item.id);
+      },
+    );
+  }
+
+  void deleteSelected() {
+    final s = state.value;
+    if (s is! PasswordsListLoaded || s.selectedIds.isEmpty) return;
+    final ids = s.selectedIds;
+    _deleteBatch(
+      s.items.where((e) => ids.contains(e.id)).toList(growable: false),
+    );
+  }
+
+  /// Только отфильтрованные (видимые) записи. Подтверждение — в UI.
+  void deleteAll() {
+    final s = state.value;
+    if (s is! PasswordsListLoaded || s.items.isEmpty) return;
+    _deleteBatch(s.items);
+  }
+
+  /// Одна undo-операция на всю пачку.
+  void _deleteBatch(List<PasswordItem> items) {
+    final s = state.value;
+    if (s is! PasswordsListLoaded) return;
+    final victims = items
+        .where((e) => !_pendingDeletes.contains(e.id))
+        .toList(growable: false);
+    if (victims.isEmpty) return;
+
+    final ids = List<String>.unmodifiable(victims.map((e) => e.id));
+    final snapshot = List<PasswordItem>.unmodifiable(victims);
+    final removed = ids.toSet();
+
+    _pendingDeletes.addAll(ids);
+    _allItems = _allItems
+        .where((e) => !removed.contains(e.id))
+        .toList(growable: false);
+
+    state = AsyncData(
+      s.copyWith(
+        items: _applyAll(s.filters),
+        totalCount: _allItems.length,
+        availableTags: _collectTags(_allItems),
+        isSelectionMode: false,
+        selectedIds: const {},
+      ),
+    );
+
+    _undo.schedule(
+      messageKey: UndoMessageKeys.passwordsDeleted,
+      // Уникален: иначе schedule() схлопнет вторую пачку по дедупликации.
+      entityId: 'bulk-${DateTime.now().microsecondsSinceEpoch}',
+      commit: () async {
+        await _repo.deleteMany(ids);
+        _pendingDeletes.removeAll(ids);
+      },
+      undo: () async {
+        await _repo.restoreMany(snapshot);
+        _restoreItems(snapshot);
+        _pendingDeletes.removeAll(ids);
+      },
+    );
+  }
+
+  void _restoreItem(PasswordItem item) => _restoreItems([item]);
+
+  void _restoreItems(List<PasswordItem> items) {
+    final known = _allItems.map((e) => e.id).toSet();
+    final back = items
+        .where((e) => !known.contains(e.id))
+        .toList(growable: false);
+    if (back.isEmpty) return;
+    _allItems = [..._allItems, ...back];
+    final s = state.value;
+    if (s is! PasswordsListLoaded) return;
+    state = AsyncData(
+      s.copyWith(
+        items: _applyAll(s.filters),
+        totalCount: _allItems.length,
+        availableTags: _collectTags(_allItems),
+      ),
+    );
+  }
+
+  // --- Internals ---
+
+  /// Оставляет в выделении только видимые id.
+  Set<String> _visibleSelection(
+    Set<String> selected,
+    List<PasswordItem> items,
+  ) {
+    if (selected.isEmpty) return selected;
+    return selected.intersection(items.map((e) => e.id).toSet());
+  }
+
+  void _updateFilters(
+    PasswordsListFilters Function(PasswordsListFilters) mutate,
+  ) {
+    final s = state.value;
+    if (s is! PasswordsListLoaded) return;
+    final newFilters = mutate(s.filters);
+    final items = _applyAll(newFilters);
+    state = AsyncData(
+      s.copyWith(
+        filters: newFilters,
+        items: items,
+        selectedIds: _visibleSelection(s.selectedIds, items),
+      ),
+    );
+  }
+
+  Future<PasswordsListLoaded> _reload(
+    PasswordsListFilters filters, {
+    required bool isInitial,
+  }) async {
+    // Незакоммиченные удаления не воскресают при refresh.
+    final all = (await _repo.getAll())
+        .where((e) => !_pendingDeletes.contains(e.id))
+        .toList(growable: false);
+    _allItems = all;
+    return PasswordsListLoaded(
+      items: _applyAll(filters),
+      totalCount: all.length,
+      availableTags: _collectTags(all),
+      filters: filters,
+      isRefreshing: !isInitial,
+    );
+  }
+
+  List<PasswordItem> _applyAll(PasswordsListFilters f) {
+    Iterable<PasswordItem> it = _allItems;
+    if (f.favoritesOnly) it = it.where((e) => e.favorite);
+    if (f.selectedTag != null) {
+      it = it.where((e) => e.tags.contains(f.selectedTag));
+    }
+    if (f.query.isNotEmpty) {
+      final q = f.query.toLowerCase();
+      it = it.where((e) => _matchesQuery(e, q));
+    }
+    return _sort(it.toList(growable: false), f.sortBy);
+  }
+
+  bool _matchesQuery(PasswordItem e, String q) {
+    if (e.title.toLowerCase().contains(q)) return true;
+    if (e.login.toLowerCase().contains(q)) return true;
+    if (e.url.toLowerCase().contains(q)) return true;
+    for (final tag in e.tags) {
+      if (tag.toLowerCase().contains(q)) return true;
+    }
+    return false;
+  }
+
+  List<PasswordItem> _sort(List<PasswordItem> items, PasswordsSortBy by) {
+    final copy = List<PasswordItem>.of(items);
+    switch (by) {
+      case PasswordsSortBy.nameAsc:
+        copy.sort((a, b) => _titleOf(a).compareTo(_titleOf(b)));
+      case PasswordsSortBy.updatedAtDesc:
+        copy.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+      case PasswordsSortBy.strengthDesc:
+        copy.sort((a, b) => b.strengthScore.compareTo(a.strengthScore));
+    }
+    return copy;
+  }
+
+  String _titleOf(PasswordItem e) {
+    if (e.title.isNotEmpty) return e.title;
+    if (e.url.isNotEmpty) return e.url;
+    if (e.login.isNotEmpty) return e.login;
+    return e.id;
+  }
+
+  List<String> _collectTags(List<PasswordItem> items) {
+    final set = <String>{};
+    for (final e in items) {
+      set.addAll(e.tags);
+    }
+    return set.toList()..sort();
+  }
+}

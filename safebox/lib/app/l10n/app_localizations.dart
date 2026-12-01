@@ -2610,6 +2610,624 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copied'**
   String get copied;
+
+  /// No description provided for @allowScreenshots.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow screenshots'**
+  String get allowScreenshots;
+
+  /// No description provided for @allowScreenshotsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable or disable screenshots in the app'**
+  String get allowScreenshotsDescription;
+
+  /// No description provided for @autoclearClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Autoclear clipboard'**
+  String get autoclearClipboard;
+
+  /// No description provided for @autoclearClipboardDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically clear clipboard after copying'**
+  String get autoclearClipboardDescription;
+
+  /// No description provided for @autoclearDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Autoclear delay'**
+  String get autoclearDelay;
+
+  /// No description provided for @appLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'App logs'**
+  String get appLogs;
+
+  /// No description provided for @openAppLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Open app logs'**
+  String get openAppLogs;
+
+  /// No description provided for @validityPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Validity period'**
+  String get validityPeriod;
+
+  /// No description provided for @invalidMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid month'**
+  String get invalidMonth;
+
+  /// No description provided for @lastUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Last update: {date}'**
+  String lastUpdate(String date);
+
+  /// No description provided for @alreadyShared.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve already shared'**
+  String get alreadyShared;
+
+  /// No description provided for @copyLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Login'**
+  String get copyLogin;
+
+  /// No description provided for @copyPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Password'**
+  String get copyPassword;
+
+  /// No description provided for @showHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Show History'**
+  String get showHistory;
+
+  /// No description provided for @pin.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin'**
+  String get pin;
+
+  /// No description provided for @unpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get unpin;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @undoPasswordDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Password deleted'**
+  String get undoPasswordDeleted;
+
+  /// No description provided for @undoCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undoCancel;
+
+  /// No description provided for @undoDeleteNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete now'**
+  String get undoDeleteNow;
+
+  /// No description provided for @undoApplyNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply now'**
+  String get undoApplyNow;
+
+  /// No description provided for @undoRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get undoRetry;
+
+  /// No description provided for @undoMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} more'**
+  String undoMore(int n);
+
+  /// No description provided for @undoCommitFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to apply the operation'**
+  String get undoCommitFailed;
+
+  /// No description provided for @undoUndoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to undo the operation'**
+  String get undoUndoFailed;
+
+  /// No description provided for @undoGenericMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Change applied'**
+  String get undoGenericMessage;
+
+  /// No description provided for @passwordsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords'**
+  String get passwordsTitle;
+
+  /// No description provided for @passwordsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add password'**
+  String get passwordsAdd;
+
+  /// No description provided for @passwordsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by title, login, tag…'**
+  String get passwordsSearchHint;
+
+  /// No description provided for @passwordsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No passwords yet'**
+  String get passwordsEmptyTitle;
+
+  /// No description provided for @passwordsEmptyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the button below to add your first entry.'**
+  String get passwordsEmptyDescription;
+
+  /// No description provided for @passwordsSearchEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found'**
+  String get passwordsSearchEmptyTitle;
+
+  /// No description provided for @passwordsSearchEmptyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Try changing the query or reset the filters.'**
+  String get passwordsSearchEmptyDescription;
+
+  /// No description provided for @passwordsResetFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset filters'**
+  String get passwordsResetFilters;
+
+  /// No description provided for @passwordsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load passwords. Please try again.'**
+  String get passwordsLoadError;
+
+  /// No description provided for @passwordsCopyLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy login'**
+  String get passwordsCopyLogin;
+
+  /// No description provided for @passwordsCopyPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy password'**
+  String get passwordsCopyPassword;
+
+  /// No description provided for @passwordsDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get passwordsDelete;
+
+  /// No description provided for @passwordsFilterFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get passwordsFilterFavorites;
+
+  /// No description provided for @passwordsFilterAllTags.
+  ///
+  /// In en, this message translates to:
+  /// **'All tags'**
+  String get passwordsFilterAllTags;
+
+  /// No description provided for @passwordsSortName.
+  ///
+  /// In en, this message translates to:
+  /// **'By name'**
+  String get passwordsSortName;
+
+  /// No description provided for @passwordsSortUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently updated'**
+  String get passwordsSortUpdated;
+
+  /// No description provided for @passwordsSortStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'By strength'**
+  String get passwordsSortStrength;
+
+  /// No description provided for @commonRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get commonRetry;
+
+  /// No description provided for @passwordsEditTitleNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get passwordsEditTitleNew;
+
+  /// No description provided for @passwordsEditTitleEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit password'**
+  String get passwordsEditTitleEdit;
+
+  /// No description provided for @passwordsFieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get passwordsFieldTitle;
+
+  /// No description provided for @passwordsFieldUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Username'**
+  String get passwordsFieldUsername;
+
+  /// No description provided for @passwordsFieldPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get passwordsFieldPassword;
+
+  /// No description provided for @passwordsFieldUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get passwordsFieldUrl;
+
+  /// No description provided for @passwordsFieldNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get passwordsFieldNotes;
+
+  /// No description provided for @passwordsFieldTotpSeed.
+  ///
+  /// In en, this message translates to:
+  /// **'TOTP seed'**
+  String get passwordsFieldTotpSeed;
+
+  /// No description provided for @passwordsFieldTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get passwordsFieldTag;
+
+  /// No description provided for @passwordsFieldFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite'**
+  String get passwordsFieldFavorite;
+
+  /// No description provided for @passwordsSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get passwordsSave;
+
+  /// No description provided for @passwordsDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete password?'**
+  String get passwordsDeleteConfirmTitle;
+
+  /// No description provided for @passwordsDeleteConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The entry will be moved to undo. You can restore it within a few seconds.'**
+  String get passwordsDeleteConfirmMessage;
+
+  /// No description provided for @passwordsCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied to clipboard'**
+  String get passwordsCopied;
+
+  /// No description provided for @passwordsUnsavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes'**
+  String get passwordsUnsavedTitle;
+
+  /// No description provided for @passwordsUnsavedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'There are unsaved changes. What do you want to do?'**
+  String get passwordsUnsavedMessage;
+
+  /// No description provided for @passwordsUnsavedSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get passwordsUnsavedSave;
+
+  /// No description provided for @passwordsUnsavedDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get passwordsUnsavedDiscard;
+
+  /// No description provided for @passwordsUnsavedCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get passwordsUnsavedCancel;
+
+  /// No description provided for @passwordNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Password not found'**
+  String get passwordNotFound;
+
+  /// No description provided for @passwordLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load password'**
+  String get passwordLoadFailed;
+
+  /// No description provided for @passwordSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to save password'**
+  String get passwordSaveFailed;
+
+  /// No description provided for @validationRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required field'**
+  String get validationRequired;
+
+  /// No description provided for @validationUrlSoft.
+  ///
+  /// In en, this message translates to:
+  /// **'URL looks invalid'**
+  String get validationUrlSoft;
+
+  /// No description provided for @generatorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Password generator'**
+  String get generatorTitle;
+
+  /// No description provided for @generatorLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Length'**
+  String get generatorLength;
+
+  /// No description provided for @generatorLowercase.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowercase (a-z)'**
+  String get generatorLowercase;
+
+  /// No description provided for @generatorUppercase.
+  ///
+  /// In en, this message translates to:
+  /// **'Uppercase (A-Z)'**
+  String get generatorUppercase;
+
+  /// No description provided for @generatorDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'Digits (0-9)'**
+  String get generatorDigits;
+
+  /// No description provided for @generatorSymbols.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbols (!@#...)'**
+  String get generatorSymbols;
+
+  /// No description provided for @generatorExcludeSimilar.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclude similar (0O1lI)'**
+  String get generatorExcludeSimilar;
+
+  /// No description provided for @generatorExcludeAmbiguous.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclude ambiguous'**
+  String get generatorExcludeAmbiguous;
+
+  /// No description provided for @generatorRegenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Regenerate'**
+  String get generatorRegenerate;
+
+  /// No description provided for @generatorCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get generatorCopy;
+
+  /// No description provided for @generatorUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get generatorUse;
+
+  /// No description provided for @masterPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Master-password'**
+  String get masterPassword;
+
+  /// No description provided for @confirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get confirmPassword;
+
+  /// No description provided for @create.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get create;
+
+  /// No description provided for @createMasterPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating a master-password'**
+  String get createMasterPassword;
+
+  /// No description provided for @loginError.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect master-password'**
+  String get loginError;
+
+  /// No description provided for @createMasterError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error during master-password creation'**
+  String get createMasterError;
+
+  /// No description provided for @fieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required field'**
+  String get fieldRequired;
+
+  /// No description provided for @passwordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum of 8 characters'**
+  String get passwordTooShort;
+
+  /// No description provided for @passwordsDoNotMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The passwords do not match.'**
+  String get passwordsDoNotMatch;
+
+  /// No description provided for @settingsPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Настройки — будут в сессии 4b'**
+  String get settingsPlaceholder;
+
+  /// No description provided for @syncPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Синхронизация — позже'**
+  String get syncPlaceholder;
+
+  /// No description provided for @lockVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock'**
+  String get lockVault;
+
+  /// No description provided for @import_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from CSV'**
+  String get import_title;
+
+  /// No description provided for @import_drag_drop.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag & drop a CSV file here'**
+  String get import_drag_drop;
+
+  /// No description provided for @import_pick_file.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose file'**
+  String get import_pick_file;
+
+  /// No description provided for @import_parsing.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing…'**
+  String get import_parsing;
+
+  /// No description provided for @import_success.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported: {count}'**
+  String import_success(int count);
+
+  /// No description provided for @import_skipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped: {count}'**
+  String import_skipped(int count);
+
+  /// No description provided for @import_errors_count.
+  ///
+  /// In en, this message translates to:
+  /// **'Errors: {count}'**
+  String import_errors_count(int count);
+
+  /// No description provided for @import_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Import failed'**
+  String get import_failed;
+
+  /// No description provided for @import_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'File is empty or has no data rows'**
+  String get import_empty;
+
+  /// No description provided for @import_retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get import_retry;
+
+  /// No description provided for @passwordsDeleteAllConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all passwords?'**
+  String get passwordsDeleteAllConfirmTitle;
+
+  /// No description provided for @passwordsDeleteAllConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Records to be deleted: {count}. You can cancel within 5 seconds.'**
+  String passwordsDeleteAllConfirmMessage(int count);
 }
 
 class _AppLocalizationsDelegate

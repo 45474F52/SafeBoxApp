@@ -1,11 +1,14 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:safebox/app/theme/app_colors.dart';
+import 'package:safebox/presentation/common/widgets/app_list_tile.dart';
+import 'package:safebox/presentation/theme/design_tokens.dart';
 import 'package:safebox/shared/custom_controls/empty_list_info.dart';
 import 'package:safebox/app/l10n/strings.dart';
-import 'package:safebox/domain/vault/history/change_type.dart';
-import 'package:safebox/domain/vault/history/item_version.dart';
-import 'package:safebox/domain/vault/contracts/storable_item.dart';
-import 'package:safebox/data/vault/version_history_service.dart';
+import 'package:safebox/data/history/change_type.dart';
+import 'package:safebox/data/history/item_version.dart';
+import 'package:safebox/domain/contracts/storable_item.dart';
+import 'package:safebox/data/history/version_history_service.dart';
 
 class VersionHistoryScreen<T extends StorableItem<T>> extends StatelessWidget {
   final String itemId;
@@ -24,7 +27,7 @@ class VersionHistoryScreen<T extends StorableItem<T>> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    
+
     return Scaffold(
       appBar: AppBar(title: Text(strings.changingHistoryTitle)),
       body: FutureBuilder<List<ItemVersion>>(
@@ -47,24 +50,25 @@ class VersionHistoryScreen<T extends StorableItem<T>> extends StatelessWidget {
             itemCount: versions.length,
             itemBuilder: (context, index) {
               final version = versions[index];
-
-              return ListTile(
+              return AppListTile(
                 leading: Icon(
                   version.changeType == ChangeType.sync
                       ? Icons.sync
                       : version.changeType == ChangeType.rollback
                       ? Icons.undo
                       : Icons.edit,
-                  color: Colors.green,
+                  color: context.colors.success,
+                  size: AppIconSize.lg,
                 ),
                 title: Text(
                   '${_formatDate(version.timestamp)} • ${strings.versionChangeType(version.changeType.name)}',
+                  style: AppTextStyles.body,
                 ),
-                subtitle: Text(version.deviceId),
+                subtitle: Text(version.deviceId, style: AppTextStyles.caption),
                 trailing: TextButton(
-                        child: Text(strings.restore),
-                        onPressed: () => _restore(context, version),
-                      ),
+                  child: Text(strings.restore, style: AppTextStyles.label),
+                  onPressed: () => _restore(context, version),
+                ),
               );
             },
           );
@@ -87,11 +91,13 @@ class VersionHistoryScreen<T extends StorableItem<T>> extends StatelessWidget {
       await onSaveRestoredItem(restored);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(strings.restoredToMessage(_formatDate(version.timestamp))),
-        ),
-      );
-      Navigator.pop(context);
+          SnackBar(
+            content: Text(
+              strings.restoredToMessage(_formatDate(version.timestamp)),
+            ),
+          ),
+        );
+        Navigator.pop(context);
       }
     }
   }

@@ -1,0 +1,47 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/providers/data_providers.dart';
+import 'package:safebox/app/router/app_router.dart';
+import 'package:safebox/app/theme/accent_color_notifier.dart';
+import 'package:safebox/app/theme/app_theme.dart';
+import 'package:safebox/app/theme/theme_notifier.dart';
+import 'package:safebox/app/settings/locale_notifier.dart';
+import 'package:safebox/domain/session/session_providers.dart';
+import 'package:safebox/domain/session/session_state.dart';
+
+final class SafeBoxApp extends ConsumerWidget {
+  const SafeBoxApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(appRouterProvider);
+    final locale = ref.watch(localeNotifierProvider);
+    final themeMode = ref.watch(themeNotifierProvider);
+    final accentColor = ref.watch(accentColorNotifierProvider);
+
+    ref.listen<SessionState>(sessionControllerProvider, (previous, next) {
+      if (previous is SessionUnlocked && next is SessionLocked) {
+        invalidateAllDataProviders(ref);
+      }
+    });
+
+    return MaterialApp.router(
+      routerConfig: router,
+      onGenerateTitle: (context) => AppLocalizations.of(context).appName,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      locale: locale,
+      themeMode: themeMode,
+      theme: AppTheme.getLightTheme(accentColor),
+      darkTheme: AppTheme.getDarkTheme(accentColor),
+      debugShowCheckedModeBanner: false,
+      builder: (context, child) {
+        return Stack(
+          textDirection: TextDirection.ltr,
+          children: [child ?? const SizedBox.shrink()],
+        );
+      },
+    );
+  }
+}

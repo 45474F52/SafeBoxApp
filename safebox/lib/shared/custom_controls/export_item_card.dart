@@ -80,7 +80,7 @@ final class ExportItemCard extends StatelessWidget {
               child: DisabledWidget(
                 justDisable: true,
                 useBottomPadding: false,
-                isActive: !item.isDeleted,
+                isActive: item.deletedAt == null,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

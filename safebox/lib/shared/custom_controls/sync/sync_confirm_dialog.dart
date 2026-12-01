@@ -1,9 +1,9 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:safebox/app/l10n/strings.dart';
-import 'package:safebox/domain/sync/entities/device.dart';
-import 'package:safebox/domain/sync/entities/sync_decision.dart';
+import 'package:safebox/domain/entities/device.dart';
+import 'package:safebox/domain/entities/sync_decision.dart';
 import 'package:safebox/shared/custom_controls/sync/device_card.dart';
 
 class SyncConfirmDialog extends StatefulWidget {

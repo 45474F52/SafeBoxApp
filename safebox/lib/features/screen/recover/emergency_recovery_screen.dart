@@ -5,18 +5,18 @@ import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/l10n/strings.dart';
+import 'package:safebox/app/theme/app_colors.dart';
 import 'package:safebox/core/utils/app_files_helper.dart';
 import 'package:safebox/core/utils/path_helper.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/services/recover/shamir_secret_sharing.dart';
 import 'package:safebox/services/recover/digital_legacy_service.dart';
+import 'package:safebox/presentation/theme/design_tokens.dart';
 
 final class EmergencyRecoveryScreen extends StatefulWidget {
   final Function(encrypt.Key) onRecovered;
-
   const EmergencyRecoveryScreen({super.key, required this.onRecovered});
-
   @override
   State<EmergencyRecoveryScreen> createState() =>
       _EmergencyRecoveryScreenState();
@@ -30,14 +30,12 @@ class _EmergencyRecoveryScreenState extends State<EmergencyRecoveryScreen> {
   int? _threshold;
   bool _isLoadingConfig = true;
   bool _isConfigLoaded = false;
-
   bool get _canScan => PlatformExtensions.isMobile;
   bool _useScanner = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    
     if (!_isConfigLoaded) {
       _isConfigLoaded = true;
       _loadConfig();
@@ -56,21 +54,19 @@ class _EmergencyRecoveryScreenState extends State<EmergencyRecoveryScreen> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-
     return Scaffold(
-      appBar: AppBar(
-        title: Text(strings.recoveryTitle),
-        actions: const [],
-      ),
+      appBar: AppBar(title: Text(strings.recoveryTitle), actions: const []),
       body: _isLoadingConfig
           ? const Center(child: CircularProgressIndicator())
           : Column(
               children: [
                 if (_canScan)
                   Padding(
-                    padding: const EdgeInsets.all(8.0),
+                    padding: const EdgeInsets.all(AppSpacing.sm),
                     child: SegmentedButton<bool>(
-                      expandedInsets: const EdgeInsets.symmetric(horizontal: 8.0),
+                      expandedInsets: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                      ),
                       segments: [
                         ButtonSegment<bool>(
                           value: true,
@@ -94,21 +90,20 @@ class _EmergencyRecoveryScreenState extends State<EmergencyRecoveryScreen> {
                 if (_threshold != null) ...[
                   LinearProgressIndicator(
                     value: _loadedShares.length / _threshold!,
-                    backgroundColor: Colors.grey[300],
-                    color: Colors.green,
+                    backgroundColor: context.colors.progressBackground,
+                    color: context.colors.success,
                   ),
                   Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(AppSpacing.lg),
                     child: Text(
                       strings.sharesLoadingProgress(
                         _loadedShares.length,
                         _threshold ?? 0,
                       ),
-                      style: const TextStyle(fontSize: 16),
+                      style: AppTextStyles.body,
                     ),
                   ),
                 ],
-
                 if (_threshold == null || _loadedShares.length < _threshold!)
                   Expanded(
                     flex: 2,
@@ -116,19 +111,21 @@ class _EmergencyRecoveryScreenState extends State<EmergencyRecoveryScreen> {
                         ? _buildScanner(strings)
                         : _buildFileLoader(strings),
                   ),
-
                 if (_loadedShares.isNotEmpty)
                   Expanded(
                     child: Card(
-                      margin: const EdgeInsets.all(16),
+                      margin: const EdgeInsets.all(AppSpacing.lg),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.md),
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Padding(
-                            padding: const EdgeInsets.all(12),
+                            padding: const EdgeInsets.all(AppSpacing.md),
                             child: Text(
                               strings.loadedShares,
-                              style: const TextStyle(fontWeight: FontWeight.bold),
+                              style: AppTextStyles.heading2,
                             ),
                           ),
                           Expanded(
@@ -136,17 +133,22 @@ class _EmergencyRecoveryScreenState extends State<EmergencyRecoveryScreen> {
                               itemCount: _loadedShares.length,
                               itemBuilder: (context, index) {
                                 return ListTile(
-                                  leading: const Icon(
+                                  leading: Icon(
                                     Icons.check_circle,
-                                    color: Colors.green,
+                                    color: context.colors.success,
                                   ),
-                                  title: Text(strings.emergencyShareItem((index + 1))),
+                                  title: Text(
+                                    strings.emergencyShareItem((index + 1)),
+                                  ),
                                   subtitle: Text(
                                     _loadedShares[index],
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                   trailing: IconButton(
-                                    icon: const Icon(Icons.delete, color: Colors.red),
+                                    icon: Icon(
+                                      Icons.delete,
+                                      color: context.colors.iconError,
+                                    ),
                                     onPressed: () {
                                       setState(() {
                                         _loadedShares.removeAt(index);
@@ -161,23 +163,31 @@ class _EmergencyRecoveryScreenState extends State<EmergencyRecoveryScreen> {
                       ),
                     ),
                   ),
-
                 Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(AppSpacing.lg),
                   child: SizedBox(
                     width: double.infinity,
                     height: 50,
                     child: ElevatedButton.icon(
                       onPressed:
                           _threshold != null &&
-                          _loadedShares.length >= (_threshold ?? 0)
+                              _loadedShares.length >= (_threshold ?? 0)
                           ? () => _recoverMasterKey(strings)
                           : null,
-                      icon: const Icon(Icons.restore),
-                      label: Text(strings.restoreWithShares(_loadedShares.length)),
+                      icon: const Icon(Icons.restore, size: AppIconSize.lg),
+                      label: Text(
+                        strings.restoreWithShares(_loadedShares.length),
+                        style: AppTextStyles.body,
+                      ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.red,
-                        foregroundColor: Colors.white,
+                        backgroundColor: context.colors.error,
+                        foregroundColor: context.colors.textOnPrimary,
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpacing.md,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.md),
+                        ),
                       ),
                     ),
                   ),
@@ -199,37 +209,49 @@ class _EmergencyRecoveryScreenState extends State<EmergencyRecoveryScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.cloud_upload, size: 80, color: Colors.grey),
-          const SizedBox(height: 24),
-          Text(
-            strings.loadShareFile,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          Icon(
+            Icons.cloud_upload,
+            size: AppIconSize.xl * 2.5,
+            color: context.colors.textDisabled,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.xl),
+          Text(strings.loadShareFile, style: AppTextStyles.heading2),
+          const SizedBox(height: AppSpacing.sm),
           Text(
             strings.selectShareFile,
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.grey),
+            style: AppTextStyles.body.copyWith(
+              color: context.colors.textSecondary,
+            ),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: AppSpacing.xxl),
           ElevatedButton.icon(
             onPressed: () => _loadShareFiles(strings),
             icon: const Icon(Icons.file_open),
             label: Text(strings.selectFiles),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.blue,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              backgroundColor: context.colors.primary,
+              foregroundColor: context.colors.textOnPrimary,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.xl,
+                vertical: AppSpacing.md,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
             ),
           ),
           if (_loadedShares.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.only(top: 16),
+              padding: const EdgeInsets.only(top: AppSpacing.lg),
               child: Text(
                 strings.totalLoadedShares(_loadedShares.length),
-                style: const TextStyle(color: Colors.green),
+                style: AppTextStyles.body.copyWith(
+                  color: context.colors.success,
+                ),
               ),
             ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.lg),
           if (_canScan)
             TextButton.icon(
               onPressed: () {
@@ -262,7 +284,6 @@ class _EmergencyRecoveryScreenState extends State<EmergencyRecoveryScreen> {
         androidOptions: AndroidOptions(),
         linuxOptions: LinuxOptions(lockParentWindow: true),
       );
-
       if (files.isNotEmpty) {
         for (final file in files) {
           if (file.path != null) {
@@ -281,7 +302,6 @@ class _EmergencyRecoveryScreenState extends State<EmergencyRecoveryScreen> {
     try {
       final configDir = PathHelper.combineAll(['DigitalLegacy', 'config.json']);
       final configFile = await AppFilesHelper.initializeFile(configDir);
-
       if (await configFile.exists()) {
         final data = await configFile.readAsString();
         if (data.isEmpty) return null;
@@ -299,25 +319,20 @@ class _EmergencyRecoveryScreenState extends State<EmergencyRecoveryScreen> {
       _showError(strings.invalidShareFormat);
       return;
     }
-
     if (_loadedShares.contains(share)) {
       _showError(strings.shareHasBeenLoaded);
       return;
     }
-
     if (_threshold == null && _loadedShares.isEmpty) {
       if (_threshold == null) {
         _showThresholdDialog();
         return;
       }
     }
-
     setState(() {
       _loadedShares.add(share);
     });
-
     _showSuccess(strings.shareLoaded(_loadedShares.length));
-
     if (_useScanner && _scannerController != null) {
       _scannerController.stop();
       Future.delayed(const Duration(seconds: 1), () {
@@ -335,14 +350,13 @@ class _EmergencyRecoveryScreenState extends State<EmergencyRecoveryScreen> {
       builder: (context) {
         final strings = Strings.of(context);
         int selectedThreshold = 3;
-        
         return AlertDialog(
           title: Text(strings.recoverySetttings),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(strings.howManySharesNeeded),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
               DropdownButton<int>(
                 value: selectedThreshold,
                 items: [2, 3, 4, 5].map((value) {
@@ -380,15 +394,12 @@ class _EmergencyRecoveryScreenState extends State<EmergencyRecoveryScreen> {
       threshold: _threshold!,
       totalShares: _loadedShares.length,
     );
-
     final service = DigitalLegacyService(
       shamir: shamir,
       totalShares: _loadedShares.length,
       threshold: _threshold!,
     );
-
     final key = service.recoverFromFiles(_loadedShares);
-
     if (key != null && mounted) {
       widget.onRecovered(key);
       if (mounted) {
@@ -403,7 +414,7 @@ class _EmergencyRecoveryScreenState extends State<EmergencyRecoveryScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: Colors.green,
+        backgroundColor: context.colors.success,
         duration: const Duration(seconds: 1),
       ),
     );
@@ -413,7 +424,7 @@ class _EmergencyRecoveryScreenState extends State<EmergencyRecoveryScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: Colors.red,
+        backgroundColor: context.colors.error,
         duration: const Duration(seconds: 2),
       ),
     );

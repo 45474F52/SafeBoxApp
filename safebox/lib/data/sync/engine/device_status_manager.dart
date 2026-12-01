@@ -1,7 +1,7 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:io';
 
-import 'package:safebox/domain/sync/entities/device.dart';
+import 'package:safebox/domain/entities/device.dart';
 
 final class DeviceStatusManager {
   DeviceStatusManager({

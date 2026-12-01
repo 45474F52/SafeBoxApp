@@ -1,12 +1,14 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:safebox/shared/custom_controls/disabled_widget.dart';
 import 'package:safebox/shared/custom_controls/sync/qr_scanner_page.dart';
 import 'package:safebox/app/l10n/strings.dart';
-import 'package:safebox/domain/sync/entities/device.dart';
+import 'package:safebox/domain/entities/device.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/data/sync/pairing/device_info_service.dart';
 import 'package:safebox/data/sync/transport/discoverer.dart';
+import 'package:safebox/presentation/theme/design_tokens.dart';
+import 'package:safebox/app/theme/app_colors.dart';
 
 final class QrCodeView extends StatefulWidget {
   const QrCodeView({super.key});
@@ -38,23 +40,29 @@ final class _QrCodeViewState extends State<QrCodeView> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (_currentDevice != null && _currentDevice!.lastIp.isNotEmpty) ...[
+            if (_currentDevice != null &&
+                _currentDevice!.lastIp.isNotEmpty) ...[
               QrImageView(
-                data: Discoverer.generateMessage(Discoverer.greetingMsg, _currentDevice!),
+                data: Discoverer.generateMessage(
+                  Discoverer.greetingMsg,
+                  _currentDevice!,
+                ),
                 size: 250.0,
                 backgroundColor: Colors.white,
                 semanticsLabel: strings.qrSemantics,
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpacing.md),
               Text(
                 strings.myIP(_currentDevice!.lastIp),
-                style: const TextStyle(color: Colors.grey),
+                style: AppTextStyles.caption.copyWith(
+                  color: context.colors.textSecondary,
+                ),
               ),
             ] else
               const CircularProgressIndicator(),
             const Spacer(),
             Padding(
-              padding: const EdgeInsets.all(24.0),
+              padding: const EdgeInsets.all(AppSpacing.xl),
               child: DisabledWidget(
                 text: strings.notAllowedMsg,
                 description: strings.qrScanningNotSupported,
@@ -66,8 +74,11 @@ final class _QrCodeViewState extends State<QrCodeView> {
                   style: ElevatedButton.styleFrom(
                     minimumSize: const Size(double.infinity, 60),
                   ),
-                  icon: const Icon(Icons.qr_code_scanner),
-                  label: Text(strings.scanSomeoneElseQr),
+                  icon: const Icon(Icons.qr_code_scanner, size: AppIconSize.xl),
+                  label: Text(
+                    strings.scanSomeoneElseQr,
+                    style: AppTextStyles.body,
+                  ),
                   onPressed: () => _openScanner(context),
                 ),
               ),

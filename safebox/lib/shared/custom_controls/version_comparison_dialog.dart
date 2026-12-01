@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/l10n/strings.dart';
-import 'package:safebox/domain/vault/history/item_version.dart';
-import 'package:safebox/domain/vault/contracts/storable_item.dart';
+import 'package:safebox/data/history/item_version.dart';
+import 'package:safebox/domain/contracts/storable_item.dart';
 
 class VersionComparisonDialog<T extends StorableItem<T>>
     extends StatefulWidget {

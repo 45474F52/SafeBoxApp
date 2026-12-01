@@ -4,6 +4,7 @@ import 'package:safebox/app/l10n/strings.dart';
 import 'package:safebox/app/theme/app_colors.dart';
 import 'package:safebox/core/utils/snackbar_provider.dart';
 import 'package:safebox/services/clipboard_service.dart';
+import 'package:safebox/presentation/theme/design_tokens.dart';
 
 class PassphraseGeneratorScreen extends StatefulWidget {
   const PassphraseGeneratorScreen({super.key});
@@ -19,33 +20,52 @@ class _PassphraseGeneratorScreenState extends State<PassphraseGeneratorScreen> {
   String _generatedPhrase = '';
   List<String> _customWords = [];
   String _delimiter = '-';
-
   final _wordController = TextEditingController();
   final List<String> _defaultWordList = [
-    'apple', 'banana', 'cherry', 'date', 'elderberry', 'fig', 'grape',
-    'honeydew', 'kiwi', 'lemon', 'mango', 'nectarine', 'orange', 'papaya',
-    'quince', 'raspberry', 'strawberry', 'tangerine', 'ugli', 'vanilla',
-    'watermelon', 'xigua', 'yam', 'zucchini',
+    'apple',
+    'banana',
+    'cherry',
+    'date',
+    'elderberry',
+    'fig',
+    'grape',
+    'honeydew',
+    'kiwi',
+    'lemon',
+    'mango',
+    'nectarine',
+    'orange',
+    'papaya',
+    'quince',
+    'raspberry',
+    'strawberry',
+    'tangerine',
+    'ugli',
+    'vanilla',
+    'watermelon',
+    'xigua',
+    'yam',
+    'zucchini',
   ];
 
   void _generatePassphrase() {
-    if (_customWords.isEmpty) {
-      _customWords = _defaultWordList;
-    }
+    if (_customWords.isEmpty) _customWords = _defaultWordList;
     final random = Random();
     String passphrase = List.generate(
       _wordCount,
       (index) => _customWords[random.nextInt(_customWords.length)],
     ).join(_delimiter);
+
     if (passphrase.length >= _maxLength) {
       passphrase = passphrase.substring(0, _maxLength);
       if (passphrase.endsWith(_delimiter)) {
-        passphrase = passphrase.substring(0, passphrase.length);
+        passphrase = passphrase.substring(
+          0,
+          passphrase.length - _delimiter.length,
+        );
       }
     }
-    setState(() {
-      _generatedPhrase = passphrase;
-    });
+    setState(() => _generatedPhrase = passphrase);
   }
 
   void _addCustomWord() {
@@ -65,9 +85,7 @@ class _PassphraseGeneratorScreenState extends State<PassphraseGeneratorScreen> {
           SnackBarProvider.showSuccess(context, _strings.passphraseCopied);
         }
       } catch (e) {
-        if (mounted) {
-          SnackBarProvider.showError(context, e);
-        }
+        if (mounted) SnackBarProvider.showError(context, e);
       }
     }
   }
@@ -75,21 +93,17 @@ class _PassphraseGeneratorScreenState extends State<PassphraseGeneratorScreen> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_strings.passphraseGenTitle),
-      ),
+      appBar: AppBar(title: Text(_strings.passphraseGenTitle)),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Количество слов
             _buildSectionTitle(_strings.wordsCount),
             Card(
               child: Padding(
-                padding: const EdgeInsets.all(16.0),
+                padding: const EdgeInsets.all(AppSpacing.lg),
                 child: Column(
                   children: [
                     Slider(
@@ -98,51 +112,46 @@ class _PassphraseGeneratorScreenState extends State<PassphraseGeneratorScreen> {
                       max: 8.0,
                       divisions: 6,
                       label: _wordCount.toString(),
-                      onChanged: (value) => setState(() => _wordCount = value.round()),
+                      onChanged: (value) =>
+                          setState(() => _wordCount = value.round()),
                     ),
                     Text(
                       strings.countOfWords(_wordCount),
-                      style: Theme.of(context).textTheme.bodyMedium,
+                      style: AppTextStyles.body,
                     ),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 24.0),
-
-            // Добавление своих слов
+            const SizedBox(height: AppSpacing.xl),
             _buildSectionTitle(_strings.addYourWord),
             TextField(
               controller: _wordController,
               decoration: InputDecoration(
                 hintText: strings.enterWord,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12.0),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 suffixIcon: IconButton(
                   onPressed: _addCustomWord,
-                  icon: const Icon(Icons.add_circle),
+                  icon: const Icon(Icons.add_circle, size: AppIconSize.lg),
                 ),
               ),
               onSubmitted: (_) => _addCustomWord(),
             ),
-            const SizedBox(height: 16.0),
-
-            // Разделитель
+            const SizedBox(height: AppSpacing.lg),
             _buildSectionTitle(_strings.passphraseDelimiter),
             TextField(
               maxLength: 1,
               decoration: InputDecoration(
                 hintText: '-',
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12.0),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
               ),
               onSubmitted: (value) => setState(() => _delimiter = value),
             ),
-            const SizedBox(height: 24.0),
-
-            // Список слов
+            const SizedBox(height: AppSpacing.xl),
             if (_customWords.isNotEmpty) ...[
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -150,7 +159,7 @@ class _PassphraseGeneratorScreenState extends State<PassphraseGeneratorScreen> {
                   _buildSectionTitle(_strings.yourWords),
                   TextButton.icon(
                     onPressed: () => setState(() => _customWords.clear()),
-                    icon: const Icon(Icons.delete_sweep, size: 18.0),
+                    icon: const Icon(Icons.delete_sweep, size: AppIconSize.md),
                     label: Text(_strings.clear),
                   ),
                 ],
@@ -159,7 +168,7 @@ class _PassphraseGeneratorScreenState extends State<PassphraseGeneratorScreen> {
                 constraints: const BoxConstraints(maxHeight: 200.0),
                 decoration: BoxDecoration(
                   color: context.colors.cardBackground,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: ListView.builder(
                   shrinkWrap: true,
@@ -168,73 +177,71 @@ class _PassphraseGeneratorScreenState extends State<PassphraseGeneratorScreen> {
                     return ListTile(
                       title: Text(_customWords[index]),
                       trailing: IconButton(
-                        onPressed: () => setState(() => _customWords.removeAt(index)),
-                        icon: const Icon(Icons.close, size: 18.0),
+                        onPressed: () =>
+                            setState(() => _customWords.removeAt(index)),
+                        icon: const Icon(Icons.close, size: AppIconSize.md),
                       ),
                     );
                   },
                 ),
               ),
-              const SizedBox(height: 24.0),
+              const SizedBox(height: AppSpacing.xl),
             ],
-
-            // Кнопка генерации
             SizedBox(
               height: 56,
               child: ElevatedButton.icon(
                 onPressed: _generatePassphrase,
-                icon: const Icon(Icons.autorenew, size: 24.0),
+                icon: const Icon(Icons.autorenew, size: AppIconSize.xl),
                 label: Text(
                   _strings.generate,
-                  style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.w600),
+                  style: AppTextStyles.body.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 style: ElevatedButton.styleFrom(
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.0),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: 32.0),
-
-            // Результат
+            const SizedBox(height: AppSpacing.xxl),
             if (_generatedPhrase.isNotEmpty) ...[
               _buildSectionTitle(_strings.generatedPassphrase),
-              const SizedBox(height: 8.0),
+              const SizedBox(height: AppSpacing.sm),
               Container(
-                padding: const EdgeInsets.all(20.0),
+                padding: const EdgeInsets.all(AppSpacing.xl),
                 decoration: BoxDecoration(
                   color: context.colors.primaryContainer.withAlpha(77),
-                  borderRadius: BorderRadius.circular(12.0),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                   border: Border.all(color: context.colors.borderLight),
                 ),
                 child: SelectableText(
                   _generatedPhrase,
-                  style: const TextStyle(
+                  style: AppTextStyles.body.copyWith(
                     fontFamily: 'monospace',
-                    fontSize: 18.0,
                     letterSpacing: 1.2,
                     fontWeight: FontWeight.w600,
                   ),
                   textAlign: TextAlign.center,
                 ),
               ),
-              const SizedBox(height: 16.0),
+              const SizedBox(height: AppSpacing.lg),
               SizedBox(
                 height: 48.0,
                 child: OutlinedButton.icon(
                   onPressed: _copyToClipboard,
-                  icon: const Icon(Icons.copy, size: 20.0),
+                  icon: const Icon(Icons.copy, size: AppIconSize.md),
                   label: Text(_strings.copy),
                   style: OutlinedButton.styleFrom(
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12.0),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                   ),
                 ),
               ),
             ],
-            const SizedBox(height: 16.0),
+            const SizedBox(height: AppSpacing.lg),
           ],
         ),
       ),
@@ -243,10 +250,10 @@ class _PassphraseGeneratorScreenState extends State<PassphraseGeneratorScreen> {
 
   Widget _buildSectionTitle(String title) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8.0),
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Text(
         title,
-        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+        style: AppTextStyles.label.copyWith(
           fontWeight: FontWeight.w600,
           color: context.colors.primary,
         ),

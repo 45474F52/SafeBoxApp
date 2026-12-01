@@ -23,7 +23,7 @@ import 'package:url_launcher/url_launcher.dart';
 final class DigitalLegacyService {
   static const _storage = FlutterSecureStorage();
   static const _configKey = 'sb_digital_legacy_config';
-  
+
   final ShamirSecretSharing shamir;
   final List<File> _files = [];
 
@@ -37,7 +37,7 @@ final class DigitalLegacyService {
   });
 
   // ==================== Генерация файлов (QR и txt) ====================
-  
+
   Future<void> setupFiles(BuildContext context, encrypt.Key key) async {
     _files.clear();
 
@@ -101,7 +101,7 @@ final class DigitalLegacyService {
   }
 
   // ==================== Восстановление ====================
-  
+
   encrypt.Key? recoverFromFiles(List<String> shares) {
     final secret = shamir.combine(shares);
     if (secret != null) {
@@ -111,17 +111,17 @@ final class DigitalLegacyService {
   }
 
   // ==================== Управление конфигурацией ====================
-  
+
   static Future<void> saveConfig(DigitalLegacyConfig config) async {
     await _storage.write(key: _configKey, value: jsonEncode(config.toJson()));
   }
-  
+
   static Future<DigitalLegacyConfig?> getConfig() async {
     final jsonStr = await _storage.read(key: _configKey);
     if (jsonStr == null) return null;
     return DigitalLegacyConfig.fromJson(jsonDecode(jsonStr));
   }
-  
+
   static Future<void> setup({
     required int inactivityDays,
     required int totalShares,
@@ -135,22 +135,25 @@ final class DigitalLegacyService {
       threshold: threshold,
       createdAt: DateTime.now().toUtc(),
     );
-    
+
     await saveConfig(config);
   }
-  
+
   static Future<bool> isEmergencyModeActive() async {
     final config = await getConfig();
     if (config == null || !config.isEnabled) return false;
-    
-    final daysInactive = DateTime.now().toUtc().difference(config.lastActivity).inDays;
+
+    final daysInactive = DateTime.now()
+        .toUtc()
+        .difference(config.lastActivity)
+        .inDays;
     return daysInactive >= config.inactivityDays;
   }
-  
+
   static Future<void> updateLastActivity() async {
     final config = await getConfig();
     if (config == null || !config.isEnabled) return;
-    
+
     final updatedConfig = DigitalLegacyConfig(
       isEnabled: config.isEnabled,
       inactivityDays: config.inactivityDays,
@@ -159,10 +162,10 @@ final class DigitalLegacyService {
       threshold: config.threshold,
       createdAt: config.createdAt,
     );
-    
+
     await saveConfig(updatedConfig);
   }
-  
+
   static Future<void> disableEmergencyAccess() async {
     await _storage.delete(key: _configKey);
   }
@@ -172,7 +175,7 @@ final class DigitalLegacyService {
   }
 
   // ==================== UI методы ====================
-  
+
   void _showDistributionInstructions(BuildContext context) {
     showDialog(
       context: context,
@@ -208,7 +211,10 @@ final class DigitalLegacyService {
                     child: Text(
                       '${strings.qrSharesExplanationFirst(threshold, totalShares)}\n'
                       '${strings.qrSharesExplanationSecond}',
-                      style: TextStyle(color: context.colors.textOnErrorContainer, fontSize: 12.0),
+                      style: TextStyle(
+                        color: context.colors.textOnErrorContainer,
+                        fontSize: 12.0,
+                      ),
                     ),
                   ),
                 ),
@@ -234,7 +240,7 @@ final class DigitalLegacyService {
               style: TextButton.styleFrom(
                 foregroundColor: context.colors.textDisabled,
               ),
-              child: Text('Я уже поделился'), // TODO: translate
+              child: Text(strings.alreadyShared),
             ),
           ],
         );
@@ -258,7 +264,7 @@ final class DigitalLegacyService {
       _files.first.parent.absolute.path,
       windows: Platform.isWindows,
     );
-    
+
     try {
       await launchUrl(uri);
     } on PlatformException catch (e) {

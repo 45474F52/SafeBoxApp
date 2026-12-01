@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:safebox/domain/vault/contracts/taggable_item.dart';
+import 'package:safebox/domain/contracts/taggable_item.dart';
 import '../../app/l10n/strings.dart';
 
 class TagsInput<T extends TaggableItem> extends StatefulWidget {

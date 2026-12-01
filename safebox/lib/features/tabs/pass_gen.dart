@@ -5,6 +5,7 @@ import 'package:safebox/app/l10n/strings.dart';
 import 'package:safebox/features/screen/passwords/passphrase_generator_screen.dart';
 import 'package:safebox/services/clipboard_service.dart';
 import 'package:safebox/services/passwords/password_generator.dart';
+import 'package:safebox/presentation/theme/design_tokens.dart';
 
 class PasswordGeneratorTab extends StatefulWidget {
   const PasswordGeneratorTab({super.key});
@@ -20,10 +21,7 @@ class _PasswordGeneratorTabState extends State<PasswordGeneratorTab> {
 
   void _generatePassword() {
     try {
-      final password = _passGen.generate();
-      setState(() {
-        _generatedPassword = password;
-      });
+      setState(() => _generatedPassword = _passGen.generate());
     } on ArgumentError {
       SnackBarProvider.showWarning(context, _strings.selectLeastOneCharError);
     }
@@ -41,17 +39,18 @@ class _PasswordGeneratorTabState extends State<PasswordGeneratorTab> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16.0),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: 16.0),
-
-          // Заголовок с иконкой
-          Icon(Icons.vpn_key, size: 64.0, color: context.colors.iconPrimary),
-          const SizedBox(height: 16.0),
+          const SizedBox(height: AppSpacing.lg),
+          Icon(
+            Icons.vpn_key,
+            size: AppIconSize.xl * 2,
+            color: context.colors.iconPrimary,
+          ),
+          const SizedBox(height: AppSpacing.lg),
           Text(
             _strings.generatorTabTitle,
             style: Theme.of(
@@ -59,13 +58,11 @@ class _PasswordGeneratorTabState extends State<PasswordGeneratorTab> {
             ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 32.0),
-
-          // Настройки длины
+          const SizedBox(height: AppSpacing.xxl),
           _buildSectionTitle(_strings.passwordLength),
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(16.0),
+              padding: const EdgeInsets.all(AppSpacing.lg),
               child: Column(
                 children: [
                   Slider(
@@ -79,22 +76,20 @@ class _PasswordGeneratorTabState extends State<PasswordGeneratorTab> {
                   ),
                   Text(
                     strings.genPasLength(_passGen.length),
-                    style: Theme.of(context).textTheme.bodyMedium,
+                    style: AppTextStyles.body,
                   ),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 24.0),
-
-          // Опции генерации
+          const SizedBox(height: AppSpacing.xl),
           _buildSectionTitle(strings.parameters),
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(16.0),
+              padding: const EdgeInsets.all(AppSpacing.lg),
               child: Wrap(
-                spacing: 16.0,
-                runSpacing: 12.0,
+                spacing: AppSpacing.lg,
+                runSpacing: AppSpacing.md,
                 children: [
                   _buildCheckbox(
                     _strings.uppercase,
@@ -128,31 +123,24 @@ class _PasswordGeneratorTabState extends State<PasswordGeneratorTab> {
               ),
             ),
           ),
-          const SizedBox(height: 24.0),
-
-          // Кнопка генерации
+          const SizedBox(height: AppSpacing.xl),
           SizedBox(
             height: 56.0,
             child: ElevatedButton.icon(
               onPressed: _generatePassword,
-              icon: const Icon(Icons.autorenew, size: 24.0),
+              icon: const Icon(Icons.autorenew, size: AppIconSize.xl),
               label: Text(
                 _strings.generate,
-                style: const TextStyle(
-                  fontSize: 16.0,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600),
               ),
               style: ElevatedButton.styleFrom(
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12.0),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
               ),
             ),
           ),
-
-          const SizedBox(height: 16.0),
-
+          const SizedBox(height: AppSpacing.lg),
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
@@ -164,58 +152,53 @@ class _PasswordGeneratorTabState extends State<PasswordGeneratorTab> {
                   ),
                 );
               },
-              icon: const Icon(Icons.text_snippet, size: 20.0),
+              icon: const Icon(Icons.text_snippet, size: AppIconSize.md),
               label: Text(_strings.passphraseGenTitle),
               style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 14.0),
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12.0),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
               ),
             ),
           ),
-
-          const SizedBox(height: 32.0),
-
-          // Результат
+          const SizedBox(height: AppSpacing.xxl),
           if (_generatedPassword.isNotEmpty) ...[
             _buildSectionTitle(_strings.generatedPassword),
-            const SizedBox(height: 8.0),
+            const SizedBox(height: AppSpacing.sm),
             Container(
-              padding: const EdgeInsets.all(20.0),
+              padding: const EdgeInsets.all(AppSpacing.xl),
               decoration: BoxDecoration(
                 color: context.colors.primaryContainer.withAlpha(77),
-                borderRadius: BorderRadius.circular(12.0),
+                borderRadius: BorderRadius.circular(AppRadius.md),
                 border: Border.all(color: context.colors.borderLight),
               ),
               child: SelectableText(
                 _generatedPassword,
-                style: const TextStyle(
+                style: AppTextStyles.body.copyWith(
                   fontFamily: 'monospace',
-                  fontSize: 18.0,
                   letterSpacing: 1.5,
                   fontWeight: FontWeight.w600,
                 ),
                 textAlign: TextAlign.center,
               ),
             ),
-            const SizedBox(height: 16.0),
+            const SizedBox(height: AppSpacing.lg),
             SizedBox(
               height: 48.0,
               child: OutlinedButton.icon(
                 onPressed: _copyToClipboard,
-                icon: const Icon(Icons.copy, size: 20.0),
+                icon: const Icon(Icons.copy, size: AppIconSize.md),
                 label: Text(_strings.copy),
                 style: OutlinedButton.styleFrom(
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.0),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                 ),
               ),
             ),
           ],
-
-          const SizedBox(height: 16.0),
+          const SizedBox(height: AppSpacing.lg),
         ],
       ),
     );
@@ -223,7 +206,7 @@ class _PasswordGeneratorTabState extends State<PasswordGeneratorTab> {
 
   Widget _buildSectionTitle(String title) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8.0),
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Text(
         title,
         style: Theme.of(context).textTheme.titleMedium?.copyWith(
@@ -245,9 +228,11 @@ class _PasswordGeneratorTabState extends State<PasswordGeneratorTab> {
         Checkbox(
           value: value,
           onChanged: onChanged,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4.0)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+          ),
         ),
-        Text(label, style: const TextStyle(fontSize: 14.0)),
+        Text(label, style: AppTextStyles.caption),
       ],
     );
   }

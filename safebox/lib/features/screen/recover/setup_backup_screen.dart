@@ -9,10 +9,10 @@ import 'package:safebox/core/utils/snackbar_provider.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/services/recover/mnemonics_service.dart';
 import 'package:safebox/core/security/secure_key_manager.dart';
+import 'package:safebox/presentation/theme/design_tokens.dart';
 
 final class SetupBackupScreen extends StatefulWidget {
   const SetupBackupScreen({super.key});
-
   @override
   State<StatefulWidget> createState() => _SetupBackupScreenState();
 }
@@ -39,7 +39,9 @@ final class _SetupBackupScreenState extends State<SetupBackupScreen> {
     if (_mnemonic != null) {
       await ClipboardService.instance.copy(_mnemonic!);
       setState(() => _copied = true);
-      if (mounted) SnackBarProvider.showSuccess(context, 'Скопировано в буфер обмена'); // TODO: translate
+      if (mounted) {
+        SnackBarProvider.showSuccess(context, 'Скопировано в буфер обмена');
+      }
       Future.delayed(const Duration(seconds: 2), () {
         if (mounted) setState(() => _copied = false);
       });
@@ -50,18 +52,14 @@ final class _SetupBackupScreenState extends State<SetupBackupScreen> {
     if (_mnemonic == null) {
       return;
     }
-
     setState(() {
       _isLoading = true;
     });
-
     final result = await SecureKeyManager.createMnemonicBackup(_mnemonic!);
-    
     if (mounted) {
       setState(() {
         _isLoading = false;
       });
-
       if (result) {
         setState(() {
           _saved = true;
@@ -76,71 +74,70 @@ final class _SetupBackupScreenState extends State<SetupBackupScreen> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-
     return BlockableScaffold(
       title: strings.backupTitle,
       blocked: _isLoading,
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SizedBox(height: 16.0),
-
-            // Предупреждение
+            const SizedBox(height: AppSpacing.lg),
             Container(
-              padding: const EdgeInsets.all(12.0),
+              padding: const EdgeInsets.all(AppSpacing.md),
               decoration: BoxDecoration(
                 color: context.colors.errorContainer,
-                borderRadius: BorderRadius.circular(12.0),
+                borderRadius: BorderRadius.circular(AppRadius.md),
                 border: Border.all(color: context.colors.error),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.warning_amber, color: context.colors.textOnErrorContainer, size: 24.0),
-                  const SizedBox(width: 12.0),
+                  Icon(
+                    Icons.warning_amber,
+                    color: context.colors.textOnErrorContainer,
+                    size: AppIconSize.xl,
+                  ),
+                  const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Text(
                       strings.writeDownDescription,
-                      style: TextStyle(
-                        fontSize: 13.0,
+                      style: AppTextStyles.body.copyWith(
                         color: context.colors.textOnErrorContainer,
                         fontWeight: FontWeight.w500,
+                        fontSize: 13.0,
                       ),
                     ),
                   ),
                 ],
               ),
             ),
-
-            const SizedBox(height: 24.0),
-
-            // Мнемоника в виде сетки слов
+            const SizedBox(height: AppSpacing.xl),
             if (_mnemonic != null)
               Container(
-                padding: const EdgeInsets.all(16.0),
+                padding: const EdgeInsets.all(AppSpacing.lg),
                 decoration: BoxDecoration(
                   color: context.colors.cardBackground,
-                  borderRadius: BorderRadius.circular(12.0),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                   border: Border.all(color: context.colors.borderLight),
                 ),
                 child: Column(
                   children: [
-                    // Сетка слов
                     Wrap(
-                      spacing: 8.0,
-                      runSpacing: 8.0,
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.sm,
                       children: _mnemonic!.split(' ').map((word) {
                         final index = _mnemonic!.split(' ').indexOf(word) + 1;
                         return Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 12.0,
-                            vertical: 8.0,
+                            horizontal: AppSpacing.md,
+                            vertical: AppSpacing.sm,
                           ),
                           decoration: BoxDecoration(
                             color: context.colors.surface,
-                            borderRadius: BorderRadius.circular(8.0),
-                            border: Border.all(color: context.colors.borderLight),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
+                            border: Border.all(
+                              color: context.colors.borderLight,
+                            ),
                             boxShadow: [
                               BoxShadow(
                                 color: context.colors.shadow,
@@ -154,20 +151,20 @@ final class _SetupBackupScreenState extends State<SetupBackupScreen> {
                             children: [
                               Text(
                                 '$index.',
-                                style: TextStyle(
-                                  fontSize: 14.0,
+                                style: AppTextStyles.body.copyWith(
                                   color: context.colors.textSecondary,
                                   fontWeight: FontWeight.w400,
+                                  fontSize: 14.0,
                                 ),
                               ),
-                              const SizedBox(width: 4.0),
+                              const SizedBox(width: AppSpacing.xs),
                               Text(
                                 word,
-                                style: TextStyle(
-                                  fontSize: 14.0,
+                                style: AppTextStyles.body.copyWith(
                                   fontWeight: FontWeight.w600,
                                   fontFamily: 'monospace',
-                                  color: context.colors.textPrimary
+                                  color: context.colors.textPrimary,
+                                  fontSize: 14.0,
                                 ),
                               ),
                             ],
@@ -175,25 +172,22 @@ final class _SetupBackupScreenState extends State<SetupBackupScreen> {
                         );
                       }).toList(),
                     ),
-
-                    const SizedBox(height: 16.0),
-
-                    // Кнопка копирования
+                    const SizedBox(height: AppSpacing.lg),
                     SizedBox(
                       width: double.infinity,
                       child: OutlinedButton.icon(
                         onPressed: _copyToClipboard,
                         icon: Icon(
                           _copied ? Icons.check : Icons.copy,
-                          size: 18.0,
+                          size: AppIconSize.md,
                         ),
-                        label: Text(
-                          _copied ? strings.copied : strings.copy,
-                        ),
+                        label: Text(_copied ? strings.copied : strings.copy),
                         style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 12.0),
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppSpacing.md,
+                          ),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8.0),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
                           ),
                         ),
                       ),
@@ -201,10 +195,7 @@ final class _SetupBackupScreenState extends State<SetupBackupScreen> {
                   ],
                 ),
               ),
-
-            const SizedBox(height: 32.0),
-
-            // Кнопка сохранения
+            const SizedBox(height: AppSpacing.xxl),
             if (!_saved)
               SizedBox(
                 height: 56.0,
@@ -212,37 +203,36 @@ final class _SetupBackupScreenState extends State<SetupBackupScreen> {
                   onPressed: _isLoading ? null : () => _saveBackup(strings),
                   icon: _isLoading
                       ? const SizedBox(
-                          width: 24.0,
-                          height: 24.0,
+                          width: AppIconSize.lg,
+                          height: AppIconSize.lg,
                           child: CircularProgressIndicator(
                             strokeWidth: 2.5,
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              Colors.white,
+                            ),
                           ),
                         )
-                      : const Icon(Icons.check_circle, size: 24.0),
+                      : const Icon(Icons.check_circle, size: AppIconSize.lg),
                   label: Text(
                     _isLoading ? strings.loadingMsg : strings.backupOkButton,
-                    style: const TextStyle(
-                      fontSize: 16.0,
+                    style: AppTextStyles.body.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   style: ElevatedButton.styleFrom(
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                     elevation: 2,
                   ),
                 ),
               ),
-
-            // Успешное сохранение
             if (_saved)
               Container(
-                padding: const EdgeInsets.all(24.0),
+                padding: const EdgeInsets.all(AppSpacing.xl),
                 decoration: BoxDecoration(
                   color: context.colors.successContainer,
-                  borderRadius: BorderRadius.circular(12.0),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                   border: Border.all(color: context.colors.success),
                 ),
                 child: Column(
@@ -252,29 +242,25 @@ final class _SetupBackupScreenState extends State<SetupBackupScreen> {
                       color: context.colors.success,
                       size: 64.0,
                     ),
-                    const SizedBox(height: 16.0),
+                    const SizedBox(height: AppSpacing.lg),
                     Text(
                       strings.backupCreated,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
+                      style: AppTextStyles.heading2.copyWith(
                         color: context.colors.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 8.0),
+                    const SizedBox(height: AppSpacing.sm),
                     Text(
                       strings.backupSuccessInfo,
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 14.0,
+                      style: AppTextStyles.body.copyWith(
                         color: context.colors.textSecondary,
                       ),
                     ),
                   ],
                 ),
               ),
-
-            const SizedBox(height: 16.0),
+            const SizedBox(height: AppSpacing.lg),
           ],
         ),
       ),

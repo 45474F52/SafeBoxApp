@@ -1,4 +1,4 @@
-import 'package:safebox/domain/vault/entities/password_item.dart';
+﻿import 'package:safebox/domain/entities/password_item.dart';
 
 class ImportResult {
   final List<PasswordItem> items;

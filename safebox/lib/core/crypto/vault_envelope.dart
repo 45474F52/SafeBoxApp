@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:safebox/core/errors/vault_error.dart';
+import 'package:safebox/core/error/vault_exception.dart';
 
 final class VaultEnvelope {
   static const int currentVersion = 1;
@@ -30,18 +30,18 @@ final class VaultEnvelope {
     final bytes = base64Decode(raw);
 
     if (bytes.length < 3) {
-      throw const VaultCorruptedException('Envelope too short');
+      throw const VaultException('Envelope too short');
     }
 
     final version = bytes[0];
     final ivLength = bytes[1];
 
     if (version != currentVersion) {
-      throw VaultCorruptedException('Unknown envelope version: $version');
+      throw VaultException('Unknown envelope version: $version');
     }
 
     if (bytes.length < 2 + ivLength) {
-      throw const VaultCorruptedException('Envelope truncated');
+      throw const VaultException('Envelope truncated');
     }
 
     return VaultEnvelope(
@@ -55,9 +55,7 @@ final class VaultEnvelope {
     try {
       final bytes = base64Decode(raw);
 
-      return bytes.length > 2 &&
-          bytes[0] == currentVersion &&
-          bytes[1] == 12;
+      return bytes.length > 2 && bytes[0] == currentVersion && bytes[1] == 12;
     } catch (_) {
       return false;
     }

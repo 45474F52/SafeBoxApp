@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:safebox/app/l10n/strings.dart';
-import 'package:safebox/domain/sync/entities/device.dart';
+import 'package:safebox/domain/entities/device.dart';
 import 'package:safebox/shared/custom_controls/sync/device_card.dart';
 
 final class SyncInitiatorConfirmDialog extends StatefulWidget {

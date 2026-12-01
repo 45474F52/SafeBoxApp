@@ -1,7 +1,7 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 
-import 'package:safebox/domain/sync/entities/device.dart';
-import 'package:safebox/domain/sync/entities/device_type.dart';
+import 'package:safebox/domain/entities/device.dart';
+import 'package:safebox/domain/entities/device_type.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 abstract final class DevicePersistence {

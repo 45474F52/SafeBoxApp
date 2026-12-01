@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:safebox/app/theme/accent_color.dart';
 
 /// Конфигурация темы приложения.
-/// 
+///
 /// Чтобы изменить главный цвет приложения - поменяйте [primaryColor].
 /// Все остальные цвета будут автоматически пересчитаны.
 class AppTheme {
@@ -27,7 +27,7 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: colorScheme.surface,
-      
+
       // AppBar
       appBarTheme: AppBarTheme(
         backgroundColor: colorScheme.surface,
@@ -90,7 +90,10 @@ class AppTheme {
           borderRadius: BorderRadius.circular(12.0),
           borderSide: BorderSide.none,
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16.0,
+          vertical: 12.0,
+        ),
         hintStyle: TextStyle(color: colorScheme.onSurfaceVariant),
       ),
 
@@ -119,12 +122,10 @@ class AppTheme {
 
       // Снакбары
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: colorScheme.inverseSurface,
-        contentTextStyle: TextStyle(color: colorScheme.inverseSurface),
+        backgroundColor: colorScheme.surfaceContainerHighest,
+        contentTextStyle: TextStyle(color: colorScheme.onSurface),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8.0),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),
       ),
 
       // Чекбоксы
@@ -141,9 +142,7 @@ class AppTheme {
           }
           return null;
         }),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(4.0),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4.0)),
       ),
 
       // Слайдеры
@@ -183,7 +182,7 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: colorScheme.surface,
-      
+
       // AppBar
       appBarTheme: AppBarTheme(
         backgroundColor: colorScheme.surface,
@@ -246,7 +245,10 @@ class AppTheme {
           borderRadius: BorderRadius.circular(12.0),
           borderSide: BorderSide.none,
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16.0,
+          vertical: 12.0,
+        ),
         hintStyle: TextStyle(color: colorScheme.onSurfaceVariant),
       ),
 
@@ -275,12 +277,10 @@ class AppTheme {
 
       // Снакбары
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: colorScheme.inverseSurface,
-        contentTextStyle: TextStyle(color: colorScheme.inverseSurface),
+        backgroundColor: colorScheme.surfaceContainerHighest,
+        contentTextStyle: TextStyle(color: colorScheme.onSurface),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8.0),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),
       ),
 
       // Чекбоксы
@@ -297,9 +297,7 @@ class AppTheme {
           }
           return null;
         }),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(4.0),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4.0)),
       ),
 
       // Слайдеры

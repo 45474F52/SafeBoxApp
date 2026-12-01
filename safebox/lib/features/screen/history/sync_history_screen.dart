@@ -1,12 +1,14 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:safebox/app/theme/app_colors.dart';
+import 'package:safebox/presentation/theme/design_tokens.dart';
 import 'package:safebox/shared/custom_controls/empty_list_info.dart';
 import 'package:safebox/shared/custom_controls/version_comparison_dialog.dart';
 import 'package:safebox/app/l10n/strings.dart';
-import 'package:safebox/domain/vault/history/item_version.dart';
+import 'package:safebox/data/history/item_version.dart';
 import 'package:safebox/core/utils/snackbar_provider.dart';
-import 'package:safebox/domain/vault/contracts/storable_item.dart';
-import 'package:safebox/data/vault/version_history_service.dart';
+import 'package:safebox/domain/contracts/storable_item.dart';
+import 'package:safebox/data/history/version_history_service.dart';
 
 class SyncHistoryScreen<T extends StorableItem<T>> extends StatefulWidget {
   final List<T> currentItems;
@@ -117,36 +119,47 @@ final class _SyncHistoryScreenState<T extends StorableItem<T>>
           body: Column(
             children: [
               Container(
-                padding: const EdgeInsets.all(12),
-                margin: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(AppSpacing.md),
+                margin: const EdgeInsets.all(AppSpacing.md),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.blue[200]!),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  border: Border.all(color: context.colors.info.withAlpha(128)),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.sync, color: Colors.blue),
-                        const SizedBox(width: 8),
+                        Icon(
+                          Icons.sync,
+                          color: context.colors.info,
+                          size: AppIconSize.lg,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
                         Text(
                           strings.totalRecords(_filteredVersions.length),
-                          style: const TextStyle(fontWeight: FontWeight.bold),
+                          style: AppTextStyles.label.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ],
                     ),
                     if (_selectedDate != null)
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
+                          horizontal: AppSpacing.md,
+                          vertical: AppSpacing.xs,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.blue,
-                          borderRadius: BorderRadius.circular(16),
+                          color: context.colors.info,
+                          borderRadius: BorderRadius.circular(AppRadius.full),
                         ),
-                        child: Text(_formatDateTime(_selectedDate!)),
+                        child: Text(
+                          _formatDateTime(_selectedDate!),
+                          style: AppTextStyles.caption.copyWith(
+                            color: context.colors.textOnPrimary,
+                          ),
+                        ),
                       ),
                   ],
                 ),
@@ -165,20 +178,32 @@ final class _SyncHistoryScreenState<T extends StorableItem<T>>
                           final version = _filteredVersions[index];
 
                           return Card(
-                            margin: EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 8,
+                            margin: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.lg,
+                              vertical: AppSpacing.sm,
                             ),
                             child: ListTile(
-                              leading: Icon(Icons.sync, color: Colors.blue),
-                              title: Text(_formatDateTime(version.timestamp)),
+                              leading: Icon(
+                                Icons.sync,
+                                color: context.colors.info,
+                                size: AppIconSize.lg,
+                              ),
+                              title: Text(
+                                _formatDateTime(version.timestamp),
+                                style: AppTextStyles.body,
+                              ),
                               subtitle: Text(
                                 '${strings.versionDeviceInfo(version.deviceId)}\n'
                                 '${strings.versionChangeType(version.changeType.name)}\n'
                                 '${strings.versionsOfItemTypeInfo('$T', version.itemId)}',
+                                style: AppTextStyles.caption,
                               ),
                               trailing: IconButton(
-                                icon: Icon(Icons.restore, color: Colors.orange),
+                                icon: Icon(
+                                  Icons.restore,
+                                  color: context.colors.warning,
+                                  size: AppIconSize.lg,
+                                ),
                                 onPressed: () =>
                                     _confirmRollback(context, version),
                               ),

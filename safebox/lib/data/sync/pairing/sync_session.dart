@@ -1,6 +1,6 @@
-import 'package:safebox/core/crypto/sync_secure_channel.dart';
-import 'package:safebox/domain/sync/entities/device.dart';
-import 'package:safebox/domain/sync/entities/sync_decision.dart';
+﻿import 'package:safebox/core/crypto/sync_secure_channel.dart';
+import 'package:safebox/domain/entities/device.dart';
+import 'package:safebox/domain/entities/sync_decision.dart';
 import 'package:uuid/uuid.dart';
 
 final class SyncSession {

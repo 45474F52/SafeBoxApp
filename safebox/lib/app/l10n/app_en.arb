@@ -650,19 +650,19 @@
         "description": "Generated qr codes count",
         "placeholders": {
             "count": {
-              "type": "int",
-              "example": "1" 
+                "type": "int",
+                "example": "1"
             }
         }
     },
     "neededSharesCount": "At least {count} are needed for recovery",
     "@neededSharesCount": {
-      "description": "Needed shares count",
-      "placeholders": {
-        "count": {
-          "type": "int"
+        "description": "Needed shares count",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
         }
-      }
     },
     "emergencyShareItem": "Emergency Share {index}",
     "@emergencyShareItem": {
@@ -784,15 +784,15 @@
     "sharesCountSetting": "More shares = more places to store, but harder to manage",
     "thresholdTitle": "Minimum recovery shares (threshold value)",
     "securityLevelHigh": "High",
-        "securityLevelMedium": "Medium",
-        "securityLevelInfo": "Security level: {level}",
-        "@securityLevelInfo": {
-            "placeholders": {
-                "level": {
-                    "type": "String"
-                }
+    "securityLevelMedium": "Medium",
+    "securityLevelInfo": "Security level: {level}",
+    "@securityLevelInfo": {
+        "placeholders": {
+            "level": {
+                "type": "String"
             }
-        },
+        }
+    },
     "sharesCountExplanationFirst": "With {threshold}-of-{total}, you can lose up to {lost} {lost, plural, other{unknown} one{share} many{shares}} and still recover access. ",
     "@sharesCountExplanationFirst": {
         "placeholders": {
@@ -844,7 +844,8 @@
         }
     },
     "qrSharesExplanationSecond": "Store each QR code in different physical location!",
-    "openFolder": "Open directory","versionComparison": "Version comparison",
+    "openFolder": "Open directory",
+    "versionComparison": "Version comparison",
     "beforeModifying": "Before modifying",
     "currentVersion": "Current version",
     "didNotExistsBefore": "Item did not exist before",
@@ -907,16 +908,13 @@
             }
         }
     },
-
     "enterTrustedPersonName": "Enter trusted person name",
     "emergencyModeDescriptionLong": "Emergency mode activated due to prolonged inactivity.\nPlease use the emergency shares (QR codes or text files) that were distributed during setup to restore access.",
     "restoreAccessWithShares": "Restore Access with Shares",
     "fileNotFoundOrReadError": "File not found or reading error: {error}",
     "@fileNotFoundOrReadError": {
         "placeholders": {
-            "error": {
-
-            }
+            "error": {}
         }
     },
     "howManySharesNeeded": "How many shares are needed to restore access?",
@@ -968,5 +966,150 @@
     "sasVerifyInstruction": "Compare this code with the one shown on the other device",
     "syncInitiatorConfirmTitle": "Sync with device",
     "syncInitiatorConfirmBody": "Make sure the codes match. Otherwise, cancel the sync",
-    "copied": "Copied"
+    "copied": "Copied",
+    "allowScreenshots": "Allow screenshots",
+    "allowScreenshotsDescription": "Enable or disable screenshots in the app",
+    "autoclearClipboard": "Autoclear clipboard",
+    "autoclearClipboardDescription": "Automatically clear clipboard after copying",
+    "autoclearDelay": "Autoclear delay",
+    "appLogs": "App logs",
+    "openAppLogs": "Open app logs",
+    "validityPeriod": "Validity period",
+    "invalidMonth": "Invalid month",
+    "lastUpdate": "Last update: {date}",
+    "@lastUpdate": {
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "alreadyShared": "I've already shared",
+    "copyLogin": "Copy Login",
+    "copyPassword": "Copy Password",
+    "showHistory": "Show History",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "remove": "Remove",
+    "undoPasswordDeleted": "Password deleted",
+    "undoCancel": "Undo",
+    "undoDeleteNow": "Delete now",
+    "undoApplyNow": "Apply now",
+    "undoRetry": "Retry",
+    "undoMore": "{n} more",
+    "@undoMore": {
+        "placeholders": {
+            "n": {
+                "type": "int"
+            }
+        }
+    },
+    "undoCommitFailed": "Failed to apply the operation",
+    "undoUndoFailed": "Failed to undo the operation",
+    "undoGenericMessage": "Change applied",
+    "passwordsTitle": "Passwords",
+    "passwordsAdd": "Add password",
+    "passwordsSearchHint": "Search by title, login, tag…",
+    "passwordsEmptyTitle": "No passwords yet",
+    "passwordsEmptyDescription": "Tap the button below to add your first entry.",
+    "passwordsSearchEmptyTitle": "Nothing found",
+    "passwordsSearchEmptyDescription": "Try changing the query or reset the filters.",
+    "passwordsResetFilters": "Reset filters",
+    "passwordsLoadError": "Could not load passwords. Please try again.",
+    "passwordsCopyLogin": "Copy login",
+    "passwordsCopyPassword": "Copy password",
+    "passwordsDelete": "Delete",
+    "passwordsFilterFavorites": "Favorites",
+    "passwordsFilterAllTags": "All tags",
+    "passwordsSortName": "By name",
+    "passwordsSortUpdated": "Recently updated",
+    "passwordsSortStrength": "By strength",
+    "commonRetry": "Retry",
+    "passwordsEditTitleNew": "New password",
+    "passwordsEditTitleEdit": "Edit password",
+    "passwordsFieldTitle": "Title",
+    "passwordsFieldUsername": "Username",
+    "passwordsFieldPassword": "Password",
+    "passwordsFieldUrl": "Website",
+    "passwordsFieldNotes": "Notes",
+    "passwordsFieldTotpSeed": "TOTP seed",
+    "passwordsFieldTag": "Tag",
+    "passwordsFieldFavorite": "Favorite",
+    "passwordsSave": "Save",
+    "passwordsDeleteConfirmTitle": "Delete password?",
+    "passwordsDeleteConfirmMessage": "The entry will be moved to undo. You can restore it within a few seconds.",
+    "passwordsCopied": "Copied to clipboard",
+    "passwordsUnsavedTitle": "Unsaved changes",
+    "passwordsUnsavedMessage": "There are unsaved changes. What do you want to do?",
+    "passwordsUnsavedSave": "Save",
+    "passwordsUnsavedDiscard": "Discard",
+    "passwordsUnsavedCancel": "Cancel",
+    "passwordNotFound": "Password not found",
+    "passwordLoadFailed": "Failed to load password",
+    "passwordSaveFailed": "Failed to save password",
+    "validationRequired": "Required field",
+    "validationUrlSoft": "URL looks invalid",
+    "generatorTitle": "Password generator",
+    "generatorLength": "Length",
+    "generatorLowercase": "Lowercase (a-z)",
+    "generatorUppercase": "Uppercase (A-Z)",
+    "generatorDigits": "Digits (0-9)",
+    "generatorSymbols": "Symbols (!@#...)",
+    "generatorExcludeSimilar": "Exclude similar (0O1lI)",
+    "generatorExcludeAmbiguous": "Exclude ambiguous",
+    "generatorRegenerate": "Regenerate",
+    "generatorCopy": "Copy",
+    "generatorUse": "Use",
+    "masterPassword": "Master-password",
+    "confirmPassword": "Confirm password",
+    "create": "Create",
+    "createMasterPassword": "Creating a master-password",
+    "loginError": "Incorrect master-password",
+    "createMasterError": "Error during master-password creation",
+    "fieldRequired": "Required field",
+    "passwordTooShort": "Minimum of 8 characters",
+    "passwordsDoNotMatch": "The passwords do not match.",
+    "settingsPlaceholder": "Настройки — будут в сессии 4b",
+    "syncPlaceholder": "Синхронизация — позже",
+    "lockVault": "Lock",
+    "import_title": "Import from CSV",
+    "import_drag_drop": "Drag & drop a CSV file here",
+    "import_pick_file": "Choose file",
+    "import_parsing": "Importing…",
+    "import_success": "Imported: {count}",
+    "@import_success": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "import_skipped": "Skipped: {count}",
+    "@import_skipped": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "import_errors_count": "Errors: {count}",
+    "@import_errors_count": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "import_failed": "Import failed",
+    "import_empty": "File is empty or has no data rows",
+    "import_retry": "Try again",
+    "passwordsDeleteAllConfirmTitle": "Delete all passwords?",
+    "passwordsDeleteAllConfirmMessage": "Records to be deleted: {count}. You can cancel within 5 seconds.",
+    "@passwordsDeleteAllConfirmMessage": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    }
 }

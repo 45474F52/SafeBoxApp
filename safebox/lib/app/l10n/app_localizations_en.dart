@@ -1560,4 +1560,332 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get copied => 'Copied';
+
+  @override
+  String get allowScreenshots => 'Allow screenshots';
+
+  @override
+  String get allowScreenshotsDescription =>
+      'Enable or disable screenshots in the app';
+
+  @override
+  String get autoclearClipboard => 'Autoclear clipboard';
+
+  @override
+  String get autoclearClipboardDescription =>
+      'Automatically clear clipboard after copying';
+
+  @override
+  String get autoclearDelay => 'Autoclear delay';
+
+  @override
+  String get appLogs => 'App logs';
+
+  @override
+  String get openAppLogs => 'Open app logs';
+
+  @override
+  String get validityPeriod => 'Validity period';
+
+  @override
+  String get invalidMonth => 'Invalid month';
+
+  @override
+  String lastUpdate(String date) {
+    return 'Last update: $date';
+  }
+
+  @override
+  String get alreadyShared => 'I\'ve already shared';
+
+  @override
+  String get copyLogin => 'Copy Login';
+
+  @override
+  String get copyPassword => 'Copy Password';
+
+  @override
+  String get showHistory => 'Show History';
+
+  @override
+  String get pin => 'Pin';
+
+  @override
+  String get unpin => 'Unpin';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get undoPasswordDeleted => 'Password deleted';
+
+  @override
+  String get undoCancel => 'Undo';
+
+  @override
+  String get undoDeleteNow => 'Delete now';
+
+  @override
+  String get undoApplyNow => 'Apply now';
+
+  @override
+  String get undoRetry => 'Retry';
+
+  @override
+  String undoMore(int n) {
+    return '$n more';
+  }
+
+  @override
+  String get undoCommitFailed => 'Failed to apply the operation';
+
+  @override
+  String get undoUndoFailed => 'Failed to undo the operation';
+
+  @override
+  String get undoGenericMessage => 'Change applied';
+
+  @override
+  String get passwordsTitle => 'Passwords';
+
+  @override
+  String get passwordsAdd => 'Add password';
+
+  @override
+  String get passwordsSearchHint => 'Search by title, login, tag…';
+
+  @override
+  String get passwordsEmptyTitle => 'No passwords yet';
+
+  @override
+  String get passwordsEmptyDescription =>
+      'Tap the button below to add your first entry.';
+
+  @override
+  String get passwordsSearchEmptyTitle => 'Nothing found';
+
+  @override
+  String get passwordsSearchEmptyDescription =>
+      'Try changing the query or reset the filters.';
+
+  @override
+  String get passwordsResetFilters => 'Reset filters';
+
+  @override
+  String get passwordsLoadError =>
+      'Could not load passwords. Please try again.';
+
+  @override
+  String get passwordsCopyLogin => 'Copy login';
+
+  @override
+  String get passwordsCopyPassword => 'Copy password';
+
+  @override
+  String get passwordsDelete => 'Delete';
+
+  @override
+  String get passwordsFilterFavorites => 'Favorites';
+
+  @override
+  String get passwordsFilterAllTags => 'All tags';
+
+  @override
+  String get passwordsSortName => 'By name';
+
+  @override
+  String get passwordsSortUpdated => 'Recently updated';
+
+  @override
+  String get passwordsSortStrength => 'By strength';
+
+  @override
+  String get commonRetry => 'Retry';
+
+  @override
+  String get passwordsEditTitleNew => 'New password';
+
+  @override
+  String get passwordsEditTitleEdit => 'Edit password';
+
+  @override
+  String get passwordsFieldTitle => 'Title';
+
+  @override
+  String get passwordsFieldUsername => 'Username';
+
+  @override
+  String get passwordsFieldPassword => 'Password';
+
+  @override
+  String get passwordsFieldUrl => 'Website';
+
+  @override
+  String get passwordsFieldNotes => 'Notes';
+
+  @override
+  String get passwordsFieldTotpSeed => 'TOTP seed';
+
+  @override
+  String get passwordsFieldTag => 'Tag';
+
+  @override
+  String get passwordsFieldFavorite => 'Favorite';
+
+  @override
+  String get passwordsSave => 'Save';
+
+  @override
+  String get passwordsDeleteConfirmTitle => 'Delete password?';
+
+  @override
+  String get passwordsDeleteConfirmMessage =>
+      'The entry will be moved to undo. You can restore it within a few seconds.';
+
+  @override
+  String get passwordsCopied => 'Copied to clipboard';
+
+  @override
+  String get passwordsUnsavedTitle => 'Unsaved changes';
+
+  @override
+  String get passwordsUnsavedMessage =>
+      'There are unsaved changes. What do you want to do?';
+
+  @override
+  String get passwordsUnsavedSave => 'Save';
+
+  @override
+  String get passwordsUnsavedDiscard => 'Discard';
+
+  @override
+  String get passwordsUnsavedCancel => 'Cancel';
+
+  @override
+  String get passwordNotFound => 'Password not found';
+
+  @override
+  String get passwordLoadFailed => 'Failed to load password';
+
+  @override
+  String get passwordSaveFailed => 'Failed to save password';
+
+  @override
+  String get validationRequired => 'Required field';
+
+  @override
+  String get validationUrlSoft => 'URL looks invalid';
+
+  @override
+  String get generatorTitle => 'Password generator';
+
+  @override
+  String get generatorLength => 'Length';
+
+  @override
+  String get generatorLowercase => 'Lowercase (a-z)';
+
+  @override
+  String get generatorUppercase => 'Uppercase (A-Z)';
+
+  @override
+  String get generatorDigits => 'Digits (0-9)';
+
+  @override
+  String get generatorSymbols => 'Symbols (!@#...)';
+
+  @override
+  String get generatorExcludeSimilar => 'Exclude similar (0O1lI)';
+
+  @override
+  String get generatorExcludeAmbiguous => 'Exclude ambiguous';
+
+  @override
+  String get generatorRegenerate => 'Regenerate';
+
+  @override
+  String get generatorCopy => 'Copy';
+
+  @override
+  String get generatorUse => 'Use';
+
+  @override
+  String get masterPassword => 'Master-password';
+
+  @override
+  String get confirmPassword => 'Confirm password';
+
+  @override
+  String get create => 'Create';
+
+  @override
+  String get createMasterPassword => 'Creating a master-password';
+
+  @override
+  String get loginError => 'Incorrect master-password';
+
+  @override
+  String get createMasterError => 'Error during master-password creation';
+
+  @override
+  String get fieldRequired => 'Required field';
+
+  @override
+  String get passwordTooShort => 'Minimum of 8 characters';
+
+  @override
+  String get passwordsDoNotMatch => 'The passwords do not match.';
+
+  @override
+  String get settingsPlaceholder => 'Настройки — будут в сессии 4b';
+
+  @override
+  String get syncPlaceholder => 'Синхронизация — позже';
+
+  @override
+  String get lockVault => 'Lock';
+
+  @override
+  String get import_title => 'Import from CSV';
+
+  @override
+  String get import_drag_drop => 'Drag & drop a CSV file here';
+
+  @override
+  String get import_pick_file => 'Choose file';
+
+  @override
+  String get import_parsing => 'Importing…';
+
+  @override
+  String import_success(int count) {
+    return 'Imported: $count';
+  }
+
+  @override
+  String import_skipped(int count) {
+    return 'Skipped: $count';
+  }
+
+  @override
+  String import_errors_count(int count) {
+    return 'Errors: $count';
+  }
+
+  @override
+  String get import_failed => 'Import failed';
+
+  @override
+  String get import_empty => 'File is empty or has no data rows';
+
+  @override
+  String get import_retry => 'Try again';
+
+  @override
+  String get passwordsDeleteAllConfirmTitle => 'Delete all passwords?';
+
+  @override
+  String passwordsDeleteAllConfirmMessage(int count) {
+    return 'Records to be deleted: $count. You can cancel within 5 seconds.';
+  }
 }

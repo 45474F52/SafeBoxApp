@@ -1,277 +1,233 @@
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:safebox/core/utils/undo_manager.dart';
-import 'package:safebox/shared/custom_controls/empty_list_info.dart';
-import 'package:safebox/shared/custom_controls/layout_changer.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
-import 'package:safebox/app/l10n/strings.dart';
-import 'package:safebox/domain/vault/entities/bank_card.dart';
-import 'package:safebox/services/app_values.dart';
-import 'package:safebox/services/drop_data_dialog.dart';
-import 'package:safebox/core/utils/strings_masker.dart';
-import 'package:safebox/features/screen/edit_data/edit_bank_card_screen.dart';
-import 'package:safebox/services/session_manager.dart';
-import 'package:safebox/data/vault/repositories/bank_card_repository.dart';
+﻿// import 'package:flutter/material.dart';
+// import 'package:flutter_bloc/flutter_bloc.dart';
+// import 'package:safebox/app/l10n/app_localizations.dart';
+// import 'package:safebox/app/theme/app_colors.dart';
+// import 'package:safebox/core/utils/undo_manager.dart';
+// import 'package:safebox/presentation/common/widgets/app_list_tile.dart';
+// import 'package:safebox/presentation/theme/design_tokens.dart';
+// import 'package:safebox/shared/custom_controls/empty_list_info.dart';
+// import 'package:safebox/app/l10n/strings.dart';
+// import 'package:safebox/domain/entities/bank_card.dart';
+// import 'package:safebox/features/screen/edit_data/edit_bank_card_screen.dart';
+// import 'package:safebox/presentation/features/bank_cards/bloc/bank_cards_bloc.dart';
 
-class BankCardsTab extends StatefulWidget {
-  const BankCardsTab({super.key});
+// class BankCardsTab extends StatefulWidget {
+//   const BankCardsTab({super.key});
 
-  @override
-  State<StatefulWidget> createState() => _BankCardsTabState();
-}
+//   @override
+//   State<BankCardsTab> createState() => _BankCardsTabState();
+// }
 
-class _BankCardsTabState extends State<BankCardsTab> {
-  final _undoManager = UndoManager<BankCard>();
+// class _BankCardsTabState extends State<BankCardsTab> {
+//   final _undoManager = UndoManager<BankCard>();
+//   String _searchQuery = '';
 
-  void _addItem(BankCardsRepository repository) async {
-    final item = await Navigator.push<BankCard>(
-      context,
-      MaterialPageRoute(builder: (context) => const EditBankCardScreen()),
-    );
+//   @override
+//   void initState() {
+//     super.initState();
+//     context.read<BankCardsBloc>().add(const LoadBankCardsRequested());
+//   }
 
-    if (item != null) {
-      await repository.add(item);
-    }
-  }
+//   List<BankCard> _filterItems(List<BankCard> items) {
+//     if (_searchQuery.isEmpty) return items;
+//     final query = _searchQuery.toLowerCase();
+//     return items
+//         .where(
+//           (item) =>
+//               item.title.toLowerCase().contains(query) ||
+//               item.owner.toLowerCase().contains(query) ||
+//               item.number.contains(query),
+//         )
+//         .toList();
+//   }
 
-  void _editItem(BankCardsRepository repository, BankCard card) async {
-    final updated = await Navigator.push<BankCard>(
-      context,
-      MaterialPageRoute(builder: (context) => EditBankCardScreen(item: card)),
-    );
+//   @override
+//   Widget build(BuildContext context) {
+//     final strings = Strings.of(context);
+//     final bloc = context.read<BankCardsBloc>();
 
-    if (updated != null) {
-      await repository.update(updated);
-    }
-  }
+//     return BlocBuilder<BankCardsBloc, BankCardsState>(
+//       builder: (context, state) {
+//         if (state is BankCardsLoading) {
+//           return const Scaffold(
+//             body: Center(child: CircularProgressIndicator()),
+//           );
+//         }
 
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
+//         if (state is BankCardsError) {
+//           return Scaffold(
+//             body: Center(child: Text('Ошибка: ${state.message}')),
+//           );
+//         }
 
-    final session = context.watch<SessionManager>();
-    final repository = session.bankCardsRepository;
+//         final items = state is BankCardsLoaded ? state.cards : <BankCard>[];
+//         final displayItems = _filterItems(items);
 
-    return ListenableBuilder(
-      listenable: repository,
-      builder: (context, _) {
-        final items = repository.active;
+//         return Scaffold(
+//           appBar: AppBar(
+//             title: Text(
+//               items.isNotEmpty ? '${items.length} ${strings.piecesPrefix}' : '',
+//             ),
+//             actions: [
+//               IconButton(
+//                 icon: const Icon(Icons.search),
+//                 onPressed: () => _showSearchDialog(strings),
+//               ),
+//             ],
+//           ),
+//           floatingActionButton: FloatingActionButton(
+//             onPressed: () => _navigateAndSave(bloc, null),
+//             child: const Icon(Icons.add),
+//           ),
+//           body: displayItems.isEmpty
+//               ? EmptyListInfo(
+//                   title: strings.emptyList,
+//                   description: strings.emptyListBankCardsTip,
+//                   icon: Icons.credit_card_off,
+//                 )
+//               : ListView.separated(
+//                   key: const PageStorageKey<String>('bank_cards_list'),
+//                   addAutomaticKeepAlives: false,
+//                   addRepaintBoundaries: true,
+//                   itemCount: displayItems.length,
+//                   separatorBuilder: (context, index) =>
+//                       const Divider(height: 1),
+//                   itemBuilder: (context, index) {
+//                     final item = displayItems[index];
+//                     return AppListTile(
+//                       key: ValueKey<String>('card_${item.id}'),
+//                       leading: const CircleAvatar(
+//                         child: Icon(Icons.credit_card, size: AppIconSize.lg),
+//                       ),
+//                       title: Text(item.title, style: AppTextStyles.body),
+//                       subtitle: Column(
+//                         crossAxisAlignment: CrossAxisAlignment.start,
+//                         children: [
+//                           Text(item.number, style: AppTextStyles.caption),
+//                           Text(
+//                             item.owner,
+//                             style: AppTextStyles.caption.copyWith(
+//                               color: context.colors.textSecondary,
+//                             ),
+//                           ),
+//                         ],
+//                       ),
+//                       trailing: PopupMenuButton<String>(
+//                         onSelected: (value) {
+//                           if (value == 'edit') _navigateAndSave(bloc, item);
+//                           if (value == 'delete') _doRemove(bloc, item, strings);
+//                         },
+//                         itemBuilder: (context) => [
+//                           PopupMenuItem(
+//                             value: 'edit',
+//                             child: Row(
+//                               spacing: AppSpacing.lg,
+//                               children: [
+//                                 const Icon(Icons.edit, size: AppIconSize.md),
+//                                 Text(strings.edit, style: AppTextStyles.body),
+//                               ],
+//                             ),
+//                           ),
+//                           PopupMenuItem(
+//                             value: 'delete',
+//                             child: Row(
+//                               spacing: AppSpacing.lg,
+//                               children: [
+//                                 Icon(
+//                                   Icons.delete,
+//                                   color: context.colors.iconError,
+//                                   size: AppIconSize.md,
+//                                 ),
+//                                 Text(
+//                                   strings.remove,
+//                                   style: AppTextStyles.body.copyWith(
+//                                     color: context.colors.textError,
+//                                   ),
+//                                 ),
+//                               ],
+//                             ),
+//                           ),
+//                         ],
+//                       ),
+//                       onTap: () => _navigateAndSave(bloc, item),
+//                       onLongPress: () => _doRemove(bloc, item, strings),
+//                     );
+//                   },
+//                 ),
+//         );
+//       },
+//     );
+//   }
 
-        return Scaffold(
-          resizeToAvoidBottomInset: false,
-          appBar: AppBar(
-            title: Text(
-              items.isNotEmpty ? '${items.length} ${strings.piecesPrefix}' : '',
-            ),
-            actions: [
-              items.isNotEmpty
-                  ? IconButton(
-                      icon: const Icon(Icons.delete, color: Colors.red),
-                      onPressed: () => _confirmClearData(strings, repository),
-                    )
-                  : const SizedBox(),
-            ],
-          ),
-          floatingActionButton: FloatingActionButton(
-            onPressed: () => _addItem(repository),
-            child: const Icon(Icons.add),
-          ),
-          body: items.isEmpty
-              ? EmptyListInfo(
-                  title: strings.emptyList,
-                  description: strings.emptyListBankCardsTip,
-                  icon: Icons.credit_card_off,
-                )
-              : ListView.builder(
-                  itemCount: items.length,
-                  itemBuilder: (context, index) {
-                    final item = items[index];
+//   Future<void> _doRemove(
+//     BankCardsBloc bloc,
+//     BankCard item,
+//     AppLocalizations strings,
+//   ) async {
+//     final confirmed = await showDialog<bool>(
+//       context: context,
+//       builder: (context) => AlertDialog(
+//         title: Text(strings.removeQuestion),
+//         content: Text(strings.removeBankCardQuestion(item.title)),
+//         actions: [
+//           TextButton(
+//             onPressed: () => Navigator.pop(context, false),
+//             child: Text(strings.cancel),
+//           ),
+//           TextButton(
+//             onPressed: () => Navigator.pop(context, true),
+//             child: Text(strings.delete),
+//           ),
+//         ],
+//       ),
+//     );
 
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ListTile(
-                          leading: SizedBox(
-                            width: MediaQuery.widthOf(context) * 0.3,
-                            child: Stack(
-                              children: [
-                                Positioned(
-                                  left: 0.0,
-                                  top: 0.0,
-                                  bottom: 0.0,
-                                  right: 32.0,
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: [
-                                      Flexible(
-                                        fit: FlexFit.loose,
-                                        child: Text(
-                                          item.title,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(fontSize: 16),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
+//     if (confirmed == true && mounted) {
+//       _undoManager.deleteWithUndo(
+//         context: context,
+//         item: item,
+//         duration: const Duration(seconds: 10),
+//         getItemInfo: (i) => i.title,
+//         onDelete: () async {
+//           bloc.add(DeleteBankCardRequested(item));
+//         },
+//         onRestore: (i) async {
+//           bloc.add(RestoreBankCardRequested(i));
+//         },
+//       );
+//     }
+//   }
 
-                                const Positioned(
-                                  top: 5.0,
-                                  right: 0.0,
-                                  child: CircleAvatar(
-                                    backgroundColor: Colors.transparent,
-                                    child: Icon(Icons.credit_card),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+//   Future<void> _navigateAndSave(BankCardsBloc bloc, BankCard? item) async {
+//     final created = await Navigator.push<BankCard>(
+//       context,
+//       MaterialPageRoute(builder: (context) => EditBankCardScreen(item: item)),
+//     );
 
-                          title: LayoutChanger(
-                            defaultLayout: Text(
-                              StringsMasker.hideWithMask(item.number),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            layouts: {
-                              ScreenSize.desktop.minWidth: (context) {
-                                return Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          StringsMasker.hideWithMask(
-                                            item.number,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    Wrap(
-                                      spacing: 8.0,
-                                      children: item.tagList
-                                          .map(
-                                            (tag) => Chip(
-                                              label: Text(tag),
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadiusGeometry.circular(
-                                                      10.0,
-                                                    ),
-                                              ),
-                                            ),
-                                          )
-                                          .toList(),
-                                    ),
-                                  ],
-                                );
-                              },
-                            },
-                          ),
-                          subtitle: LayoutChanger(
-                            defaultLayout: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  '${item.validityPeriod.month}/${item.validityPeriod.year}',
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                if (item.tagList.isNotEmpty)
-                                  SizedBox(height: 8.0),
-                                Wrap(
-                                  spacing: 8.0,
-                                  direction: Axis.vertical,
-                                  crossAxisAlignment: WrapCrossAlignment.end,
-                                  children: item.tagList
-                                      .map(
-                                        (tag) => Chip(
-                                          label: Text(tag),
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadiusGeometry.circular(
-                                                  10.0,
-                                                ),
-                                          ),
-                                        ),
-                                      )
-                                      .toList(),
-                                ),
-                              ],
-                            ),
-                            layouts: {
-                              ScreenSize.desktop.minWidth: (context) {
-                                return Text(
-                                  '${item.validityPeriod.month}/${item.validityPeriod.year}',
-                                );
-                              },
-                            },
-                          ),
-                          trailing: const Icon(Icons.chevron_right),
-                          onTap: () => _editItem(repository, item),
-                          onLongPress: () async {
-                            final confirmed = await showDialog<bool>(
-                              context: context,
-                              builder: (context) => AlertDialog(
-                                title: Text(strings.removeQuestion),
-                                content: Text(
-                                  Strings.of(
-                                    context,
-                                  ).removeBankCardQuestion(item.number),
-                                ),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () =>
-                                        Navigator.pop(context, false),
-                                    child: Text(strings.cancel),
-                                  ),
-                                  TextButton(
-                                    onPressed: () =>
-                                        Navigator.pop(context, true),
-                                    child: Text(
-                                      strings.delete,
-                                      style: TextStyle(color: Colors.red),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            );
+//     if (created != null && mounted) {
+//       bloc.add(SaveBankCardRequested(created));
+//     }
+//   }
 
-                            if (confirmed == true && context.mounted) {
-                              _undoManager.deleteWithUndo(
-                                context: context,
-                                item: item,
-                                duration: const Duration(seconds: 10),
-                                getItemInfo: (i) => '${item.title}: ${item.number}',
-                                onDelete: () async => await repository.confirmDelete(item),
-                                onRestore: (i) async => await repository.restoreItem(i),
-                              );
-                            }
-                          },
-                        ),
-                      ],
-                    );
-                  },
-                ),
-        );
-      },
-    );
-  }
-
-  void _confirmClearData(
-    AppLocalizations strings,
-    BankCardsRepository repository,
-  ) {
-    dropDataDialogConfirmation(
-      context,
-      strings,
-      onOk: () async {
-        await repository.clear();
-      },
-    );
-  }
-}
+//   Future<void> _showSearchDialog(AppLocalizations strings) async {
+//     await showDialog(
+//       context: context,
+//       builder: (context) {
+//         return AlertDialog(
+//           title: Text(strings.search),
+//           content: TextField(
+//             autofocus: true,
+//             decoration: InputDecoration(hintText: strings.enterSearchQuery),
+//             onChanged: (value) => setState(() => _searchQuery = value),
+//           ),
+//           actions: [
+//             TextButton(
+//               child: Text(strings.close),
+//               onPressed: () => Navigator.pop(context),
+//             ),
+//           ],
+//         );
+//       },
+//     );
+//   }
+// }

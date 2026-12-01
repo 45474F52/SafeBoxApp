@@ -8,10 +8,10 @@ import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/core/utils/snackbar_provider.dart';
 import 'package:safebox/services/recover/digital_legacy_service.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:safebox/presentation/theme/design_tokens.dart';
 
 final class EmergencySharesScreen extends StatelessWidget {
   final DigitalLegacyService service;
-
   const EmergencySharesScreen({super.key, required this.service});
 
   @override
@@ -25,7 +25,7 @@ final class EmergencySharesScreen extends StatelessWidget {
         title: Text(strings.sharesTitle),
         actions: [
           IconButton(
-            icon: const Icon(Icons.share),
+            icon: const Icon(Icons.share, size: AppIconSize.lg),
             onPressed: PlatformExtensions.isMobile
                 ? () => _shareAll(context, strings)
                 : null,
@@ -36,33 +36,38 @@ final class EmergencySharesScreen extends StatelessWidget {
       body: Column(
         children: [
           Container(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.all(AppSpacing.lg),
             child: Column(
               children: [
-                Icon(Icons.check_circle, color: context.colors.success, size: 48.0),
-                const SizedBox(height: 8.0),
+                Icon(
+                  Icons.check_circle,
+                  color: context.colors.success,
+                  size: AppIconSize.xl * 1.5,
+                ),
+                const SizedBox(height: AppSpacing.sm),
                 Text(
                   strings.generatedQrCodes(imageFiles.length),
-                  style: const TextStyle(
-                    fontSize: 18.0,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: AppTextStyles.heading2,
                 ),
-                const SizedBox(height: 4.0),
+                const SizedBox(height: AppSpacing.xs),
                 Text(
                   strings.neededSharesCount(service.shamir.threshold),
-                  style: const TextStyle(fontSize: 14.0),
+                  style: AppTextStyles.label,
                 ),
               ],
             ),
           ),
-
           Expanded(
             child: ListView.builder(
-              padding: const EdgeInsets.all(16.0),
+              padding: const EdgeInsets.all(AppSpacing.lg),
               itemCount: imageFiles.length,
               itemBuilder: (context, index) {
-                return _buildShareCard(context, strings, index, imageFiles[index]);
+                return _buildShareCard(
+                  context,
+                  strings,
+                  index,
+                  imageFiles[index],
+                );
               },
             ),
           ),
@@ -77,40 +82,46 @@ final class EmergencySharesScreen extends StatelessWidget {
     int index,
     File file,
   ) {
-    final isNarrowScreen = MediaQuery.widthOf(context) <= ScreenSize.tablet.minWidth;
-    
+    final isNarrowScreen =
+        MediaQuery.widthOf(context) <= ScreenSize.tablet.minWidth;
     return Card(
-      margin: const EdgeInsets.only(bottom: 16.0),
+      margin: const EdgeInsets.only(bottom: AppSpacing.lg),
       elevation: 4.0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
       child: Column(
         children: [
           Container(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.all(AppSpacing.lg),
             decoration: BoxDecoration(
               borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(12.0),
+                top: Radius.circular(AppRadius.md),
               ),
             ),
             child: Row(
               children: [
                 CircleAvatar(
                   backgroundColor: context.colors.primary,
-                  child: Text('${index + 1}', style: TextStyle(color: context.colors.textPrimary)),
+                  child: Text(
+                    '${index + 1}',
+                    style: TextStyle(color: context.colors.textOnPrimary),
+                  ),
                 ),
-                const SizedBox(width: 12.0),
+                const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         strings.emergencyShareItem((index + 1)),
-                        style: const TextStyle(fontWeight: FontWeight.bold),
+                        style: AppTextStyles.body.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       Text(
                         _getSuggestion(strings, index),
-                        style: TextStyle(
-                          fontSize: 12.0,
+                        style: AppTextStyles.caption.copyWith(
                           color: context.colors.textDisabled,
                         ),
                       ),
@@ -120,46 +131,55 @@ final class EmergencySharesScreen extends StatelessWidget {
               ],
             ),
           ),
-
-          // QR код
           Padding(
-            padding: const EdgeInsets.all(24.0),
+            padding: const EdgeInsets.all(AppSpacing.xl),
             child: Container(
               color: Colors.white,
-              padding: EdgeInsets.all(8.0),
+              padding: const EdgeInsets.all(AppSpacing.sm),
               child: Image.file(file, height: 200.0, width: 200.0),
             ),
           ),
-
           Padding(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.all(AppSpacing.lg),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 Expanded(
-                  child: isNarrowScreen ? IconButton(
-                    icon: const Icon(Icons.share),
-                    onPressed: PlatformExtensions.isMobile
-                        ? () => _shareSingle(context, strings, index, file)
-                        : null,
-                  ) : OutlinedButton.icon(
-                    onPressed: PlatformExtensions.isMobile
-                        ? () => _shareSingle(context, strings, index, file)
-                        : null,
-                    icon: const Icon(Icons.share),
-                    label: Text(strings.share),
-                  ),
+                  child: isNarrowScreen
+                      ? IconButton(
+                          icon: const Icon(Icons.share, size: AppIconSize.lg),
+                          onPressed: PlatformExtensions.isMobile
+                              ? () =>
+                                    _shareSingle(context, strings, index, file)
+                              : null,
+                        )
+                      : OutlinedButton.icon(
+                          onPressed: PlatformExtensions.isMobile
+                              ? () =>
+                                    _shareSingle(context, strings, index, file)
+                              : null,
+                          icon: const Icon(Icons.share, size: AppIconSize.md),
+                          label: Text(strings.share),
+                        ),
                 ),
-                const SizedBox(width: 12.0),
+                const SizedBox(width: AppSpacing.md),
                 Expanded(
-                  child: isNarrowScreen ? IconButton(
-                    icon: const Icon(Icons.save_alt),
-                    onPressed: () => _saveToGalleryInfo(context, strings),
-                  ) : OutlinedButton.icon(
-                    onPressed: () => _saveToGalleryInfo(context, strings),
-                    icon: const Icon(Icons.save_alt),
-                    label: Text(strings.save),
-                  ),
+                  child: isNarrowScreen
+                      ? IconButton(
+                          icon: const Icon(
+                            Icons.save_alt,
+                            size: AppIconSize.lg,
+                          ),
+                          onPressed: () => _saveToGalleryInfo(context, strings),
+                        )
+                      : OutlinedButton.icon(
+                          onPressed: () => _saveToGalleryInfo(context, strings),
+                          icon: const Icon(
+                            Icons.save_alt,
+                            size: AppIconSize.md,
+                          ),
+                          label: Text(strings.save),
+                        ),
                 ),
               ],
             ),
@@ -171,7 +191,6 @@ final class EmergencySharesScreen extends StatelessWidget {
 
   String _getSuggestion(AppLocalizations strings, int index) {
     final suggestions = strings.shareSuggestions.split(', ');
-
     if (index < suggestions.length) {
       return suggestions[index];
     }

@@ -1,0 +1,200 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/core/utils/sensitive.dart';
+import 'package:safebox/features/passwords/presentation/edit/passwords_edit_controller.dart';
+import 'package:safebox/features/passwords/presentation/edit/passwords_edit_view_state.dart';
+import 'package:safebox/shared/widgets/app_password_field.dart';
+import 'package:safebox/shared/widgets/app_strength_indicator.dart';
+import 'package:safebox/shared/widgets/app_text_field.dart';
+import 'package:safebox/core/services/clipboard_service.dart';
+import 'tags_field.dart';
+
+/// Форма: все поля PasswordItemDraft. Dumb-оболочка + чтение контроллера.
+class PasswordForm extends ConsumerStatefulWidget {
+  const PasswordForm({
+    super.key,
+    required this.state,
+    required this.controller,
+    required this.onOpenGenerator,
+  });
+
+  final PasswordsEditViewState state;
+  final PasswordsEditController controller;
+  final VoidCallback onOpenGenerator;
+
+  @override
+  ConsumerState<PasswordForm> createState() => _PasswordFormState();
+}
+
+class _PasswordFormState extends ConsumerState<PasswordForm> {
+  late final TextEditingController _titleCtl;
+  late final TextEditingController _usernameCtl;
+  late final TextEditingController _passwordCtl;
+  late final TextEditingController _urlCtl;
+  late final TextEditingController _notesCtl;
+  late final TextEditingController _totpCtl;
+
+  @override
+  void initState() {
+    super.initState();
+    final d = widget.state.draft;
+    _titleCtl = TextEditingController(text: d.title);
+    _usernameCtl = TextEditingController(text: d.username);
+    _passwordCtl = TextEditingController(text: d.password.value);
+    _urlCtl = TextEditingController(text: d.url);
+    _notesCtl = TextEditingController(text: d.notes?.value ?? '');
+    _totpCtl = TextEditingController(text: d.totpSeed?.value ?? '');
+  }
+
+  @override
+  void dispose() {
+    _titleCtl.dispose();
+    _usernameCtl.dispose();
+    _passwordCtl.dispose();
+    _urlCtl.dispose();
+    _notesCtl.dispose();
+    _totpCtl.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(covariant PasswordForm oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final d = widget.state.draft;
+    _sync(_titleCtl, d.title);
+    _sync(_usernameCtl, d.username);
+    _sync(_passwordCtl, d.password.value);
+    _sync(_urlCtl, d.url);
+    _sync(_notesCtl, d.notes?.value ?? '');
+    _sync(_totpCtl, d.totpSeed?.value ?? '');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppLocalizations.of(context);
+    final errors = widget.state.errors;
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      children: [
+        AppTextField(
+          controller: _usernameCtl,
+          label: s.passwordsFieldUsername,
+          textInputAction: TextInputAction.next,
+          onChanged: (value) {
+            widget.controller.setUsername(value);
+            widget.controller.clearError(PasswordEditField.username);
+          },
+          errorText: errors[PasswordEditField.username] != null
+              ? s.validationRequired
+              : null,
+          autofocus: widget.state.mode == PasswordsEditMode.create,
+        ),
+        const SizedBox(height: 16),
+        AppPasswordField(
+          controller: _passwordCtl,
+          label: s.passwordsFieldPassword,
+          errorText: errors[PasswordEditField.password] != null
+              ? s.validationRequired
+              : null,
+          onCopy: () => _copyPassword(),
+          onClear: () {
+            _passwordCtl.clear();
+            widget.controller.setPassword(const Sensitive(''));
+          },
+          onGenerate: widget.onOpenGenerator,
+          onChanged: (value) {
+            widget.controller.setPassword(Sensitive(value));
+            widget.controller.clearError(PasswordEditField.password);
+          },
+        ),
+        const SizedBox(height: 8),
+        AppStrengthIndicator(score: widget.state.draft.strengthScore),
+        const SizedBox(height: 16),
+        AppTextField(
+          controller: _urlCtl,
+          label: s.passwordsFieldUrl,
+          hint: 'https://',
+          errorText: errors[PasswordEditField.url] != null
+              ? s.validationUrlSoft
+              : null,
+          keyboardType: TextInputType.url,
+          textInputAction: TextInputAction.next,
+          onChanged: (value) {
+            widget.controller.setUrl(value);
+            widget.controller.clearError(PasswordEditField.url);
+          },
+        ),
+        const SizedBox(height: 16),
+        AppTextField(
+          controller: _titleCtl,
+          label: s.passwordsFieldTitle,
+          onChanged: (value) {
+            widget.controller.setTitle(value);
+          },
+          textInputAction: TextInputAction.next,
+        ),
+        const SizedBox(height: 16),
+        AppTextField(
+          controller: _notesCtl,
+          label: s.passwordsFieldNotes,
+          maxLines: 4,
+          minLines: 2,
+          onChanged: (value) {
+            widget.controller.setNotes(Sensitive(value));
+          },
+        ),
+        const SizedBox(height: 16),
+        AppTextField(
+          controller: _totpCtl,
+          label: s.passwordsFieldTotpSeed,
+          suffixIcon: IconButton(
+            icon: const Icon(Icons.qr_code_scanner),
+            onPressed: () {
+              // TODO: Заглушка: сканер QR — отдельная фича.
+            },
+          ),
+          onChanged: (value) {
+            widget.controller.setTotpSeed(Sensitive(value));
+          },
+        ),
+        const SizedBox(height: 16),
+        TagsField(
+          tags: widget.state.draft.tags,
+          onAdd: widget.controller.addTag,
+          onRemove: widget.controller.removeTag,
+          addLabel: s.passwordsFieldTag,
+        ),
+        const SizedBox(height: 16),
+        SwitchListTile(
+          title: Text(s.passwordsFieldFavorite),
+          value: widget.state.draft.favorite,
+          onChanged: (_) => widget.controller.toggleFavorite(),
+          contentPadding: EdgeInsets.zero,
+        ),
+      ],
+    );
+  }
+
+  Future<void> _copyPassword() async {
+    final value = widget.state.draft.password.value;
+    if (value.isEmpty) return;
+    final clipboard = ref.read(clipboardServiceProvider);
+    await clipboard.copy(value, autoClear: const Duration(seconds: 30));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppLocalizations.of(context).passwordsCopied)),
+    );
+  }
+
+  /// Внешнее изменение draft (генератор, clear, загрузка) → текст поля.
+  /// При пользовательском вводе значения равны — no-op, курсор не трогаем.
+  void _sync(TextEditingController ctl, String value) {
+    if (ctl.text == value) return;
+    ctl.value = TextEditingValue(
+      text: value,
+      selection: TextSelection.collapsed(offset: value.length),
+    );
+  }
+}

@@ -1604,4 +1604,332 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get copied => 'Скопировано';
+
+  @override
+  String get allowScreenshots => 'Разрешить скриншоты';
+
+  @override
+  String get allowScreenshotsDescription =>
+      'Включить или отключить скриншоты в приложении';
+
+  @override
+  String get autoclearClipboard => 'Автоочистка буфера';
+
+  @override
+  String get autoclearClipboardDescription =>
+      'Автоматически очищать буфер после копирования';
+
+  @override
+  String get autoclearDelay => 'Задержка автоочистки';
+
+  @override
+  String get appLogs => 'Логи приложения';
+
+  @override
+  String get openAppLogs => 'Открыть логи приложения';
+
+  @override
+  String get validityPeriod => 'Срок действия';
+
+  @override
+  String get invalidMonth => 'Неверный месяц';
+
+  @override
+  String lastUpdate(String date) {
+    return 'Последнее обновление: $date';
+  }
+
+  @override
+  String get alreadyShared => 'Я уже поделился';
+
+  @override
+  String get copyLogin => 'Копировать Логин';
+
+  @override
+  String get copyPassword => 'Копировать Пароль';
+
+  @override
+  String get showHistory => 'Показать Историю';
+
+  @override
+  String get pin => 'Закрепить';
+
+  @override
+  String get unpin => 'Открепить';
+
+  @override
+  String get remove => 'Удалить';
+
+  @override
+  String get undoPasswordDeleted => 'Пароль удалён';
+
+  @override
+  String get undoCancel => 'Отменить';
+
+  @override
+  String get undoDeleteNow => 'Удалить сейчас';
+
+  @override
+  String get undoApplyNow => 'Выполнить сейчас';
+
+  @override
+  String get undoRetry => 'Повторить';
+
+  @override
+  String undoMore(int n) {
+    return 'ещё $n';
+  }
+
+  @override
+  String get undoCommitFailed => 'Не удалось выполнить операцию';
+
+  @override
+  String get undoUndoFailed => 'Не удалось отменить операцию';
+
+  @override
+  String get undoGenericMessage => 'Изменение применено';
+
+  @override
+  String get passwordsTitle => 'Пароли';
+
+  @override
+  String get passwordsAdd => 'Добавить пароль';
+
+  @override
+  String get passwordsSearchHint => 'Поиск по названию, логину, тэгу…';
+
+  @override
+  String get passwordsEmptyTitle => 'Нет паролей';
+
+  @override
+  String get passwordsEmptyDescription =>
+      'Нажмите на кнопку чтобы добавить ваш первый пароль.';
+
+  @override
+  String get passwordsSearchEmptyTitle => 'Ничего не найдено';
+
+  @override
+  String get passwordsSearchEmptyDescription =>
+      'Измените запрос или сбросьте фильтры.';
+
+  @override
+  String get passwordsResetFilters => 'Сбросить фильтры';
+
+  @override
+  String get passwordsLoadError =>
+      'Не удалось загрузить пароли. Попробуйте ещё раз.';
+
+  @override
+  String get passwordsCopyLogin => 'Копировать логин';
+
+  @override
+  String get passwordsCopyPassword => 'Копировать пароль';
+
+  @override
+  String get passwordsDelete => 'Удалить';
+
+  @override
+  String get passwordsFilterFavorites => 'Избранные';
+
+  @override
+  String get passwordsFilterAllTags => 'Все тэги';
+
+  @override
+  String get passwordsSortName => 'По названию';
+
+  @override
+  String get passwordsSortUpdated => 'Недавно обновлённые';
+
+  @override
+  String get passwordsSortStrength => 'По защищённости';
+
+  @override
+  String get commonRetry => 'Повторить';
+
+  @override
+  String get passwordsEditTitleNew => 'Новый пароль';
+
+  @override
+  String get passwordsEditTitleEdit => 'Изменить пароль';
+
+  @override
+  String get passwordsFieldTitle => 'Название';
+
+  @override
+  String get passwordsFieldUsername => 'Логин';
+
+  @override
+  String get passwordsFieldPassword => 'Пароль';
+
+  @override
+  String get passwordsFieldUrl => 'Сайт';
+
+  @override
+  String get passwordsFieldNotes => 'Заметки';
+
+  @override
+  String get passwordsFieldTotpSeed => 'TOTP seed';
+
+  @override
+  String get passwordsFieldTag => 'Тэг';
+
+  @override
+  String get passwordsFieldFavorite => 'Избранное';
+
+  @override
+  String get passwordsSave => 'Сохранить';
+
+  @override
+  String get passwordsDeleteConfirmTitle => 'Удалить пароль?';
+
+  @override
+  String get passwordsDeleteConfirmMessage =>
+      'Запись будет перемещена в раздел «Отменить». Вы сможете восстановить её в течение нескольких секунд.';
+
+  @override
+  String get passwordsCopied => 'Скопировано';
+
+  @override
+  String get passwordsUnsavedTitle => 'Несохранённые изменения';
+
+  @override
+  String get passwordsUnsavedMessage =>
+      'Есть несохраненные изменения. Что вы хотите сделать?';
+
+  @override
+  String get passwordsUnsavedSave => 'Сохранить изменения';
+
+  @override
+  String get passwordsUnsavedDiscard => 'Отменить изменения';
+
+  @override
+  String get passwordsUnsavedCancel => 'Отмена';
+
+  @override
+  String get passwordNotFound => 'Пароль не найден';
+
+  @override
+  String get passwordLoadFailed => 'Не удалось загрузить пароли';
+
+  @override
+  String get passwordSaveFailed => 'Не удалось сохранить пароли';
+
+  @override
+  String get validationRequired => 'Обязательное поле';
+
+  @override
+  String get validationUrlSoft => 'URL выглядит некорректным';
+
+  @override
+  String get generatorTitle => 'Генератор паролей';
+
+  @override
+  String get generatorLength => 'Длина';
+
+  @override
+  String get generatorLowercase => 'Строчные (а-я)';
+
+  @override
+  String get generatorUppercase => 'Прописные (А-Я)';
+
+  @override
+  String get generatorDigits => 'Цифры (0-9)';
+
+  @override
+  String get generatorSymbols => 'Символы (!@#...)';
+
+  @override
+  String get generatorExcludeSimilar => 'Исключить похожие (0O1lI)';
+
+  @override
+  String get generatorExcludeAmbiguous => 'Исключить неоднозначные';
+
+  @override
+  String get generatorRegenerate => 'Регенерировать';
+
+  @override
+  String get generatorCopy => 'Копировать';
+
+  @override
+  String get generatorUse => 'Использовать';
+
+  @override
+  String get masterPassword => 'Мастер-пароль';
+
+  @override
+  String get confirmPassword => 'Подтвердите пароль';
+
+  @override
+  String get create => 'Создать';
+
+  @override
+  String get createMasterPassword => 'Создание мастер-пароля';
+
+  @override
+  String get loginError => 'Неверный мастер-пароль';
+
+  @override
+  String get createMasterError => 'Ошибка при создании мастер-пароля';
+
+  @override
+  String get fieldRequired => 'Обязательное поле';
+
+  @override
+  String get passwordTooShort => 'Минимум 8 символов';
+
+  @override
+  String get passwordsDoNotMatch => 'Пароли не совпадают';
+
+  @override
+  String get settingsPlaceholder => 'Настройки — будут в сессии 4b';
+
+  @override
+  String get syncPlaceholder => 'Синхронизация — позже';
+
+  @override
+  String get lockVault => 'Заблокировать';
+
+  @override
+  String get import_title => 'Импорт из CSV';
+
+  @override
+  String get import_drag_drop => 'Перетащите CSV-файл сюда';
+
+  @override
+  String get import_pick_file => 'Выбрать файл';
+
+  @override
+  String get import_parsing => 'Импортируем…';
+
+  @override
+  String import_success(int count) {
+    return 'Импортировано: $count';
+  }
+
+  @override
+  String import_skipped(int count) {
+    return 'Пропущено: $count';
+  }
+
+  @override
+  String import_errors_count(int count) {
+    return 'Ошибок: $count';
+  }
+
+  @override
+  String get import_failed => 'Не удалось импортировать файл';
+
+  @override
+  String get import_empty => 'Файл пуст или не содержит строк данных';
+
+  @override
+  String get import_retry => 'Повторить';
+
+  @override
+  String get passwordsDeleteAllConfirmTitle => 'Удалить все пароли?';
+
+  @override
+  String passwordsDeleteAllConfirmMessage(int count) {
+    return 'Будет удалено записей: $count. Отменить можно в течение 5 секунд.';
+  }
 }

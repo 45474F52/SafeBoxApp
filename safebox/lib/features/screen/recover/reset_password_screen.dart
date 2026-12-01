@@ -7,6 +7,7 @@ import 'package:safebox/core/utils/snackbar_provider.dart';
 import 'package:safebox/services/recover/mnemonics_service.dart';
 import 'package:safebox/services/passwords/strength/password_security_checker.dart';
 import 'package:safebox/core/security/secure_key_manager.dart';
+import 'package:safebox/presentation/theme/design_tokens.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
   const ResetPasswordScreen({super.key});
@@ -19,7 +20,6 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   final _mnemonicController = TextEditingController();
   final _newPasswordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-
   bool _isLoading = false;
   bool _isMnemonicValid = false;
   String? _mnemonicError;
@@ -28,65 +28,58 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-
     return BlockableScaffold(
       blocked: _isLoading,
       title: strings.resetPassword,
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SizedBox(height: 16.0),
-
-            // Иконка и заголовок
+            const SizedBox(height: AppSpacing.lg),
             Container(
               width: 80.0,
               height: 80.0,
-              margin: const EdgeInsets.only(bottom: 16.0),
+              margin: const EdgeInsets.only(bottom: AppSpacing.lg),
               decoration: BoxDecoration(
                 color: context.colors.warningContainer,
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.lock_reset,
-                size: 48.0,
+                size: AppIconSize.xl * 1.5,
                 color: context.colors.warning,
               ),
             ),
-            
             Text(
               strings.resetPassword,
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
+              style: AppTextStyles.heading1.copyWith(
                 color: context.colors.textPrimary,
               ),
               textAlign: TextAlign.center,
             ),
-            
-            const SizedBox(height: 8.0),
-            
+            const SizedBox(height: AppSpacing.sm),
             Text(
               strings.enterRecoveryCode,
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14.0,
+              style: AppTextStyles.label.copyWith(
                 color: context.colors.textSecondary,
               ),
             ),
-            
-            const SizedBox(height: 32.0),
-
-            // Шаг 1: Мнемоника
-            _buildSectionHeader('1', strings.recoveryPhrase, strings.recoveryPhraseHint),
-            const SizedBox(height: 8.0),
+            const SizedBox(height: AppSpacing.xxl),
+            _buildSectionHeader(
+              '1',
+              strings.recoveryPhrase,
+              strings.recoveryPhraseHint,
+            ),
+            const SizedBox(height: AppSpacing.sm),
             TextField(
               controller: _mnemonicController,
               maxLines: 3,
               decoration: InputDecoration(
                 hintText: strings.recoveryPhraseHint,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12.0),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 errorText: _mnemonicError,
                 filled: true,
@@ -94,18 +87,16 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               ),
               onChanged: (_) => _validateMnemonic(strings),
             ),
-            const SizedBox(height: 24.0),
-
-            // Шаг 2: Новый пароль
+            const SizedBox(height: AppSpacing.xl),
             _buildSectionHeader('2', strings.newMasterPassword, null),
-            const SizedBox(height: 8.0),
+            const SizedBox(height: AppSpacing.sm),
             TextField(
               controller: _newPasswordController,
               obscureText: true,
               decoration: InputDecoration(
                 hintText: strings.newMasterPassword,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12.0),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 errorText: _passwordError,
                 filled: true,
@@ -113,27 +104,23 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               ),
               onChanged: (_) => _validatePasswords(strings),
             ),
-            const SizedBox(height: 16.0),
-
-            // Шаг 3: Подтверждение
+            const SizedBox(height: AppSpacing.lg),
             _buildSectionHeader('3', strings.confirmNewPassword, null),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             TextField(
               controller: _confirmPasswordController,
               obscureText: true,
               decoration: InputDecoration(
                 hintText: strings.confirmNewPassword,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12.0),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 filled: true,
                 fillColor: context.colors.inputBackground,
               ),
               onChanged: (_) => _validatePasswords(strings),
             ),
-            const SizedBox(height: 32.0),
-
-            // Кнопка сброса
+            const SizedBox(height: AppSpacing.xxl),
             SizedBox(
               height: 56.0,
               child: ElevatedButton.icon(
@@ -142,20 +129,21 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                     : () => _resetPassword(strings),
                 icon: _isLoading
                     ? const SizedBox(
-                        width: 24.0,
-                        height: 24.0,
+                        width: AppIconSize.lg,
+                        height: AppIconSize.lg,
                         child: CircularProgressIndicator(
                           strokeWidth: 2.5,
-                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            Colors.white,
+                          ),
                         ),
                       )
-                    : const Icon(Icons.check_circle, size: 24.0),
+                    : const Icon(Icons.check_circle, size: AppIconSize.lg),
                 label: Text(
                   _isLoading
                       ? strings.resetBtnResettingState
                       : strings.resetPassword,
-                  style: const TextStyle(
-                    fontSize: 16.0,
+                  style: AppTextStyles.body.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -163,7 +151,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                   backgroundColor: context.colors.warningContainer,
                   foregroundColor: context.colors.textOnErrorContainer,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.0),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                   elevation: 2.0,
                 ),
@@ -188,31 +176,26 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           child: Center(
             child: Text(
               number,
-              style: TextStyle(
+              style: AppTextStyles.label.copyWith(
                 fontWeight: FontWeight.bold,
                 color: context.colors.textOnPrimaryContainer,
-                fontSize: 14.0,
               ),
             ),
           ),
         ),
-        const SizedBox(width: 12.0),
+        const SizedBox(width: AppSpacing.md),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 title,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 15.0,
-                ),
+                style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600),
               ),
               if (subtitle != null)
                 Text(
                   subtitle,
-                  style: TextStyle(
-                    fontSize: 12,
+                  style: AppTextStyles.caption.copyWith(
                     color: context.colors.textSecondary,
                   ),
                 ),
@@ -235,15 +218,15 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   void _validatePasswords(AppLocalizations strings) {
     final newPass = _newPasswordController.text;
     final confirmPass = _confirmPasswordController.text;
-
     if (newPass.isEmpty) {
       setState(() => _passwordError = null);
       return;
     }
-
     final minPasswordLength = PasswordSecurityChecker.minLength;
     if (newPass.length < minPasswordLength) {
-      setState(() => _passwordError = strings.passwordAtLeastLength(minPasswordLength));
+      setState(
+        () => _passwordError = strings.passwordAtLeastLength(minPasswordLength),
+      );
     } else if (newPass != confirmPass) {
       setState(() => _passwordError = strings.passwordsNotMatch);
     } else {
@@ -257,35 +240,29 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       SnackBarProvider.showError(context, strings.recoveryPhraseUsedOrInvalid);
       return;
     }
-
     final mnemonic = _mnemonicController.text.trim();
     final newPassword = _newPasswordController.text.trim();
-
     if (newPassword != _confirmPasswordController.text.trim()) {
       setState(() => _passwordError = strings.passwordsNotMatch);
       return;
     }
-
     final minPasswordLength = PasswordSecurityChecker.minLength;
     if (newPassword.length < minPasswordLength) {
-      setState(() => _passwordError = strings.passwordAtLeastLength(minPasswordLength));
+      setState(
+        () => _passwordError = strings.passwordAtLeastLength(minPasswordLength),
+      );
       return;
     }
-
     setState(() {
       _isLoading = true;
       _mnemonicError = null;
     });
-
     final success = await SecureKeyManager.resetMasterPasswordWithMnemonic(
       mnemonic,
       newPassword,
     );
-
     if (!mounted) return;
-
     setState(() => _isLoading = false);
-
     if (success) {
       SnackBarProvider.showSuccess(context, strings.successPasswordResetting);
       Navigator.pop(context);

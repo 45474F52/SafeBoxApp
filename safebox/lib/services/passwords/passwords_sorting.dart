@@ -1,4 +1,4 @@
-import 'package:safebox/domain/vault/entities/password_item.dart';
+﻿import 'package:safebox/domain/entities/password_item.dart';
 import 'package:safebox/models/passwords_filtering.dart';
 import 'package:safebox/core/utils/uri_helper.dart';
 import 'package:safebox/services/passwords/strength/password_security_checker.dart';
@@ -22,8 +22,8 @@ abstract final class PasswordsSortService {
             return domainComparison;
           }
 
-          if (a.pinState != b.pinState) {
-            return a.pinState ? -1 : 1;
+          if (a.favorite != b.favorite) {
+            return a.favorite ? -1 : 1;
           }
 
           return 0;
@@ -45,8 +45,12 @@ abstract final class PasswordsSortService {
         return _applyPinnedFirst(sorted);
       case PasswordsSortType.byStrength:
         sorted.sort((a, b) {
-          final aStrength = PasswordSecurityChecker.check(a.password).score;
-          final bStrength = PasswordSecurityChecker.check(b.password).score;
+          final aStrength = PasswordSecurityChecker.check(
+            a.password.value,
+          ).score;
+          final bStrength = PasswordSecurityChecker.check(
+            b.password.value,
+          ).score;
           return ascending
               ? aStrength.compareTo(bStrength)
               : bStrength.compareTo(aStrength);
@@ -57,8 +61,8 @@ abstract final class PasswordsSortService {
 
   static List<PasswordItem> _applyPinnedFirst(List<PasswordItem> sorted) {
     sorted.sort((a, b) {
-      if (a.pinState != b.pinState) {
-        return a.pinState ? -1 : 1;
+      if (a.favorite != b.favorite) {
+        return a.favorite ? -1 : 1;
       }
       return 0;
     });
@@ -83,11 +87,13 @@ abstract final class PasswordsFilterService {
 
     switch (filterMode) {
       case PasswordsFilterMode.showPinnedOnly:
-        filtered = filtered.where((item) => item.pinState).toList();
+        filtered = filtered.where((item) => item.favorite).toList();
         break;
       case PasswordsFilterMode.showWeakOnly:
         filtered = filtered
-            .where((item) => PasswordSecurityChecker.isWeak(item.password))
+            .where(
+              (item) => PasswordSecurityChecker.isWeak(item.password.value),
+            )
             .toList();
         break;
       case PasswordsFilterMode.showDuplicates:

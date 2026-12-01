@@ -1,0 +1,148 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
+import 'package:safebox/app/providers/crypto_providers.dart';
+import 'package:safebox/core/crypto/crypto_purpose.dart';
+import 'package:safebox/data/repositories/cards_repository_impl.dart';
+import 'package:safebox/data/repositories/history_repository_impl.dart';
+import 'package:safebox/data/repositories/identities_repository_impl.dart';
+import 'package:safebox/data/repositories/notes_repository_impl.dart';
+import 'package:safebox/data/repositories/otp_repository_impl.dart';
+import 'package:safebox/data/repositories/passwords_repository_impl.dart';
+import 'package:safebox/data/repositories/settings_repository_impl.dart';
+import 'package:safebox/data/repositories/vault_repository_impl.dart';
+import 'package:safebox/data/storage/encrypted_file_storage.dart';
+import 'package:safebox/data/storage/vault_files.dart';
+import 'package:safebox/data/sync/sync_repository_impl.dart';
+import 'package:safebox/domain/repositories/cards_repository.dart';
+import 'package:safebox/domain/repositories/history_repository.dart';
+import 'package:safebox/domain/repositories/identities_repository.dart';
+import 'package:safebox/domain/repositories/notes_repository.dart';
+import 'package:safebox/domain/repositories/otp_repository.dart';
+import 'package:safebox/domain/repositories/passwords_repository.dart';
+import 'package:safebox/domain/repositories/settings_repository.dart';
+import 'package:safebox/domain/repositories/sync_repository.dart';
+import 'package:safebox/domain/repositories/vault_repository.dart';
+import 'package:safebox/domain/session/session_providers.dart';
+import 'package:safebox/domain/session/session_state.dart';
+
+EncryptedFileStorage _createStorage(Ref ref, String fileName, String purpose) {
+  final session = ref.watch(sessionControllerProvider);
+
+  if (session is! SessionUnlocked) {
+    throw StateError('Vault is locked');
+  }
+
+  return EncryptedFileStorage(
+    fileName: fileName,
+    purpose: purpose,
+    directory: ref.watch(appSupportDirProvider),
+    cipher: ref.watch(vaultCipherProvider),
+    keyGetter: () => session.key,
+  );
+}
+
+HistoryRepository _historyFactory(Ref ref) {
+  return HistoryRepositoryImpl(
+    storage: _createStorage(
+      ref,
+      VaultFiles.history,
+      CryptoPurpose.vaultHistory,
+    ),
+  );
+}
+
+PasswordsRepository _passwordsFactory(Ref ref) {
+  return PasswordsRepositoryImpl(
+    storage: _createStorage(
+      ref,
+      VaultFiles.passwords,
+      CryptoPurpose.vaultPasswords,
+    ),
+    history: ref.watch(historyRepositoryProvider),
+  );
+}
+
+CardsRepository _cardsFactory(Ref ref) {
+  return CardsRepositoryImpl(
+    storage: _createStorage(ref, VaultFiles.cards, CryptoPurpose.vaultCards),
+    history: ref.watch(historyRepositoryProvider),
+  );
+}
+
+NotesRepository _notesFactory(Ref ref) {
+  return NotesRepositoryImpl(
+    storage: _createStorage(ref, VaultFiles.notes, CryptoPurpose.vaultNotes),
+    history: ref.watch(historyRepositoryProvider),
+  );
+}
+
+IdentitiesRepository _identitiesFactory(Ref ref) {
+  return IdentitiesRepositoryImpl(
+    storage: _createStorage(
+      ref,
+      VaultFiles.identities,
+      CryptoPurpose.vaultIdentities,
+    ),
+    history: ref.watch(historyRepositoryProvider),
+  );
+}
+
+OtpRepository _otpFactory(Ref ref) {
+  return OtpRepositoryImpl(
+    storage: _createStorage(ref, VaultFiles.otp, CryptoPurpose.vaultOtp),
+    history: ref.watch(historyRepositoryProvider),
+  );
+}
+
+SettingsRepository _settingsFactory(Ref ref) {
+  return SettingsRepositoryImpl(
+    storage: _createStorage(
+      ref,
+      VaultFiles.settings,
+      CryptoPurpose.vaultSettings,
+    ),
+  );
+}
+
+VaultRepository _vaultFactory(Ref ref) {
+  return VaultRepositoryImpl(
+    cipher: ref.watch(vaultCipherProvider),
+    participants: [
+      ref.watch(passwordsRepositoryProvider),
+      ref.watch(cardsRepositoryProvider),
+      ref.watch(notesRepositoryProvider),
+      ref.watch(identitiesRepositoryProvider),
+      ref.watch(otpRepositoryProvider),
+      ref.watch(historyRepositoryProvider),
+      ref.watch(settingsRepositoryProvider),
+    ],
+  );
+}
+
+SyncRepository _syncFactory(Ref ref) {
+  return const SyncRepositoryImpl();
+}
+
+final List<Override> dataProviderOverrides = [
+  historyRepositoryProvider.overrideWith(_historyFactory),
+  passwordsRepositoryProvider.overrideWith(_passwordsFactory),
+  cardsRepositoryProvider.overrideWith(_cardsFactory),
+  notesRepositoryProvider.overrideWith(_notesFactory),
+  identitiesRepositoryProvider.overrideWith(_identitiesFactory),
+  otpRepositoryProvider.overrideWith(_otpFactory),
+  settingsRepositoryProvider.overrideWith(_settingsFactory),
+  vaultRepositoryProvider.overrideWith(_vaultFactory),
+  syncRepositoryProvider.overrideWith(_syncFactory),
+];
+
+void invalidateAllDataProviders(WidgetRef ref) {
+  ref.invalidate(historyRepositoryProvider);
+  ref.invalidate(passwordsRepositoryProvider);
+  ref.invalidate(cardsRepositoryProvider);
+  ref.invalidate(notesRepositoryProvider);
+  ref.invalidate(identitiesRepositoryProvider);
+  ref.invalidate(otpRepositoryProvider);
+  ref.invalidate(settingsRepositoryProvider);
+  ref.invalidate(vaultRepositoryProvider);
+  ref.invalidate(syncRepositoryProvider);
+}

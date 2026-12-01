@@ -1,0 +1,87 @@
+import 'package:safebox/data/mappers/history_entry_dto.dart';
+import 'package:safebox/data/mappers/vault_json.dart';
+import 'package:safebox/data/repositories/serialized_repository.dart';
+import 'package:safebox/data/repositories/vault_participant.dart';
+import 'package:safebox/data/storage/encrypted_file_storage.dart';
+import 'package:safebox/domain/entities/history_entry.dart';
+import 'package:safebox/domain/repositories/history_repository.dart';
+
+/// Append-only журнал в одном файле. Retention — внешний purgeOlderThan.
+final class HistoryRepositoryImpl
+    with SerializedRepository
+    implements HistoryRepository, VaultParticipant {
+  HistoryRepositoryImpl({required EncryptedFileStorage storage})
+    : _storage = storage;
+
+  final EncryptedFileStorage _storage;
+  List<HistoryEntry>? _cache;
+
+  @override
+  EncryptedFileStorage get storage => _storage;
+
+  @override
+  void clearCache() => _cache = null;
+
+  @override
+  Future<void> warmUp() => serialized(() async {
+    _cache = await _load();
+  });
+
+  @override
+  Future<void> append(HistoryEntry entry) => serialized(() async {
+    final items = await _loaded();
+    await _write([entry, ...items]);
+  });
+
+  @override
+  Future<List<HistoryEntry>> listByEntity(String entityId) async {
+    final items =
+        (await _loaded()).where((e) => e.entityId == entityId).toList()
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return List.unmodifiable(items);
+  }
+
+  @override
+  Future<List<HistoryEntry>> getRecent({int limit = 100}) async {
+    final items = [...await _loaded()]
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return List.unmodifiable(items.take(limit));
+  }
+
+  @override
+  Future<void> purgeOlderThan(Duration age) => serialized(() async {
+    final items = await _loaded();
+    final border = DateTime.now().toUtc().subtract(age);
+    final next = items.where((e) => !e.createdAt.isBefore(border)).toList();
+    if (next.length != items.length) await _write(next);
+  });
+
+  @override
+  Future<void> deleteByEntity(String entityId) => serialized(() async {
+    final items = await _loaded();
+    final next = items.where((e) => e.entityId != entityId).toList();
+    if (next.length != items.length) await _write(next);
+  });
+
+  Future<List<HistoryEntry>> _loaded() async => _cache ??= await _load();
+
+  Future<List<HistoryEntry>> _load() async {
+    final raw = await _storage.read();
+    if (raw == null) return [];
+    return VaultJson.decodeList(
+      raw,
+      'history',
+      (json) => HistoryEntryMapper.toEntity(HistoryEntryDto.fromJson(json)),
+    );
+  }
+
+  Future<void> _write(List<HistoryEntry> next) async {
+    await _storage.write(
+      VaultJson.encode(
+        next.map((e) => HistoryEntryMapper.fromEntity(e).toJson()).toList(),
+        'history',
+      ),
+    );
+    _cache = next;
+  }
+}

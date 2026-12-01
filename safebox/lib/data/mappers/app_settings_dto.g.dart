@@ -1,0 +1,31 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'app_settings_dto.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+AppSettingsDto _$AppSettingsDtoFromJson(Map<String, dynamic> json) =>
+    AppSettingsDto(
+      autoLockSeconds: (json['autoLockSeconds'] as num?)?.toInt(),
+      biometricsEnabled: json['biometricsEnabled'] as bool?,
+      theme: json['theme'] as String?,
+      locale: json['locale'] as String?,
+      generatorDefaults: json['generatorDefaults'] == null
+          ? null
+          : GeneratorDefaultsDto.fromJson(
+              json['generatorDefaults'] as Map<String, dynamic>,
+            ),
+      clipboardClearSeconds: (json['clipboardClearSeconds'] as num?)?.toInt(),
+    );
+
+Map<String, dynamic> _$AppSettingsDtoToJson(AppSettingsDto instance) =>
+    <String, dynamic>{
+      'autoLockSeconds': ?instance.autoLockSeconds,
+      'biometricsEnabled': ?instance.biometricsEnabled,
+      'theme': ?instance.theme,
+      'locale': ?instance.locale,
+      'generatorDefaults': ?instance.generatorDefaults?.toJson(),
+      'clipboardClearSeconds': ?instance.clipboardClearSeconds,
+    };

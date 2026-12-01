@@ -1,11 +1,11 @@
-import 'package:safebox/core/crypto/sync_sas.dart';
+﻿import 'package:safebox/core/crypto/sync_sas.dart';
 import 'package:safebox/core/crypto/sync_secure_channel.dart';
 import 'package:safebox/data/sync/pairing/sync_session.dart';
 import 'package:safebox/data/sync/protocol/sync_error_type.dart';
 import 'package:safebox/data/sync/protocol/sync_protocol.dart';
-import 'package:safebox/domain/sync/entities/device.dart';
-import 'package:safebox/domain/sync/entities/sync_decision.dart';
-import 'package:safebox/domain/sync/entities/sync_result.dart';
+import 'package:safebox/domain/entities/device.dart';
+import 'package:safebox/domain/entities/sync_decision.dart';
+import 'package:safebox/domain/entities/sync_result.dart';
 
 final class SyncAuthorizationResult {
   const SyncAuthorizationResult._({this.session, this.error, this.uiResult});

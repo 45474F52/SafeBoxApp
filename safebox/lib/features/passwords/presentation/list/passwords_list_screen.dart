@@ -1,0 +1,247 @@
+// passwords_list_screen.dart
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:safebox/app/l10n/strings.dart';
+import 'package:safebox/features/passwords/application/passwords_list_controller.dart';
+import 'package:safebox/features/passwords/application/passwords_list_state.dart';
+import 'package:safebox/shared/widgets/app_empty_state.dart';
+import 'package:safebox/shared/widgets/app_error_retry.dart';
+import 'package:safebox/shared/widgets/app_skeleton_list.dart';
+
+import 'passwords_filter_bar.dart';
+import 'passwords_list_item.dart';
+import 'passwords_search_bar.dart';
+
+enum _PasswordsMenu { add, deleteAll }
+
+class PasswordsListScreen extends ConsumerWidget {
+  const PasswordsListScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final asyncState = ref.watch(passwordsListControllerProvider);
+    final controller = ref.read(passwordsListControllerProvider.notifier);
+    final strings = Strings.of(context);
+    final value = asyncState.value;
+    final data = value is PasswordsListLoaded ? value : null;
+    final selection = data?.isSelectionMode ?? false;
+    final selectedCount = data?.selectedIds.length ?? 0;
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: selection
+            ? IconButton(
+                icon: const Icon(Icons.close),
+                tooltip: strings.close,
+                onPressed: controller.toggleSelectionMode,
+              )
+            : null,
+        title: selection ? Text(strings.selectedCount(selectedCount)) : null,
+        actions: selection
+            ? [
+                IconButton(
+                  icon: const Icon(Icons.select_all),
+                  tooltip: strings.checkAll,
+                  onPressed: (data?.isAllSelected ?? false)
+                      ? null
+                      : controller.selectAll,
+                ),
+                IconButton(
+                  icon: const Icon(Icons.delete_outline),
+                  color: Theme.of(context).colorScheme.error,
+                  tooltip: strings.passwordsDelete,
+                  onPressed: selectedCount == 0
+                      ? null
+                      : controller.deleteSelected,
+                ),
+              ]
+            : [
+                IconButton(
+                  icon: const Icon(Icons.file_download_outlined),
+                  tooltip: strings.importPasswords,
+                  onPressed: () => context.push('/vault/import'),
+                ),
+                PopupMenuButton<_PasswordsMenu>(
+                  onSelected: (action) {
+                    switch (action) {
+                      case _PasswordsMenu.add:
+                        context.push('/vault/passwords/edit');
+                      case _PasswordsMenu.deleteAll:
+                        _confirmDeleteAll(
+                          context,
+                          controller,
+                          data?.items.length ?? 0,
+                        );
+                    }
+                  },
+                  itemBuilder: (context) => [
+                    PopupMenuItem(
+                      value: _PasswordsMenu.add,
+                      child: Text(strings.passwordsAdd),
+                    ),
+                    PopupMenuItem(
+                      value: _PasswordsMenu.deleteAll,
+                      enabled: data?.items.isNotEmpty ?? false,
+                      child: Text(strings.passwordsDelete),
+                    ),
+                  ],
+                ),
+              ],
+      ),
+      body: asyncState.when(
+        loading: () => const AppSkeletonList(
+          itemCount: 5,
+          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        ),
+        error: (error, stackTrace) => AppErrorRetry(
+          message: strings.passwordsLoadError,
+          retryLabel: strings.commonRetry,
+          onRetry: controller.retry,
+        ),
+        data: (viewState) => switch (viewState) {
+          PasswordsListLoading() => const AppSkeletonList(
+            itemCount: 5,
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          ),
+          PasswordsListError(messageKey: _) => AppErrorRetry(
+            message: strings.passwordsLoadError,
+            retryLabel: strings.commonRetry,
+            onRetry: controller.retry,
+          ),
+          PasswordsListLoaded() => _PasswordsBody(data: viewState),
+        },
+      ),
+    );
+  }
+
+  Future<void> _confirmDeleteAll(
+    BuildContext context,
+    PasswordsListController controller,
+    int count,
+  ) async {
+    final strings = Strings.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(strings.passwordsDeleteAllConfirmTitle),
+        content: Text(strings.passwordsDeleteAllConfirmMessage(count)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(strings.cancel),
+          ),
+          FilledButton.tonal(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(strings.passwordsDelete),
+          ),
+        ],
+      ),
+    );
+    if (!context.mounted || ok != true) return;
+    controller.deleteAll();
+  }
+}
+
+class _PasswordsBody extends ConsumerWidget {
+  const _PasswordsBody({required this.data});
+
+  final PasswordsListLoaded data;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final controller = ref.read(passwordsListControllerProvider.notifier);
+    final strings = Strings.of(context);
+    final filtered = data.hasActiveFilters;
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: PasswordsSearchBar(
+            initialValue: data.filters.query,
+            onChanged: controller.setQuery,
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: PasswordsFilterBar(
+            filters: data.filters,
+            availableTags: data.availableTags,
+            onTagChanged: controller.setTag,
+            onFavoritesToggle: controller.toggleFavoritesOnly,
+            onSortChanged: controller.setSort,
+          ),
+        ),
+        Expanded(
+          child: data.items.isEmpty
+              ? AppEmptyState(
+                  icon: filtered ? Icons.search_off : Icons.lock_outline,
+                  title: filtered
+                      ? strings.passwordsSearchEmptyTitle
+                      : strings.passwordsEmptyTitle,
+                  description: filtered
+                      ? strings.passwordsSearchEmptyDescription
+                      : strings.passwordsEmptyDescription,
+                  ctaLabel: filtered
+                      ? strings.passwordsResetFilters
+                      : strings.passwordsAdd,
+                  onCtaPressed: filtered
+                      ? controller.resetFilters
+                      : () => context.push('/vault/passwords/edit'),
+                )
+              : _PasswordsListView(data: data),
+        ),
+      ],
+    );
+  }
+}
+
+class _PasswordsListView extends ConsumerWidget {
+  const _PasswordsListView({required this.data});
+
+  final PasswordsListLoaded data;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final controller = ref.read(passwordsListControllerProvider.notifier);
+    return RefreshIndicator(
+      onRefresh: controller.refresh,
+      child: Stack(
+        children: [
+          ListView.builder(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            itemExtent: kPasswordRowExtent,
+            itemCount: data.items.length,
+            itemBuilder: (context, index) {
+              final item = data.items[index];
+              return RepaintBoundary(
+                child: PasswordsListItem(
+                  key: ValueKey(item.id),
+                  item: item,
+                  isSelectionMode: data.isSelectionMode,
+                  isSelected: data.selectedIds.contains(item.id),
+                  onTap: () => data.isSelectionMode
+                      ? controller.toggleSelection(item.id)
+                      : context.push(
+                          '/vault/passwords/edit?id=${item.id}',
+                          extra: item.id,
+                        ),
+                  onLongPress: () => controller.toggleSelection(item.id),
+                  onDelete: () => controller.delete(item),
+                ),
+              );
+            },
+          ),
+          if (data.isRefreshing)
+            const Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              child: LinearProgressIndicator(minHeight: 2),
+            ),
+        ],
+      ),
+    );
+  }
+}

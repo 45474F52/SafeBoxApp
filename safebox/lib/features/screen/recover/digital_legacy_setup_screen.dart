@@ -7,10 +7,11 @@ import 'package:safebox/features/screen/recover/emergency_shares_screen.dart';
 import 'package:safebox/core/utils/snackbar_provider.dart';
 import 'package:safebox/services/recover/shamir_secret_sharing.dart';
 import 'package:safebox/services/recover/digital_legacy_service.dart';
+import 'package:safebox/presentation/theme/design_tokens.dart';
+import 'package:safebox/presentation/common/widgets/app_card.dart';
 
 class DigitalLegacySetupScreen extends StatefulWidget {
   final encrypt.Key masterKey;
-
   const DigitalLegacySetupScreen({super.key, required this.masterKey});
 
   @override
@@ -21,11 +22,9 @@ class DigitalLegacySetupScreen extends StatefulWidget {
 class _DigitalLegacySetupScreenState extends State<DigitalLegacySetupScreen> {
   static const int _minInactivityDays = 7;
   static const int _maxInactivityDays = 90;
-
   int _totalShares = 5;
   int _threshold = 3;
   bool _isGenerating = false;
-  
   late final TextEditingController _daysController;
   int _inactivityDays = 30;
   final bool _enableCodeRecovery = true;
@@ -48,50 +47,34 @@ class _DigitalLegacySetupScreenState extends State<DigitalLegacySetupScreen> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-
     return Scaffold(
       appBar: AppBar(title: Text(strings.digitalLegacy)),
       body: Stack(
         children: [
           SingleChildScrollView(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.all(AppSpacing.lg),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-
-                // Настройка экстренного доступа
                 _buildEmergencyAccessSection(strings),
-                const SizedBox(height: 24.0),
-
-                // Разделитель
+                const SizedBox(height: AppSpacing.xxl),
                 const Divider(thickness: 1.0),
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
                   child: Text(
                     strings.shamirSettings,
-                    style: TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold),
+                    style: AppTextStyles.heading2,
                   ),
                 ),
-                const SizedBox(height: 8.0),
-
-                // Настройка количества частей
+                const SizedBox(height: AppSpacing.sm),
                 _buildSharesSlider(strings),
-                const SizedBox(height: 24.0),
-
-                // Настройка порога
+                const SizedBox(height: AppSpacing.xxl),
                 _buildThresholdSlider(strings),
-                const SizedBox(height: 16.0),
-
-                // Пояснение
+                const SizedBox(height: AppSpacing.lg),
                 _buildExplanation(strings),
-                const SizedBox(height: 24.0),
-
-                // Кнопка генерации
+                const SizedBox(height: AppSpacing.xxl),
                 _buildGenerateButton(strings),
-
-                const SizedBox(height: 16.0),
-
-                // Предупреждение
+                const SizedBox(height: AppSpacing.lg),
                 _buildWarning(strings),
               ],
             ),
@@ -104,7 +87,7 @@ class _DigitalLegacySetupScreenState extends State<DigitalLegacySetupScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const CircularProgressIndicator(),
-                    const SizedBox(height: 16.0),
+                    const SizedBox(height: AppSpacing.lg),
                     Text(
                       strings.generatingEmergencyShares,
                       style: const TextStyle(color: Colors.white),
@@ -119,127 +102,118 @@ class _DigitalLegacySetupScreenState extends State<DigitalLegacySetupScreen> {
   }
 
   Widget _buildEmergencyAccessSection(AppLocalizations strings) {
-    return Card(
-      elevation: 2.0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Wrap(
-              children: [
-                Icon(Icons.family_restroom, color: context.colors.primary),
-                const SizedBox(width: 8.0),
-                Text(
-                  strings.emergencyAccessSetup,
-                  style: TextStyle(
-                    fontSize: 18.0,
-                    fontWeight: FontWeight.bold,
-                    color: context.colors.primary,
-                  ),
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            children: [
+              Icon(Icons.family_restroom, color: context.colors.primary),
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                strings.emergencyAccessSetup,
+                style: AppTextStyles.heading2.copyWith(
+                  color: context.colors.primary,
                 ),
-              ],
-            ),
-            const SizedBox(height: 16.0),
-
-            // Количество дней неактивности
-            Text(
-              strings.inactivityPeriod,
-              style: const TextStyle(fontWeight: FontWeight.w500),
-            ),
-
-            Row(
-              children: [
-                // Slider
-                Expanded(
-                  flex: 3,
-                  child: Slider(
-                    value: _inactivityDays.toDouble(),
-                    min: 7.0,
-                    max: 90.0,
-                    divisions: 90,
-                    label: '$_inactivityDays ${strings.days}',
-                    onChanged: (value) {
-                      setState(() {
-                        _inactivityDays = value.toInt();
-                        _daysController.text = _inactivityDays.toString();
-                      });
-                    },
-                  ),
-                ),
-
-                const SizedBox(width: 12.0),
-
-                // Ручной ввод
-                Expanded(
-                  flex: 1,
-                  child: TextField(
-                    controller: _daysController,
-                    keyboardType: TextInputType.number,
-                    textAlign: TextAlign.center,
-                    decoration: InputDecoration(
-                      labelText: strings.days,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8.0),
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(vertical: 8.0),
-                    ),
-                    onSubmitted: (value) {
-                      if (value.isEmpty) return;
-
-                      int? intValue = int.tryParse(value);
-                      if (intValue != null) {
-                        if (intValue < _minInactivityDays) {
-                          _daysController.text = _minInactivityDays.toString();
-                        } else if (intValue > _maxInactivityDays) {
-                          _daysController.text = _maxInactivityDays.toString();
-                        }
-                        setState(() {
-                          _inactivityDays = int.parse(_daysController.text);
-                        });
-                      }
-                    },
-                    onChanged: (value) {
-                      final days = int.tryParse(value);
-                      if (days != null &&
-                          days >= _minInactivityDays &&
-                          days <= _maxInactivityDays) {
-                        setState(() {
-                          _inactivityDays = days;
-                        });
-                      }
-                    },
-                  ),
-                ),
-              ],
-            ),
-
-            Text(
-              strings.inactivityPeriodDescription,
-              style: TextStyle(fontSize: 12.0, color: context.colors.textSecondary),
-            ),
-            const SizedBox(height: 12.0),
-
-            // Информация
-            Container(
-              padding: const EdgeInsets.all(8.0),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(8.0)),
-              child: Row(
-                children: [
-                  Icon(Icons.info_outline, size: 22.0, color: context.colors.textOnErrorContainer),
-                  const SizedBox(width: 8.0),
-                  Expanded(
-                    child: Text(
-                      strings.emergencyAccessDescription,
-                      style: TextStyle(fontSize: 12.0, color: context.colors.textOnErrorContainer),
-                    ),
-                  ),
-                ],
               ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Text(strings.inactivityPeriod, style: AppTextStyles.label),
+          Row(
+            children: [
+              Expanded(
+                flex: 3,
+                child: Slider(
+                  value: _inactivityDays.toDouble(),
+                  min: 7.0,
+                  max: 90.0,
+                  divisions: 90,
+                  label: '$_inactivityDays ${strings.days}',
+                  onChanged: (value) {
+                    setState(() {
+                      _inactivityDays = value.toInt();
+                      _daysController.text = _inactivityDays.toString();
+                    });
+                  },
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                flex: 1,
+                child: TextField(
+                  controller: _daysController,
+                  keyboardType: TextInputType.number,
+                  textAlign: TextAlign.center,
+                  decoration: InputDecoration(
+                    labelText: strings.days,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.sm,
+                    ),
+                  ),
+                  onSubmitted: (value) {
+                    if (value.isEmpty) return;
+                    int? intValue = int.tryParse(value);
+                    if (intValue != null) {
+                      if (intValue < _minInactivityDays) {
+                        _daysController.text = _minInactivityDays.toString();
+                      } else if (intValue > _maxInactivityDays) {
+                        _daysController.text = _maxInactivityDays.toString();
+                      }
+                      setState(() {
+                        _inactivityDays = int.parse(_daysController.text);
+                      });
+                    }
+                  },
+                  onChanged: (value) {
+                    final days = int.tryParse(value);
+                    if (days != null &&
+                        days >= _minInactivityDays &&
+                        days <= _maxInactivityDays) {
+                      setState(() {
+                        _inactivityDays = days;
+                      });
+                    }
+                  },
+                ),
+              ),
+            ],
+          ),
+          Text(
+            strings.inactivityPeriodDescription,
+            style: AppTextStyles.caption.copyWith(
+              color: context.colors.textSecondary,
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.info_outline,
+                  size: AppIconSize.lg,
+                  color: context.colors.textOnErrorContainer,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    strings.emergencyAccessDescription,
+                    style: AppTextStyles.caption.copyWith(
+                      color: context.colors.textOnErrorContainer,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -248,10 +222,7 @@ class _DigitalLegacySetupScreenState extends State<DigitalLegacySetupScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          strings.numberOfShares,
-          style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold),
-        ),
+        Text(strings.numberOfShares, style: AppTextStyles.heading2),
         Row(
           children: [
             Expanded(
@@ -272,25 +243,26 @@ class _DigitalLegacySetupScreenState extends State<DigitalLegacySetupScreen> {
               ),
             ),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.sm,
+              ),
               decoration: BoxDecoration(
                 color: Colors.deepPurple,
-                borderRadius: BorderRadius.circular(8.0),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
               child: Text(
                 '$_totalShares',
-                style: const TextStyle(
-                  fontSize: 18.0,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
+                style: AppTextStyles.heading2.copyWith(color: Colors.white),
               ),
             ),
           ],
         ),
         Text(
           strings.sharesCountSetting,
-          style: TextStyle(fontSize: 12.0, color: context.colors.textDisabled),
+          style: AppTextStyles.caption.copyWith(
+            color: context.colors.textDisabled,
+          ),
         ),
       ],
     );
@@ -300,10 +272,7 @@ class _DigitalLegacySetupScreenState extends State<DigitalLegacySetupScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          strings.thresholdTitle,
-          style: const TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold),
-        ),
+        Text(strings.thresholdTitle, style: AppTextStyles.heading2),
         Row(
           children: [
             Expanded(
@@ -321,18 +290,17 @@ class _DigitalLegacySetupScreenState extends State<DigitalLegacySetupScreen> {
               ),
             ),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.sm,
+              ),
               decoration: BoxDecoration(
                 color: Colors.orange,
-                borderRadius: BorderRadius.circular(8.0),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
               child: Text(
                 '$_threshold',
-                style: const TextStyle(
-                  fontSize: 18.0,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
+                style: AppTextStyles.heading2.copyWith(color: Colors.white),
               ),
             ),
           ],
@@ -350,28 +318,27 @@ class _DigitalLegacySetupScreenState extends State<DigitalLegacySetupScreen> {
         : Colors.orange;
 
     return Container(
-      padding: const EdgeInsets.all(12.0),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(8.0)),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+      ),
       child: Column(
         children: [
           Wrap(
             children: [
               Icon(Icons.security, color: securityColor),
-              const SizedBox(width: 8.0),
+              const SizedBox(width: AppSpacing.sm),
               Text(
                 strings.securityLevelInfo(securityLevel),
-                style: TextStyle(
+                style: AppTextStyles.label.copyWith(
                   fontWeight: FontWeight.bold,
                   color: securityColor,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8.0),
-          Text(
-            _getExplanationText(strings),
-            style: const TextStyle(fontSize: 13.0),
-          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(_getExplanationText(strings), style: AppTextStyles.body),
         ],
       ),
     );
@@ -392,13 +359,13 @@ class _DigitalLegacySetupScreenState extends State<DigitalLegacySetupScreen> {
         icon: Icon(Icons.qr_code, color: context.colors.iconOnPrimary),
         label: Text(
           strings.generateEmergencyQRs,
-          style: const TextStyle(fontSize: 16.0),
+          style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600),
         ),
         style: ElevatedButton.styleFrom(
           backgroundColor: context.colors.primary,
           foregroundColor: context.colors.textOnPrimary,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12.0),
+            borderRadius: BorderRadius.circular(AppRadius.md),
           ),
         ),
       ),
@@ -407,20 +374,19 @@ class _DigitalLegacySetupScreenState extends State<DigitalLegacySetupScreen> {
 
   Widget _buildWarning(AppLocalizations strings) {
     return Container(
-      padding: const EdgeInsets.all(12.0),
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: context.colors.errorContainer,
-        borderRadius: BorderRadius.circular(8.0),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       child: Row(
         children: [
           Icon(Icons.warning, color: context.colors.iconError),
-          const SizedBox(width: 12.0),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Text(
               strings.emergencyQRsExplanation(_threshold),
-              style: TextStyle(
-                fontSize: 14.0,
+              style: AppTextStyles.body.copyWith(
                 fontWeight: FontWeight.bold,
                 color: context.colors.textOnErrorContainer,
               ),
@@ -435,7 +401,6 @@ class _DigitalLegacySetupScreenState extends State<DigitalLegacySetupScreen> {
     setState(() {
       _isGenerating = true;
     });
-
     try {
       if (_enableCodeRecovery) {
         await DigitalLegacyService.setup(
@@ -444,22 +409,18 @@ class _DigitalLegacySetupScreenState extends State<DigitalLegacySetupScreen> {
           threshold: _threshold,
         );
       }
-
       final shamir = ShamirSecretSharing(
         threshold: _threshold,
         totalShares: _totalShares,
       );
-
       final service = DigitalLegacyService(
         shamir: shamir,
         totalShares: _totalShares,
         threshold: _threshold,
       );
-
       if (mounted) {
         await service.setupFiles(context, widget.masterKey);
       }
-
       if (mounted) {
         Navigator.push(
           context,

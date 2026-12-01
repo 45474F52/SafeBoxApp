@@ -1,12 +1,12 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'dart:collection';
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:safebox/data/sync/pairing/device_info_service.dart';
-import 'package:safebox/domain/sync/entities/device.dart';
-import 'package:safebox/domain/sync/entities/device_type.dart';
+import 'package:safebox/domain/entities/device.dart';
+import 'package:safebox/domain/entities/device_type.dart';
 import 'package:safebox/core/utils/network_helper.dart';
 
 class Discoverer {
