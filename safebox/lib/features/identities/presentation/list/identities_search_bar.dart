@@ -22,11 +22,18 @@ class _IdentitiesSearchBarState extends State<IdentitiesSearchBar> {
   void initState() {
     super.initState();
     _ctl = TextEditingController(text: widget.initialValue);
+    // Без listener'а кнопка очистки не появляется при вводе.
+    _ctl.addListener(_onTextChanged);
+  }
+
+  void _onTextChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
   void didUpdateWidget(covariant IdentitiesSearchBar oldWidget) {
     super.didUpdateWidget(oldWidget);
+
     if (oldWidget.initialValue != widget.initialValue &&
         _ctl.text != widget.initialValue) {
       _ctl.text = widget.initialValue;
@@ -35,6 +42,7 @@ class _IdentitiesSearchBarState extends State<IdentitiesSearchBar> {
 
   @override
   void dispose() {
+    _ctl.removeListener(_onTextChanged);
     _ctl.dispose();
     super.dispose();
   }
@@ -42,6 +50,7 @@ class _IdentitiesSearchBarState extends State<IdentitiesSearchBar> {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
+
     return TextField(
       controller: _ctl,
       textInputAction: TextInputAction.search,
@@ -57,7 +66,7 @@ class _IdentitiesSearchBarState extends State<IdentitiesSearchBar> {
                   widget.onChanged('');
                 },
               ),
-        hintText: strings.passwordsSearchHint,
+        hintText: strings.identitiesSearchHint,
         border: const OutlineInputBorder(),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,

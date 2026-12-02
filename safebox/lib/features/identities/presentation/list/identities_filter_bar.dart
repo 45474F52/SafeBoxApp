@@ -27,7 +27,7 @@ class IdentitiesFilterBar extends StatelessWidget {
       child: Row(
         children: [
           FilterChip(
-            label: Text(strings.passwordsFilterFavorites),
+            label: Text(strings.identitiesFilterFavorites),
             selected: filters.favoritesOnly,
             onSelected: (_) => onFavoritesToggle(),
           ),
@@ -35,7 +35,7 @@ class IdentitiesFilterBar extends StatelessWidget {
           _TagMenu(
             selected: filters.selectedTag,
             tags: availableTags,
-            allLabel: strings.passwordsFilterAllTags,
+            allLabel: strings.identitiesFilterAllTags,
             onSelected: onTagChanged,
           ),
           const SizedBox(width: 8),
@@ -43,9 +43,8 @@ class IdentitiesFilterBar extends StatelessWidget {
             selected: filters.sortBy,
             onSelected: onSortChanged,
             labels: (
-              nameAsc: strings.passwordsSortName,
-              updatedAtDesc: strings.passwordsSortUpdated,
-              strengthDesc: strings.passwordsSortStrength,
+              nameAsc: strings.identitiesSortName,
+              updatedAtDesc: strings.identitiesSortUpdated,
             ),
           ),
         ],
@@ -102,7 +101,7 @@ class _SortMenu extends StatelessWidget {
 
   final IdentitiesSortBy selected;
   final ValueChanged<IdentitiesSortBy> onSelected;
-  final ({String nameAsc, String updatedAtDesc, String strengthDesc}) labels;
+  final ({String nameAsc, String updatedAtDesc}) labels;
 
   @override
   Widget build(BuildContext context) {

@@ -154,6 +154,20 @@ class _CardsBody extends ConsumerWidget {
 
     final filtered = data.hasActiveFilters;
 
+    ref.listen(
+      cardsListControllerProvider.select(
+        (s) => s.value is CardsListLoaded
+            ? (s.value as CardsListLoaded).refreshErrorKey
+            : null,
+      ),
+      (_, next) {
+        if (next == null) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(strings.cardsRefreshFailed)),
+        );
+      },
+    );
+
     return Column(
       children: [
         Padding(

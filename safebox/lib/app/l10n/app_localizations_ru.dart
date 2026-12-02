@@ -2590,4 +2590,64 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get undoOtpsDeleted => 'Аккаунты удалены';
+
+  @override
+  String get passwordsRefreshFailed => 'Не удалось обновить список';
+
+  @override
+  String get otpRefreshFailed => 'Не удалось обновить список';
+
+  @override
+  String get cardsRefreshFailed => 'Не удалось обновить список';
+
+  @override
+  String get notesRefreshFailed => 'Не удалось обновить список';
+
+  @override
+  String get identitiesRefreshFailed => 'Не удалось обновить список';
+
+  @override
+  String get passwordDeleteFailed => 'Не удалось удалить запись';
+
+  @override
+  String get cardDeleteFailed => 'Не удалось удалить карту';
+
+  @override
+  String get noteDeleteFailed => 'Не удалось удалить заметку';
+
+  @override
+  String get identityDeleteFailed => 'Не удалось удалить личность';
+
+  @override
+  String get identitiesCopyEmail => 'Копировать email';
+
+  @override
+  String get identitiesCopyPhone => 'Копировать телефон';
+
+  @override
+  String get historyRefreshFailed => 'Не удалось обновить историю';
+
+  @override
+  String get historyRollbackFailed => 'Не удалось восстановить записи';
+
+  @override
+  String get historyRollbackPartial => 'Часть записей восстановить не удалось';
+
+  @override
+  String get historyDeleteFailed => 'Не удалось удалить записи истории';
+
+  @override
+  String get fieldShow => 'Показать';
+
+  @override
+  String get fieldHide => 'Скрыть';
+
+  @override
+  String get fieldCopy => 'Копировать';
+
+  @override
+  String get fieldClear => 'Очистить';
+
+  @override
+  String get fieldGenerate => 'Сгенерировать';
 }

@@ -1,18 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/domain/entities/bank_card.dart';
-import 'package:safebox/domain/entities/history_entry.dart';
-import 'package:safebox/domain/entities/history_snapshot.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/domain/repositories/cards_repository.dart';
-import 'package:safebox/domain/repositories/history_repository.dart';
+import 'package:safebox/domain/session/session_providers.dart';
+import 'package:safebox/domain/session/session_state.dart';
+import 'package:safebox/domain/vault/vault_revision.dart';
 import 'package:safebox/features/cards/application/cards_list_state.dart';
-import 'package:safebox/features/history/application/history_list_controller.dart';
 import 'package:safebox/shared/undo/undo_controller.dart';
 import 'package:safebox/shared/undo/undo_messages.dart';
-import 'package:uuid/uuid.dart';
 
 final cardsListControllerProvider =
     AsyncNotifierProvider.autoDispose<CardsListController, CardsListViewState>(
@@ -31,6 +28,8 @@ class CardsListController extends AsyncNotifier<CardsListViewState> {
 
   CardsRepository get _repo => ref.read(cardsRepositoryProvider);
   UndoController get _undo => ref.read(undoControllerProvider.notifier);
+  VaultRevisionController get _revision =>
+      ref.read(vaultRevisionProvider.notifier);
 
   @override
   Future<CardsListViewState> build() async {
@@ -40,6 +39,18 @@ class CardsListController extends AsyncNotifier<CardsListViewState> {
       _searchTimer = null;
     });
 
+    ref.listen(sessionControllerProvider, (prev, next) {
+      if (prev is SessionLocked && next is SessionUnlocked) {
+        unawaited(_resync());
+      }
+    });
+
+    // Единственный cross-feature канал: edit-экран, history-rollback, импорт.
+    ref.listen(
+      vaultRevisionProvider.select((r) => r.of(VaultEntityType.card)),
+      (_, _) => unawaited(_resync()),
+    );
+
     return _reload(const CardsListFilters(), isInitial: true);
   }
 
@@ -47,7 +58,9 @@ class CardsListController extends AsyncNotifier<CardsListViewState> {
     final current = state.value;
     if (current is! CardsListLoaded) return;
 
-    state = AsyncData(current.copyWith(isRefreshing: true));
+    state = AsyncData(
+      current.copyWith(isRefreshing: true, refreshErrorKey: null),
+    );
 
     try {
       final next = await _reload(current.filters, isInitial: false);
@@ -58,9 +71,14 @@ class CardsListController extends AsyncNotifier<CardsListViewState> {
           selectedIds: _visibleSelection(current.selectedIds, next.items),
         ),
       );
-    } catch (e, st) {
-      state = AsyncData(current.copyWith(isRefreshing: false));
-      Error.throwWithStackTrace(e, st);
+    } catch (_) {
+      // stale-while-revalidate: список остаётся, ошибку показывает UI.
+      state = AsyncData(
+        current.copyWith(
+          isRefreshing: false,
+          refreshErrorKey: 'cards.refreshFailed',
+        ),
+      );
     }
   }
 
@@ -159,6 +177,10 @@ class CardsListController extends AsyncNotifier<CardsListViewState> {
     final current = state.value;
     if (current is! CardsListLoaded) return;
 
+    // Захват до schedule: undo-операция живёт дольше экрана.
+    final repo = _repo;
+    final revision = _revision;
+
     _pendingDeletes.add(item.id);
     _allItems = _allItems.where((e) => e.id != item.id).toList(growable: false);
 
@@ -171,63 +193,26 @@ class CardsListController extends AsyncNotifier<CardsListViewState> {
       ),
     );
 
-    final repo = _repo;
-    final history = ref.read(historyRepositoryProvider);
-
-    var committed = false;
-    var canceled = false;
-
     _undo.schedule(
       messageKey: UndoMessageKeys.cardDeleted,
       entityId: item.id,
       commit: () async {
-        if (canceled) return;
-
-        try {
-          await history.put(
-            HistoryEntry(
-              id: const Uuid().v4(),
-              entityType: VaultEntityType.card,
-              entityId: item.id,
-              action: HistoryAction.deleted,
-              title: _historyTitle(item),
-              snapshot: Sensitive(HistorySnapshot.card(item)),
-              previous: Sensitive(HistorySnapshot.card(item)),
-              createdAt: DateTime.now().toUtc(),
-            ),
-          );
-
-          _invalidateHistorySafely();
-        } catch (_) {
-          // Ошибка истории не должна ломать удаление.
-        }
-
+        // HistoryEntry(deleted, previous) + atomic write + rollback — в репозитории.
         await repo.delete(item.id);
-
-        committed = true;
         _pendingDeletes.remove(item.id);
+        revision.touch(VaultEntityType.card, withHistory: true);
       },
       undo: () async {
-        // Если commit ещё не применялся — это отмена запланированного удаления.
-        if (!committed) {
-          canceled = true;
-          _pendingDeletes.remove(item.id);
-          _restoreItem(item);
-          return;
-        }
-
-        // Если commit уже был применён — реально восстанавливаем карту.
+        // restore() сам делает history.forget([id]).
         await repo.restore(item.id);
-
-        try {
-          await history.deleteByEntity(item.id);
-          _invalidateHistorySafely();
-        } catch (_) {
-          // Если записи истории нет — не считаем это ошибкой.
-        }
-
-        _restoreItem(item);
         _pendingDeletes.remove(item.id);
+        _restoreItem(item);
+        revision.touch(VaultEntityType.card, withHistory: true);
+      },
+      onDiscard: () {
+        // Плашку смахнули/отменили: удаление не состоялось — возвращаем в UI.
+        _pendingDeletes.remove(item.id);
+        _restoreItem(item);
       },
     );
   }
@@ -262,6 +247,8 @@ class CardsListController extends AsyncNotifier<CardsListViewState> {
     final ids = List<String>.unmodifiable(victims.map((e) => e.id));
     final snapshot = List<BankCard>.unmodifiable(victims);
     final removed = ids.toSet();
+    final repo = _repo;
+    final revision = _revision;
 
     _pendingDeletes.addAll(ids);
     _allItems = _allItems
@@ -278,67 +265,24 @@ class CardsListController extends AsyncNotifier<CardsListViewState> {
       ),
     );
 
-    final repo = _repo;
-    final history = ref.read(historyRepositoryProvider);
-
-    var committed = false;
-    var canceled = false;
-
     _undo.schedule(
       messageKey: UndoMessageKeys.cardsDeleted,
       entityId: 'bulk-${DateTime.now().microsecondsSinceEpoch}',
       commit: () async {
-        if (canceled) return;
-
-        for (final item in snapshot) {
-          try {
-            await history.put(
-              HistoryEntry(
-                id: const Uuid().v4(),
-                entityType: VaultEntityType.card,
-                entityId: item.id,
-                action: HistoryAction.deleted,
-                title: _historyTitle(item),
-                snapshot: Sensitive(HistorySnapshot.card(item)),
-                previous: Sensitive(HistorySnapshot.card(item)),
-                createdAt: DateTime.now().toUtc(),
-              ),
-            );
-
-            _invalidateHistorySafely();
-          } catch (_) {
-            // Ошибка истории не должна ломать массовое удаление.
-          }
-        }
-
+        // Журнал пачкой (putAll) — внутри репозитория.
         await repo.deleteMany(ids);
-
-        committed = true;
         _pendingDeletes.removeAll(ids);
+        revision.touch(VaultEntityType.card, withHistory: true);
       },
       undo: () async {
-        // Если commit ещё не применялся — просто отменяем удаление.
-        if (!committed) {
-          canceled = true;
-          _pendingDeletes.removeAll(ids);
-          _restoreItems(snapshot);
-          return;
-        }
-
         await repo.restoreMany(snapshot);
-
-        try {
-          for (final item in snapshot) {
-            await history.deleteByEntity(item.id);
-          }
-
-          _invalidateHistorySafely();
-        } catch (_) {
-          // Если части записей истории нет — не считаем это ошибкой.
-        }
-
-        _restoreItems(snapshot);
         _pendingDeletes.removeAll(ids);
+        _restoreItems(snapshot);
+        revision.touch(VaultEntityType.card, withHistory: true);
+      },
+      onDiscard: () {
+        _pendingDeletes.removeAll(ids);
+        _restoreItems(snapshot);
       },
     );
   }
@@ -369,6 +313,31 @@ class CardsListController extends AsyncNotifier<CardsListViewState> {
     );
   }
 
+  /// Перечитать vault без индикатора: фильтры и выделение сохраняются.
+  Future<void> _resync() async {
+    if (_disposed) return;
+    if (ref.read(sessionControllerProvider) is! SessionUnlocked) return;
+
+    final current = state.value;
+    if (current is! CardsListLoaded) return;
+
+    try {
+      final next = await _reload(current.filters, isInitial: false);
+      if (ref.read(sessionControllerProvider) is! SessionUnlocked) return;
+      if (_disposed) return;
+
+      state = AsyncData(
+        next.copyWith(
+          isRefreshing: false,
+          isSelectionMode: current.isSelectionMode,
+          selectedIds: _visibleSelection(current.selectedIds, next.items),
+        ),
+      );
+    } catch (_) {
+      // Фоновая синхронизация: молча оставляем stale-данные.
+    }
+  }
+
   Set<String> _visibleSelection(Set<String> selected, List<BankCard> items) {
     if (selected.isEmpty) return selected;
     return selected.intersection(items.map((e) => e.id).toSet());
@@ -394,6 +363,7 @@ class CardsListController extends AsyncNotifier<CardsListViewState> {
     CardsListFilters filters, {
     required bool isInitial,
   }) async {
+    // getAll() отдаёт только !isDeleted; незакоммиченные удаления не воскресают.
     final all = (await _repo.getAll())
         .where((e) => !_pendingDeletes.contains(e.id))
         .toList(growable: false);
@@ -430,6 +400,7 @@ class CardsListController extends AsyncNotifier<CardsListViewState> {
 
   bool _matchesQuery(BankCard e, String q) {
     if (e.bank.toLowerCase().contains(q)) return true;
+    if (e.holderName.toLowerCase().contains(q)) return true;
 
     final masked = _maskedNumber(e).toLowerCase();
     if (masked.isNotEmpty && masked.contains(q)) return true;
@@ -440,9 +411,6 @@ class CardsListController extends AsyncNotifier<CardsListViewState> {
     for (final tag in e.tags) {
       if (tag.toLowerCase().contains(q)) return true;
     }
-
-    final notes = e.notes?.value.toLowerCase() ?? '';
-    if (notes.contains(q)) return true;
 
     return false;
   }
@@ -470,11 +438,6 @@ class CardsListController extends AsyncNotifier<CardsListViewState> {
     return e.id;
   }
 
-  String _historyTitle(BankCard e) {
-    final masked = _maskedNumber(e);
-    return masked.isEmpty ? e.id : masked;
-  }
-
   String _maskedNumber(BankCard e) {
     final digits = _digits(e.number.value);
 
@@ -494,15 +457,5 @@ class CardsListController extends AsyncNotifier<CardsListViewState> {
     }
 
     return set.toList()..sort();
-  }
-
-  void _invalidateHistorySafely() {
-    if (_disposed) return;
-
-    try {
-      ref.invalidate(historyListControllerProvider);
-    } catch (_) {
-      // Если провайдер уже недоступен — не ломаем undo/commit.
-    }
   }
 }

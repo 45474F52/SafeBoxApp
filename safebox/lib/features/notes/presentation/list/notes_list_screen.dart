@@ -154,6 +154,20 @@ class _NotesBody extends ConsumerWidget {
 
     final filtered = data.hasActiveFilters;
 
+    ref.listen(
+      notesListControllerProvider.select(
+        (s) => s.value is NotesListLoaded
+            ? (s.value as NotesListLoaded).refreshErrorKey
+            : null,
+      ),
+      (_, next) {
+        if (next == null) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(strings.notesRefreshFailed)),
+        );
+      },
+    );
+
     return Column(
       children: [
         Padding(

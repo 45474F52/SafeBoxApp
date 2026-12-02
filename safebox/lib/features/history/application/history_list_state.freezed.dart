@@ -123,11 +123,11 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<HistoryEntry> entries,  bool isRefreshing,  bool isSelectionMode,  Set<String> selectedIds)?  loaded,TResult Function( String messageKey)?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<HistoryEntry> entries,  bool isRefreshing,  String? errorMessageKey,  String? refreshErrorKey,  bool isSelectionMode,  Set<String> selectedIds)?  loaded,TResult Function( String messageKey)?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case HistoryListLoading() when loading != null:
 return loading();case HistoryListLoaded() when loaded != null:
-return loaded(_that.entries,_that.isRefreshing,_that.isSelectionMode,_that.selectedIds);case HistoryListError() when error != null:
+return loaded(_that.entries,_that.isRefreshing,_that.errorMessageKey,_that.refreshErrorKey,_that.isSelectionMode,_that.selectedIds);case HistoryListError() when error != null:
 return error(_that.messageKey);case _:
   return orElse();
 
@@ -146,11 +146,11 @@ return error(_that.messageKey);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<HistoryEntry> entries,  bool isRefreshing,  bool isSelectionMode,  Set<String> selectedIds)  loaded,required TResult Function( String messageKey)  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<HistoryEntry> entries,  bool isRefreshing,  String? errorMessageKey,  String? refreshErrorKey,  bool isSelectionMode,  Set<String> selectedIds)  loaded,required TResult Function( String messageKey)  error,}) {final _that = this;
 switch (_that) {
 case HistoryListLoading():
 return loading();case HistoryListLoaded():
-return loaded(_that.entries,_that.isRefreshing,_that.isSelectionMode,_that.selectedIds);case HistoryListError():
+return loaded(_that.entries,_that.isRefreshing,_that.errorMessageKey,_that.refreshErrorKey,_that.isSelectionMode,_that.selectedIds);case HistoryListError():
 return error(_that.messageKey);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -165,11 +165,11 @@ return error(_that.messageKey);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<HistoryEntry> entries,  bool isRefreshing,  bool isSelectionMode,  Set<String> selectedIds)?  loaded,TResult? Function( String messageKey)?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<HistoryEntry> entries,  bool isRefreshing,  String? errorMessageKey,  String? refreshErrorKey,  bool isSelectionMode,  Set<String> selectedIds)?  loaded,TResult? Function( String messageKey)?  error,}) {final _that = this;
 switch (_that) {
 case HistoryListLoading() when loading != null:
 return loading();case HistoryListLoaded() when loaded != null:
-return loaded(_that.entries,_that.isRefreshing,_that.isSelectionMode,_that.selectedIds);case HistoryListError() when error != null:
+return loaded(_that.entries,_that.isRefreshing,_that.errorMessageKey,_that.refreshErrorKey,_that.isSelectionMode,_that.selectedIds);case HistoryListError() when error != null:
 return error(_that.messageKey);case _:
   return null;
 
@@ -214,7 +214,7 @@ String toString() {
 
 
 class HistoryListLoaded extends HistoryListViewState {
-  const HistoryListLoaded({required  List<HistoryEntry> entries, required this.isRefreshing, this.isSelectionMode = false,  Set<String> selectedIds = const {}}): _entries = entries,_selectedIds = selectedIds,super._();
+  const HistoryListLoaded({required  List<HistoryEntry> entries, required this.isRefreshing, this.errorMessageKey, this.refreshErrorKey, this.isSelectionMode = false,  Set<String> selectedIds = const {}}): _entries = entries,_selectedIds = selectedIds,super._();
   
 
  final  List<HistoryEntry> _entries;
@@ -225,6 +225,8 @@ class HistoryListLoaded extends HistoryListViewState {
 }
 
  final  bool isRefreshing;
+ final  String? errorMessageKey;
+ final  String? refreshErrorKey;
 @JsonKey() final  bool isSelectionMode;
  final  Set<String> _selectedIds;
 @JsonKey() Set<String> get selectedIds {
@@ -244,18 +246,18 @@ $HistoryListLoadedCopyWith<HistoryListLoaded> get copyWith => _$HistoryListLoade
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is HistoryListLoaded&&const DeepCollectionEquality().equals(other.entries, _entries)&&(identical(other.isRefreshing, isRefreshing) || other.isRefreshing == isRefreshing)&&(identical(other.isSelectionMode, isSelectionMode) || other.isSelectionMode == isSelectionMode)&&const DeepCollectionEquality().equals(other.selectedIds, _selectedIds));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is HistoryListLoaded&&const DeepCollectionEquality().equals(other.entries, _entries)&&(identical(other.isRefreshing, isRefreshing) || other.isRefreshing == isRefreshing)&&(identical(other.errorMessageKey, errorMessageKey) || other.errorMessageKey == errorMessageKey)&&(identical(other.refreshErrorKey, refreshErrorKey) || other.refreshErrorKey == refreshErrorKey)&&(identical(other.isSelectionMode, isSelectionMode) || other.isSelectionMode == isSelectionMode)&&const DeepCollectionEquality().equals(other.selectedIds, _selectedIds));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_entries),isRefreshing,isSelectionMode,const DeepCollectionEquality().hash(_selectedIds));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_entries),isRefreshing,errorMessageKey,refreshErrorKey,isSelectionMode,const DeepCollectionEquality().hash(_selectedIds));
 }
 
 @override
 String toString() {
-    return 'HistoryListViewState.loaded(entries: $entries, isRefreshing: $isRefreshing, isSelectionMode: $isSelectionMode, selectedIds: $selectedIds)';
+    return 'HistoryListViewState.loaded(entries: $entries, isRefreshing: $isRefreshing, errorMessageKey: $errorMessageKey, refreshErrorKey: $refreshErrorKey, isSelectionMode: $isSelectionMode, selectedIds: $selectedIds)';
 }
 
 
@@ -266,7 +268,7 @@ abstract mixin class $HistoryListLoadedCopyWith<$Res> implements $HistoryListVie
   factory $HistoryListLoadedCopyWith(HistoryListLoaded value, $Res Function(HistoryListLoaded) _then) = _$HistoryListLoadedCopyWithImpl;
 @useResult
 $Res call({
- List<HistoryEntry> entries, bool isRefreshing, bool isSelectionMode, Set<String> selectedIds
+ List<HistoryEntry> entries, bool isRefreshing, String? errorMessageKey, String? refreshErrorKey, bool isSelectionMode, Set<String> selectedIds
 });
 
 
@@ -283,11 +285,13 @@ class _$HistoryListLoadedCopyWithImpl<$Res>
 
 /// Create a copy of HistoryListViewState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? entries = null,Object? isRefreshing = null,Object? isSelectionMode = null,Object? selectedIds = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? entries = null,Object? isRefreshing = null,Object? errorMessageKey = freezed,Object? refreshErrorKey = freezed,Object? isSelectionMode = null,Object? selectedIds = null,}) {
   return _then(HistoryListLoaded(
 entries: null == entries ? _self._entries : entries // ignore: cast_nullable_to_non_nullable
 as List<HistoryEntry>,isRefreshing: null == isRefreshing ? _self.isRefreshing : isRefreshing // ignore: cast_nullable_to_non_nullable
-as bool,isSelectionMode: null == isSelectionMode ? _self.isSelectionMode : isSelectionMode // ignore: cast_nullable_to_non_nullable
+as bool,errorMessageKey: freezed == errorMessageKey ? _self.errorMessageKey : errorMessageKey // ignore: cast_nullable_to_non_nullable
+as String?,refreshErrorKey: freezed == refreshErrorKey ? _self.refreshErrorKey : refreshErrorKey // ignore: cast_nullable_to_non_nullable
+as String?,isSelectionMode: null == isSelectionMode ? _self.isSelectionMode : isSelectionMode // ignore: cast_nullable_to_non_nullable
 as bool,selectedIds: null == selectedIds ? _self._selectedIds : selectedIds // ignore: cast_nullable_to_non_nullable
 as Set<String>,
   ));

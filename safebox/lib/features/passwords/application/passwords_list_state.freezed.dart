@@ -396,11 +396,11 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<PasswordItem> items,  int totalCount,  List<String> availableTags,  PasswordsListFilters filters,  bool isRefreshing,  bool isSelectionMode,  Set<String> selectedIds)?  loaded,TResult Function( String messageKey)?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<PasswordItem> items,  int totalCount,  List<String> availableTags,  PasswordsListFilters filters,  bool isRefreshing,  String? refreshErrorKey,  bool isSelectionMode,  Set<String> selectedIds)?  loaded,TResult Function( String messageKey)?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case PasswordsListLoading() when loading != null:
 return loading();case PasswordsListLoaded() when loaded != null:
-return loaded(_that.items,_that.totalCount,_that.availableTags,_that.filters,_that.isRefreshing,_that.isSelectionMode,_that.selectedIds);case PasswordsListError() when error != null:
+return loaded(_that.items,_that.totalCount,_that.availableTags,_that.filters,_that.isRefreshing,_that.refreshErrorKey,_that.isSelectionMode,_that.selectedIds);case PasswordsListError() when error != null:
 return error(_that.messageKey);case _:
   return orElse();
 
@@ -419,11 +419,11 @@ return error(_that.messageKey);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<PasswordItem> items,  int totalCount,  List<String> availableTags,  PasswordsListFilters filters,  bool isRefreshing,  bool isSelectionMode,  Set<String> selectedIds)  loaded,required TResult Function( String messageKey)  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<PasswordItem> items,  int totalCount,  List<String> availableTags,  PasswordsListFilters filters,  bool isRefreshing,  String? refreshErrorKey,  bool isSelectionMode,  Set<String> selectedIds)  loaded,required TResult Function( String messageKey)  error,}) {final _that = this;
 switch (_that) {
 case PasswordsListLoading():
 return loading();case PasswordsListLoaded():
-return loaded(_that.items,_that.totalCount,_that.availableTags,_that.filters,_that.isRefreshing,_that.isSelectionMode,_that.selectedIds);case PasswordsListError():
+return loaded(_that.items,_that.totalCount,_that.availableTags,_that.filters,_that.isRefreshing,_that.refreshErrorKey,_that.isSelectionMode,_that.selectedIds);case PasswordsListError():
 return error(_that.messageKey);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -438,11 +438,11 @@ return error(_that.messageKey);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<PasswordItem> items,  int totalCount,  List<String> availableTags,  PasswordsListFilters filters,  bool isRefreshing,  bool isSelectionMode,  Set<String> selectedIds)?  loaded,TResult? Function( String messageKey)?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<PasswordItem> items,  int totalCount,  List<String> availableTags,  PasswordsListFilters filters,  bool isRefreshing,  String? refreshErrorKey,  bool isSelectionMode,  Set<String> selectedIds)?  loaded,TResult? Function( String messageKey)?  error,}) {final _that = this;
 switch (_that) {
 case PasswordsListLoading() when loading != null:
 return loading();case PasswordsListLoaded() when loaded != null:
-return loaded(_that.items,_that.totalCount,_that.availableTags,_that.filters,_that.isRefreshing,_that.isSelectionMode,_that.selectedIds);case PasswordsListError() when error != null:
+return loaded(_that.items,_that.totalCount,_that.availableTags,_that.filters,_that.isRefreshing,_that.refreshErrorKey,_that.isSelectionMode,_that.selectedIds);case PasswordsListError() when error != null:
 return error(_that.messageKey);case _:
   return null;
 
@@ -487,7 +487,7 @@ String toString() {
 
 
 class PasswordsListLoaded extends PasswordsListViewState {
-  const PasswordsListLoaded({required  List<PasswordItem> items, required this.totalCount, required  List<String> availableTags, required this.filters, required this.isRefreshing, this.isSelectionMode = false,  Set<String> selectedIds = const {}}): _items = items,_availableTags = availableTags,_selectedIds = selectedIds,super._();
+  const PasswordsListLoaded({required  List<PasswordItem> items, required this.totalCount, required  List<String> availableTags, required this.filters, required this.isRefreshing, this.refreshErrorKey, this.isSelectionMode = false,  Set<String> selectedIds = const {}}): _items = items,_availableTags = availableTags,_selectedIds = selectedIds,super._();
   
 
  final  List<PasswordItem> _items;
@@ -507,6 +507,7 @@ class PasswordsListLoaded extends PasswordsListViewState {
 
  final  PasswordsListFilters filters;
  final  bool isRefreshing;
+ final  String? refreshErrorKey;
 @JsonKey() final  bool isSelectionMode;
  final  Set<String> _selectedIds;
 @JsonKey() Set<String> get selectedIds {
@@ -526,18 +527,18 @@ $PasswordsListLoadedCopyWith<PasswordsListLoaded> get copyWith => _$PasswordsLis
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is PasswordsListLoaded&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.totalCount, totalCount) || other.totalCount == totalCount)&&const DeepCollectionEquality().equals(other.availableTags, _availableTags)&&(identical(other.filters, filters) || other.filters == filters)&&(identical(other.isRefreshing, isRefreshing) || other.isRefreshing == isRefreshing)&&(identical(other.isSelectionMode, isSelectionMode) || other.isSelectionMode == isSelectionMode)&&const DeepCollectionEquality().equals(other.selectedIds, _selectedIds));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is PasswordsListLoaded&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.totalCount, totalCount) || other.totalCount == totalCount)&&const DeepCollectionEquality().equals(other.availableTags, _availableTags)&&(identical(other.filters, filters) || other.filters == filters)&&(identical(other.isRefreshing, isRefreshing) || other.isRefreshing == isRefreshing)&&(identical(other.refreshErrorKey, refreshErrorKey) || other.refreshErrorKey == refreshErrorKey)&&(identical(other.isSelectionMode, isSelectionMode) || other.isSelectionMode == isSelectionMode)&&const DeepCollectionEquality().equals(other.selectedIds, _selectedIds));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),totalCount,const DeepCollectionEquality().hash(_availableTags),filters,isRefreshing,isSelectionMode,const DeepCollectionEquality().hash(_selectedIds));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),totalCount,const DeepCollectionEquality().hash(_availableTags),filters,isRefreshing,refreshErrorKey,isSelectionMode,const DeepCollectionEquality().hash(_selectedIds));
 }
 
 @override
 String toString() {
-    return 'PasswordsListViewState.loaded(items: $items, totalCount: $totalCount, availableTags: $availableTags, filters: $filters, isRefreshing: $isRefreshing, isSelectionMode: $isSelectionMode, selectedIds: $selectedIds)';
+    return 'PasswordsListViewState.loaded(items: $items, totalCount: $totalCount, availableTags: $availableTags, filters: $filters, isRefreshing: $isRefreshing, refreshErrorKey: $refreshErrorKey, isSelectionMode: $isSelectionMode, selectedIds: $selectedIds)';
 }
 
 
@@ -548,7 +549,7 @@ abstract mixin class $PasswordsListLoadedCopyWith<$Res> implements $PasswordsLis
   factory $PasswordsListLoadedCopyWith(PasswordsListLoaded value, $Res Function(PasswordsListLoaded) _then) = _$PasswordsListLoadedCopyWithImpl;
 @useResult
 $Res call({
- List<PasswordItem> items, int totalCount, List<String> availableTags, PasswordsListFilters filters, bool isRefreshing, bool isSelectionMode, Set<String> selectedIds
+ List<PasswordItem> items, int totalCount, List<String> availableTags, PasswordsListFilters filters, bool isRefreshing, String? refreshErrorKey, bool isSelectionMode, Set<String> selectedIds
 });
 
 
@@ -565,14 +566,15 @@ class _$PasswordsListLoadedCopyWithImpl<$Res>
 
 /// Create a copy of PasswordsListViewState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? items = null,Object? totalCount = null,Object? availableTags = null,Object? filters = null,Object? isRefreshing = null,Object? isSelectionMode = null,Object? selectedIds = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? items = null,Object? totalCount = null,Object? availableTags = null,Object? filters = null,Object? isRefreshing = null,Object? refreshErrorKey = freezed,Object? isSelectionMode = null,Object? selectedIds = null,}) {
   return _then(PasswordsListLoaded(
 items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
 as List<PasswordItem>,totalCount: null == totalCount ? _self.totalCount : totalCount // ignore: cast_nullable_to_non_nullable
 as int,availableTags: null == availableTags ? _self._availableTags : availableTags // ignore: cast_nullable_to_non_nullable
 as List<String>,filters: null == filters ? _self.filters : filters // ignore: cast_nullable_to_non_nullable
 as PasswordsListFilters,isRefreshing: null == isRefreshing ? _self.isRefreshing : isRefreshing // ignore: cast_nullable_to_non_nullable
-as bool,isSelectionMode: null == isSelectionMode ? _self.isSelectionMode : isSelectionMode // ignore: cast_nullable_to_non_nullable
+as bool,refreshErrorKey: freezed == refreshErrorKey ? _self.refreshErrorKey : refreshErrorKey // ignore: cast_nullable_to_non_nullable
+as String?,isSelectionMode: null == isSelectionMode ? _self.isSelectionMode : isSelectionMode // ignore: cast_nullable_to_non_nullable
 as bool,selectedIds: null == selectedIds ? _self._selectedIds : selectedIds // ignore: cast_nullable_to_non_nullable
 as Set<String>,
   ));

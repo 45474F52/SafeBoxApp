@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/core/services/clipboard_service.dart';
+import 'package:safebox/core/utils/clipboard_policy.dart';
 import 'package:safebox/domain/entities/bank_card.dart';
 
 const double kCardRowExtent = _rowContentHeight + 8;
@@ -140,13 +141,14 @@ class CardsListItem extends ConsumerWidget {
                 final number = item.number.value;
                 if (number.isEmpty) return;
 
-                await ref
-                    .read(clipboardServiceProvider)
-                    .copy(number, autoClear: const Duration(seconds: 30));
-
-                messenger.showSnackBar(
-                  SnackBar(content: Text(strings.cardsNumberCopied)),
+                // Строки захвачены до pop: ctx после pop невалиден.
+                final text = strings.cardsNumberCopied;
+                await ref.read(clipboardServiceProvider).copy(
+                  number,
+                  autoClear: ClipboardPolicy.secretTtl,
                 );
+
+                messenger.showSnackBar(SnackBar(content: Text(text)));
               },
             ),
             const Divider(height: 1),
@@ -300,9 +302,6 @@ class _Badges extends StatelessWidget {
 
     if (!item.favorite) return const SizedBox.shrink();
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [Icon(Icons.star, size: 16, color: scheme.tertiary)],
-    );
+    return Icon(Icons.star, size: 16, color: scheme.tertiary);
   }
 }

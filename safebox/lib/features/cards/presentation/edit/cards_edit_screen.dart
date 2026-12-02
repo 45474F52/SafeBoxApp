@@ -31,12 +31,10 @@ class _CardsEditScreenState extends ConsumerState<CardsEditScreen> {
     }
 
     if (next.isSaved && !(prev?.isSaved ?? false)) {
-      if (!mounted) return;
       Navigator.of(context).pop();
     }
 
     if (next.isDeleted && !(prev?.isDeleted ?? false)) {
-      if (!mounted) return;
       Navigator.of(context).pop();
     }
   }
@@ -49,6 +47,8 @@ class _CardsEditScreenState extends ConsumerState<CardsEditScreen> {
         return s.cardLoadFailed;
       case 'cardSaveFailed':
         return s.cardSaveFailed;
+      case 'cardDeleteFailed':
+        return s.cardDeleteFailed;
       default:
         return key;
     }
@@ -109,7 +109,18 @@ class _CardsEditScreenState extends ConsumerState<CardsEditScreen> {
         _tryPop();
       },
       child: Scaffold(
-        appBar: AppBar(title: Text(title)),
+        appBar: AppBar(
+          title: Text(title),
+          actions: [
+            if (state.mode == CardsEditMode.edit && !state.isLoading)
+              IconButton(
+                icon: const Icon(Icons.delete_outline),
+                color: Theme.of(context).colorScheme.error,
+                tooltip: s.cardsDelete,
+                onPressed: ctl.delete,
+              ),
+          ],
+        ),
         body: state.isLoading
             ? const Center(child: CircularProgressIndicator())
             : CardForm(state: state, controller: ctl),

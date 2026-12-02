@@ -20,24 +20,31 @@ sealed class IdentitiesListViewState with _$IdentitiesListViewState {
   const IdentitiesListViewState._();
 
   const factory IdentitiesListViewState.loading() = IdentitiesListLoading;
+
   const factory IdentitiesListViewState.loaded({
     required List<Identity> items,
     required int totalCount,
     required List<String> availableTags,
     required IdentitiesListFilters filters,
     required bool isRefreshing,
+
+    /// Ошибка refresh: данные остаются (stale-while-revalidate).
+    String? refreshErrorKey,
     @Default(false) bool isSelectionMode,
     @Default({}) Set<String> selectedIds,
   }) = IdentitiesListLoaded;
+
   const factory IdentitiesListViewState.error({required String messageKey}) =
       IdentitiesListError;
 
   bool get isEmpty =>
       this is IdentitiesListLoaded &&
       (this as IdentitiesListLoaded).items.isEmpty;
+
   bool get hasActiveFilters {
     final self = this;
     if (self is! IdentitiesListLoaded) return false;
+
     final f = self.filters;
     return f.query.isNotEmpty || f.selectedTag != null || f.favoritesOnly;
   }

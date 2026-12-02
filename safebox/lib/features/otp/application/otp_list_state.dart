@@ -27,6 +27,7 @@ sealed class OtpListViewState with _$OtpListViewState {
     required List<String> availableTags,
     required OtpListFilters filters,
     required bool isRefreshing,
+    String? refreshErrorKey,
     @Default(false) bool isSelectionMode,
     @Default({}) Set<String> selectedIds,
   }) = OtpListLoaded;

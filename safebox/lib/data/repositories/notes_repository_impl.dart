@@ -24,7 +24,8 @@ final class NotesRepositoryImpl extends VaultItemRepositoryBase<SecureNote>
   HistorySnapshot snapshotOf(SecureNote item) => HistorySnapshot.note(item);
 
   @override
-  String titleOf(SecureNote item) => item.title;
+  String titleOf(SecureNote item) =>
+      item.title.isNotEmpty ? item.title : item.id;
 
   @override
   SecureNote stampUpdated(SecureNote item, DateTime now) =>

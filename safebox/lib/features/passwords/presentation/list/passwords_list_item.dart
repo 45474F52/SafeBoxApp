@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/core/services/clipboard_service.dart';
+import 'package:safebox/core/utils/clipboard_policy.dart';
 import 'package:safebox/domain/entities/password_item.dart';
 import 'package:safebox/shared/widgets/app_strength_indicator.dart';
 
@@ -127,11 +128,13 @@ class PasswordsListItem extends ConsumerWidget {
               title: Text(strings.passwordsCopyLogin),
               onTap: () async {
                 Navigator.of(ctx).pop();
-                if (item.login.isNotEmpty) {
-                  String text = AppLocalizations.of(ctx).copied;
-                  await ref.read(clipboardServiceProvider).copy(item.login);
-                  messenger.showSnackBar(SnackBar(content: Text(text)));
-                }
+                if (item.login.isEmpty) return;
+                final text = strings.copied;
+                await ref.read(clipboardServiceProvider).copy(
+                  item.login,
+                  autoClear: ClipboardPolicy.identifierTtl,
+                );
+                messenger.showSnackBar(SnackBar(content: Text(text)));
               },
             ),
             ListTile(
@@ -139,10 +142,12 @@ class PasswordsListItem extends ConsumerWidget {
               title: Text(strings.passwordsCopyPassword),
               onTap: () async {
                 Navigator.of(ctx).pop();
-                String text = AppLocalizations.of(ctx).passwordCopied;
-                await ref
-                    .read(clipboardServiceProvider)
-                    .copy(item.password.value);
+                if (item.password.value.isEmpty) return;
+                final text = strings.passwordCopied;
+                await ref.read(clipboardServiceProvider).copy(
+                  item.password.value,
+                  autoClear: ClipboardPolicy.secretTtl,
+                );
                 messenger.showSnackBar(SnackBar(content: Text(text)));
               },
             ),

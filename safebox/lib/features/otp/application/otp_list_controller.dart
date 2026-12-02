@@ -2,8 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/domain/entities/otp_account.dart';
+import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/domain/repositories/otp_repository.dart';
-import 'package:safebox/features/history/application/history_list_controller.dart';
+import 'package:safebox/domain/session/session_providers.dart';
+import 'package:safebox/domain/session/session_state.dart';
+import 'package:safebox/domain/vault/vault_revision.dart';
 import 'package:safebox/shared/undo/undo_controller.dart';
 import 'package:safebox/shared/undo/undo_messages.dart';
 
@@ -20,23 +23,42 @@ class OtpListController extends AsyncNotifier<OtpListViewState> {
   final Set<String> _pendingDeletes = {};
   Timer? _searchTimer;
   List<OtpAccount> _allItems = const [];
+  bool _disposed = false;
 
   OtpRepository get _repo => ref.read(otpRepositoryProvider);
   UndoController get _undo => ref.read(undoControllerProvider.notifier);
+  VaultRevisionController get _revision =>
+      ref.read(vaultRevisionProvider.notifier);
 
   @override
   Future<OtpListViewState> build() async {
     ref.onDispose(() {
+      _disposed = true;
       _searchTimer?.cancel();
       _searchTimer = null;
     });
+
+    ref.listen(sessionControllerProvider, (prev, next) {
+      if (prev is SessionLocked && next is SessionUnlocked) {
+        unawaited(_resync());
+      }
+    });
+
+    // Единственный cross-feature канал: edit-экран, history-rollback, импорт.
+    ref.listen(
+      vaultRevisionProvider.select((r) => r.of(VaultEntityType.otp)),
+      (_, _) => unawaited(_resync()),
+    );
+
     return _reload(const OtpListFilters(), isInitial: true);
   }
 
   Future<void> refresh() async {
     final current = state.value;
     if (current is! OtpListLoaded) return;
-    state = AsyncData(current.copyWith(isRefreshing: true));
+    state = AsyncData(
+      current.copyWith(isRefreshing: true, refreshErrorKey: null),
+    );
     try {
       final next = await _reload(current.filters, isInitial: false);
       state = AsyncData(
@@ -46,9 +68,14 @@ class OtpListController extends AsyncNotifier<OtpListViewState> {
           selectedIds: _visibleSelection(current.selectedIds, next.items),
         ),
       );
-    } catch (e, st) {
-      state = AsyncData(current.copyWith(isRefreshing: false));
-      Error.throwWithStackTrace(e, st);
+    } catch (_) {
+      // stale-while-revalidate: список остаётся, ошибку показывает UI.
+      state = AsyncData(
+        current.copyWith(
+          isRefreshing: false,
+          refreshErrorKey: 'otp.refreshFailed',
+        ),
+      );
     }
   }
 
@@ -142,6 +169,10 @@ class OtpListController extends AsyncNotifier<OtpListViewState> {
     final current = state.value;
     if (current is! OtpListLoaded) return;
 
+    // Захват до schedule: undo-операция живёт дольше экрана.
+    final repo = _repo;
+    final revision = _revision;
+
     _pendingDeletes.add(item.id);
     _allItems = _allItems.where((e) => e.id != item.id).toList(growable: false);
     state = AsyncData(
@@ -157,17 +188,22 @@ class OtpListController extends AsyncNotifier<OtpListViewState> {
       messageKey: UndoMessageKeys.otpDeleted,
       entityId: item.id,
       commit: () async {
-        // HistoryEntry(deleted, previous) пишет репозиторий атомарно с файлом.
-        await _repo.delete(item.id);
-        ref.invalidate(historyListControllerProvider);
+        // HistoryEntry(deleted, previous) + atomic write + rollback — в репозитории.
+        await repo.delete(item.id);
         _pendingDeletes.remove(item.id);
+        revision.touch(VaultEntityType.otp, withHistory: true);
       },
       undo: () async {
         // restore() сам делает history.forget([id]).
-        await _repo.restore(item.id);
-        ref.invalidate(historyListControllerProvider);
-        _restoreItem(item);
+        await repo.restore(item.id);
         _pendingDeletes.remove(item.id);
+        _restoreItem(item);
+        revision.touch(VaultEntityType.otp, withHistory: true);
+      },
+      onDiscard: () {
+        // Плашку смахнули/отменили: удаление не состоялось — возвращаем в UI.
+        _pendingDeletes.remove(item.id);
+        _restoreItem(item);
       },
     );
   }
@@ -201,6 +237,8 @@ class OtpListController extends AsyncNotifier<OtpListViewState> {
     final ids = List<String>.unmodifiable(victims.map((e) => e.id));
     final snapshot = List<OtpAccount>.unmodifiable(victims);
     final removed = ids.toSet();
+    final repo = _repo;
+    final revision = _revision;
 
     _pendingDeletes.addAll(ids);
     _allItems = _allItems
@@ -220,15 +258,20 @@ class OtpListController extends AsyncNotifier<OtpListViewState> {
       messageKey: UndoMessageKeys.otpsDeleted,
       entityId: 'bulk-${DateTime.now().microsecondsSinceEpoch}',
       commit: () async {
-        await _repo.deleteMany(ids);
-        ref.invalidate(historyListControllerProvider);
+        // Журнал пачкой (putAll) — внутри репозитория.
+        await repo.deleteMany(ids);
         _pendingDeletes.removeAll(ids);
+        revision.touch(VaultEntityType.otp, withHistory: true);
       },
       undo: () async {
-        await _repo.restoreMany(snapshot);
-        ref.invalidate(historyListControllerProvider);
-        _restoreItems(snapshot);
+        await repo.restoreMany(snapshot);
         _pendingDeletes.removeAll(ids);
+        _restoreItems(snapshot);
+        revision.touch(VaultEntityType.otp, withHistory: true);
+      },
+      onDiscard: () {
+        _pendingDeletes.removeAll(ids);
+        _restoreItems(snapshot);
       },
     );
   }
@@ -236,6 +279,7 @@ class OtpListController extends AsyncNotifier<OtpListViewState> {
   void _restoreItem(OtpAccount item) => _restoreItems([item]);
 
   void _restoreItems(List<OtpAccount> items) {
+    if (_disposed) return;
     final known = _allItems.map((e) => e.id).toSet();
     final back = items
         .where((e) => !known.contains(e.id))
@@ -255,6 +299,29 @@ class OtpListController extends AsyncNotifier<OtpListViewState> {
 
   // --- Internals ---
 
+  /// Перечитать vault без индикатора: фильтры и выделение сохраняются.
+  Future<void> _resync() async {
+    if (_disposed) return;
+    if (ref.read(sessionControllerProvider) is! SessionUnlocked) return;
+    final current = state.value;
+    if (current is! OtpListLoaded) return;
+    try {
+      final next = await _reload(current.filters, isInitial: false);
+      if (ref.read(sessionControllerProvider) is! SessionUnlocked) return;
+      if (_disposed) return;
+      state = AsyncData(
+        next.copyWith(
+          isRefreshing: false,
+          isSelectionMode: current.isSelectionMode,
+          selectedIds: _visibleSelection(current.selectedIds, next.items),
+        ),
+      );
+    } catch (_) {
+      // Фоновая синхронизация: молча оставляем stale-данные.
+    }
+  }
+
+  /// Оставляет в выделении только видимые id.
   Set<String> _visibleSelection(Set<String> selected, List<OtpAccount> items) {
     if (selected.isEmpty) return selected;
     return selected.intersection(items.map((e) => e.id).toSet());
@@ -278,7 +345,7 @@ class OtpListController extends AsyncNotifier<OtpListViewState> {
     OtpListFilters filters, {
     required bool isInitial,
   }) async {
-    // getAll() уже отдаёт только !isDeleted; незакоммиченные удаления не воскресают.
+    // getAll() отдаёт только !isDeleted; незакоммиченные удаления не воскресают.
     final all = (await _repo.getAll())
         .where((e) => !_pendingDeletes.contains(e.id))
         .toList(growable: false);

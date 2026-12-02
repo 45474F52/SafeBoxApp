@@ -26,11 +26,14 @@ final class IdentitiesRepositoryImpl extends VaultItemRepositoryBase<Identity>
   @override
   String titleOf(Identity item) {
     final name = [
+      item.lastName,
       item.firstName,
       item.middleName,
-      item.lastName,
     ].where((s) => s.isNotEmpty).join(' ');
-    return name.isNotEmpty ? name : item.email;
+
+    if (name.isNotEmpty) return name;
+    if (item.email.isNotEmpty) return item.email;
+    return item.id;
   }
 
   @override

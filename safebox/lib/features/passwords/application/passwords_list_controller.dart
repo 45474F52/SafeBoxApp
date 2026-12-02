@@ -1,20 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/core/utils/sensitive.dart';
-import 'package:safebox/domain/entities/history_entry.dart';
-import 'package:safebox/domain/entities/history_snapshot.dart';
 import 'package:safebox/domain/entities/password_item.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
-import 'package:safebox/domain/repositories/history_repository.dart';
 import 'package:safebox/domain/repositories/passwords_repository.dart';
 import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/domain/session/session_state.dart';
 import 'package:safebox/domain/vault/vault_revision.dart';
-import 'package:safebox/features/history/application/history_list_controller.dart';
 import 'package:safebox/shared/undo/undo_controller.dart';
 import 'package:safebox/shared/undo/undo_messages.dart';
-import 'package:uuid/uuid.dart';
 
 import 'passwords_list_state.dart';
 
@@ -91,10 +85,12 @@ class PasswordsListController extends AsyncNotifier<PasswordsListViewState> {
   /// Перечитать vault без индикатора: фильтры и выделение сохраняются.
   Future<void> _resync() async {
     if (_disposed) return;
+    if (ref.read(sessionControllerProvider) is! SessionUnlocked) return;
     final current = state.value;
     if (current is! PasswordsListLoaded) return;
     try {
       final next = await _reload(current.filters, isInitial: false);
+      if (ref.read(sessionControllerProvider) is! SessionUnlocked) return;
       if (_disposed) return;
       state = AsyncData(
         next.copyWith(

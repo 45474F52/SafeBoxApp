@@ -32,6 +32,41 @@ class _UndoBannerState extends ConsumerState<UndoBanner> {
   /// проигрывалась с контентом, а не с пустотой.
   _BannerData? _last;
 
+  /// Ключ Dismissible фиксируется на время показа и меняется только
+  /// при новом показе. Иначе после dismissTop() виджет с dismissed-ключом
+  /// остаётся в дереве на время анимации → ассерт Flutter.
+  int? _shownId;
+
+  /// Пока идёт анимация ухода, контент держим в дереве.
+  bool _leaving = false;
+  Timer? _leaveTimer;
+
+  @override
+  void dispose() {
+    _leaveTimer?.cancel();
+    super.dispose();
+  }
+
+  void _scheduleLeave() {
+    if (_leaving) return;
+    _leaving = true;
+    _leaveTimer?.cancel();
+    _leaveTimer = Timer(_Tokens.animation, () {
+      if (!mounted) return;
+      setState(() {
+        _leaving = false;
+        _last = null;
+        _shownId = null;
+      });
+    });
+  }
+
+  void _cancelLeave() {
+    _leaveTimer?.cancel();
+    _leaveTimer = null;
+    _leaving = false;
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(undoControllerProvider);
@@ -39,8 +74,11 @@ class _UndoBannerState extends ConsumerState<UndoBanner> {
     final current = state.current;
     final controller = ref.read(undoControllerProvider.notifier);
 
+    final visible = current != null;
+
     if (current != null) {
       final texts = resolveUndoTexts(strings, current.messageKey);
+
       final String message;
       final String primaryLabel;
       final String secondaryLabel;
@@ -68,6 +106,8 @@ class _UndoBannerState extends ConsumerState<UndoBanner> {
           onSecondary = () async => controller.dismissTop();
       }
 
+      _cancelLeave();
+      _shownId = current.id;
       _last = _BannerData(
         id: current.id,
         message: message,
@@ -79,10 +119,11 @@ class _UndoBannerState extends ConsumerState<UndoBanner> {
         onPrimary: onPrimary,
         onSecondary: onSecondary,
       );
+    } else if (_last != null) {
+      _scheduleLeave();
     }
 
     final data = _last;
-    final visible = current != null;
 
     return IgnorePointer(
       ignoring: !visible || state.isBusy,
@@ -96,7 +137,8 @@ class _UndoBannerState extends ConsumerState<UndoBanner> {
           child: data == null
               ? const SizedBox.shrink()
               : _UndoBannerView(
-                  operationId: data.id,
+                  // Ключ стабилен на весь показ, включая анимацию ухода.
+                  operationId: _shownId ?? data.id,
                   message: data.message,
                   progress: data.progress,
                   busy: state.isBusy,
@@ -189,6 +231,10 @@ class _UndoBannerView extends StatelessWidget {
           child: Dismissible(
             key: ValueKey(operationId),
             direction: DismissDirection.endToStart,
+            // Уходим сами через AnimatedSlide родителя: системная
+            // resize-анимация Dismissible конфликтовала бы с ней.
+            resizeDuration: null,
+            dismissThresholds: const {DismissDirection.endToStart: 0.4},
             background: Container(
               alignment: Alignment.centerRight,
               padding: const EdgeInsets.only(right: 24.0),

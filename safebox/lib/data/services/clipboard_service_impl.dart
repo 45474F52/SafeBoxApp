@@ -27,7 +27,7 @@ final class ClipboardServiceImpl implements ClipboardService {
   Future<void> clear() async {
     _autoClearTimer?.cancel();
     _autoClearTimer = null;
-    // На iOS нет надёжного способа очистить — кладём пустую строку.
+    // TODO: Нет надёжного способа очистить буфер — кладём пустую строку.
     await Clipboard.setData(const ClipboardData(text: ''));
   }
 }

@@ -2541,4 +2541,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get undoOtpsDeleted => 'Accounts deleted';
+
+  @override
+  String get passwordsRefreshFailed => 'Failed to refresh the list';
+
+  @override
+  String get otpRefreshFailed => 'Failed to refresh the list';
+
+  @override
+  String get cardsRefreshFailed => 'Failed to refresh the list';
+
+  @override
+  String get notesRefreshFailed => 'Failed to refresh the list';
+
+  @override
+  String get identitiesRefreshFailed => 'Failed to refresh the list';
+
+  @override
+  String get passwordDeleteFailed => 'Failed to delete the entry';
+
+  @override
+  String get cardDeleteFailed => 'Failed to delete the card';
+
+  @override
+  String get noteDeleteFailed => 'Failed to delete the note';
+
+  @override
+  String get identityDeleteFailed => 'Failed to delete the identity';
+
+  @override
+  String get identitiesCopyEmail => 'Copy email';
+
+  @override
+  String get identitiesCopyPhone => 'Copy phone';
+
+  @override
+  String get historyRefreshFailed => 'Failed to refresh the history';
+
+  @override
+  String get historyRollbackFailed => 'Failed to restore the records';
+
+  @override
+  String get historyRollbackPartial =>
+      'Part of the records could not be restored';
+
+  @override
+  String get historyDeleteFailed => 'Failed to delete the history records';
+
+  @override
+  String get fieldShow => 'Show';
+
+  @override
+  String get fieldHide => 'Hide';
+
+  @override
+  String get fieldCopy => 'Copy';
+
+  @override
+  String get fieldClear => 'Clear';
+
+  @override
+  String get fieldGenerate => 'Generate';
 }

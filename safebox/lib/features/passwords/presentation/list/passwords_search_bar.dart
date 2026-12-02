@@ -22,6 +22,12 @@ class _PasswordsSearchBarState extends State<PasswordsSearchBar> {
   void initState() {
     super.initState();
     _ctl = TextEditingController(text: widget.initialValue);
+    // Без listener'а кнопка очистки не появляется при вводе.
+    _ctl.addListener(_onTextChanged);
+  }
+
+  void _onTextChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
@@ -35,6 +41,7 @@ class _PasswordsSearchBarState extends State<PasswordsSearchBar> {
 
   @override
   void dispose() {
+    _ctl.removeListener(_onTextChanged);
     _ctl.dispose();
     super.dispose();
   }

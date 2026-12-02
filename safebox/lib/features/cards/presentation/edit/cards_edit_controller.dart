@@ -1,17 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/domain/entities/bank_card.dart';
-import 'package:safebox/domain/entities/history_entry.dart';
-import 'package:safebox/domain/entities/history_snapshot.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/domain/repositories/cards_repository.dart';
-import 'package:safebox/domain/repositories/history_repository.dart';
+import 'package:safebox/domain/vault/vault_revision.dart';
 import 'package:safebox/features/cards/application/cards_list_controller.dart';
+import 'package:safebox/features/cards/application/cards_list_state.dart';
 import 'package:safebox/features/cards/presentation/edit/cards_edit_view_state.dart';
-import 'package:safebox/features/history/application/history_list_controller.dart';
-import 'package:safebox/shared/undo/undo_controller.dart';
-import 'package:safebox/shared/undo/undo_messages.dart';
-import 'package:uuid/uuid.dart';
 
 final cardsEditControllerProvider = NotifierProvider.autoDispose
     .family<CardsEditController, CardsEditViewState, String?>(
@@ -24,7 +19,11 @@ final class CardsEditController extends Notifier<CardsEditViewState> {
   final String? _id;
 
   DateTime? _originalCreatedAt;
+  BankCard? _loaded;
   bool _isDeleting = false;
+
+  VaultRevisionController get _revision =>
+      ref.read(vaultRevisionProvider.notifier);
 
   @override
   CardsEditViewState build() {
@@ -60,6 +59,7 @@ final class CardsEditController extends Notifier<CardsEditViewState> {
       }
 
       _originalCreatedAt = item.createdAt;
+      _loaded = item;
 
       final draft = BankCardDraft(
         number: item.number,
@@ -149,35 +149,13 @@ final class CardsEditController extends Notifier<CardsEditViewState> {
 
       if (_id == null) {
         await repo.add(entity);
+        _revision.touch(VaultEntityType.card, withHistory: false);
       } else {
-        final oldItem = await repo.getById(_id);
-
-        if (oldItem != null) {
-          final historyRepo = ref.read(historyRepositoryProvider);
-
-          try {
-            await historyRepo.put(
-              HistoryEntry(
-                id: const Uuid().v4(),
-                entityType: VaultEntityType.card,
-                entityId: _id,
-                action: HistoryAction.updated,
-                title: _historyTitle(entity),
-                snapshot: Sensitive(HistorySnapshot.card(entity)),
-                previous: Sensitive(HistorySnapshot.card(oldItem)),
-                createdAt: DateTime.now().toUtc(),
-              ),
-            );
-            ref.invalidate(historyListControllerProvider);
-          } catch (_) {
-            // Ошибка записи истории не блокирует сохранение карты.
-          }
-        }
-
+        // update() пишет HistoryEntry(updated, previous: before) атомарно
+        // с файлом и откатом при сбое. Дублировать put() нельзя.
         await repo.update(entity);
+        _revision.touch(VaultEntityType.card, withHistory: true);
       }
-
-      ref.invalidate(cardsListControllerProvider);
 
       state = state.copyWith(
         isSaving: false,
@@ -192,31 +170,39 @@ final class CardsEditController extends Notifier<CardsEditViewState> {
     }
   }
 
+  /// Единая точка удаления: список делает оптимистичное удаление + undo,
+  /// репозиторий — журнал и soft-delete.
   Future<void> delete() async {
     if (_isDeleting) return;
+
+    final id = _id;
+    if (id == null) return;
 
     _isDeleting = true;
 
     try {
-      final id = _id;
-      final original = state.original;
-
-      if (id == null || original == null) return;
-
       final repo = ref.read(cardsRepositoryProvider);
+      final item = await repo.getById(id) ?? _loaded;
 
-      ref
-          .read(undoControllerProvider.notifier)
-          .schedule(
-            messageKey: UndoMessageKeys.cardDeleted,
-            entityId: id,
-            commit: () async => repo.delete(id),
-            undo: () async => repo.restore(id),
-          );
+      if (item == null) {
+        state = state.copyWith(errorMessageKey: 'cardNotFound');
+        return;
+      }
 
-      ref.invalidate(cardsListControllerProvider);
+      await ref.read(cardsListControllerProvider.future);
+      final listState = ref.read(cardsListControllerProvider).value;
+
+      if (listState is CardsListLoaded) {
+        ref.read(cardsListControllerProvider.notifier).delete(item);
+      } else {
+        // Список не жив (deep-link): удаляем напрямую, без undo-плашки.
+        await repo.delete(id);
+        _revision.touch(VaultEntityType.card, withHistory: true);
+      }
 
       state = state.copyWith(isDeleted: true);
+    } catch (_) {
+      state = state.copyWith(errorMessageKey: 'cardDeleteFailed');
     } finally {
       _isDeleting = false;
     }
@@ -276,6 +262,7 @@ final class CardsEditController extends Notifier<CardsEditViewState> {
         favorite: d.favorite,
         createdAt: _originalCreatedAt ?? DateTime.now().toUtc(),
         updatedAt: DateTime.now().toUtc(),
+        deletedAt: _loaded?.deletedAt,
       );
     }
 
@@ -290,20 +277,6 @@ final class CardsEditController extends Notifier<CardsEditViewState> {
       tags: d.tags,
       favorite: d.favorite,
     );
-  }
-
-  String _historyTitle(BankCard e) {
-    final masked = _maskedNumber(e);
-    return masked.isEmpty ? e.id : masked;
-  }
-
-  String _maskedNumber(BankCard e) {
-    final digits = _digits(e.number.value);
-
-    if (digits.isEmpty) return '';
-    if (digits.length < 4) return '****';
-
-    return '**** ${digits.substring(digits.length - 4)}';
   }
 
   String _formatExpiry(int month, int year) {

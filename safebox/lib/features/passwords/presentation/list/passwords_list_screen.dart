@@ -153,6 +153,20 @@ class _PasswordsBody extends ConsumerWidget {
     final strings = AppLocalizations.of(context);
     final filtered = data.hasActiveFilters;
 
+    ref.listen(
+      passwordsListControllerProvider.select(
+        (s) => (s.value is PasswordsListLoaded)
+            ? (s.value as PasswordsListLoaded).refreshErrorKey
+            : null,
+      ),
+      (_, next) {
+        if (next == null) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(strings.passwordsRefreshFailed)),
+        );
+      },
+    );
+
     return Column(
       children: [
         Padding(
@@ -224,7 +238,6 @@ class _PasswordsListView extends ConsumerWidget {
                       ? controller.toggleSelection(item.id)
                       : context.push(
                           '/vault/passwords/edit?id=${item.id}',
-                          extra: item.id,
                         ),
                   onLongPress: () => controller.toggleSelection(item.id),
                   onDelete: () => controller.delete(item),

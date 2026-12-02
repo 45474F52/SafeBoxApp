@@ -31,12 +31,10 @@ class _NotesEditScreenState extends ConsumerState<NotesEditScreen> {
     }
 
     if (next.isSaved && !(prev?.isSaved ?? false)) {
-      if (!mounted) return;
       Navigator.of(context).pop();
     }
 
     if (next.isDeleted && !(prev?.isDeleted ?? false)) {
-      if (!mounted) return;
       Navigator.of(context).pop();
     }
   }
@@ -49,6 +47,8 @@ class _NotesEditScreenState extends ConsumerState<NotesEditScreen> {
         return s.noteLoadFailed;
       case 'noteSaveFailed':
         return s.noteSaveFailed;
+      case 'noteDeleteFailed':
+        return s.noteDeleteFailed;
       default:
         return key;
     }
@@ -109,7 +109,18 @@ class _NotesEditScreenState extends ConsumerState<NotesEditScreen> {
         _tryPop();
       },
       child: Scaffold(
-        appBar: AppBar(title: Text(title)),
+        appBar: AppBar(
+          title: Text(title),
+          actions: [
+            if (state.mode == NotesEditMode.edit && !state.isLoading)
+              IconButton(
+                icon: const Icon(Icons.delete_outline),
+                color: Theme.of(context).colorScheme.error,
+                tooltip: s.notesDelete,
+                onPressed: ctl.delete,
+              ),
+          ],
+        ),
         body: state.isLoading
             ? const Center(child: CircularProgressIndicator())
             : NoteForm(state: state, controller: ctl),

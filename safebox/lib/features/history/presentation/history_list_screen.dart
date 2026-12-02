@@ -17,8 +17,10 @@ class HistoryListScreen extends ConsumerWidget {
     final asyncState = ref.watch(historyListControllerProvider);
     final controller = ref.read(historyListControllerProvider.notifier);
     final strings = AppLocalizations.of(context);
+
     final value = asyncState.value;
     final loaded = value is HistoryListLoaded ? value : null;
+
     final selection = loaded?.isSelectionMode ?? false;
     final selectedCount = loaded?.selectedIds.length ?? 0;
 
@@ -105,6 +107,37 @@ class _HistoryBody extends ConsumerWidget {
     final controller = ref.read(historyListControllerProvider.notifier);
     final strings = AppLocalizations.of(context);
 
+    ref.listen(
+      historyListControllerProvider.select(
+        (s) => s.value is HistoryListLoaded
+            ? (s.value as HistoryListLoaded).errorMessageKey
+            : null,
+      ),
+      (_, next) {
+        if (next == null) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(_resolveError(strings, next))),
+        );
+        controller.dismissError();
+      },
+    );
+
+    ref.listen(
+      historyListControllerProvider.select(
+        (s) => s.value is HistoryListLoaded
+            ? (s.value as HistoryListLoaded).refreshErrorKey
+            : null,
+      ),
+      (_, next) {
+        if (next == null) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(strings.historyRefreshFailed)),
+        );
+      },
+    );
+
     if (state.entries.isEmpty) {
       return AppEmptyState(
         icon: Icons.history_outlined,
@@ -122,15 +155,18 @@ class _HistoryBody extends ConsumerWidget {
             itemCount: state.entries.length,
             itemBuilder: (context, index) {
               final entry = state.entries[index];
-              return HistoryListItem(
-                key: ValueKey(entry.id),
-                entry: entry,
-                isSelectionMode: state.isSelectionMode,
-                isSelected: state.selectedIds.contains(entry.id),
-                onTap: () => state.isSelectionMode
-                    ? controller.toggleSelection(entry.id)
-                    : null,
-                onLongPress: () => controller.toggleSelection(entry.id),
+
+              return RepaintBoundary(
+                child: HistoryListItem(
+                  key: ValueKey(entry.id),
+                  entry: entry,
+                  isSelectionMode: state.isSelectionMode,
+                  isSelected: state.selectedIds.contains(entry.id),
+                  onTap: () => state.isSelectionMode
+                      ? controller.toggleSelection(entry.id)
+                      : null,
+                  onLongPress: () => controller.toggleSelection(entry.id),
+                ),
               );
             },
           ),
@@ -144,5 +180,18 @@ class _HistoryBody extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  String _resolveError(AppLocalizations s, String key) {
+    switch (key) {
+      case 'history.rollbackFailed':
+        return s.historyRollbackFailed;
+      case 'history.rollbackPartial':
+        return s.historyRollbackPartial;
+      case 'history.deleteFailed':
+        return s.historyDeleteFailed;
+      default:
+        return s.historyLoadError;
+    }
   }
 }

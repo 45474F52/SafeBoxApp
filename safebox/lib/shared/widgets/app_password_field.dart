@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
 
-/// Поле пароля: toggle show/hide + copy + clear.
+/// Поле секрета: toggle show/hide + copy + clear + generate.
 /// Dumb: принимает значение как String (раскрытие Sensitive — на границе UI).
 /// Не логирует значение, не пишет в debug-консоль.
 class AppPasswordField extends StatefulWidget {
@@ -14,6 +15,8 @@ class AppPasswordField extends StatefulWidget {
     this.onClear,
     this.onGenerate,
     this.readOnly = false,
+    this.autofocus = false,
+    this.textInputAction,
   });
 
   final TextEditingController controller;
@@ -24,6 +27,8 @@ class AppPasswordField extends StatefulWidget {
   final VoidCallback? onClear;
   final VoidCallback? onGenerate;
   final bool readOnly;
+  final bool autofocus;
+  final TextInputAction? textInputAction;
 
   @override
   State<AppPasswordField> createState() => _AppPasswordFieldState();
@@ -35,6 +40,8 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final s = AppLocalizations.of(context);
+
     return TextFormField(
       controller: widget.controller,
       decoration: InputDecoration(
@@ -45,26 +52,24 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
           children: [
             if (widget.onGenerate != null)
               IconButton(
-                tooltip: MaterialLocalizations.of(
-                  context,
-                ).openAppDrawerTooltip, // TODO: заглушка; в l10n будет свой ключ
+                tooltip: s.fieldGenerate,
                 icon: const Icon(Icons.casino_outlined),
                 onPressed: widget.readOnly ? null : widget.onGenerate,
               ),
             IconButton(
-              tooltip: _obscure ? 'Показать' : 'Скрыть',
+              tooltip: _obscure ? s.fieldShow : s.fieldHide,
               icon: Icon(_obscure ? Icons.visibility_off : Icons.visibility),
               onPressed: () => setState(() => _obscure = !_obscure),
             ),
             if (widget.onCopy != null)
               IconButton(
-                tooltip: 'Копировать',
+                tooltip: s.fieldCopy,
                 icon: const Icon(Icons.copy_outlined),
                 onPressed: widget.onCopy,
               ),
             if (!widget.readOnly && widget.onClear != null)
               IconButton(
-                tooltip: 'Очистить',
+                tooltip: s.fieldClear,
                 icon: const Icon(Icons.close),
                 color: scheme.onSurfaceVariant,
                 onPressed: widget.onClear,
@@ -75,6 +80,8 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
       onChanged: widget.onChanged,
       obscureText: _obscure,
       readOnly: widget.readOnly,
+      autofocus: widget.autofocus,
+      textInputAction: widget.textInputAction,
       maxLines: 1,
     );
   }

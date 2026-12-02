@@ -4428,6 +4428,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Accounts deleted'**
   String get undoOtpsDeleted;
+
+  /// No description provided for @passwordsRefreshFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to refresh the list'**
+  String get passwordsRefreshFailed;
+
+  /// No description provided for @otpRefreshFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to refresh the list'**
+  String get otpRefreshFailed;
+
+  /// No description provided for @cardsRefreshFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to refresh the list'**
+  String get cardsRefreshFailed;
+
+  /// No description provided for @notesRefreshFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to refresh the list'**
+  String get notesRefreshFailed;
+
+  /// No description provided for @identitiesRefreshFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to refresh the list'**
+  String get identitiesRefreshFailed;
+
+  /// No description provided for @passwordDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete the entry'**
+  String get passwordDeleteFailed;
+
+  /// No description provided for @cardDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete the card'**
+  String get cardDeleteFailed;
+
+  /// No description provided for @noteDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete the note'**
+  String get noteDeleteFailed;
+
+  /// No description provided for @identityDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete the identity'**
+  String get identityDeleteFailed;
+
+  /// No description provided for @identitiesCopyEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy email'**
+  String get identitiesCopyEmail;
+
+  /// No description provided for @identitiesCopyPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy phone'**
+  String get identitiesCopyPhone;
+
+  /// No description provided for @historyRefreshFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to refresh the history'**
+  String get historyRefreshFailed;
+
+  /// No description provided for @historyRollbackFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to restore the records'**
+  String get historyRollbackFailed;
+
+  /// No description provided for @historyRollbackPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Part of the records could not be restored'**
+  String get historyRollbackPartial;
+
+  /// No description provided for @historyDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete the history records'**
+  String get historyDeleteFailed;
+
+  /// No description provided for @fieldShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get fieldShow;
+
+  /// No description provided for @fieldHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get fieldHide;
+
+  /// No description provided for @fieldCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get fieldCopy;
+
+  /// No description provided for @fieldClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get fieldClear;
+
+  /// No description provided for @fieldGenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate'**
+  String get fieldGenerate;
 }
 
 class _AppLocalizationsDelegate

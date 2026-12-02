@@ -396,11 +396,11 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<OtpAccount> items,  int totalCount,  List<String> availableTags,  OtpListFilters filters,  bool isRefreshing,  bool isSelectionMode,  Set<String> selectedIds)?  loaded,TResult Function( String messageKey)?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<OtpAccount> items,  int totalCount,  List<String> availableTags,  OtpListFilters filters,  bool isRefreshing,  String? refreshErrorKey,  bool isSelectionMode,  Set<String> selectedIds)?  loaded,TResult Function( String messageKey)?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case OtpListLoading() when loading != null:
 return loading();case OtpListLoaded() when loaded != null:
-return loaded(_that.items,_that.totalCount,_that.availableTags,_that.filters,_that.isRefreshing,_that.isSelectionMode,_that.selectedIds);case OtpListError() when error != null:
+return loaded(_that.items,_that.totalCount,_that.availableTags,_that.filters,_that.isRefreshing,_that.refreshErrorKey,_that.isSelectionMode,_that.selectedIds);case OtpListError() when error != null:
 return error(_that.messageKey);case _:
   return orElse();
 
@@ -419,11 +419,11 @@ return error(_that.messageKey);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<OtpAccount> items,  int totalCount,  List<String> availableTags,  OtpListFilters filters,  bool isRefreshing,  bool isSelectionMode,  Set<String> selectedIds)  loaded,required TResult Function( String messageKey)  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<OtpAccount> items,  int totalCount,  List<String> availableTags,  OtpListFilters filters,  bool isRefreshing,  String? refreshErrorKey,  bool isSelectionMode,  Set<String> selectedIds)  loaded,required TResult Function( String messageKey)  error,}) {final _that = this;
 switch (_that) {
 case OtpListLoading():
 return loading();case OtpListLoaded():
-return loaded(_that.items,_that.totalCount,_that.availableTags,_that.filters,_that.isRefreshing,_that.isSelectionMode,_that.selectedIds);case OtpListError():
+return loaded(_that.items,_that.totalCount,_that.availableTags,_that.filters,_that.isRefreshing,_that.refreshErrorKey,_that.isSelectionMode,_that.selectedIds);case OtpListError():
 return error(_that.messageKey);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -438,11 +438,11 @@ return error(_that.messageKey);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<OtpAccount> items,  int totalCount,  List<String> availableTags,  OtpListFilters filters,  bool isRefreshing,  bool isSelectionMode,  Set<String> selectedIds)?  loaded,TResult? Function( String messageKey)?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<OtpAccount> items,  int totalCount,  List<String> availableTags,  OtpListFilters filters,  bool isRefreshing,  String? refreshErrorKey,  bool isSelectionMode,  Set<String> selectedIds)?  loaded,TResult? Function( String messageKey)?  error,}) {final _that = this;
 switch (_that) {
 case OtpListLoading() when loading != null:
 return loading();case OtpListLoaded() when loaded != null:
-return loaded(_that.items,_that.totalCount,_that.availableTags,_that.filters,_that.isRefreshing,_that.isSelectionMode,_that.selectedIds);case OtpListError() when error != null:
+return loaded(_that.items,_that.totalCount,_that.availableTags,_that.filters,_that.isRefreshing,_that.refreshErrorKey,_that.isSelectionMode,_that.selectedIds);case OtpListError() when error != null:
 return error(_that.messageKey);case _:
   return null;
 
@@ -487,7 +487,7 @@ String toString() {
 
 
 class OtpListLoaded extends OtpListViewState {
-  const OtpListLoaded({required  List<OtpAccount> items, required this.totalCount, required  List<String> availableTags, required this.filters, required this.isRefreshing, this.isSelectionMode = false,  Set<String> selectedIds = const {}}): _items = items,_availableTags = availableTags,_selectedIds = selectedIds,super._();
+  const OtpListLoaded({required  List<OtpAccount> items, required this.totalCount, required  List<String> availableTags, required this.filters, required this.isRefreshing, this.refreshErrorKey, this.isSelectionMode = false,  Set<String> selectedIds = const {}}): _items = items,_availableTags = availableTags,_selectedIds = selectedIds,super._();
   
 
  final  List<OtpAccount> _items;
@@ -507,6 +507,7 @@ class OtpListLoaded extends OtpListViewState {
 
  final  OtpListFilters filters;
  final  bool isRefreshing;
+ final  String? refreshErrorKey;
 @JsonKey() final  bool isSelectionMode;
  final  Set<String> _selectedIds;
 @JsonKey() Set<String> get selectedIds {
@@ -526,18 +527,18 @@ $OtpListLoadedCopyWith<OtpListLoaded> get copyWith => _$OtpListLoadedCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is OtpListLoaded&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.totalCount, totalCount) || other.totalCount == totalCount)&&const DeepCollectionEquality().equals(other.availableTags, _availableTags)&&(identical(other.filters, filters) || other.filters == filters)&&(identical(other.isRefreshing, isRefreshing) || other.isRefreshing == isRefreshing)&&(identical(other.isSelectionMode, isSelectionMode) || other.isSelectionMode == isSelectionMode)&&const DeepCollectionEquality().equals(other.selectedIds, _selectedIds));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is OtpListLoaded&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.totalCount, totalCount) || other.totalCount == totalCount)&&const DeepCollectionEquality().equals(other.availableTags, _availableTags)&&(identical(other.filters, filters) || other.filters == filters)&&(identical(other.isRefreshing, isRefreshing) || other.isRefreshing == isRefreshing)&&(identical(other.refreshErrorKey, refreshErrorKey) || other.refreshErrorKey == refreshErrorKey)&&(identical(other.isSelectionMode, isSelectionMode) || other.isSelectionMode == isSelectionMode)&&const DeepCollectionEquality().equals(other.selectedIds, _selectedIds));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),totalCount,const DeepCollectionEquality().hash(_availableTags),filters,isRefreshing,isSelectionMode,const DeepCollectionEquality().hash(_selectedIds));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),totalCount,const DeepCollectionEquality().hash(_availableTags),filters,isRefreshing,refreshErrorKey,isSelectionMode,const DeepCollectionEquality().hash(_selectedIds));
 }
 
 @override
 String toString() {
-    return 'OtpListViewState.loaded(items: $items, totalCount: $totalCount, availableTags: $availableTags, filters: $filters, isRefreshing: $isRefreshing, isSelectionMode: $isSelectionMode, selectedIds: $selectedIds)';
+    return 'OtpListViewState.loaded(items: $items, totalCount: $totalCount, availableTags: $availableTags, filters: $filters, isRefreshing: $isRefreshing, refreshErrorKey: $refreshErrorKey, isSelectionMode: $isSelectionMode, selectedIds: $selectedIds)';
 }
 
 
@@ -548,7 +549,7 @@ abstract mixin class $OtpListLoadedCopyWith<$Res> implements $OtpListViewStateCo
   factory $OtpListLoadedCopyWith(OtpListLoaded value, $Res Function(OtpListLoaded) _then) = _$OtpListLoadedCopyWithImpl;
 @useResult
 $Res call({
- List<OtpAccount> items, int totalCount, List<String> availableTags, OtpListFilters filters, bool isRefreshing, bool isSelectionMode, Set<String> selectedIds
+ List<OtpAccount> items, int totalCount, List<String> availableTags, OtpListFilters filters, bool isRefreshing, String? refreshErrorKey, bool isSelectionMode, Set<String> selectedIds
 });
 
 
@@ -565,14 +566,15 @@ class _$OtpListLoadedCopyWithImpl<$Res>
 
 /// Create a copy of OtpListViewState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? items = null,Object? totalCount = null,Object? availableTags = null,Object? filters = null,Object? isRefreshing = null,Object? isSelectionMode = null,Object? selectedIds = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? items = null,Object? totalCount = null,Object? availableTags = null,Object? filters = null,Object? isRefreshing = null,Object? refreshErrorKey = freezed,Object? isSelectionMode = null,Object? selectedIds = null,}) {
   return _then(OtpListLoaded(
 items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
 as List<OtpAccount>,totalCount: null == totalCount ? _self.totalCount : totalCount // ignore: cast_nullable_to_non_nullable
 as int,availableTags: null == availableTags ? _self._availableTags : availableTags // ignore: cast_nullable_to_non_nullable
 as List<String>,filters: null == filters ? _self.filters : filters // ignore: cast_nullable_to_non_nullable
 as OtpListFilters,isRefreshing: null == isRefreshing ? _self.isRefreshing : isRefreshing // ignore: cast_nullable_to_non_nullable
-as bool,isSelectionMode: null == isSelectionMode ? _self.isSelectionMode : isSelectionMode // ignore: cast_nullable_to_non_nullable
+as bool,refreshErrorKey: freezed == refreshErrorKey ? _self.refreshErrorKey : refreshErrorKey // ignore: cast_nullable_to_non_nullable
+as String?,isSelectionMode: null == isSelectionMode ? _self.isSelectionMode : isSelectionMode // ignore: cast_nullable_to_non_nullable
 as bool,selectedIds: null == selectedIds ? _self._selectedIds : selectedIds // ignore: cast_nullable_to_non_nullable
 as Set<String>,
   ));

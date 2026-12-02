@@ -4,7 +4,7 @@ import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/domain/entities/secure_note.dart';
 
 const double kNoteRowExtent = _rowContentHeight + 8;
-const double _rowContentHeight = 88;
+const double _rowContentHeight = 80;
 const double _avatarRadius = 20;
 const double _tagsLineHeight = 20;
 
@@ -48,7 +48,7 @@ class NotesListItem extends ConsumerWidget {
         borderRadius: _rowRadius,
         onTap: onTap,
         onLongPress: onLongPress,
-        onSecondaryTap: () => _showContextMenu(context, ref, strings),
+        onSecondaryTap: () => _showContextMenu(context, strings),
         child: Container(
           height: _rowContentHeight,
           padding: _rowPadding,
@@ -66,7 +66,7 @@ class NotesListItem extends ConsumerWidget {
                   ),
                 )
               else
-                _Avatar(initial: _initial(title)),
+                const _Avatar(),
               _hGap,
               Expanded(
                 child: _Titles(title: title, preview: preview, tags: item.tags),
@@ -85,27 +85,15 @@ class NotesListItem extends ConsumerWidget {
     return item.id;
   }
 
-  /// Превью контента. Значение берётся из расшифрованного `Sensitive.value`,
-  /// но нигде не логируется и не попадает в `toString`.
+  /// Превью контента: одна строка, переносы схлопнуты.
+  /// Значение берётся из Sensitive.value на границе UI, не логируется.
   String _preview() {
     final raw = item.content.value;
     if (raw.isEmpty) return '';
-
-    // Схлопываем переносы строк в пробелы, чтобы превью было в одну «ленту».
-    final collapsed = raw.replaceAll(RegExp(r'\s+'), ' ').trim();
-    return collapsed;
+    return raw.replaceAll(RegExp(r'\s+'), ' ').trim();
   }
 
-  String _initial(String title) {
-    if (title.isEmpty) return '?';
-    return String.fromCharCode(title.runes.first).toUpperCase();
-  }
-
-  void _showContextMenu(
-    BuildContext context,
-    WidgetRef ref,
-    AppLocalizations strings,
-  ) {
+  void _showContextMenu(BuildContext context, AppLocalizations strings) {
     showModalBottomSheet<void>(
       context: context,
       builder: (ctx) => SafeArea(
@@ -131,9 +119,7 @@ class NotesListItem extends ConsumerWidget {
 }
 
 class _Avatar extends StatelessWidget {
-  const _Avatar({required this.initial});
-
-  final String initial;
+  const _Avatar();
 
   @override
   Widget build(BuildContext context) {
@@ -143,7 +129,7 @@ class _Avatar extends StatelessWidget {
       radius: _avatarRadius,
       backgroundColor: scheme.primaryContainer,
       foregroundColor: scheme.onPrimaryContainer,
-      child: Icon(Icons.description, size: 20),
+      child: const Icon(Icons.description, size: 20),
     );
   }
 }
@@ -177,7 +163,7 @@ class _Titles extends StatelessWidget {
           _vGap,
           Text(
             preview,
-            maxLines: 2,
+            maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,

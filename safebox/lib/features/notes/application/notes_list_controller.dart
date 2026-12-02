@@ -1,18 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/core/utils/sensitive.dart';
-import 'package:safebox/domain/entities/history_entry.dart';
-import 'package:safebox/domain/entities/history_snapshot.dart';
 import 'package:safebox/domain/entities/secure_note.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
-import 'package:safebox/domain/repositories/history_repository.dart';
 import 'package:safebox/domain/repositories/notes_repository.dart';
-import 'package:safebox/features/history/application/history_list_controller.dart';
+import 'package:safebox/domain/session/session_providers.dart';
+import 'package:safebox/domain/session/session_state.dart';
+import 'package:safebox/domain/vault/vault_revision.dart';
 import 'package:safebox/features/notes/application/notes_list_state.dart';
 import 'package:safebox/shared/undo/undo_controller.dart';
 import 'package:safebox/shared/undo/undo_messages.dart';
-import 'package:uuid/uuid.dart';
 
 final notesListControllerProvider =
     AsyncNotifierProvider.autoDispose<NotesListController, NotesListViewState>(
@@ -23,13 +20,16 @@ class NotesListController extends AsyncNotifier<NotesListViewState> {
   static const _searchDebounce = Duration(milliseconds: 300);
 
   final Set<String> _pendingDeletes = {};
-  bool _disposed = false;
 
   Timer? _searchTimer;
   List<SecureNote> _allItems = const [];
 
+  bool _disposed = false;
+
   NotesRepository get _repo => ref.read(notesRepositoryProvider);
   UndoController get _undo => ref.read(undoControllerProvider.notifier);
+  VaultRevisionController get _revision =>
+      ref.read(vaultRevisionProvider.notifier);
 
   @override
   Future<NotesListViewState> build() async {
@@ -39,6 +39,18 @@ class NotesListController extends AsyncNotifier<NotesListViewState> {
       _searchTimer = null;
     });
 
+    ref.listen(sessionControllerProvider, (prev, next) {
+      if (prev is SessionLocked && next is SessionUnlocked) {
+        unawaited(_resync());
+      }
+    });
+
+    // Единственный cross-feature канал: edit-экран, history-rollback, импорт.
+    ref.listen(
+      vaultRevisionProvider.select((r) => r.of(VaultEntityType.note)),
+      (_, _) => unawaited(_resync()),
+    );
+
     return _reload(const NotesListFilters(), isInitial: true);
   }
 
@@ -46,7 +58,9 @@ class NotesListController extends AsyncNotifier<NotesListViewState> {
     final current = state.value;
     if (current is! NotesListLoaded) return;
 
-    state = AsyncData(current.copyWith(isRefreshing: true));
+    state = AsyncData(
+      current.copyWith(isRefreshing: true, refreshErrorKey: null),
+    );
 
     try {
       final next = await _reload(current.filters, isInitial: false);
@@ -57,14 +71,20 @@ class NotesListController extends AsyncNotifier<NotesListViewState> {
           selectedIds: _visibleSelection(current.selectedIds, next.items),
         ),
       );
-    } catch (e, st) {
-      state = AsyncData(current.copyWith(isRefreshing: false));
-      Error.throwWithStackTrace(e, st);
+    } catch (_) {
+      // stale-while-revalidate: список остаётся, ошибку показывает UI.
+      state = AsyncData(
+        current.copyWith(
+          isRefreshing: false,
+          refreshErrorKey: 'notes.refreshFailed',
+        ),
+      );
     }
   }
 
   Future<void> retry() async {
     state = const AsyncLoading();
+
     try {
       final next = await _reload(const NotesListFilters(), isInitial: true);
       state = AsyncData(next);
@@ -157,6 +177,10 @@ class NotesListController extends AsyncNotifier<NotesListViewState> {
     final current = state.value;
     if (current is! NotesListLoaded) return;
 
+    // Захват до schedule: undo-операция живёт дольше экрана.
+    final repo = _repo;
+    final revision = _revision;
+
     _pendingDeletes.add(item.id);
     _allItems = _allItems.where((e) => e.id != item.id).toList(growable: false);
 
@@ -169,42 +193,26 @@ class NotesListController extends AsyncNotifier<NotesListViewState> {
       ),
     );
 
-    final repo = _repo;
-    final history = ref.read(historyRepositoryProvider);
-
     _undo.schedule(
       messageKey: UndoMessageKeys.noteDeleted,
       entityId: item.id,
       commit: () async {
-        try {
-          await history.put(
-            HistoryEntry(
-              id: const Uuid().v4(),
-              entityType: VaultEntityType.note,
-              entityId: item.id,
-              action: HistoryAction.deleted,
-              title: _titleOf(item),
-              snapshot: Sensitive(HistorySnapshot.note(item)),
-              previous: Sensitive(HistorySnapshot.note(item)),
-              createdAt: DateTime.now().toUtc(),
-            ),
-          );
-          _invalidateHistorySafely();
-        } catch (_) {}
-
+        // HistoryEntry(deleted, previous) + atomic write + rollback — в репозитории.
         await repo.delete(item.id);
         _pendingDeletes.remove(item.id);
+        revision.touch(VaultEntityType.note, withHistory: true);
       },
       undo: () async {
+        // restore() сам делает history.forget([id]).
         await repo.restore(item.id);
-
-        try {
-          await history.deleteByEntity(item.id);
-          _invalidateHistorySafely();
-        } catch (_) {}
-
-        _restoreItem(item);
         _pendingDeletes.remove(item.id);
+        _restoreItem(item);
+        revision.touch(VaultEntityType.note, withHistory: true);
+      },
+      onDiscard: () {
+        // Плашку смахнули/отменили: удаление не состоялось — возвращаем в UI.
+        _pendingDeletes.remove(item.id);
+        _restoreItem(item);
       },
     );
   }
@@ -239,6 +247,8 @@ class NotesListController extends AsyncNotifier<NotesListViewState> {
     final ids = List<String>.unmodifiable(victims.map((e) => e.id));
     final snapshot = List<SecureNote>.unmodifiable(victims);
     final removed = ids.toSet();
+    final repo = _repo;
+    final revision = _revision;
 
     _pendingDeletes.addAll(ids);
     _allItems = _allItems
@@ -255,46 +265,24 @@ class NotesListController extends AsyncNotifier<NotesListViewState> {
       ),
     );
 
-    final repo = _repo;
-    final history = ref.read(historyRepositoryProvider);
-
     _undo.schedule(
       messageKey: UndoMessageKeys.notesDeleted,
       entityId: 'bulk-${DateTime.now().microsecondsSinceEpoch}',
       commit: () async {
-        for (final item in snapshot) {
-          try {
-            await history.put(
-              HistoryEntry(
-                id: const Uuid().v4(),
-                entityType: VaultEntityType.note,
-                entityId: item.id,
-                action: HistoryAction.deleted,
-                title: _titleOf(item),
-                snapshot: Sensitive(HistorySnapshot.note(item)),
-                previous: Sensitive(HistorySnapshot.note(item)),
-                createdAt: DateTime.now().toUtc(),
-              ),
-            );
-            _invalidateHistorySafely();
-          } catch (_) {}
-        }
-
+        // Журнал пачкой (putAll) — внутри репозитория.
         await repo.deleteMany(ids);
         _pendingDeletes.removeAll(ids);
+        revision.touch(VaultEntityType.note, withHistory: true);
       },
       undo: () async {
         await repo.restoreMany(snapshot);
-
-        try {
-          for (final item in snapshot) {
-            await history.deleteByEntity(item.id);
-          }
-          _invalidateHistorySafely();
-        } catch (_) {}
-
-        _restoreItems(snapshot);
         _pendingDeletes.removeAll(ids);
+        _restoreItems(snapshot);
+        revision.touch(VaultEntityType.note, withHistory: true);
+      },
+      onDiscard: () {
+        _pendingDeletes.removeAll(ids);
+        _restoreItems(snapshot);
       },
     );
   }
@@ -325,11 +313,29 @@ class NotesListController extends AsyncNotifier<NotesListViewState> {
     );
   }
 
-  void _invalidateHistorySafely() {
+  /// Перечитать vault без индикатора: фильтры и выделение сохраняются.
+  Future<void> _resync() async {
     if (_disposed) return;
+    if (ref.read(sessionControllerProvider) is! SessionUnlocked) return;
+
+    final current = state.value;
+    if (current is! NotesListLoaded) return;
+
     try {
-      ref.invalidate(historyListControllerProvider);
-    } catch (_) {}
+      final next = await _reload(current.filters, isInitial: false);
+      if (ref.read(sessionControllerProvider) is! SessionUnlocked) return;
+      if (_disposed) return;
+
+      state = AsyncData(
+        next.copyWith(
+          isRefreshing: false,
+          isSelectionMode: current.isSelectionMode,
+          selectedIds: _visibleSelection(current.selectedIds, next.items),
+        ),
+      );
+    } catch (_) {
+      // Фоновая синхронизация: молча оставляем stale-данные.
+    }
   }
 
   Set<String> _visibleSelection(Set<String> selected, List<SecureNote> items) {
@@ -357,6 +363,7 @@ class NotesListController extends AsyncNotifier<NotesListViewState> {
     NotesListFilters filters, {
     required bool isInitial,
   }) async {
+    // getAll() отдаёт только !isDeleted; незакоммиченные удаления не воскресают.
     final all = (await _repo.getAll())
         .where((e) => !_pendingDeletes.contains(e.id))
         .toList(growable: false);
@@ -389,6 +396,7 @@ class NotesListController extends AsyncNotifier<NotesListViewState> {
     return _sort(it.toList(growable: false), f.sortBy);
   }
 
+  /// content — секрет: в поиске не участвует никогда.
   bool _matchesQuery(SecureNote e, String q) {
     if (e.title.toLowerCase().contains(q)) return true;
 
@@ -419,9 +427,11 @@ class NotesListController extends AsyncNotifier<NotesListViewState> {
 
   List<String> _collectTags(List<SecureNote> items) {
     final set = <String>{};
+
     for (final e in items) {
       set.addAll(e.tags);
     }
+
     return set.toList()..sort();
   }
 }

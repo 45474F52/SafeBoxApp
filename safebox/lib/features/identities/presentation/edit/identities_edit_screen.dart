@@ -27,31 +27,35 @@ class _IdentitiesEditScreenState extends ConsumerState<IdentitiesEditScreen> {
     if (next.errorMessageKey != null &&
         (prev?.errorMessageKey != next.errorMessageKey)) {
       final s = AppLocalizations.of(context);
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_resolveError(s, next.errorMessageKey!))),
       );
+
       ref
           .read(identitiesEditControllerProvider(widget.id).notifier)
           .dismissError();
     }
+
     if (next.isSaved && !(prev?.isSaved ?? false)) {
-      if (!mounted) return;
       Navigator.of(context).pop();
     }
+
     if (next.isDeleted && !(prev?.isDeleted ?? false)) {
-      if (!mounted) return;
       Navigator.of(context).pop();
     }
   }
 
   String _resolveError(AppLocalizations s, String key) {
     switch (key) {
-      case 'passwordNotFound':
-        return s.passwordNotFound;
-      case 'passwordLoadFailed':
-        return s.passwordLoadFailed;
-      case 'passwordSaveFailed':
-        return s.passwordSaveFailed;
+      case 'identityNotFound':
+        return s.identityNotFound;
+      case 'identityLoadFailed':
+        return s.identityLoadFailed;
+      case 'identitySaveFailed':
+        return s.identitySaveFailed;
+      case 'identityDeleteFailed':
+        return s.identityDeleteFailed;
       default:
         return key;
     }
@@ -60,11 +64,14 @@ class _IdentitiesEditScreenState extends ConsumerState<IdentitiesEditScreen> {
   Future<void> _tryPop() async {
     final ctl = ref.read(identitiesEditControllerProvider(widget.id).notifier);
     final currentState = ref.read(identitiesEditControllerProvider(widget.id));
+
     if (!currentState.isDirty) {
       Navigator.of(context).pop();
       return;
     }
+
     final s = AppLocalizations.of(context);
+
     final choice = await showUnsavedChangesDialog(
       context,
       title: s.identitiesUnsavedTitle,
@@ -73,7 +80,9 @@ class _IdentitiesEditScreenState extends ConsumerState<IdentitiesEditScreen> {
       discardLabel: s.identitiesUnsavedDiscard,
       cancelLabel: s.identitiesUnsavedCancel,
     );
+
     if (!mounted) return;
+
     switch (choice) {
       case UnsavedChoice.save:
         await ctl.save();
@@ -91,6 +100,7 @@ class _IdentitiesEditScreenState extends ConsumerState<IdentitiesEditScreen> {
       identitiesEditControllerProvider(widget.id),
       (prev, next) => _handleStateChange(prev, next),
     );
+
     final state = ref.watch(identitiesEditControllerProvider(widget.id));
     final ctl = ref.read(identitiesEditControllerProvider(widget.id).notifier);
     final s = AppLocalizations.of(context);
@@ -106,7 +116,18 @@ class _IdentitiesEditScreenState extends ConsumerState<IdentitiesEditScreen> {
         _tryPop();
       },
       child: Scaffold(
-        appBar: AppBar(title: Text(title)),
+        appBar: AppBar(
+          title: Text(title),
+          actions: [
+            if (state.mode == IdentitiesEditMode.edit && !state.isLoading)
+              IconButton(
+                icon: const Icon(Icons.delete_outline),
+                color: Theme.of(context).colorScheme.error,
+                tooltip: s.identitiesDelete,
+                onPressed: ctl.delete,
+              ),
+          ],
+        ),
         body: state.isLoading
             ? const Center(child: CircularProgressIndicator())
             : IdentityForm(state: state, controller: ctl),

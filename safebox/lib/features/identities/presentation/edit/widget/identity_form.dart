@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/theme/app_colors.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/domain/entities/identity_document.dart';
 import 'package:safebox/features/identities/presentation/edit/identities_edit_controller.dart';
@@ -286,7 +287,7 @@ class _DocumentRowState extends State<_DocumentRow> {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.delete_outline, color: Colors.red),
+                  icon: Icon(Icons.delete_outline, color: context.colors.error),
                   onPressed: widget.onRemove,
                 ),
               ],

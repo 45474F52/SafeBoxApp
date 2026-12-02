@@ -1,17 +1,15 @@
 import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/core/utils/sensitive.dart';
-import 'package:safebox/domain/entities/history_entry.dart';
-import 'package:safebox/domain/entities/history_snapshot.dart';
 import 'package:safebox/domain/entities/identity.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
-import 'package:safebox/domain/repositories/history_repository.dart';
 import 'package:safebox/domain/repositories/identities_repository.dart';
-import 'package:safebox/features/history/application/history_list_controller.dart';
+import 'package:safebox/domain/session/session_providers.dart';
+import 'package:safebox/domain/session/session_state.dart';
+import 'package:safebox/domain/vault/vault_revision.dart';
 import 'package:safebox/features/identities/application/identities_list_state.dart';
 import 'package:safebox/shared/undo/undo_controller.dart';
 import 'package:safebox/shared/undo/undo_messages.dart';
-import 'package:uuid/uuid.dart';
 
 final identitiesListControllerProvider =
     AsyncNotifierProvider.autoDispose<
@@ -21,27 +19,50 @@ final identitiesListControllerProvider =
 
 class IdentitiesListController extends AsyncNotifier<IdentitiesListViewState> {
   static const _searchDebounce = Duration(milliseconds: 300);
+
   final Set<String> _pendingDeletes = {};
-  bool _disposed = false;
+
   Timer? _searchTimer;
   List<Identity> _allItems = const [];
 
+  bool _disposed = false;
+
   IdentitiesRepository get _repo => ref.read(identitiesRepositoryProvider);
   UndoController get _undo => ref.read(undoControllerProvider.notifier);
+  VaultRevisionController get _revision =>
+      ref.read(vaultRevisionProvider.notifier);
 
   @override
   Future<IdentitiesListViewState> build() async {
     ref.onDispose(() {
       _disposed = true;
       _searchTimer?.cancel();
+      _searchTimer = null;
     });
+
+    ref.listen(sessionControllerProvider, (prev, next) {
+      if (prev is SessionLocked && next is SessionUnlocked) {
+        unawaited(_resync());
+      }
+    });
+
+    // Единственный cross-feature канал: edit-экран, history-rollback, импорт.
+    ref.listen(
+      vaultRevisionProvider.select((r) => r.of(VaultEntityType.identity)),
+      (_, _) => unawaited(_resync()),
+    );
+
     return _reload(const IdentitiesListFilters(), isInitial: true);
   }
 
   Future<void> refresh() async {
     final current = state.value;
     if (current is! IdentitiesListLoaded) return;
-    state = AsyncData(current.copyWith(isRefreshing: true));
+
+    state = AsyncData(
+      current.copyWith(isRefreshing: true, refreshErrorKey: null),
+    );
+
     try {
       final next = await _reload(current.filters, isInitial: false);
       state = AsyncData(
@@ -51,14 +72,20 @@ class IdentitiesListController extends AsyncNotifier<IdentitiesListViewState> {
           selectedIds: _visibleSelection(current.selectedIds, next.items),
         ),
       );
-    } catch (e, st) {
-      state = AsyncData(current.copyWith(isRefreshing: false));
-      Error.throwWithStackTrace(e, st);
+    } catch (_) {
+      // stale-while-revalidate: список остаётся, ошибку показывает UI.
+      state = AsyncData(
+        current.copyWith(
+          isRefreshing: false,
+          refreshErrorKey: 'identities.refreshFailed',
+        ),
+      );
     }
   }
 
   Future<void> retry() async {
     state = const AsyncLoading();
+
     try {
       final next = await _reload(
         const IdentitiesListFilters(),
@@ -74,16 +101,21 @@ class IdentitiesListController extends AsyncNotifier<IdentitiesListViewState> {
 
   void setQuery(String raw) {
     _searchTimer?.cancel();
+
     final current = state.value;
     if (current is! IdentitiesListLoaded) return;
+
     final query = raw.trim();
     if (query == current.filters.query) return;
+
     state = AsyncData(
       current.copyWith(filters: current.filters.copyWith(query: query)),
     );
+
     _searchTimer = Timer(_searchDebounce, () {
       final s = state.value;
       if (s is! IdentitiesListLoaded) return;
+
       final items = _applyAll(s.filters);
       state = AsyncData(
         s.copyWith(
@@ -110,6 +142,7 @@ class IdentitiesListController extends AsyncNotifier<IdentitiesListViewState> {
   void toggleSelectionMode() {
     final s = state.value;
     if (s is! IdentitiesListLoaded) return;
+
     state = AsyncData(
       s.copyWith(isSelectionMode: !s.isSelectionMode, selectedIds: const {}),
     );
@@ -119,8 +152,10 @@ class IdentitiesListController extends AsyncNotifier<IdentitiesListViewState> {
   void toggleSelection(String id) {
     final s = state.value;
     if (s is! IdentitiesListLoaded) return;
+
     final next = {...s.selectedIds};
     if (!next.remove(id)) next.add(id);
+
     state = AsyncData(s.copyWith(isSelectionMode: true, selectedIds: next));
   }
 
@@ -128,6 +163,7 @@ class IdentitiesListController extends AsyncNotifier<IdentitiesListViewState> {
   void selectAll() {
     final s = state.value;
     if (s is! IdentitiesListLoaded) return;
+
     state = AsyncData(
       s.copyWith(
         isSelectionMode: true,
@@ -140,6 +176,7 @@ class IdentitiesListController extends AsyncNotifier<IdentitiesListViewState> {
   void clearSelection() {
     final s = state.value;
     if (s is! IdentitiesListLoaded || s.selectedIds.isEmpty) return;
+
     state = AsyncData(s.copyWith(selectedIds: const {}));
   }
 
@@ -150,6 +187,10 @@ class IdentitiesListController extends AsyncNotifier<IdentitiesListViewState> {
 
     final current = state.value;
     if (current is! IdentitiesListLoaded) return;
+
+    // Захват до schedule: undo-операция живёт дольше экрана.
+    final repo = _repo;
+    final revision = _revision;
 
     _pendingDeletes.add(item.id);
     _allItems = _allItems.where((e) => e.id != item.id).toList(growable: false);
@@ -163,39 +204,26 @@ class IdentitiesListController extends AsyncNotifier<IdentitiesListViewState> {
       ),
     );
 
-    final repo = _repo;
-    final history = ref.read(historyRepositoryProvider);
-
     _undo.schedule(
       messageKey: UndoMessageKeys.identityDeleted,
       entityId: item.id,
       commit: () async {
-        try {
-          await history.put(
-            HistoryEntry(
-              id: const Uuid().v4(),
-              entityType: VaultEntityType.identity,
-              entityId: item.id,
-              action: HistoryAction.deleted,
-              title: _titleOf(item),
-              snapshot: Sensitive(HistorySnapshot.identity(item)),
-              previous: Sensitive(HistorySnapshot.identity(item)),
-              createdAt: DateTime.now().toUtc(),
-            ),
-          );
-          _invalidateHistorySafely();
-        } catch (_) {}
+        // HistoryEntry(deleted, previous) + atomic write + rollback — в репозитории.
         await repo.delete(item.id);
         _pendingDeletes.remove(item.id);
+        revision.touch(VaultEntityType.identity, withHistory: true);
       },
       undo: () async {
+        // restore() сам делает history.forget([id]).
         await repo.restore(item.id);
-        try {
-          await history.deleteByEntity(item.id);
-          _invalidateHistorySafely();
-        } catch (_) {}
-        _restoreItem(item);
         _pendingDeletes.remove(item.id);
+        _restoreItem(item);
+        revision.touch(VaultEntityType.identity, withHistory: true);
+      },
+      onDiscard: () {
+        // Плашку смахнули/отменили: удаление не состоялось — возвращаем в UI.
+        _pendingDeletes.remove(item.id);
+        _restoreItem(item);
       },
     );
   }
@@ -203,6 +231,7 @@ class IdentitiesListController extends AsyncNotifier<IdentitiesListViewState> {
   void deleteSelected() {
     final s = state.value;
     if (s is! IdentitiesListLoaded || s.selectedIds.isEmpty) return;
+
     _deleteBatch(
       s.items
           .where((e) => s.selectedIds.contains(e.id))
@@ -210,12 +239,15 @@ class IdentitiesListController extends AsyncNotifier<IdentitiesListViewState> {
     );
   }
 
+  /// Только отфильтрованные (видимые) записи. Подтверждение — в UI.
   void deleteAll() {
     final s = state.value;
     if (s is! IdentitiesListLoaded || s.items.isEmpty) return;
+
     _deleteBatch(s.items);
   }
 
+  /// Одна undo-операция на всю пачку.
   void _deleteBatch(List<Identity> items) {
     final s = state.value;
     if (s is! IdentitiesListLoaded) return;
@@ -223,11 +255,14 @@ class IdentitiesListController extends AsyncNotifier<IdentitiesListViewState> {
     final victims = items
         .where((e) => !_pendingDeletes.contains(e.id))
         .toList(growable: false);
+
     if (victims.isEmpty) return;
 
     final ids = List<String>.unmodifiable(victims.map((e) => e.id));
     final snapshot = List<Identity>.unmodifiable(victims);
     final removed = ids.toSet();
+    final repo = _repo;
+    final revision = _revision;
 
     _pendingDeletes.addAll(ids);
     _allItems = _allItems
@@ -244,58 +279,45 @@ class IdentitiesListController extends AsyncNotifier<IdentitiesListViewState> {
       ),
     );
 
-    final repo = _repo;
-    final history = ref.read(historyRepositoryProvider);
-
     _undo.schedule(
       messageKey: UndoMessageKeys.identitiesDeleted,
       entityId: 'bulk-${DateTime.now().microsecondsSinceEpoch}',
       commit: () async {
-        for (final item in snapshot) {
-          try {
-            await history.put(
-              HistoryEntry(
-                id: const Uuid().v4(),
-                entityType: VaultEntityType.identity,
-                entityId: item.id,
-                action: HistoryAction.deleted,
-                title: _titleOf(item),
-                snapshot: Sensitive(HistorySnapshot.identity(item)),
-                previous: Sensitive(HistorySnapshot.identity(item)),
-                createdAt: DateTime.now().toUtc(),
-              ),
-            );
-            _invalidateHistorySafely();
-          } catch (_) {}
-        }
+        // Журнал пачкой (putAll) — внутри репозитория.
         await repo.deleteMany(ids);
         _pendingDeletes.removeAll(ids);
+        revision.touch(VaultEntityType.identity, withHistory: true);
       },
       undo: () async {
         await repo.restoreMany(snapshot);
-        try {
-          for (final item in snapshot) {
-            await history.deleteByEntity(item.id);
-          }
-          _invalidateHistorySafely();
-        } catch (_) {}
-        _restoreItems(snapshot);
         _pendingDeletes.removeAll(ids);
+        _restoreItems(snapshot);
+        revision.touch(VaultEntityType.identity, withHistory: true);
+      },
+      onDiscard: () {
+        _pendingDeletes.removeAll(ids);
+        _restoreItems(snapshot);
       },
     );
   }
 
   void _restoreItem(Identity item) => _restoreItems([item]);
+
   void _restoreItems(List<Identity> items) {
     if (_disposed) return;
+
     final known = _allItems.map((e) => e.id).toSet();
     final back = items
         .where((e) => !known.contains(e.id))
         .toList(growable: false);
+
     if (back.isEmpty) return;
+
     _allItems = [..._allItems, ...back];
+
     final s = state.value;
     if (s is! IdentitiesListLoaded) return;
+
     state = AsyncData(
       s.copyWith(
         items: _applyAll(s.filters),
@@ -305,14 +327,32 @@ class IdentitiesListController extends AsyncNotifier<IdentitiesListViewState> {
     );
   }
 
-  void _invalidateHistorySafely() {
-    if (_disposed) return;
-    try {
-      ref.invalidate(historyListControllerProvider);
-    } catch (_) {}
-  }
-
   // --- Internals ---
+
+  /// Перечитать vault без индикатора: фильтры и выделение сохраняются.
+  Future<void> _resync() async {
+    if (_disposed) return;
+    if (ref.read(sessionControllerProvider) is! SessionUnlocked) return;
+
+    final current = state.value;
+    if (current is! IdentitiesListLoaded) return;
+
+    try {
+      final next = await _reload(current.filters, isInitial: false);
+      if (ref.read(sessionControllerProvider) is! SessionUnlocked) return;
+      if (_disposed) return;
+
+      state = AsyncData(
+        next.copyWith(
+          isRefreshing: false,
+          isSelectionMode: current.isSelectionMode,
+          selectedIds: _visibleSelection(current.selectedIds, next.items),
+        ),
+      );
+    } catch (_) {
+      // Фоновая синхронизация: молча оставляем stale-данные.
+    }
+  }
 
   /// Оставляет в выделении только видимые id.
   Set<String> _visibleSelection(Set<String> selected, List<Identity> items) {
@@ -325,8 +365,10 @@ class IdentitiesListController extends AsyncNotifier<IdentitiesListViewState> {
   ) {
     final s = state.value;
     if (s is! IdentitiesListLoaded) return;
+
     final newFilters = mutate(s.filters);
     final items = _applyAll(newFilters);
+
     state = AsyncData(
       s.copyWith(
         filters: newFilters,
@@ -340,11 +382,13 @@ class IdentitiesListController extends AsyncNotifier<IdentitiesListViewState> {
     IdentitiesListFilters filters, {
     required bool isInitial,
   }) async {
-    // Незакоммиченные удаления не воскресают при refresh.
+    // getAll() отдаёт только !isDeleted; незакоммиченные удаления не воскресают.
     final all = (await _repo.getAll())
         .where((e) => !_pendingDeletes.contains(e.id))
         .toList(growable: false);
+
     _allItems = all;
+
     return IdentitiesListLoaded(
       items: _applyAll(filters),
       totalCount: all.length,
@@ -356,41 +400,52 @@ class IdentitiesListController extends AsyncNotifier<IdentitiesListViewState> {
 
   List<Identity> _applyAll(IdentitiesListFilters f) {
     Iterable<Identity> it = _allItems;
+
     if (f.favoritesOnly) it = it.where((e) => e.favorite);
+
     if (f.selectedTag != null) {
       it = it.where((e) => e.tags.contains(f.selectedTag));
     }
+
     if (f.query.isNotEmpty) {
       final q = f.query.toLowerCase();
       it = it.where((e) => _matchesQuery(e, q));
     }
+
     return _sort(it.toList(growable: false), f.sortBy);
   }
 
+  /// notes и номера документов — секреты: в поиске не участвуют никогда.
   bool _matchesQuery(Identity e, String q) {
     if (_fullName(e).toLowerCase().contains(q)) return true;
     if (e.email.toLowerCase().contains(q)) return true;
     if (e.phone.toLowerCase().contains(q)) return true;
+
     for (final tag in e.tags) {
       if (tag.toLowerCase().contains(q)) return true;
     }
+
     return false;
   }
 
   List<Identity> _sort(List<Identity> items, IdentitiesSortBy by) {
     final copy = List<Identity>.of(items);
+
     switch (by) {
       case IdentitiesSortBy.nameAsc:
         copy.sort((a, b) => _titleOf(a).compareTo(_titleOf(b)));
       case IdentitiesSortBy.updatedAtDesc:
         copy.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
     }
+
     return copy;
   }
 
   String _titleOf(Identity e) {
     final name = _fullName(e);
-    return name.isNotEmpty ? name : (e.email.isNotEmpty ? e.email : e.id);
+    if (name.isNotEmpty) return name;
+    if (e.email.isNotEmpty) return e.email;
+    return e.id;
   }
 
   String _fullName(Identity e) {
@@ -404,9 +459,11 @@ class IdentitiesListController extends AsyncNotifier<IdentitiesListViewState> {
 
   List<String> _collectTags(List<Identity> items) {
     final set = <String>{};
+
     for (final e in items) {
       set.addAll(e.tags);
     }
+
     return set.toList()..sort();
   }
 }

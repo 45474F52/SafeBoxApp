@@ -22,6 +22,12 @@ class _NotesSearchBarState extends State<NotesSearchBar> {
   void initState() {
     super.initState();
     _ctl = TextEditingController(text: widget.initialValue);
+    // Без listener'а кнопка очистки не появляется при вводе.
+    _ctl.addListener(_onTextChanged);
+  }
+
+  void _onTextChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
@@ -36,6 +42,7 @@ class _NotesSearchBarState extends State<NotesSearchBar> {
 
   @override
   void dispose() {
+    _ctl.removeListener(_onTextChanged);
     _ctl.dispose();
     super.dispose();
   }

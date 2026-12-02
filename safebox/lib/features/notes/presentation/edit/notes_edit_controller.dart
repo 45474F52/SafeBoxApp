@@ -1,17 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/core/utils/sensitive.dart';
-import 'package:safebox/domain/entities/history_entry.dart';
-import 'package:safebox/domain/entities/history_snapshot.dart';
 import 'package:safebox/domain/entities/secure_note.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
-import 'package:safebox/domain/repositories/history_repository.dart';
 import 'package:safebox/domain/repositories/notes_repository.dart';
-import 'package:safebox/features/history/application/history_list_controller.dart';
+import 'package:safebox/domain/vault/vault_revision.dart';
 import 'package:safebox/features/notes/application/notes_list_controller.dart';
+import 'package:safebox/features/notes/application/notes_list_state.dart';
 import 'package:safebox/features/notes/presentation/edit/notes_edit_view_state.dart';
-import 'package:safebox/shared/undo/undo_controller.dart';
-import 'package:safebox/shared/undo/undo_messages.dart';
-import 'package:uuid/uuid.dart';
 
 final notesEditControllerProvider = NotifierProvider.autoDispose
     .family<NotesEditController, NotesEditViewState, String?>(
@@ -24,7 +19,11 @@ final class NotesEditController extends Notifier<NotesEditViewState> {
   final String? _id;
 
   DateTime? _originalCreatedAt;
+  SecureNote? _loaded;
   bool _isDeleting = false;
+
+  VaultRevisionController get _revision =>
+      ref.read(vaultRevisionProvider.notifier);
 
   @override
   NotesEditViewState build() {
@@ -58,6 +57,7 @@ final class NotesEditController extends Notifier<NotesEditViewState> {
       }
 
       _originalCreatedAt = item.createdAt;
+      _loaded = item;
 
       final draft = SecureNoteDraft(
         title: item.title,
@@ -125,35 +125,13 @@ final class NotesEditController extends Notifier<NotesEditViewState> {
 
       if (_id == null) {
         await repo.add(entity);
+        _revision.touch(VaultEntityType.note, withHistory: false);
       } else {
-        final oldItem = await repo.getById(_id);
-
-        if (oldItem != null) {
-          final historyRepo = ref.read(historyRepositoryProvider);
-
-          try {
-            await historyRepo.put(
-              HistoryEntry(
-                id: const Uuid().v4(),
-                entityType: VaultEntityType.note,
-                entityId: _id,
-                action: HistoryAction.updated,
-                title: _titleOf(oldItem),
-                snapshot: Sensitive(HistorySnapshot.note(entity)),
-                previous: Sensitive(HistorySnapshot.note(oldItem)),
-                createdAt: DateTime.now().toUtc(),
-              ),
-            );
-            ref.invalidate(historyListControllerProvider);
-          } catch (_) {
-            // Ошибка записи истории не блокирует сохранение заметки.
-          }
-        }
-
+        // update() пишет HistoryEntry(updated, previous: before) атомарно
+        // с файлом и откатом при сбое. Дублировать put() нельзя.
         await repo.update(entity);
+        _revision.touch(VaultEntityType.note, withHistory: true);
       }
-
-      ref.invalidate(notesListControllerProvider);
 
       state = state.copyWith(
         isSaving: false,
@@ -168,31 +146,39 @@ final class NotesEditController extends Notifier<NotesEditViewState> {
     }
   }
 
+  /// Единая точка удаления: список делает оптимистичное удаление + undo,
+  /// репозиторий — журнал и soft-delete.
   Future<void> delete() async {
     if (_isDeleting) return;
+
+    final id = _id;
+    if (id == null) return;
 
     _isDeleting = true;
 
     try {
-      final id = _id;
-      final original = state.original;
-
-      if (id == null || original == null) return;
-
       final repo = ref.read(notesRepositoryProvider);
+      final item = await repo.getById(id) ?? _loaded;
 
-      ref
-          .read(undoControllerProvider.notifier)
-          .schedule(
-            messageKey: UndoMessageKeys.noteDeleted,
-            entityId: id,
-            commit: () async => repo.delete(id),
-            undo: () async => repo.restore(id),
-          );
+      if (item == null) {
+        state = state.copyWith(errorMessageKey: 'noteNotFound');
+        return;
+      }
 
-      ref.invalidate(notesListControllerProvider);
+      await ref.read(notesListControllerProvider.future);
+      final listState = ref.read(notesListControllerProvider).value;
+
+      if (listState is NotesListLoaded) {
+        ref.read(notesListControllerProvider.notifier).delete(item);
+      } else {
+        // Список не жив (deep-link): удаляем напрямую, без undo-плашки.
+        await repo.delete(id);
+        _revision.touch(VaultEntityType.note, withHistory: true);
+      }
 
       state = state.copyWith(isDeleted: true);
+    } catch (_) {
+      state = state.copyWith(errorMessageKey: 'noteDeleteFailed');
     } finally {
       _isDeleting = false;
     }
@@ -214,28 +200,26 @@ final class NotesEditController extends Notifier<NotesEditViewState> {
   }
 
   SecureNote _toEntity(SecureNoteDraft d, String? existingId) {
+    final title = d.title.trim();
+
     if (existingId != null) {
       return SecureNote(
         id: existingId,
-        title: d.title,
+        title: title,
         content: d.content,
         tags: List<String>.of(d.tags),
         favorite: d.favorite,
         createdAt: _originalCreatedAt ?? DateTime.now().toUtc(),
         updatedAt: DateTime.now().toUtc(),
+        deletedAt: _loaded?.deletedAt,
       );
     }
 
     return SecureNote.create(
-      title: d.title,
+      title: title,
       content: d.content,
       tags: d.tags,
       favorite: d.favorite,
     );
-  }
-
-  String _titleOf(SecureNote e) {
-    if (e.title.isNotEmpty) return e.title;
-    return e.id;
   }
 }

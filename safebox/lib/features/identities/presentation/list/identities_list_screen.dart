@@ -22,8 +22,10 @@ class IdentitiesListScreen extends ConsumerWidget {
     final asyncState = ref.watch(identitiesListControllerProvider);
     final controller = ref.read(identitiesListControllerProvider.notifier);
     final strings = AppLocalizations.of(context);
+
     final value = asyncState.value;
     final data = value is IdentitiesListLoaded ? value : null;
+
     final selection = data?.isSelectionMode ?? false;
     final selectedCount = data?.selectedIds.length ?? 0;
 
@@ -115,6 +117,7 @@ class IdentitiesListScreen extends ConsumerWidget {
     int count,
   ) async {
     final strings = AppLocalizations.of(context);
+
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -132,7 +135,9 @@ class IdentitiesListScreen extends ConsumerWidget {
         ],
       ),
     );
+
     if (!context.mounted || ok != true) return;
+
     controller.deleteAll();
   }
 }
@@ -146,7 +151,22 @@ class _IdentitiesBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.read(identitiesListControllerProvider.notifier);
     final strings = AppLocalizations.of(context);
+
     final filtered = data.hasActiveFilters;
+
+    ref.listen(
+      identitiesListControllerProvider.select(
+        (s) => s.value is IdentitiesListLoaded
+            ? (s.value as IdentitiesListLoaded).refreshErrorKey
+            : null,
+      ),
+      (_, next) {
+        if (next == null) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(strings.identitiesRefreshFailed)),
+        );
+      },
+    );
 
     return Column(
       children: [
@@ -170,7 +190,7 @@ class _IdentitiesBody extends ConsumerWidget {
         Expanded(
           child: data.items.isEmpty
               ? AppEmptyState(
-                  icon: filtered ? Icons.search_off : Icons.lock_outline,
+                  icon: filtered ? Icons.search_off : Icons.person_outline,
                   title: filtered
                       ? strings.identitiesSearchEmptyTitle
                       : strings.identitiesEmptyTitle,
@@ -199,6 +219,7 @@ class _IdentitiesListView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.read(identitiesListControllerProvider.notifier);
+
     return RefreshIndicator(
       onRefresh: controller.refresh,
       child: Stack(
@@ -209,6 +230,7 @@ class _IdentitiesListView extends ConsumerWidget {
             itemCount: data.items.length,
             itemBuilder: (context, index) {
               final item = data.items[index];
+
               return RepaintBoundary(
                 child: IdentitiesListItem(
                   key: ValueKey(item.id),
@@ -217,10 +239,7 @@ class _IdentitiesListView extends ConsumerWidget {
                   isSelected: data.selectedIds.contains(item.id),
                   onTap: () => data.isSelectionMode
                       ? controller.toggleSelection(item.id)
-                      : context.push(
-                          '/vault/identities/edit?id=${item.id}',
-                          extra: item.id,
-                        ),
+                      : context.push('/vault/identities/edit?id=${item.id}'),
                   onLongPress: () => controller.toggleSelection(item.id),
                   onDelete: () => controller.delete(item),
                 ),

@@ -27,6 +27,9 @@ sealed class NotesListViewState with _$NotesListViewState {
     required List<String> availableTags,
     required NotesListFilters filters,
     required bool isRefreshing,
+
+    /// Ошибка refresh: данные остаются (stale-while-revalidate).
+    String? refreshErrorKey,
     @Default(false) bool isSelectionMode,
     @Default({}) Set<String> selectedIds,
   }) = NotesListLoaded;
@@ -40,6 +43,7 @@ sealed class NotesListViewState with _$NotesListViewState {
   bool get hasActiveFilters {
     final self = this;
     if (self is! NotesListLoaded) return false;
+
     final f = self.filters;
     return f.query.isNotEmpty || f.selectedTag != null || f.favoritesOnly;
   }

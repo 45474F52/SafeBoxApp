@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
-import 'package:safebox/domain/session/session_providers.dart';
+import 'package:safebox/features/auth/application/lock_controller.dart';
 import 'package:safebox/shared/undo/undo_banner.dart';
 
 const List<int> _compactBranches = [0, 1, 2, 3, 5, 7];
@@ -89,8 +89,7 @@ class _CompactShell extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.lock_outline),
             tooltip: strings.lock,
-            onPressed: () =>
-                ref.read(sessionControllerProvider.notifier).lock(),
+            onPressed: () => ref.read(lockControllerProvider.notifier).lock(),
           ),
         ],
       ),
@@ -168,7 +167,7 @@ class _RailShell extends StatelessWidget {
                   icon: const Icon(Icons.lock_outline),
                   tooltip: strings.lock,
                   onPressed: () =>
-                      ref.read(sessionControllerProvider.notifier).lock(),
+                      ref.read(lockControllerProvider.notifier).lock(),
                 ),
               ],
             ),

@@ -27,6 +27,9 @@ sealed class CardsListViewState with _$CardsListViewState {
     required List<String> availableTags,
     required CardsListFilters filters,
     required bool isRefreshing,
+
+    /// Ошибка refresh: данные остаются (stale-while-revalidate).
+    String? refreshErrorKey,
     @Default(false) bool isSelectionMode,
     @Default({}) Set<String> selectedIds,
   }) = CardsListLoaded;

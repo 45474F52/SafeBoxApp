@@ -1,18 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/core/utils/sensitive.dart';
-import 'package:safebox/domain/entities/history_entry.dart';
-import 'package:safebox/domain/entities/history_snapshot.dart';
 import 'package:safebox/domain/entities/identity.dart';
 import 'package:safebox/domain/entities/identity_document.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
-import 'package:safebox/domain/repositories/history_repository.dart';
 import 'package:safebox/domain/repositories/identities_repository.dart';
-import 'package:safebox/features/history/application/history_list_controller.dart';
+import 'package:safebox/domain/vault/vault_revision.dart';
 import 'package:safebox/features/identities/application/identities_list_controller.dart';
+import 'package:safebox/features/identities/application/identities_list_state.dart';
 import 'package:safebox/features/identities/presentation/edit/identities_edit_view_state.dart';
-import 'package:safebox/shared/undo/undo_controller.dart';
-import 'package:safebox/shared/undo/undo_messages.dart';
-import 'package:uuid/uuid.dart';
 
 final identitiesEditControllerProvider = NotifierProvider.autoDispose
     .family<IdentitiesEditController, IdentitiesEditViewState, String?>(
@@ -21,20 +16,28 @@ final identitiesEditControllerProvider = NotifierProvider.autoDispose
 
 final class IdentitiesEditController extends Notifier<IdentitiesEditViewState> {
   IdentitiesEditController(this._id);
+
   final String? _id;
+
   DateTime? _originalCreatedAt;
+  Identity? _loaded;
   bool _isDeleting = false;
+
+  VaultRevisionController get _revision =>
+      ref.read(vaultRevisionProvider.notifier);
 
   @override
   IdentitiesEditViewState build() {
     if (_id != null) {
       Future.microtask(() => _load(_id));
+
       return const IdentitiesEditViewState(
         mode: IdentitiesEditMode.edit,
         isLoading: true,
         draft: IdentityDraft.empty,
       );
     }
+
     return const IdentitiesEditViewState(
       mode: IdentitiesEditMode.create,
       draft: IdentityDraft.empty,
@@ -44,6 +47,7 @@ final class IdentitiesEditController extends Notifier<IdentitiesEditViewState> {
   Future<void> _load(String id) async {
     try {
       final item = await ref.read(identitiesRepositoryProvider).getById(id);
+
       if (item == null) {
         state = state.copyWith(
           isLoading: false,
@@ -51,7 +55,10 @@ final class IdentitiesEditController extends Notifier<IdentitiesEditViewState> {
         );
         return;
       }
+
       _originalCreatedAt = item.createdAt;
+      _loaded = item;
+
       final draft = IdentityDraft(
         firstName: item.firstName,
         lastName: item.lastName,
@@ -64,6 +71,7 @@ final class IdentitiesEditController extends Notifier<IdentitiesEditViewState> {
         tags: List<String>.of(item.tags),
         favorite: item.favorite,
       );
+
       state = state.copyWith(isLoading: false, draft: draft, original: draft);
     } catch (_) {
       state = state.copyWith(
@@ -84,12 +92,16 @@ final class IdentitiesEditController extends Notifier<IdentitiesEditViewState> {
 
   void addDocument(IdentityDocument doc) =>
       _updateDraft((d) => d.copyWith(documents: [...d.documents, doc]));
+
   void updateDocument(int index, IdentityDocument doc) => _updateDraft((d) {
+    if (index < 0 || index >= d.documents.length) return d;
     final docs = List<IdentityDocument>.of(d.documents);
     docs[index] = doc;
     return d.copyWith(documents: docs);
   });
+
   void removeDocument(int index) => _updateDraft((d) {
+    if (index < 0 || index >= d.documents.length) return d;
     final docs = List<IdentityDocument>.of(d.documents);
     docs.removeAt(index);
     return d.copyWith(documents: docs);
@@ -105,6 +117,7 @@ final class IdentitiesEditController extends Notifier<IdentitiesEditViewState> {
     (d) =>
         d.copyWith(tags: d.tags.where((x) => x != tag).toList(growable: false)),
   );
+
   void toggleFavorite() =>
       _updateDraft((d) => d.copyWith(favorite: !d.favorite));
 
@@ -123,36 +136,21 @@ final class IdentitiesEditController extends Notifier<IdentitiesEditViewState> {
     }
 
     state = state.copyWith(isSaving: true, errors: const {});
+
     try {
       final repo = ref.read(identitiesRepositoryProvider);
       final entity = _toEntity(state.draft, _id);
 
       if (_id == null) {
         await repo.add(entity);
+        _revision.touch(VaultEntityType.identity, withHistory: false);
       } else {
-        final oldItem = await repo.getById(_id);
-        if (oldItem != null) {
-          try {
-            await ref
-                .read(historyRepositoryProvider)
-                .put(
-                  HistoryEntry(
-                    id: const Uuid().v4(),
-                    entityType: VaultEntityType.identity,
-                    entityId: _id,
-                    action: HistoryAction.updated,
-                    title: _titleOf(oldItem),
-                    snapshot: Sensitive(HistorySnapshot.identity(entity)),
-                    previous: Sensitive(HistorySnapshot.identity(oldItem)),
-                    createdAt: DateTime.now().toUtc(),
-                  ),
-                );
-            ref.invalidate(historyListControllerProvider);
-          } catch (_) {}
-        }
+        // update() пишет HistoryEntry(updated, previous: before) атомарно
+        // с файлом и откатом при сбое. Дублировать put() нельзя.
         await repo.update(entity);
+        _revision.touch(VaultEntityType.identity, withHistory: true);
       }
-      ref.invalidate(identitiesListControllerProvider);
+
       state = state.copyWith(
         isSaving: false,
         isSaved: true,
@@ -166,23 +164,39 @@ final class IdentitiesEditController extends Notifier<IdentitiesEditViewState> {
     }
   }
 
+  /// Единая точка удаления: список делает оптимистичное удаление + undo,
+  /// репозиторий — журнал и soft-delete.
   Future<void> delete() async {
     if (_isDeleting) return;
+
+    final id = _id;
+    if (id == null) return;
+
     _isDeleting = true;
+
     try {
-      final id = _id;
-      if (id == null || state.original == null) return;
       final repo = ref.read(identitiesRepositoryProvider);
-      ref
-          .read(undoControllerProvider.notifier)
-          .schedule(
-            messageKey: UndoMessageKeys.identityDeleted,
-            entityId: id,
-            commit: () async => repo.delete(id),
-            undo: () async => repo.restore(id),
-          );
-      ref.invalidate(identitiesListControllerProvider);
+      final item = await repo.getById(id) ?? _loaded;
+
+      if (item == null) {
+        state = state.copyWith(errorMessageKey: 'identityNotFound');
+        return;
+      }
+
+      await ref.read(identitiesListControllerProvider.future);
+      final listState = ref.read(identitiesListControllerProvider).value;
+
+      if (listState is IdentitiesListLoaded) {
+        ref.read(identitiesListControllerProvider.notifier).delete(item);
+      } else {
+        // Список не жив (deep-link): удаляем напрямую, без undo-плашки.
+        await repo.delete(id);
+        _revision.touch(VaultEntityType.identity, withHistory: true);
+      }
+
       state = state.copyWith(isDeleted: true);
+    } catch (_) {
+      state = state.copyWith(errorMessageKey: 'identityDeleteFailed');
     } finally {
       _isDeleting = false;
     }
@@ -194,22 +208,30 @@ final class IdentitiesEditController extends Notifier<IdentitiesEditViewState> {
 
   Map<IdentityEditField, String> _validate(IdentityDraft d) {
     final errors = <IdentityEditField, String>{};
+
+    // Хотя бы одно имя.
     if (d.firstName.trim().isEmpty && d.lastName.trim().isEmpty) {
-      errors[IdentityEditField.firstName] =
-          'validationRequired'; // Хотя бы одно имя
+      errors[IdentityEditField.firstName] = 'validationRequired';
     }
+
     return errors;
   }
 
   Identity _toEntity(IdentityDraft d, String? existingId) {
+    final firstName = d.firstName.trim();
+    final lastName = d.lastName.trim();
+    final middleName = d.middleName.trim();
+    final email = d.email.trim();
+    final phone = d.phone.trim();
+
     if (existingId != null) {
       return Identity(
         id: existingId,
-        firstName: d.firstName,
-        lastName: d.lastName,
-        middleName: d.middleName,
-        email: d.email,
-        phone: d.phone,
+        firstName: firstName,
+        lastName: lastName,
+        middleName: middleName,
+        email: email,
+        phone: phone,
         address: d.address,
         documents: List<IdentityDocument>.of(d.documents),
         notes: d.notes,
@@ -217,29 +239,21 @@ final class IdentitiesEditController extends Notifier<IdentitiesEditViewState> {
         favorite: d.favorite,
         createdAt: _originalCreatedAt ?? DateTime.now().toUtc(),
         updatedAt: DateTime.now().toUtc(),
+        deletedAt: _loaded?.deletedAt,
       );
     }
+
     return Identity.create(
-      firstName: d.firstName,
-      lastName: d.lastName,
-      middleName: d.middleName,
-      email: d.email,
-      phone: d.phone,
+      firstName: firstName,
+      lastName: lastName,
+      middleName: middleName,
+      email: email,
+      phone: phone,
       address: d.address,
       documents: d.documents,
       notes: d.notes,
       tags: d.tags,
       favorite: d.favorite,
     );
-  }
-
-  String _titleOf(Identity e) {
-    final parts = <String>[
-      if (e.lastName.isNotEmpty) e.lastName,
-      if (e.firstName.isNotEmpty) e.firstName,
-      if (e.middleName.isNotEmpty) e.middleName,
-    ];
-    final name = parts.join(' ').trim();
-    return name.isNotEmpty ? name : (e.email.isNotEmpty ? e.email : e.id);
   }
 }

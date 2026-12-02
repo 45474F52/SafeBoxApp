@@ -24,6 +24,7 @@ import 'package:safebox/domain/repositories/sync_repository.dart';
 import 'package:safebox/domain/repositories/vault_repository.dart';
 import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/domain/session/session_state.dart';
+import 'package:safebox/domain/vault/vault_revision.dart';
 
 EncryptedFileStorage _createStorage(Ref ref, String fileName, String purpose) {
   final session = ref.watch(sessionControllerProvider);
@@ -145,4 +146,8 @@ void invalidateAllDataProviders(WidgetRef ref) {
   ref.invalidate(settingsRepositoryProvider);
   ref.invalidate(vaultRepositoryProvider);
   ref.invalidate(syncRepositoryProvider);
+
+  // Счётчики ревизий принадлежат сессии: после lock/unlock начинаем с нуля,
+  // иначе живые списки получат ложный сигнал о мутации.
+  ref.invalidate(vaultRevisionProvider);
 }

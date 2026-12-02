@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
-import 'package:safebox/domain/session/session_providers.dart';
+import 'package:safebox/features/auth/application/lock_controller.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -9,6 +9,8 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final isLocking = ref.watch(lockControllerProvider);
+
     return Scaffold(
       body: Center(
         child: Column(
@@ -20,9 +22,16 @@ class SettingsScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 24),
             FilledButton.icon(
-              onPressed: () =>
-                  ref.read(sessionControllerProvider.notifier).lock(),
-              icon: const Icon(Icons.lock_outline),
+              onPressed: isLocking
+                  ? null
+                  : () => ref.read(lockControllerProvider.notifier).lock(),
+              icon: isLocking
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.lock_outline),
               label: Text(l10n.lockVault),
             ),
           ],

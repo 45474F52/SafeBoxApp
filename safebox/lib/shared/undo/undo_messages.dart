@@ -26,7 +26,7 @@ UndoTexts resolveUndoTexts(AppLocalizations strings, String messageKey) {
       commitLabel: commitLabel,
     ),
     UndoMessageKeys.passwordsDeleted => (
-      message: strings.undoPasswordsDeleted,
+      message: strings.undoPasswordDeleted,
       commitLabel: commitLabel,
     ),
     UndoMessageKeys.cardDeleted => (

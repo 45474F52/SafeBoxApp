@@ -12,6 +12,9 @@ sealed class HistoryListViewState with _$HistoryListViewState {
   const factory HistoryListViewState.loaded({
     required List<HistoryEntry> entries,
     required bool isRefreshing,
+    String? errorMessageKey,
+    
+    String? refreshErrorKey,
     @Default(false) bool isSelectionMode,
     @Default({}) Set<String> selectedIds,
   }) = HistoryListLoaded;

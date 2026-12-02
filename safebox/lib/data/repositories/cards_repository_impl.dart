@@ -27,7 +27,7 @@ final class CardsRepositoryImpl extends VaultItemRepositoryBase<BankCard>
   String titleOf(BankCard item) {
     if (item.bank.isNotEmpty) return item.bank;
     if (item.holderName.isNotEmpty) return item.holderName;
-    return '';
+    return item.id;
   }
 
   @override

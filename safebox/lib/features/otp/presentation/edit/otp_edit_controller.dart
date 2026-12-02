@@ -1,17 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/domain/entities/otp_account.dart';
+import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/domain/repositories/otp_repository.dart';
-import 'package:safebox/features/history/application/history_list_controller.dart';
+import 'package:safebox/domain/vault/vault_revision.dart';
 import 'package:safebox/features/otp/application/otp_code_generator.dart';
 import 'package:safebox/features/otp/application/otp_list_controller.dart';
+import 'package:safebox/features/otp/application/otp_list_state.dart';
 import 'package:safebox/features/otp/presentation/edit/otp_edit_view_state.dart';
 
 /// Family по id: null = create, non-null = edit.
 final otpEditControllerProvider = NotifierProvider.autoDispose
-    .family<OtpEditController, OtpEditViewState, String?>(
-      OtpEditController.new,
-    );
+    .family<OtpEditController, OtpEditViewState, String?>(OtpEditController.new);
 
 final class OtpEditController extends Notifier<OtpEditViewState> {
   OtpEditController(this._id);
@@ -25,6 +25,9 @@ final class OtpEditController extends Notifier<OtpEditViewState> {
   OtpAccount? _loaded;
   bool _isDeleting = false;
 
+  VaultRevisionController get _revision =>
+      ref.read(vaultRevisionProvider.notifier);
+
   @override
   OtpEditViewState build() {
     if (_id != null) {
@@ -35,17 +38,17 @@ final class OtpEditController extends Notifier<OtpEditViewState> {
         draft: _emptyDraft,
       );
     }
-    return const OtpEditViewState(mode: OtpEditMode.create, draft: _emptyDraft);
+    return const OtpEditViewState(
+      mode: OtpEditMode.create,
+      draft: _emptyDraft,
+    );
   }
 
   Future<void> _load(String id) async {
     try {
       final item = await ref.read(otpRepositoryProvider).getById(id);
       if (item == null) {
-        state = state.copyWith(
-          isLoading: false,
-          errorMessageKey: 'otpNotFound',
-        );
+        state = state.copyWith(isLoading: false, errorMessageKey: 'otpNotFound');
         return;
       }
       _loaded = item;
@@ -62,10 +65,7 @@ final class OtpEditController extends Notifier<OtpEditViewState> {
       );
       state = state.copyWith(isLoading: false, draft: draft, original: draft);
     } catch (_) {
-      state = state.copyWith(
-        isLoading: false,
-        errorMessageKey: 'otpLoadFailed',
-      );
+      state = state.copyWith(isLoading: false, errorMessageKey: 'otpLoadFailed');
     }
   }
 
@@ -87,9 +87,8 @@ final class OtpEditController extends Notifier<OtpEditViewState> {
 
   void removeTag(String tag) {
     _updateDraft(
-      (d) => d.copyWith(
-        tags: d.tags.where((x) => x != tag).toList(growable: false),
-      ),
+      (d) =>
+          d.copyWith(tags: d.tags.where((x) => x != tag).toList(growable: false)),
     );
   }
 
@@ -117,13 +116,13 @@ final class OtpEditController extends Notifier<OtpEditViewState> {
       final entity = _toEntity(state.draft, _id);
       if (_id == null) {
         await repo.add(entity);
+        _revision.touch(VaultEntityType.otp, withHistory: false);
       } else {
-        // update() пишет HistoryEntry(updated, previous: before) атомарно,
-        // с откатом файла при сбое записи истории. Дублировать put() нельзя.
+        // update() пишет HistoryEntry(updated, previous: before) атомарно
+        // с файлом и откатом при сбое. Дублировать put() нельзя.
         await repo.update(entity);
-        ref.invalidate(historyListControllerProvider);
+        _revision.touch(VaultEntityType.otp, withHistory: true);
       }
-      ref.invalidate(otpListControllerProvider);
       state = state.copyWith(
         isSaving: false,
         isSaved: true,
@@ -135,7 +134,7 @@ final class OtpEditController extends Notifier<OtpEditViewState> {
   }
 
   /// Единая точка удаления: список делает оптимистичное удаление + undo,
-  /// репозиторий — историю и soft-delete.
+  /// репозиторий — журнал и soft-delete.
   Future<void> delete() async {
     if (_isDeleting) return;
     final id = _id;
@@ -149,7 +148,14 @@ final class OtpEditController extends Notifier<OtpEditViewState> {
         return;
       }
       await ref.read(otpListControllerProvider.future);
-      ref.read(otpListControllerProvider.notifier).delete(item);
+      final listState = ref.read(otpListControllerProvider).value;
+      if (listState is OtpListLoaded) {
+        ref.read(otpListControllerProvider.notifier).delete(item);
+      } else {
+        // Список не жив (deep-link): удаляем напрямую, без undo-плашки.
+        await repo.delete(id);
+        _revision.touch(VaultEntityType.otp, withHistory: true);
+      }
       state = state.copyWith(isDeleted: true);
     } catch (_) {
       state = state.copyWith(errorMessageKey: 'otpDeleteFailed');
@@ -194,6 +200,7 @@ final class OtpEditController extends Notifier<OtpEditViewState> {
         favorite: d.favorite,
         createdAt: _originalCreatedAt ?? DateTime.now().toUtc(),
         updatedAt: DateTime.now().toUtc(),
+        deletedAt: _loaded?.deletedAt,
       );
     }
     return OtpAccount.create(

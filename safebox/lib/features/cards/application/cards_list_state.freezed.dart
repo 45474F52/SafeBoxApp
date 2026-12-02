@@ -396,11 +396,11 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<BankCard> items,  int totalCount,  List<String> availableTags,  CardsListFilters filters,  bool isRefreshing,  bool isSelectionMode,  Set<String> selectedIds)?  loaded,TResult Function( String messageKey)?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<BankCard> items,  int totalCount,  List<String> availableTags,  CardsListFilters filters,  bool isRefreshing,  String? refreshErrorKey,  bool isSelectionMode,  Set<String> selectedIds)?  loaded,TResult Function( String messageKey)?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case CardsListLoading() when loading != null:
 return loading();case CardsListLoaded() when loaded != null:
-return loaded(_that.items,_that.totalCount,_that.availableTags,_that.filters,_that.isRefreshing,_that.isSelectionMode,_that.selectedIds);case CardsListError() when error != null:
+return loaded(_that.items,_that.totalCount,_that.availableTags,_that.filters,_that.isRefreshing,_that.refreshErrorKey,_that.isSelectionMode,_that.selectedIds);case CardsListError() when error != null:
 return error(_that.messageKey);case _:
   return orElse();
 
@@ -419,11 +419,11 @@ return error(_that.messageKey);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<BankCard> items,  int totalCount,  List<String> availableTags,  CardsListFilters filters,  bool isRefreshing,  bool isSelectionMode,  Set<String> selectedIds)  loaded,required TResult Function( String messageKey)  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<BankCard> items,  int totalCount,  List<String> availableTags,  CardsListFilters filters,  bool isRefreshing,  String? refreshErrorKey,  bool isSelectionMode,  Set<String> selectedIds)  loaded,required TResult Function( String messageKey)  error,}) {final _that = this;
 switch (_that) {
 case CardsListLoading():
 return loading();case CardsListLoaded():
-return loaded(_that.items,_that.totalCount,_that.availableTags,_that.filters,_that.isRefreshing,_that.isSelectionMode,_that.selectedIds);case CardsListError():
+return loaded(_that.items,_that.totalCount,_that.availableTags,_that.filters,_that.isRefreshing,_that.refreshErrorKey,_that.isSelectionMode,_that.selectedIds);case CardsListError():
 return error(_that.messageKey);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -438,11 +438,11 @@ return error(_that.messageKey);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<BankCard> items,  int totalCount,  List<String> availableTags,  CardsListFilters filters,  bool isRefreshing,  bool isSelectionMode,  Set<String> selectedIds)?  loaded,TResult? Function( String messageKey)?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<BankCard> items,  int totalCount,  List<String> availableTags,  CardsListFilters filters,  bool isRefreshing,  String? refreshErrorKey,  bool isSelectionMode,  Set<String> selectedIds)?  loaded,TResult? Function( String messageKey)?  error,}) {final _that = this;
 switch (_that) {
 case CardsListLoading() when loading != null:
 return loading();case CardsListLoaded() when loaded != null:
-return loaded(_that.items,_that.totalCount,_that.availableTags,_that.filters,_that.isRefreshing,_that.isSelectionMode,_that.selectedIds);case CardsListError() when error != null:
+return loaded(_that.items,_that.totalCount,_that.availableTags,_that.filters,_that.isRefreshing,_that.refreshErrorKey,_that.isSelectionMode,_that.selectedIds);case CardsListError() when error != null:
 return error(_that.messageKey);case _:
   return null;
 
@@ -487,7 +487,7 @@ String toString() {
 
 
 class CardsListLoaded extends CardsListViewState {
-  const CardsListLoaded({required  List<BankCard> items, required this.totalCount, required  List<String> availableTags, required this.filters, required this.isRefreshing, this.isSelectionMode = false,  Set<String> selectedIds = const {}}): _items = items,_availableTags = availableTags,_selectedIds = selectedIds,super._();
+  const CardsListLoaded({required  List<BankCard> items, required this.totalCount, required  List<String> availableTags, required this.filters, required this.isRefreshing, this.refreshErrorKey, this.isSelectionMode = false,  Set<String> selectedIds = const {}}): _items = items,_availableTags = availableTags,_selectedIds = selectedIds,super._();
   
 
  final  List<BankCard> _items;
@@ -507,6 +507,8 @@ class CardsListLoaded extends CardsListViewState {
 
  final  CardsListFilters filters;
  final  bool isRefreshing;
+/// Ошибка refresh: данные остаются (stale-while-revalidate).
+ final  String? refreshErrorKey;
 @JsonKey() final  bool isSelectionMode;
  final  Set<String> _selectedIds;
 @JsonKey() Set<String> get selectedIds {
@@ -526,18 +528,18 @@ $CardsListLoadedCopyWith<CardsListLoaded> get copyWith => _$CardsListLoadedCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is CardsListLoaded&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.totalCount, totalCount) || other.totalCount == totalCount)&&const DeepCollectionEquality().equals(other.availableTags, _availableTags)&&(identical(other.filters, filters) || other.filters == filters)&&(identical(other.isRefreshing, isRefreshing) || other.isRefreshing == isRefreshing)&&(identical(other.isSelectionMode, isSelectionMode) || other.isSelectionMode == isSelectionMode)&&const DeepCollectionEquality().equals(other.selectedIds, _selectedIds));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is CardsListLoaded&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.totalCount, totalCount) || other.totalCount == totalCount)&&const DeepCollectionEquality().equals(other.availableTags, _availableTags)&&(identical(other.filters, filters) || other.filters == filters)&&(identical(other.isRefreshing, isRefreshing) || other.isRefreshing == isRefreshing)&&(identical(other.refreshErrorKey, refreshErrorKey) || other.refreshErrorKey == refreshErrorKey)&&(identical(other.isSelectionMode, isSelectionMode) || other.isSelectionMode == isSelectionMode)&&const DeepCollectionEquality().equals(other.selectedIds, _selectedIds));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),totalCount,const DeepCollectionEquality().hash(_availableTags),filters,isRefreshing,isSelectionMode,const DeepCollectionEquality().hash(_selectedIds));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),totalCount,const DeepCollectionEquality().hash(_availableTags),filters,isRefreshing,refreshErrorKey,isSelectionMode,const DeepCollectionEquality().hash(_selectedIds));
 }
 
 @override
 String toString() {
-    return 'CardsListViewState.loaded(items: $items, totalCount: $totalCount, availableTags: $availableTags, filters: $filters, isRefreshing: $isRefreshing, isSelectionMode: $isSelectionMode, selectedIds: $selectedIds)';
+    return 'CardsListViewState.loaded(items: $items, totalCount: $totalCount, availableTags: $availableTags, filters: $filters, isRefreshing: $isRefreshing, refreshErrorKey: $refreshErrorKey, isSelectionMode: $isSelectionMode, selectedIds: $selectedIds)';
 }
 
 
@@ -548,7 +550,7 @@ abstract mixin class $CardsListLoadedCopyWith<$Res> implements $CardsListViewSta
   factory $CardsListLoadedCopyWith(CardsListLoaded value, $Res Function(CardsListLoaded) _then) = _$CardsListLoadedCopyWithImpl;
 @useResult
 $Res call({
- List<BankCard> items, int totalCount, List<String> availableTags, CardsListFilters filters, bool isRefreshing, bool isSelectionMode, Set<String> selectedIds
+ List<BankCard> items, int totalCount, List<String> availableTags, CardsListFilters filters, bool isRefreshing, String? refreshErrorKey, bool isSelectionMode, Set<String> selectedIds
 });
 
 
@@ -565,14 +567,15 @@ class _$CardsListLoadedCopyWithImpl<$Res>
 
 /// Create a copy of CardsListViewState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? items = null,Object? totalCount = null,Object? availableTags = null,Object? filters = null,Object? isRefreshing = null,Object? isSelectionMode = null,Object? selectedIds = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? items = null,Object? totalCount = null,Object? availableTags = null,Object? filters = null,Object? isRefreshing = null,Object? refreshErrorKey = freezed,Object? isSelectionMode = null,Object? selectedIds = null,}) {
   return _then(CardsListLoaded(
 items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
 as List<BankCard>,totalCount: null == totalCount ? _self.totalCount : totalCount // ignore: cast_nullable_to_non_nullable
 as int,availableTags: null == availableTags ? _self._availableTags : availableTags // ignore: cast_nullable_to_non_nullable
 as List<String>,filters: null == filters ? _self.filters : filters // ignore: cast_nullable_to_non_nullable
 as CardsListFilters,isRefreshing: null == isRefreshing ? _self.isRefreshing : isRefreshing // ignore: cast_nullable_to_non_nullable
-as bool,isSelectionMode: null == isSelectionMode ? _self.isSelectionMode : isSelectionMode // ignore: cast_nullable_to_non_nullable
+as bool,refreshErrorKey: freezed == refreshErrorKey ? _self.refreshErrorKey : refreshErrorKey // ignore: cast_nullable_to_non_nullable
+as String?,isSelectionMode: null == isSelectionMode ? _self.isSelectionMode : isSelectionMode // ignore: cast_nullable_to_non_nullable
 as bool,selectedIds: null == selectedIds ? _self._selectedIds : selectedIds // ignore: cast_nullable_to_non_nullable
 as Set<String>,
   ));
