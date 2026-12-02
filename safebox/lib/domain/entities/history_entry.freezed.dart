@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$HistoryEntry {
 
- String get id; VaultEntityType get entityType; String get entityId; HistoryAction get action; String get title; Sensitive<HistorySnapshot> get snapshot; DateTime get createdAt;
+ String get id; VaultEntityType get entityType; String get entityId; HistoryAction get action; String get title; Sensitive<HistorySnapshot> get snapshot; DateTime get createdAt; Sensitive<HistorySnapshot>? get previous;
 /// Create a copy of HistoryEntry
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,14 +27,14 @@ $HistoryEntryCopyWith<HistoryEntry> get copyWith => _$HistoryEntryCopyWithImpl<H
 @override
 bool operator ==(Object other) {
   final _this = this as HistoryEntry;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HistoryEntry&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.entityType, _this.entityType) || other.entityType == _this.entityType)&&(identical(other.entityId, _this.entityId) || other.entityId == _this.entityId)&&(identical(other.action, _this.action) || other.action == _this.action)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.snapshot, _this.snapshot) || other.snapshot == _this.snapshot)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HistoryEntry&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.entityType, _this.entityType) || other.entityType == _this.entityType)&&(identical(other.entityId, _this.entityId) || other.entityId == _this.entityId)&&(identical(other.action, _this.action) || other.action == _this.action)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.snapshot, _this.snapshot) || other.snapshot == _this.snapshot)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.previous, _this.previous) || other.previous == _this.previous));
 }
 
 
 @override
 int get hashCode {
   final _this = this as HistoryEntry;
-  return Object.hash(runtimeType,_this.id,_this.entityType,_this.entityId,_this.action,_this.title,_this.snapshot,_this.createdAt);
+  return Object.hash(runtimeType,_this.id,_this.entityType,_this.entityId,_this.action,_this.title,_this.snapshot,_this.createdAt,_this.previous);
 }
 
 
@@ -46,7 +46,7 @@ abstract mixin class $HistoryEntryCopyWith<$Res>  {
   factory $HistoryEntryCopyWith(HistoryEntry value, $Res Function(HistoryEntry) _then) = _$HistoryEntryCopyWithImpl;
 @useResult
 $Res call({
- String id, VaultEntityType entityType, String entityId, HistoryAction action, String title, Sensitive<HistorySnapshot> snapshot, DateTime createdAt
+ String id, VaultEntityType entityType, String entityId, HistoryAction action, String title, Sensitive<HistorySnapshot> snapshot, DateTime createdAt, Sensitive<HistorySnapshot>? previous
 });
 
 
@@ -63,7 +63,7 @@ class _$HistoryEntryCopyWithImpl<$Res>
 
 /// Create a copy of HistoryEntry
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? entityType = null,Object? entityId = null,Object? action = null,Object? title = null,Object? snapshot = null,Object? createdAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? entityType = null,Object? entityId = null,Object? action = null,Object? title = null,Object? snapshot = null,Object? createdAt = null,Object? previous = freezed,}) {
   return _then(HistoryEntry(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,entityType: null == entityType ? _self.entityType : entityType // ignore: cast_nullable_to_non_nullable
@@ -72,7 +72,8 @@ as String,action: null == action ? _self.action : action // ignore: cast_nullabl
 as HistoryAction,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,snapshot: null == snapshot ? _self.snapshot : snapshot // ignore: cast_nullable_to_non_nullable
 as Sensitive<HistorySnapshot>,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,previous: freezed == previous ? _self.previous : previous // ignore: cast_nullable_to_non_nullable
+as Sensitive<HistorySnapshot>?,
   ));
 }
 
@@ -157,10 +158,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  VaultEntityType entityType,  String entityId,  HistoryAction action,  String title,  Sensitive<HistorySnapshot> snapshot,  DateTime createdAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  VaultEntityType entityType,  String entityId,  HistoryAction action,  String title,  Sensitive<HistorySnapshot> snapshot,  DateTime createdAt,  Sensitive<HistorySnapshot>? previous)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _HistoryEntry() when $default != null:
-return $default(_that.id,_that.entityType,_that.entityId,_that.action,_that.title,_that.snapshot,_that.createdAt);case _:
+return $default(_that.id,_that.entityType,_that.entityId,_that.action,_that.title,_that.snapshot,_that.createdAt,_that.previous);case _:
   return orElse();
 
 }
@@ -178,10 +179,10 @@ return $default(_that.id,_that.entityType,_that.entityId,_that.action,_that.titl
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  VaultEntityType entityType,  String entityId,  HistoryAction action,  String title,  Sensitive<HistorySnapshot> snapshot,  DateTime createdAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  VaultEntityType entityType,  String entityId,  HistoryAction action,  String title,  Sensitive<HistorySnapshot> snapshot,  DateTime createdAt,  Sensitive<HistorySnapshot>? previous)  $default,) {final _that = this;
 switch (_that) {
 case _HistoryEntry():
-return $default(_that.id,_that.entityType,_that.entityId,_that.action,_that.title,_that.snapshot,_that.createdAt);case _:
+return $default(_that.id,_that.entityType,_that.entityId,_that.action,_that.title,_that.snapshot,_that.createdAt,_that.previous);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -198,10 +199,10 @@ return $default(_that.id,_that.entityType,_that.entityId,_that.action,_that.titl
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  VaultEntityType entityType,  String entityId,  HistoryAction action,  String title,  Sensitive<HistorySnapshot> snapshot,  DateTime createdAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  VaultEntityType entityType,  String entityId,  HistoryAction action,  String title,  Sensitive<HistorySnapshot> snapshot,  DateTime createdAt,  Sensitive<HistorySnapshot>? previous)?  $default,) {final _that = this;
 switch (_that) {
 case _HistoryEntry() when $default != null:
-return $default(_that.id,_that.entityType,_that.entityId,_that.action,_that.title,_that.snapshot,_that.createdAt);case _:
+return $default(_that.id,_that.entityType,_that.entityId,_that.action,_that.title,_that.snapshot,_that.createdAt,_that.previous);case _:
   return null;
 
 }
@@ -213,7 +214,7 @@ return $default(_that.id,_that.entityType,_that.entityId,_that.action,_that.titl
 
 
 class _HistoryEntry extends HistoryEntry {
-  const _HistoryEntry({required this.id, required this.entityType, required this.entityId, required this.action, required this.title, required this.snapshot, required this.createdAt}): super._();
+  const _HistoryEntry({required this.id, required this.entityType, required this.entityId, required this.action, required this.title, required this.snapshot, required this.createdAt, this.previous}): super._();
   
 
 @override final  String id;
@@ -223,6 +224,7 @@ class _HistoryEntry extends HistoryEntry {
 @override final  String title;
 @override final  Sensitive<HistorySnapshot> snapshot;
 @override final  DateTime createdAt;
+@override final  Sensitive<HistorySnapshot>? previous;
 
 /// Create a copy of HistoryEntry
 /// with the given fields replaced by the non-null parameter values.
@@ -234,13 +236,13 @@ _$HistoryEntryCopyWith<_HistoryEntry> get copyWith => __$HistoryEntryCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HistoryEntry&&(identical(other.id, id) || other.id == id)&&(identical(other.entityType, entityType) || other.entityType == entityType)&&(identical(other.entityId, entityId) || other.entityId == entityId)&&(identical(other.action, action) || other.action == action)&&(identical(other.title, title) || other.title == title)&&(identical(other.snapshot, snapshot) || other.snapshot == snapshot)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HistoryEntry&&(identical(other.id, id) || other.id == id)&&(identical(other.entityType, entityType) || other.entityType == entityType)&&(identical(other.entityId, entityId) || other.entityId == entityId)&&(identical(other.action, action) || other.action == action)&&(identical(other.title, title) || other.title == title)&&(identical(other.snapshot, snapshot) || other.snapshot == snapshot)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.previous, previous) || other.previous == previous));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,entityType,entityId,action,title,snapshot,createdAt);
+    return Object.hash(runtimeType,id,entityType,entityId,action,title,snapshot,createdAt,previous);
 }
 
 
@@ -252,7 +254,7 @@ abstract mixin class _$HistoryEntryCopyWith<$Res> implements $HistoryEntryCopyWi
   factory _$HistoryEntryCopyWith(_HistoryEntry value, $Res Function(_HistoryEntry) _then) = __$HistoryEntryCopyWithImpl;
 @override @useResult
 $Res call({
- String id, VaultEntityType entityType, String entityId, HistoryAction action, String title, Sensitive<HistorySnapshot> snapshot, DateTime createdAt
+ String id, VaultEntityType entityType, String entityId, HistoryAction action, String title, Sensitive<HistorySnapshot> snapshot, DateTime createdAt, Sensitive<HistorySnapshot>? previous
 });
 
 
@@ -269,7 +271,7 @@ class __$HistoryEntryCopyWithImpl<$Res>
 
 /// Create a copy of HistoryEntry
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? entityType = null,Object? entityId = null,Object? action = null,Object? title = null,Object? snapshot = null,Object? createdAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? entityType = null,Object? entityId = null,Object? action = null,Object? title = null,Object? snapshot = null,Object? createdAt = null,Object? previous = freezed,}) {
   return _then(_HistoryEntry(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,entityType: null == entityType ? _self.entityType : entityType // ignore: cast_nullable_to_non_nullable
@@ -278,7 +280,8 @@ as String,action: null == action ? _self.action : action // ignore: cast_nullabl
 as HistoryAction,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,snapshot: null == snapshot ? _self.snapshot : snapshot // ignore: cast_nullable_to_non_nullable
 as Sensitive<HistorySnapshot>,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as DateTime,previous: freezed == previous ? _self.previous : previous // ignore: cast_nullable_to_non_nullable
+as Sensitive<HistorySnapshot>?,
   ));
 }
 

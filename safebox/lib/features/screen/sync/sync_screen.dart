@@ -13,7 +13,7 @@
 // import 'package:safebox/features/screen/sync/favorite_devices_screen.dart';
 // import 'package:safebox/features/screen/sync/qr_code_view.dart';
 // import 'package:safebox/core/utils/snackbar_provider.dart';
-// import 'package:safebox/app/l10n/strings.dart';
+// import 'package:safebox/app/l10n/app_localizations.dart';
 // import 'package:safebox/data/sync/pairing/device_persistence.dart';
 // import 'package:safebox/data/sync/transport/discoverer.dart';
 // import 'package:safebox/data/sync/engine/synchronizer.dart';
@@ -130,7 +130,7 @@
 
 //   @override
 //   Widget build(BuildContext context) {
-//     final strings = Strings.of(context);
+//     final strings = AppLocalizations.of(context);
 
 //     return BlockableScaffold(
 //       blocked: _isSyncStarted,

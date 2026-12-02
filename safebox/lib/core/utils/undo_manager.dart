@@ -1,7 +1,6 @@
 ﻿import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
-import 'package:safebox/app/l10n/strings.dart';
 import 'package:safebox/app/theme/app_colors.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/domain/contracts/storable_item.dart';
@@ -85,8 +84,9 @@ final class _UndoOperation<T extends StorableItem<T>> {
   int _remainingSeconds = 0;
   bool _isCompleted = false;
   bool _isDismissed = false;
-  ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _snackBarController;
-  
+  ScaffoldFeatureController<SnackBar, SnackBarClosedReason>?
+  _snackBarController;
+
   VoidCallback? _onUpdateUi;
 
   _UndoOperation({
@@ -103,7 +103,7 @@ final class _UndoOperation<T extends StorableItem<T>> {
   void showSnackbar(BuildContext context) {
     if (_isCompleted || _isDismissed) return;
 
-    final strings = Strings.of(context);
+    final strings = AppLocalizations.of(context);
     final itemInfo = getItemInfo(item);
 
     _snackBarController = ScaffoldMessenger.of(context).showSnackBar(
@@ -128,14 +128,18 @@ final class _UndoOperation<T extends StorableItem<T>> {
     );
 
     _snackBarController!.closed.then((reason) {
-      if (reason == SnackBarClosedReason.dismiss || 
+      if (reason == SnackBarClosedReason.dismiss ||
           reason == SnackBarClosedReason.timeout) {
         _complete();
       }
     });
   }
 
-  Widget _buildUndoContent(BuildContext context, AppLocalizations strings, String itemInfo) {
+  Widget _buildUndoContent(
+    BuildContext context,
+    AppLocalizations strings,
+    String itemInfo,
+  ) {
     return StatefulBuilder(
       builder: (context, setSnackbarState) {
         _onUpdateUi = () {
@@ -204,7 +208,7 @@ final class _UndoOperation<T extends StorableItem<T>> {
       }
 
       _remainingSeconds--;
-      
+
       _onUpdateUi?.call();
 
       if (_remainingSeconds <= 0) {
@@ -219,17 +223,17 @@ final class _UndoOperation<T extends StorableItem<T>> {
 
     _timer?.cancel();
     _snackBarController?.close();
-    
+
     onRestore().then((_) {
       // Опционально: показать уведомление о восстановлении
     });
-    
+
     _complete();
   }
 
   void dismiss() {
     if (_isCompleted || _isDismissed) return;
-    
+
     _isDismissed = true;
     _timer?.cancel();
     _snackBarController?.close();
@@ -244,7 +248,7 @@ final class _UndoOperation<T extends StorableItem<T>> {
 
   void _complete() {
     if (_isCompleted) return;
-    
+
     _isCompleted = true;
     onComplete();
   }

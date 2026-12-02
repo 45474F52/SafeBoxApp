@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:safebox/app/theme/app_colors.dart';
 import 'package:safebox/shared/custom_controls/blockable_scaffold.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
-import 'package:safebox/app/l10n/strings.dart';
 import 'package:safebox/core/utils/snackbar_provider.dart';
 import 'package:safebox/services/recover/mnemonics_service.dart';
 import 'package:safebox/services/passwords/strength/password_security_checker.dart';
@@ -27,7 +26,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
+    final strings = AppLocalizations.of(context);
     return BlockableScaffold(
       blocked: _isLoading,
       title: strings.resetPassword,

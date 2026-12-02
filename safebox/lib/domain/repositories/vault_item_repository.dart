@@ -25,26 +25,30 @@ abstract interface class VaultItemRepository<T extends VaultItem>
   Future<void> addAll(List<T> items);
 
   /// Обновление существующей записи. История: updated.
-  Future<void> update(T item);
+  Future<void> update(T item, {bool recordHistory = true});
 
   /// Bulk upsert (CSV import). Атомарно, без per-item history —
   /// итог импорта показывает use-case отчётом.
   Future<void> saveAll(List<T> items);
 
-  /// Мягкое удаление (deletedAt = now). История: deleted. Undo = restore.
+  /// Мягкое удаление (deletedAt = now). Журнал: deleted (заменяет предыдущий).
   Future<void> delete(String id);
 
-  /// Мягкое удаление пачки: одна атомарная запись. Идемпотентно.
+  /// Мягкое удаление пачки: одна атомарная запись + одна общая запись журнала
+  /// (entityId = batch:&lt;uuid&gt;, members = ids). Идемпотентно.
   Future<void> deleteMany(List<String> ids);
 
-  /// Снятие deletedAt. История: restored.
+  /// Снятие deletedAt. Журнал записи очищается — откат съедает историю.
   Future<void> restore(String id);
 
-  /// Восстановление пачки (undo): одна атомарная запись.
+  /// Восстановление пачки (undo): одна атомарная запись, журнал очищается.
   Future<void> restoreMany(List<T> items);
 
-  /// Безвозвратное удаление записи и всей её истории.
+  /// Безвозвратное удаление записи и её журнала.
   Future<void> purge(String id);
+
+  /// Безвозвратное удаление пачки и её журнала. Одна атомарная запись.
+  Future<void> purgeMany(List<String> ids);
 
   /// Перечитать хранилище в кэш.
   Future<void> refresh();

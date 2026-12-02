@@ -9,7 +9,7 @@
 // import 'package:safebox/shared/custom_controls/layout_changer.dart';
 // import 'package:safebox/shared/custom_controls/settings/iterable_setting.dart';
 // import 'package:safebox/app/l10n/app_localizations.dart';
-// import 'package:safebox/app/l10n/strings.dart';
+// import 'package:safebox/app/l10n/app_localizations.dart';
 // import 'package:safebox/domain/entities/password_item.dart';
 // import 'package:safebox/services/app_values.dart';
 // import 'package:safebox/services/export_import/csv_exporter.dart';
@@ -60,7 +60,7 @@
 
 //   @override
 //   Widget build(BuildContext context) {
-//     final strings = Strings.of(context);
+//     final strings = AppLocalizations.of(context);
 
 //     final pRepo = getIt<PasswordsRepository>();
 

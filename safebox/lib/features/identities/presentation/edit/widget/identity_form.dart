@@ -1,0 +1,339 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/core/utils/sensitive.dart';
+import 'package:safebox/domain/entities/identity_document.dart';
+import 'package:safebox/features/identities/presentation/edit/identities_edit_controller.dart';
+import 'package:safebox/features/identities/presentation/edit/identities_edit_view_state.dart';
+import 'package:safebox/shared/widgets/app_password_field.dart';
+import 'package:safebox/shared/widgets/app_text_field.dart';
+import 'package:safebox/shared/widgets/tags_field.dart';
+
+class IdentityForm extends ConsumerStatefulWidget {
+  const IdentityForm({
+    super.key,
+    required this.state,
+    required this.controller,
+  });
+
+  final IdentitiesEditViewState state;
+  final IdentitiesEditController controller;
+
+  @override
+  ConsumerState<IdentityForm> createState() => _IdentityFormState();
+}
+
+class _IdentityFormState extends ConsumerState<IdentityForm> {
+  late final TextEditingController _firstNameCtl;
+  late final TextEditingController _lastNameCtl;
+  late final TextEditingController _middleNameCtl;
+  late final TextEditingController _emailCtl;
+  late final TextEditingController _phoneCtl;
+  late final TextEditingController _notesCtl;
+
+  @override
+  void initState() {
+    super.initState();
+    final d = widget.state.draft;
+    _firstNameCtl = TextEditingController(text: d.firstName);
+    _lastNameCtl = TextEditingController(text: d.lastName);
+    _middleNameCtl = TextEditingController(text: d.middleName);
+    _emailCtl = TextEditingController(text: d.email);
+    _phoneCtl = TextEditingController(text: d.phone);
+    _notesCtl = TextEditingController(text: d.notes?.value ?? '');
+  }
+
+  @override
+  void dispose() {
+    _firstNameCtl.dispose();
+    _lastNameCtl.dispose();
+    _middleNameCtl.dispose();
+    _emailCtl.dispose();
+    _phoneCtl.dispose();
+    _notesCtl.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(covariant IdentityForm oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final d = widget.state.draft;
+
+    _sync(_firstNameCtl, d.firstName);
+    _sync(_lastNameCtl, d.lastName);
+    _sync(_middleNameCtl, d.middleName);
+    _sync(_emailCtl, d.email);
+    _sync(_phoneCtl, d.phone);
+    _sync(_notesCtl, d.notes?.value ?? '');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppLocalizations.of(context);
+    final errors = widget.state.errors;
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      children: [
+        _SectionHeader(title: s.identitiesSectionPersonal),
+        AppTextField(
+          controller: _lastNameCtl,
+          label: s.identitiesFieldLastName,
+          textInputAction: TextInputAction.next,
+          onChanged: (v) {
+            widget.controller.setLastName(v);
+            widget.controller.clearError(IdentityEditField.lastName);
+          },
+        ),
+        const SizedBox(height: 16),
+        AppTextField(
+          controller: _firstNameCtl,
+          label: s.identitiesFieldFirstName,
+          textInputAction: TextInputAction.next,
+          autofocus: widget.state.mode == IdentitiesEditMode.create,
+          errorText: errors[IdentityEditField.firstName] != null
+              ? s.validationRequired
+              : null,
+          onChanged: (v) {
+            widget.controller.setFirstName(v);
+            widget.controller.clearError(IdentityEditField.firstName);
+          },
+        ),
+        const SizedBox(height: 16),
+        AppTextField(
+          controller: _middleNameCtl,
+          label: s.identitiesFieldMiddleName,
+          textInputAction: TextInputAction.next,
+          onChanged: widget.controller.setMiddleName,
+        ),
+
+        const SizedBox(height: 24),
+        _SectionHeader(title: s.identitiesSectionContacts),
+        AppTextField(
+          controller: _emailCtl,
+          label: s.identitiesFieldEmail,
+          keyboardType: TextInputType.emailAddress,
+          textInputAction: TextInputAction.next,
+          onChanged: widget.controller.setEmail,
+        ),
+        const SizedBox(height: 16),
+        AppTextField(
+          controller: _phoneCtl,
+          label: s.identitiesFieldPhone,
+          keyboardType: TextInputType.phone,
+          textInputAction: TextInputAction.next,
+          onChanged: widget.controller.setPhone,
+        ),
+
+        const SizedBox(height: 24),
+        _SectionHeader(title: s.identitiesSectionDocuments),
+        ...widget.state.draft.documents.asMap().entries.map((entry) {
+          return _DocumentRow(
+            index: entry.key,
+            doc: entry.value,
+            onChanged: (updatedDoc) =>
+                widget.controller.updateDocument(entry.key, updatedDoc),
+            onRemove: () => widget.controller.removeDocument(entry.key),
+          );
+        }),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: () => widget.controller.addDocument(
+            const IdentityDocument(number: Sensitive('')),
+          ),
+          icon: const Icon(Icons.add),
+          label: Text(s.identitiesAddDocument),
+        ),
+
+        const SizedBox(height: 24),
+        _SectionHeader(title: s.identitiesSectionNotes),
+        AppTextField(
+          controller: _notesCtl,
+          label: s.identitiesFieldNotes,
+          maxLines: 4,
+          minLines: 2,
+          onChanged: (v) => widget.controller.setNotes(Sensitive(v)),
+        ),
+        const SizedBox(height: 16),
+        TagsField(
+          tags: widget.state.draft.tags,
+          onAdd: widget.controller.addTag,
+          onRemove: widget.controller.removeTag,
+          addLabel: s.identitiesFieldTag,
+        ),
+        const SizedBox(height: 16),
+        SwitchListTile(
+          title: Text(s.identitiesFieldFavorite),
+          value: widget.state.draft.favorite,
+          onChanged: (_) => widget.controller.toggleFavorite(),
+          contentPadding: EdgeInsets.zero,
+        ),
+      ],
+    );
+  }
+
+  void _sync(TextEditingController ctl, String value) {
+    if (ctl.text == value) return;
+    ctl.value = TextEditingValue(
+      text: value,
+      selection: TextSelection.collapsed(offset: value.length),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title});
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: theme.textTheme.titleSmall?.copyWith(
+            color: theme.colorScheme.primary,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 8),
+      ],
+    );
+  }
+}
+
+/// Отдельный StatefulWidget для строки документа, чтобы управлять своими
+/// TextEditingController и не сбрасывать курсор при перерисовке списка.
+class _DocumentRow extends StatefulWidget {
+  const _DocumentRow({
+    required this.index,
+    required this.doc,
+    required this.onChanged,
+    required this.onRemove,
+  });
+
+  final int index;
+  final IdentityDocument doc;
+  final ValueChanged<IdentityDocument> onChanged;
+  final VoidCallback onRemove;
+
+  @override
+  State<_DocumentRow> createState() => _DocumentRowState();
+}
+
+class _DocumentRowState extends State<_DocumentRow> {
+  late final TextEditingController _numberCtl;
+  late final TextEditingController _issuedByCtl;
+
+  @override
+  void initState() {
+    super.initState();
+    _numberCtl = TextEditingController(text: widget.doc.number.value);
+    _issuedByCtl = TextEditingController(text: widget.doc.issuedBy);
+  }
+
+  @override
+  void didUpdateWidget(covariant _DocumentRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.doc.number.value != widget.doc.number.value) {
+      _sync(_numberCtl, widget.doc.number.value);
+    }
+    if (oldWidget.doc.issuedBy != widget.doc.issuedBy) {
+      _sync(_issuedByCtl, widget.doc.issuedBy);
+    }
+  }
+
+  @override
+  void dispose() {
+    _numberCtl.dispose();
+    _issuedByCtl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppLocalizations.of(context);
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: DropdownButton<DocumentType>(
+                    isExpanded: true,
+                    value: widget.doc.type,
+                    items: DocumentType.values
+                        .map(
+                          (t) => DropdownMenuItem(
+                            value: t,
+                            child: Text(_typeLabel(t, s)),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (v) {
+                      if (v != null) {
+                        widget.onChanged(widget.doc.copyWith(type: v));
+                      }
+                    },
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.delete_outline, color: Colors.red),
+                  onPressed: widget.onRemove,
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            AppPasswordField(
+              controller: _numberCtl,
+              label: s.identitiesFieldDocNumber,
+              onChanged: (v) =>
+                  widget.onChanged(widget.doc.copyWith(number: Sensitive(v))),
+            ),
+            const SizedBox(height: 8),
+            AppTextField(
+              controller: _issuedByCtl,
+              label: s.identitiesFieldDocIssuedBy,
+              textInputAction: TextInputAction.next,
+              onChanged: (v) =>
+                  widget.onChanged(widget.doc.copyWith(issuedBy: v)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _sync(TextEditingController ctl, String value) {
+    if (ctl.text == value) return;
+    ctl.value = TextEditingValue(
+      text: value,
+      selection: TextSelection.collapsed(offset: value.length),
+    );
+  }
+
+  String _typeLabel(DocumentType t, AppLocalizations s) {
+    switch (t) {
+      case DocumentType.passport:
+        return s.docTypePassport;
+      case DocumentType.nationalId:
+        return s.docTypeNationalId;
+      case DocumentType.driverLicense:
+        return s.docTypeDriverLicense;
+      case DocumentType.taxId:
+        return s.docTypeTaxId;
+      case DocumentType.insurance:
+        return s.docTypeInsurance;
+      case DocumentType.other:
+        return s.docTypeOther;
+    }
+  }
+}

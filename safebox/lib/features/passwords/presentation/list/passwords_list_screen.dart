@@ -1,8 +1,7 @@
-// passwords_list_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:safebox/app/l10n/strings.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/features/passwords/application/passwords_list_controller.dart';
 import 'package:safebox/features/passwords/application/passwords_list_state.dart';
 import 'package:safebox/shared/widgets/app_empty_state.dart';
@@ -22,7 +21,7 @@ class PasswordsListScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final asyncState = ref.watch(passwordsListControllerProvider);
     final controller = ref.read(passwordsListControllerProvider.notifier);
-    final strings = Strings.of(context);
+    final strings = AppLocalizations.of(context);
     final value = asyncState.value;
     final data = value is PasswordsListLoaded ? value : null;
     final selection = data?.isSelectionMode ?? false;
@@ -120,7 +119,7 @@ class PasswordsListScreen extends ConsumerWidget {
     PasswordsListController controller,
     int count,
   ) async {
-    final strings = Strings.of(context);
+    final strings = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -151,7 +150,7 @@ class _PasswordsBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.read(passwordsListControllerProvider.notifier);
-    final strings = Strings.of(context);
+    final strings = AppLocalizations.of(context);
     final filtered = data.hasActiveFilters;
 
     return Column(

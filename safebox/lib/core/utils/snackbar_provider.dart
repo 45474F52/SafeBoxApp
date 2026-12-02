@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:safebox/app/l10n/strings.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/theme/app_colors.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/services/clipboard_service.dart';
@@ -108,7 +108,7 @@ abstract class SnackBarProvider {
       closeIconColor: context.colors.textOnErrorContainer,
       dismissDirection: DismissDirection.horizontal,
       action: SnackBarAction(
-        label: Strings.of(context).copy,
+        label: AppLocalizations.of(context).copy,
         textColor: context.colors.textOnErrorContainer,
         onPressed: () async {
           final message = error.toString();

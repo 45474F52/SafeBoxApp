@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
-import 'package:safebox/app/l10n/strings.dart';
 import 'package:safebox/app/theme/app_colors.dart';
 import 'package:safebox/services/app_values.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
@@ -17,7 +16,7 @@ final class EmergencySharesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final files = service.files;
-    final strings = Strings.of(context);
+    final strings = AppLocalizations.of(context);
     final imageFiles = files.where((f) => f.path.endsWith('.png')).toList();
 
     return Scaffold(

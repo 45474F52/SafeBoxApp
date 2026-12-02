@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:safebox/core/utils/snackbar_provider.dart';
 import 'package:safebox/services/clipboard_service.dart';
-import 'package:safebox/app/l10n/strings.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/services/passwords/password_generator.dart';
 
 class PasswordFormField extends StatefulWidget {
@@ -15,7 +15,7 @@ class PasswordFormField extends StatefulWidget {
 }
 
 class _PasswordFormFieldState extends State<PasswordFormField> {
-  late final _strings = Strings.of(context);
+  late final _strings = AppLocalizations.of(context);
   final _passGen = PasswordGenerator();
   late final TextEditingController _controller;
   bool _isObscured = true;

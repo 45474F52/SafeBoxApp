@@ -4,7 +4,7 @@ import 'package:safebox/app/theme/app_colors.dart';
 import 'package:safebox/presentation/common/widgets/app_list_tile.dart';
 import 'package:safebox/presentation/theme/design_tokens.dart';
 import 'package:safebox/shared/custom_controls/empty_list_info.dart';
-import 'package:safebox/app/l10n/strings.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/data/history/change_type.dart';
 import 'package:safebox/data/history/item_version.dart';
 import 'package:safebox/domain/contracts/storable_item.dart';
@@ -26,7 +26,7 @@ class VersionHistoryScreen<T extends StorableItem<T>> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
+    final strings = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(title: Text(strings.changingHistoryTitle)),
@@ -78,7 +78,7 @@ class VersionHistoryScreen<T extends StorableItem<T>> extends StatelessWidget {
   }
 
   void _restore(BuildContext context, ItemVersion version) async {
-    final strings = Strings.of(context);
+    final strings = AppLocalizations.of(context);
 
     final restored = await history.rollback(
       version.itemId,

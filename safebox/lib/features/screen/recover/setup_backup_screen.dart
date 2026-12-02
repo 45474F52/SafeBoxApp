@@ -4,7 +4,6 @@ import 'package:safebox/app/theme/app_colors.dart';
 import 'package:safebox/services/clipboard_service.dart';
 import 'package:safebox/shared/custom_controls/blockable_scaffold.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
-import 'package:safebox/app/l10n/strings.dart';
 import 'package:safebox/core/utils/snackbar_provider.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/services/recover/mnemonics_service.dart';
@@ -73,7 +72,7 @@ final class _SetupBackupScreenState extends State<SetupBackupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
+    final strings = AppLocalizations.of(context);
     return BlockableScaffold(
       title: strings.backupTitle,
       blocked: _isLoading,

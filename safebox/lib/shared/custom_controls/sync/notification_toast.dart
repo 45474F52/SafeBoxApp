@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:safebox/app/l10n/strings.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
 
 final class NotificationToast extends StatefulWidget {
   final VoidCallback onTap;
@@ -42,10 +42,10 @@ final class _NotificationToastState extends State<NotificationToast> {
     _timer?.cancel();
     super.dispose();
   }
-  
+
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
+    final strings = AppLocalizations.of(context);
 
     return Material(
       color: Colors.transparent,

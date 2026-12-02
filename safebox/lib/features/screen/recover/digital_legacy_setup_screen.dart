@@ -1,7 +1,6 @@
 import 'package:encrypt/encrypt.dart' as encrypt;
 import 'package:flutter/material.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
-import 'package:safebox/app/l10n/strings.dart';
 import 'package:safebox/app/theme/app_colors.dart';
 import 'package:safebox/features/screen/recover/emergency_shares_screen.dart';
 import 'package:safebox/core/utils/snackbar_provider.dart';
@@ -46,7 +45,7 @@ class _DigitalLegacySetupScreenState extends State<DigitalLegacySetupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
+    final strings = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(strings.digitalLegacy)),
       body: Stack(

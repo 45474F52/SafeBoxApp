@@ -1111,5 +1111,289 @@
                 "type": "int"
             }
         }
-    }
+    },
+    "historyTitle": "History",
+    "historyLoadError": "Failed to load history",
+    "historyEmptyTitle": "The story is empty",
+    "historyEmptyDescription": "Your recent activity with your storage will be shown here",
+    "historyTypePassword": "Password",
+    "historyTypeCard": "Card",
+    "historyTypeOtp": "OTP-code",
+    "historyTypeNote": "Note",
+    "historyTypeIdentity": "Identity data",
+    "historyBatchDeleted": "Deleted records: {count}",
+    "@historyBatchDeleted": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "historyBatchRestored": "Restored records: {count}",
+    "@historyBatchRestored": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "historySingleDeleted": "Deleting: {type}",
+    "@historySingleDeleted": {
+        "placeholders": {
+            "type": {
+                "type": "String"
+            }
+        }
+    },
+    "historySingleCreated": "Creating: {type}",
+    "@historySingleCreated": {
+        "placeholders": {
+            "type": {
+                "type": "String"
+            }
+        }
+    },
+    "historySingleRestored": "Restoring: {type}",
+    "@historySingleRestored": {
+        "placeholders": {
+            "type": {
+                "type": "String"
+            }
+        }
+    },
+    "historySelectedCount": "Selected: {count}",
+    "@historySelectedCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "historySelectAll": "Select all",
+    "historyRestore": "Restore",
+    "historyDelete": "Delete",
+    "historySelect": "Select",
+    "historySingleUpdated": "Changing: {type}",
+    "@historySingleUpdated": {
+        "placeholders": {
+            "type": {
+                "type": "String"
+            }
+        }
+    },
+    "commonClose": "Close",
+    "syncTab": "Sync",
+    "cardsTab": "Cards",
+    "cardsSearchHint": "Search cards",
+    "cardsEmptyTitle": "No cards",
+    "cardsEmptyDescription": "Add your first bank card",
+    "cardsSearchEmptyTitle": "Nothing found",
+    "cardsSearchEmptyDescription": "Try changing your search or filters",
+    "cardsResetFilters": "Reset filters",
+    "cardsAdd": "Add card",
+    "cardsDelete": "Delete",
+    "cardsDeleteAllConfirmTitle": "Delete all cards?",
+    "cardsDeleteAllConfirmMessage": "{count, plural, =0{Delete all cards?} =1{Delete {count} card?} other{Delete {count} cards?}}",
+    "@cardsDeleteAllConfirmMessage": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "cardsLoadError": "Failed to load cards",
+    "cardsFilterFavorites": "Favorites",
+    "cardsFilterAllTags": "All tags",
+    "cardsSortName": "Name",
+    "cardsSortUpdated": "Updated",
+    "cardsCopyNumber": "Copy card number",
+    "cardsNumberCopied": "Card number copied",
+    "cardsEditTitleNew": "New card",
+    "cardsEditTitleEdit": "Edit card",
+    "cardsSave": "Save",
+    "cardsFieldNumber": "Card number",
+    "cardsFieldExpiry": "Expiry date (MM/YY)",
+    "cardsFieldCvv": "CVV",
+    "cardsFieldHolder": "Cardholder name",
+    "cardsFieldBank": "Bank",
+    "cardsFieldNotes": "Notes",
+    "cardsFieldTag": "Tag",
+    "cardsFieldFavorite": "Favorite",
+    "cardsValidationLuhn": "Invalid card number",
+    "cardsValidationExpiry": "Use MM/YY format",
+    "cardsValidationCvv": "CVV must be 3 or 4 digits",
+    "cardNotFound": "Card not found",
+    "cardLoadFailed": "Failed to load card",
+    "cardSaveFailed": "Failed to save card",
+    "cardsUnsavedTitle": "Unsaved changes",
+    "cardsUnsavedMessage": "Save changes before leaving?",
+    "cardsUnsavedSave": "Save",
+    "cardsUnsavedDiscard": "Discard",
+    "cardsUnsavedCancel": "Cancel",
+    "undoCardDeleted": "Card deleted",
+    "undoCardsDeleted": "Cards deleted",
+    "notesTab": "Notes",
+    "notesSearchHint": "Search notes",
+    "notesEmptyTitle": "No notes",
+    "notesEmptyDescription": "Add your first note",
+    "notesSearchEmptyTitle": "Nothing found",
+    "notesSearchEmptyDescription": "Try changing your search or filters",
+    "notesResetFilters": "Reset filters",
+    "notesAdd": "Add note",
+    "notesDelete": "Delete",
+    "notesDeleteAllConfirmTitle": "Delete all notes?",
+    "notesDeleteAllConfirmMessage": "{count, plural, =0{Delete all notes?} =1{Delete {count} note?} other{Delete {count} notes?}}",
+    "@notesDeleteAllConfirmMessage": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "notesLoadError": "Failed to load notes",
+    "notesFilterFavorites": "Favorites",
+    "notesFilterAllTags": "All tags",
+    "notesSortName": "Name",
+    "notesSortUpdated": "Updated",
+    "notesEditTitleNew": "New note",
+    "notesEditTitleEdit": "Edit note",
+    "notesSave": "Save",
+    "notesFieldTitle": "Title",
+    "notesFieldContent": "Note text",
+    "notesFieldTag": "Tag",
+    "notesFieldFavorite": "Favorite",
+    "noteNotFound": "Note not found",
+    "noteLoadFailed": "Failed to load note",
+    "noteSaveFailed": "Failed to save note",
+    "notesUnsavedTitle": "Unsaved changes",
+    "notesUnsavedMessage": "Save changes before leaving?",
+    "notesUnsavedSave": "Save",
+    "notesUnsavedDiscard": "Discard",
+    "notesUnsavedCancel": "Cancel",
+    "undoNoteDeleted": "Note deleted",
+    "undoNotesDeleted": "Notes deleted",
+    "identitiesTab": "Profiles",
+    "menu": "Menu",
+    "lock": "Lock",
+    "identitiesSearchHint": "Search for profiles",
+    "identitiesEmptyTitle": "No profiles",
+    "identitiesEmptyDescription": "Add your first profile",
+    "identitiesSearchEmptyTitle": "Nothing found",
+    "identitiesSearchEmptyDescription": "Try changing the search or filters",
+    "identitiesResetFilters": "Reset filters",
+    "identitiesAdd": "Add profile",
+    "identitiesDelete": "Delete",
+    "identitiesDeleteAllConfirmTitle": "Delete all profiles?",
+    "identitiesDeleteAllConfirmMessage": "{count, plural, =0{Delete all profiles?} one{Delete {count} profile?} few{Delete {count} profile?} many{Delete {count} profiles?} other{Delete {count} of the profile?}}",
+    "@identitiesDeleteAllConfirmMessage": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "identitiesLoadError": "Failed to load profiles",
+    "identitiesFilterFavorites": "Favorites",
+    "identitiesFilterAllTags": "All tags",
+    "identitiesSortName": "Name",
+    "identitiesSortUpdated": "Updated",
+    "identitiesEditTitleNew": "New profile",
+    "identitiesEditTitleEdit": "Editing profile",
+    "identitiesSave": "Save",
+    "identitiesSectionPersonal": "Personal data",
+    "identitiesSectionContacts": "Contacts",
+    "identitiesSectionDocuments": "Documents",
+    "identitiesSectionNotes": "Notes",
+    "identitiesFieldFirstName": "First name",
+    "identitiesFieldLastName": "Last name",
+    "identitiesFieldMiddleName": "Middle name",
+    "identitiesFieldEmail": "Email",
+    "identitiesFieldPhone": "Phone",
+    "identitiesFieldNotes": "Notes",
+    "identitiesFieldTag": "Tag",
+    "identitiesFieldFavorite": "Favorites",
+    "identitiesAddDocument": "Add document",
+    "identitiesFieldDocNumber": "Document number",
+    "identitiesFieldDocIssuedBy": "Issued by",
+    "docTypePassport": "Passport",
+    "docTypeNationalId": "Identity document",
+    "docTypeDriverLicense": "Driver's license",
+    "docTypeTaxId": "Tax identification number",
+    "docTypeInsurance": "Insurance policy",
+    "docTypeOther": "Other",
+    "identityNotFound": "Profile not found",
+    "identityLoadFailed": "Failed to load profile",
+    "identitySaveFailed": "Failed to save the profile",
+    "identitiesUnsavedTitle": "Unsaved changes",
+    "identitiesUnsavedMessage": "Save changes before exiting?",
+    "identitiesUnsavedSave": "Save",
+    "identitiesUnsavedDiscard": "Discard",
+    "identitiesUnsavedCancel": "Cancel",
+    "undoIdentityDeleted": "Profile deleted",
+    "undoIdentitiesDeleted": "Profiles deleted",
+    "otpTab": "OTP",
+    "otpSearchHint": "Search by service or account",
+    "otpFilterFavorites": "Favorites",
+    "otpFilterAllTags": "All tags",
+    "otpSortIssuer": "By service",
+    "otpSortAccount": "By account",
+    "otpSortUpdated": "By update",
+    "otpAdd": "Add account",
+    "otpDelete": "Delete",
+    "otpSave": "Save",
+    "otpLoadError": "Failed to load OTP accounts",
+    "otpEmptyTitle": "No OTP accounts",
+    "otpEmptyDescription": "Add a two‑factor authentication account",
+    "otpSearchEmptyTitle": "Nothing found",
+    "otpSearchEmptyDescription": "Change the query or reset the filters",
+    "otpResetFilters": "Reset filters",
+    "otpDeleteAllConfirmTitle": "Delete accounts?",
+    "otpDeleteAllConfirmMessage": "The following accounts will be deleted: {count}",
+    "@otpDeleteAllConfirmMessage": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "otpEditTitleNew": "New OTP account",
+    "otpEditTitleEdit": "Edit OTP account",
+    "otpFieldIssuer": "Service",
+    "otpFieldAccount": "Login or email",
+    "otpFieldSecret": "Secret key (Base32)",
+    "otpFieldAlgorithm": "Algorithm",
+    "otpFieldDigits": "Code length",
+    "otpFieldPeriod": "Period",
+    "otpFieldTag": "Tag",
+    "otpFieldFavorite": "Add to favorites",
+    "otpSecondsSuffix": "s",
+    "otpAlgorithmSha1": "SHA1",
+    "otpAlgorithmSha256": "SHA256",
+    "otpAlgorithmSha512": "SHA512",
+    "otpSecretInvalid": "The secret must be Base32 (A–Z, 2–7), without spaces",
+    "otpCopied": "Code copied",
+    "otpCopyCode": "Copy code",
+    "otpCopyAccount": "Copy login",
+    "otpCodeUnavailable": "Invalid secret",
+    "otpSecondsLeft": "Seconds left: {count}",
+    "@otpSecondsLeft": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "otpScanQr": "Scan QR",
+    "otpScanQrSoon": "Under development",
+    "otpNotFound": "Account not found",
+    "otpLoadFailed": "Failed to open account",
+    "otpSaveFailed": "Failed to save the account",
+    "otpDeleteFailed": "Failed to delete the account",
+    "otpUnsavedTitle": "Unsaved changes",
+    "otpUnsavedMessage": "Save changes before exiting?",
+    "otpUnsavedSave": "Save",
+    "otpUnsavedDiscard": "Do not save",
+    "otpUnsavedCancel": "Cancel",
+    "undoOtpDeleted": "Account deleted",
+    "undoOtpsDeleted": "Accounts deleted"
 }

@@ -4,7 +4,7 @@ import 'package:safebox/app/theme/app_colors.dart';
 import 'package:safebox/presentation/theme/design_tokens.dart';
 import 'package:safebox/shared/custom_controls/empty_list_info.dart';
 import 'package:safebox/shared/custom_controls/version_comparison_dialog.dart';
-import 'package:safebox/app/l10n/strings.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/data/history/item_version.dart';
 import 'package:safebox/core/utils/snackbar_provider.dart';
 import 'package:safebox/domain/contracts/storable_item.dart';
@@ -41,7 +41,7 @@ final class _SyncHistoryScreenState<T extends StorableItem<T>>
     return FutureBuilder(
       future: widget.history.getAllVersions(),
       builder: (context, snapshot) {
-        final strings = Strings.of(context);
+        final strings = AppLocalizations.of(context);
 
         if (!snapshot.hasData) {
           return Scaffold(
@@ -225,7 +225,7 @@ final class _SyncHistoryScreenState<T extends StorableItem<T>>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) {
-        final strings = Strings.of(context);
+        final strings = AppLocalizations.of(context);
 
         return AlertDialog(
           title: Text(strings.rollbackAll),
@@ -266,7 +266,7 @@ final class _SyncHistoryScreenState<T extends StorableItem<T>>
       if (items.isNotEmpty && context.mounted) {
         SnackBarProvider.showSuccess(
           context,
-          Strings.of(context).rollbackSuccessfully,
+          AppLocalizations.of(context).rollbackSuccessfully,
         );
         widget.onRollbackItems(items);
       }
@@ -277,7 +277,7 @@ final class _SyncHistoryScreenState<T extends StorableItem<T>>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) {
-        final strings = Strings.of(context);
+        final strings = AppLocalizations.of(context);
 
         return AlertDialog(
           title: Text(strings.rollback),
@@ -311,7 +311,7 @@ final class _SyncHistoryScreenState<T extends StorableItem<T>>
         if (context.mounted) {
           SnackBarProvider.showSuccess(
             context,
-            Strings.of(context).rollbackSuccessfully,
+            AppLocalizations.of(context).rollbackSuccessfully,
           );
         }
         widget.onRollbackItem(item);
@@ -366,7 +366,7 @@ final class _SyncHistoryScreenState<T extends StorableItem<T>>
                 if (context.mounted) {
                   SnackBarProvider.showSuccess(
                     context,
-                    Strings.of(context).rollbackSuccessfully,
+                    AppLocalizations.of(context).rollbackSuccessfully,
                   );
                 }
                 widget.onRollbackItem(item);
@@ -386,7 +386,7 @@ final class _SyncHistoryScreenState<T extends StorableItem<T>>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) {
-        final strings = Strings.of(context);
+        final strings = AppLocalizations.of(context);
 
         return AlertDialog(
           title: Text(strings.deleteHistory),
@@ -413,7 +413,7 @@ final class _SyncHistoryScreenState<T extends StorableItem<T>>
       if (context.mounted) {
         SnackBarProvider.showSuccess(
           context,
-          Strings.of(context).versionDeleteSuccessfully,
+          AppLocalizations.of(context).versionDeleteSuccessfully,
         );
       }
       setState(() {});

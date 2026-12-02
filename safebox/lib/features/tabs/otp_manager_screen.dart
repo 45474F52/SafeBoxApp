@@ -6,7 +6,7 @@
 // import 'package:safebox/services/clipboard_service.dart';
 // import 'package:safebox/shared/custom_controls/empty_list_info.dart';
 // import 'package:safebox/app/l10n/app_localizations.dart';
-// import 'package:safebox/app/l10n/strings.dart';
+// import 'package:safebox/app/l10n/app_localizations.dart';
 // import 'package:safebox/models/otp_account.dart';
 // import 'package:safebox/core/utils/platform_extensions.dart';
 // import 'package:safebox/core/utils/snackbar_provider.dart';
@@ -29,7 +29,7 @@
 
 //   @override
 //   Widget build(BuildContext context) {
-//     final strings = Strings.of(context);
+//     final strings = AppLocalizations.of(context);
 //     final bloc = context.read<OtpBloc>();
 
 //     return BlocBuilder<OtpBloc, OtpState>(

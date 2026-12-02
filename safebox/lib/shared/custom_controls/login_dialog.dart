@@ -3,7 +3,7 @@
 // import 'package:provider/provider.dart';
 // import 'package:safebox/shared/custom_controls/secure_keyboard.dart';
 // import 'package:safebox/app/l10n/app_localizations.dart';
-// import 'package:safebox/app/l10n/strings.dart';
+// import 'package:safebox/app/l10n/app_localizations.dart';
 // import 'package:safebox/app/settings/app_settings.dart';
 // import 'package:safebox/services/auth/biometric_auth.dart';
 // import 'package:safebox/services/auth/login_attempt_manager.dart';
@@ -41,7 +41,7 @@
 //   @override
 //   void didChangeDependencies() {
 //     super.didChangeDependencies();
-//     _strings = Strings.of(context);
+//     _strings = AppLocalizations.of(context);
 //     _biometricAuth = BiometricAuth(_strings);
 
 //     _loginHandler = LoginHandler(

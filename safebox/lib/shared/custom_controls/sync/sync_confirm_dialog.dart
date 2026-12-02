@@ -1,7 +1,7 @@
 ﻿import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:safebox/app/l10n/strings.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/domain/entities/device.dart';
 import 'package:safebox/domain/entities/sync_decision.dart';
 import 'package:safebox/shared/custom_controls/sync/device_card.dart';
@@ -56,7 +56,7 @@ class _SyncConfirmDialogState extends State<SyncConfirmDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
+    final strings = AppLocalizations.of(context);
     final device = widget.remoteDevice;
 
     return AlertDialog(

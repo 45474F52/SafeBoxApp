@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
-import 'package:safebox/app/l10n/strings.dart';
 import 'package:safebox/features/generator/presentation/generator_dialog.dart';
 import 'package:safebox/features/passwords/presentation/edit/passwords_edit_controller.dart';
 import 'package:safebox/features/passwords/presentation/edit/passwords_edit_view_state.dart';
 import 'package:safebox/features/passwords/presentation/edit/widgets/password_form.dart';
-import 'package:safebox/features/passwords/presentation/edit/widgets/unsaved_changes_dialog.dart';
+import 'package:safebox/shared/widgets/unsaved_changes_dialog.dart';
 
 class PasswordsEditScreen extends ConsumerStatefulWidget {
   const PasswordsEditScreen({super.key, this.id});
@@ -28,7 +27,7 @@ class _PasswordsEditScreenState extends ConsumerState<PasswordsEditScreen> {
 
     if (next.errorMessageKey != null &&
         (prev?.errorMessageKey != next.errorMessageKey)) {
-      final s = Strings.of(context);
+      final s = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(_resolveError(s, next.errorMessageKey!))),
       );
@@ -54,6 +53,8 @@ class _PasswordsEditScreenState extends ConsumerState<PasswordsEditScreen> {
         return s.passwordLoadFailed;
       case 'passwordSaveFailed':
         return s.passwordSaveFailed;
+      case 'passwordDeleteFailed':
+        return s.passwordDeleteFailed;
       default:
         return key;
     }
@@ -66,7 +67,7 @@ class _PasswordsEditScreenState extends ConsumerState<PasswordsEditScreen> {
       Navigator.of(context).pop();
       return;
     }
-    final s = Strings.of(context);
+    final s = AppLocalizations.of(context);
     final choice = await showUnsavedChangesDialog(
       context,
       title: s.passwordsUnsavedTitle,
@@ -110,7 +111,7 @@ class _PasswordsEditScreenState extends ConsumerState<PasswordsEditScreen> {
     );
     final state = ref.watch(passwordsEditControllerProvider(widget.id));
     final ctl = ref.read(passwordsEditControllerProvider(widget.id).notifier);
-    final s = Strings.of(context);
+    final s = AppLocalizations.of(context);
 
     final title = state.mode == PasswordsEditMode.create
         ? s.passwordsEditTitleNew
@@ -126,11 +127,12 @@ class _PasswordsEditScreenState extends ConsumerState<PasswordsEditScreen> {
         appBar: AppBar(
           title: Text(title),
           actions: [
-            if (state.mode == PasswordsEditMode.edit)
+            if (state.mode == PasswordsEditMode.edit && !state.isLoading)
               IconButton(
                 icon: const Icon(Icons.delete_outline),
+                color: Theme.of(context).colorScheme.error,
                 tooltip: s.passwordsDelete,
-                onPressed: state.isSaving ? null : () => _confirmDelete(ctl, s),
+                onPressed: ctl.delete,
               ),
           ],
         ),
@@ -160,30 +162,5 @@ class _PasswordsEditScreenState extends ConsumerState<PasswordsEditScreen> {
               ),
       ),
     );
-  }
-
-  Future<void> _confirmDelete(
-    PasswordsEditController ctl,
-    AppLocalizations s,
-  ) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(s.passwordsDeleteConfirmTitle),
-        content: Text(s.passwordsDeleteConfirmMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(s.passwordsUnsavedCancel),
-          ),
-          FilledButton.tonal(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(s.passwordsDelete),
-          ),
-        ],
-      ),
-    );
-    if (!mounted || ok != true) return;
-    await ctl.delete();
   }
 }

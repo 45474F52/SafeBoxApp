@@ -27,9 +27,10 @@ final class PasswordsRepositoryImpl
 
   @override
   String titleOf(PasswordItem item) {
+    if (item.title.isNotEmpty) return item.title;
     if (item.login.isNotEmpty) return item.login;
     if (item.url.isNotEmpty) return item.url;
-    return '';
+    return item.id;
   }
 
   @override

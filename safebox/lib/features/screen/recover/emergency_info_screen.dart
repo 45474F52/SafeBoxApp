@@ -1,6 +1,6 @@
 // import 'package:flutter/material.dart';
 // import 'package:provider/provider.dart';
-// import 'package:safebox/app/l10n/strings.dart';
+// import 'package:safebox/app/l10n/app_localizations.dart';
 // import 'package:safebox/features/screen/home.dart';
 // import 'package:safebox/features/screen/recover/emergency_recovery_screen.dart';
 // import 'package:safebox/core/security/secure_key_manager.dart';
@@ -11,7 +11,7 @@
 
 //   @override
 //   Widget build(BuildContext context) {
-//     final strings = Strings.of(context);
+//     final strings = AppLocalizations.of(context);
 
 //     return Scaffold(
 //       appBar: AppBar(

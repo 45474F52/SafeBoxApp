@@ -8,7 +8,7 @@ import 'package:safebox/shared/widgets/app_password_field.dart';
 import 'package:safebox/shared/widgets/app_strength_indicator.dart';
 import 'package:safebox/shared/widgets/app_text_field.dart';
 import 'package:safebox/core/services/clipboard_service.dart';
-import 'tags_field.dart';
+import 'package:safebox/shared/widgets/tags_field.dart';
 
 /// Форма: все поля PasswordItemDraft. Dumb-оболочка + чтение контроллера.
 class PasswordForm extends ConsumerStatefulWidget {

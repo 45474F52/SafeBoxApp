@@ -5,7 +5,7 @@
 // import 'package:safebox/app/l10n/app_localizations.dart';
 // import 'package:safebox/app/theme/app_colors.dart';
 // import 'package:safebox/features/screen/edit_data/edit_password_screen.dart';
-// import 'package:safebox/app/l10n/strings.dart';
+// import 'package:safebox/app/l10n/app_localizations.dart';
 // import 'package:safebox/core/utils/snackbar_provider.dart';
 // import 'package:safebox/core/utils/strings_masker.dart';
 // import 'package:safebox/services/passwords/strength/password_security_checker.dart';
@@ -25,7 +25,7 @@
 
 //   @override
 //   Widget build(BuildContext context) {
-//     final strings = Strings.of(context);
+//     final strings = AppLocalizations.of(context);
 //     final repository = getIt<PasswordsRepository>();
 //     final passwords = repository.active;
 //     _weakCount = passwords

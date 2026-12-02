@@ -21,7 +21,7 @@
 // import 'package:safebox/shared/custom_controls/sync/sync_initiator_confirm_dialog.dart';
 // import 'package:safebox/shared/custom_controls/sync/sync_toast.dart';
 // import 'package:safebox/app/l10n/locale_provider.dart';
-// import 'package:safebox/app/l10n/strings.dart';
+// import 'package:safebox/app/l10n/app_localizations.dart';
 // import 'package:safebox/main.dart' as main;
 // import 'package:safebox/domain/entities/sync_result.dart';
 // import 'package:safebox/domain/entities/sync_result_type.dart';
@@ -76,7 +76,7 @@
 
 //   @override
 //   Widget build(BuildContext context) {
-//     final strings = Strings.of(context);
+//     final strings = AppLocalizations.of(context);
 //     final tabs = [
 //       Tab(
 //         icon: Icon(Icons.lock, color: context.colors.iconPrimary),

@@ -4,7 +4,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
-import 'package:safebox/app/l10n/strings.dart';
 import 'package:safebox/app/theme/app_colors.dart';
 import 'package:safebox/core/utils/app_files_helper.dart';
 import 'package:safebox/core/utils/path_helper.dart';
@@ -43,7 +42,7 @@ class _EmergencyRecoveryScreenState extends State<EmergencyRecoveryScreen> {
   }
 
   Future<void> _loadConfig() async {
-    final strings = Strings.of(context);
+    final strings = AppLocalizations.of(context);
     final threshold = await _loadThresholdFromConfig(strings);
     setState(() {
       _threshold = threshold;
@@ -53,7 +52,7 @@ class _EmergencyRecoveryScreenState extends State<EmergencyRecoveryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
+    final strings = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(strings.recoveryTitle), actions: const []),
       body: _isLoadingConfig
@@ -348,7 +347,7 @@ class _EmergencyRecoveryScreenState extends State<EmergencyRecoveryScreen> {
       context: context,
       barrierDismissible: false,
       builder: (context) {
-        final strings = Strings.of(context);
+        final strings = AppLocalizations.of(context);
         int selectedThreshold = 3;
         return AlertDialog(
           title: Text(strings.recoverySetttings),

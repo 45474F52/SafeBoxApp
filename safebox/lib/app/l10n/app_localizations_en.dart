@@ -1888,4 +1888,657 @@ class AppLocalizationsEn extends AppLocalizations {
   String passwordsDeleteAllConfirmMessage(int count) {
     return 'Records to be deleted: $count. You can cancel within 5 seconds.';
   }
+
+  @override
+  String get historyTitle => 'History';
+
+  @override
+  String get historyLoadError => 'Failed to load history';
+
+  @override
+  String get historyEmptyTitle => 'The story is empty';
+
+  @override
+  String get historyEmptyDescription =>
+      'Your recent activity with your storage will be shown here';
+
+  @override
+  String get historyTypePassword => 'Password';
+
+  @override
+  String get historyTypeCard => 'Card';
+
+  @override
+  String get historyTypeOtp => 'OTP-code';
+
+  @override
+  String get historyTypeNote => 'Note';
+
+  @override
+  String get historyTypeIdentity => 'Identity data';
+
+  @override
+  String historyBatchDeleted(int count) {
+    return 'Deleted records: $count';
+  }
+
+  @override
+  String historyBatchRestored(int count) {
+    return 'Restored records: $count';
+  }
+
+  @override
+  String historySingleDeleted(String type) {
+    return 'Deleting: $type';
+  }
+
+  @override
+  String historySingleCreated(String type) {
+    return 'Creating: $type';
+  }
+
+  @override
+  String historySingleRestored(String type) {
+    return 'Restoring: $type';
+  }
+
+  @override
+  String historySelectedCount(int count) {
+    return 'Selected: $count';
+  }
+
+  @override
+  String get historySelectAll => 'Select all';
+
+  @override
+  String get historyRestore => 'Restore';
+
+  @override
+  String get historyDelete => 'Delete';
+
+  @override
+  String get historySelect => 'Select';
+
+  @override
+  String historySingleUpdated(String type) {
+    return 'Changing: $type';
+  }
+
+  @override
+  String get commonClose => 'Close';
+
+  @override
+  String get syncTab => 'Sync';
+
+  @override
+  String get cardsTab => 'Cards';
+
+  @override
+  String get cardsSearchHint => 'Search cards';
+
+  @override
+  String get cardsEmptyTitle => 'No cards';
+
+  @override
+  String get cardsEmptyDescription => 'Add your first bank card';
+
+  @override
+  String get cardsSearchEmptyTitle => 'Nothing found';
+
+  @override
+  String get cardsSearchEmptyDescription =>
+      'Try changing your search or filters';
+
+  @override
+  String get cardsResetFilters => 'Reset filters';
+
+  @override
+  String get cardsAdd => 'Add card';
+
+  @override
+  String get cardsDelete => 'Delete';
+
+  @override
+  String get cardsDeleteAllConfirmTitle => 'Delete all cards?';
+
+  @override
+  String cardsDeleteAllConfirmMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count cards?',
+      one: 'Delete $count card?',
+      zero: 'Delete all cards?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cardsLoadError => 'Failed to load cards';
+
+  @override
+  String get cardsFilterFavorites => 'Favorites';
+
+  @override
+  String get cardsFilterAllTags => 'All tags';
+
+  @override
+  String get cardsSortName => 'Name';
+
+  @override
+  String get cardsSortUpdated => 'Updated';
+
+  @override
+  String get cardsCopyNumber => 'Copy card number';
+
+  @override
+  String get cardsNumberCopied => 'Card number copied';
+
+  @override
+  String get cardsEditTitleNew => 'New card';
+
+  @override
+  String get cardsEditTitleEdit => 'Edit card';
+
+  @override
+  String get cardsSave => 'Save';
+
+  @override
+  String get cardsFieldNumber => 'Card number';
+
+  @override
+  String get cardsFieldExpiry => 'Expiry date (MM/YY)';
+
+  @override
+  String get cardsFieldCvv => 'CVV';
+
+  @override
+  String get cardsFieldHolder => 'Cardholder name';
+
+  @override
+  String get cardsFieldBank => 'Bank';
+
+  @override
+  String get cardsFieldNotes => 'Notes';
+
+  @override
+  String get cardsFieldTag => 'Tag';
+
+  @override
+  String get cardsFieldFavorite => 'Favorite';
+
+  @override
+  String get cardsValidationLuhn => 'Invalid card number';
+
+  @override
+  String get cardsValidationExpiry => 'Use MM/YY format';
+
+  @override
+  String get cardsValidationCvv => 'CVV must be 3 or 4 digits';
+
+  @override
+  String get cardNotFound => 'Card not found';
+
+  @override
+  String get cardLoadFailed => 'Failed to load card';
+
+  @override
+  String get cardSaveFailed => 'Failed to save card';
+
+  @override
+  String get cardsUnsavedTitle => 'Unsaved changes';
+
+  @override
+  String get cardsUnsavedMessage => 'Save changes before leaving?';
+
+  @override
+  String get cardsUnsavedSave => 'Save';
+
+  @override
+  String get cardsUnsavedDiscard => 'Discard';
+
+  @override
+  String get cardsUnsavedCancel => 'Cancel';
+
+  @override
+  String get undoCardDeleted => 'Card deleted';
+
+  @override
+  String get undoCardsDeleted => 'Cards deleted';
+
+  @override
+  String get notesTab => 'Notes';
+
+  @override
+  String get notesSearchHint => 'Search notes';
+
+  @override
+  String get notesEmptyTitle => 'No notes';
+
+  @override
+  String get notesEmptyDescription => 'Add your first note';
+
+  @override
+  String get notesSearchEmptyTitle => 'Nothing found';
+
+  @override
+  String get notesSearchEmptyDescription =>
+      'Try changing your search or filters';
+
+  @override
+  String get notesResetFilters => 'Reset filters';
+
+  @override
+  String get notesAdd => 'Add note';
+
+  @override
+  String get notesDelete => 'Delete';
+
+  @override
+  String get notesDeleteAllConfirmTitle => 'Delete all notes?';
+
+  @override
+  String notesDeleteAllConfirmMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count notes?',
+      one: 'Delete $count note?',
+      zero: 'Delete all notes?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notesLoadError => 'Failed to load notes';
+
+  @override
+  String get notesFilterFavorites => 'Favorites';
+
+  @override
+  String get notesFilterAllTags => 'All tags';
+
+  @override
+  String get notesSortName => 'Name';
+
+  @override
+  String get notesSortUpdated => 'Updated';
+
+  @override
+  String get notesEditTitleNew => 'New note';
+
+  @override
+  String get notesEditTitleEdit => 'Edit note';
+
+  @override
+  String get notesSave => 'Save';
+
+  @override
+  String get notesFieldTitle => 'Title';
+
+  @override
+  String get notesFieldContent => 'Note text';
+
+  @override
+  String get notesFieldTag => 'Tag';
+
+  @override
+  String get notesFieldFavorite => 'Favorite';
+
+  @override
+  String get noteNotFound => 'Note not found';
+
+  @override
+  String get noteLoadFailed => 'Failed to load note';
+
+  @override
+  String get noteSaveFailed => 'Failed to save note';
+
+  @override
+  String get notesUnsavedTitle => 'Unsaved changes';
+
+  @override
+  String get notesUnsavedMessage => 'Save changes before leaving?';
+
+  @override
+  String get notesUnsavedSave => 'Save';
+
+  @override
+  String get notesUnsavedDiscard => 'Discard';
+
+  @override
+  String get notesUnsavedCancel => 'Cancel';
+
+  @override
+  String get undoNoteDeleted => 'Note deleted';
+
+  @override
+  String get undoNotesDeleted => 'Notes deleted';
+
+  @override
+  String get identitiesTab => 'Profiles';
+
+  @override
+  String get menu => 'Menu';
+
+  @override
+  String get lock => 'Lock';
+
+  @override
+  String get identitiesSearchHint => 'Search for profiles';
+
+  @override
+  String get identitiesEmptyTitle => 'No profiles';
+
+  @override
+  String get identitiesEmptyDescription => 'Add your first profile';
+
+  @override
+  String get identitiesSearchEmptyTitle => 'Nothing found';
+
+  @override
+  String get identitiesSearchEmptyDescription =>
+      'Try changing the search or filters';
+
+  @override
+  String get identitiesResetFilters => 'Reset filters';
+
+  @override
+  String get identitiesAdd => 'Add profile';
+
+  @override
+  String get identitiesDelete => 'Delete';
+
+  @override
+  String get identitiesDeleteAllConfirmTitle => 'Delete all profiles?';
+
+  @override
+  String identitiesDeleteAllConfirmMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count of the profile?',
+      many: 'Delete $count profiles?',
+      few: 'Delete $count profile?',
+      one: 'Delete $count profile?',
+      zero: 'Delete all profiles?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get identitiesLoadError => 'Failed to load profiles';
+
+  @override
+  String get identitiesFilterFavorites => 'Favorites';
+
+  @override
+  String get identitiesFilterAllTags => 'All tags';
+
+  @override
+  String get identitiesSortName => 'Name';
+
+  @override
+  String get identitiesSortUpdated => 'Updated';
+
+  @override
+  String get identitiesEditTitleNew => 'New profile';
+
+  @override
+  String get identitiesEditTitleEdit => 'Editing profile';
+
+  @override
+  String get identitiesSave => 'Save';
+
+  @override
+  String get identitiesSectionPersonal => 'Personal data';
+
+  @override
+  String get identitiesSectionContacts => 'Contacts';
+
+  @override
+  String get identitiesSectionDocuments => 'Documents';
+
+  @override
+  String get identitiesSectionNotes => 'Notes';
+
+  @override
+  String get identitiesFieldFirstName => 'First name';
+
+  @override
+  String get identitiesFieldLastName => 'Last name';
+
+  @override
+  String get identitiesFieldMiddleName => 'Middle name';
+
+  @override
+  String get identitiesFieldEmail => 'Email';
+
+  @override
+  String get identitiesFieldPhone => 'Phone';
+
+  @override
+  String get identitiesFieldNotes => 'Notes';
+
+  @override
+  String get identitiesFieldTag => 'Tag';
+
+  @override
+  String get identitiesFieldFavorite => 'Favorites';
+
+  @override
+  String get identitiesAddDocument => 'Add document';
+
+  @override
+  String get identitiesFieldDocNumber => 'Document number';
+
+  @override
+  String get identitiesFieldDocIssuedBy => 'Issued by';
+
+  @override
+  String get docTypePassport => 'Passport';
+
+  @override
+  String get docTypeNationalId => 'Identity document';
+
+  @override
+  String get docTypeDriverLicense => 'Driver\'s license';
+
+  @override
+  String get docTypeTaxId => 'Tax identification number';
+
+  @override
+  String get docTypeInsurance => 'Insurance policy';
+
+  @override
+  String get docTypeOther => 'Other';
+
+  @override
+  String get identityNotFound => 'Profile not found';
+
+  @override
+  String get identityLoadFailed => 'Failed to load profile';
+
+  @override
+  String get identitySaveFailed => 'Failed to save the profile';
+
+  @override
+  String get identitiesUnsavedTitle => 'Unsaved changes';
+
+  @override
+  String get identitiesUnsavedMessage => 'Save changes before exiting?';
+
+  @override
+  String get identitiesUnsavedSave => 'Save';
+
+  @override
+  String get identitiesUnsavedDiscard => 'Discard';
+
+  @override
+  String get identitiesUnsavedCancel => 'Cancel';
+
+  @override
+  String get undoIdentityDeleted => 'Profile deleted';
+
+  @override
+  String get undoIdentitiesDeleted => 'Profiles deleted';
+
+  @override
+  String get otpTab => 'OTP';
+
+  @override
+  String get otpSearchHint => 'Search by service or account';
+
+  @override
+  String get otpFilterFavorites => 'Favorites';
+
+  @override
+  String get otpFilterAllTags => 'All tags';
+
+  @override
+  String get otpSortIssuer => 'By service';
+
+  @override
+  String get otpSortAccount => 'By account';
+
+  @override
+  String get otpSortUpdated => 'By update';
+
+  @override
+  String get otpAdd => 'Add account';
+
+  @override
+  String get otpDelete => 'Delete';
+
+  @override
+  String get otpSave => 'Save';
+
+  @override
+  String get otpLoadError => 'Failed to load OTP accounts';
+
+  @override
+  String get otpEmptyTitle => 'No OTP accounts';
+
+  @override
+  String get otpEmptyDescription => 'Add a two‑factor authentication account';
+
+  @override
+  String get otpSearchEmptyTitle => 'Nothing found';
+
+  @override
+  String get otpSearchEmptyDescription =>
+      'Change the query or reset the filters';
+
+  @override
+  String get otpResetFilters => 'Reset filters';
+
+  @override
+  String get otpDeleteAllConfirmTitle => 'Delete accounts?';
+
+  @override
+  String otpDeleteAllConfirmMessage(int count) {
+    return 'The following accounts will be deleted: $count';
+  }
+
+  @override
+  String get otpEditTitleNew => 'New OTP account';
+
+  @override
+  String get otpEditTitleEdit => 'Edit OTP account';
+
+  @override
+  String get otpFieldIssuer => 'Service';
+
+  @override
+  String get otpFieldAccount => 'Login or email';
+
+  @override
+  String get otpFieldSecret => 'Secret key (Base32)';
+
+  @override
+  String get otpFieldAlgorithm => 'Algorithm';
+
+  @override
+  String get otpFieldDigits => 'Code length';
+
+  @override
+  String get otpFieldPeriod => 'Period';
+
+  @override
+  String get otpFieldTag => 'Tag';
+
+  @override
+  String get otpFieldFavorite => 'Add to favorites';
+
+  @override
+  String get otpSecondsSuffix => 's';
+
+  @override
+  String get otpAlgorithmSha1 => 'SHA1';
+
+  @override
+  String get otpAlgorithmSha256 => 'SHA256';
+
+  @override
+  String get otpAlgorithmSha512 => 'SHA512';
+
+  @override
+  String get otpSecretInvalid =>
+      'The secret must be Base32 (A–Z, 2–7), without spaces';
+
+  @override
+  String get otpCopied => 'Code copied';
+
+  @override
+  String get otpCopyCode => 'Copy code';
+
+  @override
+  String get otpCopyAccount => 'Copy login';
+
+  @override
+  String get otpCodeUnavailable => 'Invalid secret';
+
+  @override
+  String otpSecondsLeft(int count) {
+    return 'Seconds left: $count';
+  }
+
+  @override
+  String get otpScanQr => 'Scan QR';
+
+  @override
+  String get otpScanQrSoon => 'Under development';
+
+  @override
+  String get otpNotFound => 'Account not found';
+
+  @override
+  String get otpLoadFailed => 'Failed to open account';
+
+  @override
+  String get otpSaveFailed => 'Failed to save the account';
+
+  @override
+  String get otpDeleteFailed => 'Failed to delete the account';
+
+  @override
+  String get otpUnsavedTitle => 'Unsaved changes';
+
+  @override
+  String get otpUnsavedMessage => 'Save changes before exiting?';
+
+  @override
+  String get otpUnsavedSave => 'Save';
+
+  @override
+  String get otpUnsavedDiscard => 'Do not save';
+
+  @override
+  String get otpUnsavedCancel => 'Cancel';
+
+  @override
+  String get undoOtpDeleted => 'Account deleted';
+
+  @override
+  String get undoOtpsDeleted => 'Accounts deleted';
 }

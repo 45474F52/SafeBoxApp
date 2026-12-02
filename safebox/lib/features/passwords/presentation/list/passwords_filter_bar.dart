@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:safebox/app/l10n/strings.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
 
 import '../../application/passwords_list_state.dart';
 
@@ -21,7 +21,7 @@ class PasswordsFilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
+    final strings = AppLocalizations.of(context);
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,

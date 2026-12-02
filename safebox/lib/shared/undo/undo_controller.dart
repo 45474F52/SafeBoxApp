@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'undo_state.dart';
@@ -11,14 +12,14 @@ abstract class UndoController {
     String? entityId,
     required Future<void> Function() commit,
     required Future<void> Function() undo,
+    VoidCallback? onDiscard,
     Duration window = const Duration(seconds: 5),
   });
 
   Future<void> commitNow();
-
   Future<void> undoNow();
-
   Future<void> flushAll();
+  void dismissTop();
 }
 
 /// Часть операций не закоммитилась при flushAll (lock/exit).
@@ -51,7 +52,6 @@ final class UndoControllerImpl extends Notifier<UndoQueueState>
   bool _busy = false;
   bool _flushing = false;
   bool _runningCallbacks = false;
-  Future<void>? _inFlight;
 
   @override
   UndoQueueState build() {
@@ -71,6 +71,7 @@ final class UndoControllerImpl extends Notifier<UndoQueueState>
     String? entityId,
     required Future<void> Function() commit,
     required Future<void> Function() undo,
+    VoidCallback? onDiscard,
     Duration window = const Duration(seconds: 5),
   }) {
     assert(
@@ -97,6 +98,7 @@ final class UndoControllerImpl extends Notifier<UndoQueueState>
         entityId: entityId ?? '',
         commit: commit,
         undo: undo,
+        onDiscard: onDiscard,
         window: window,
       ),
     );
@@ -116,40 +118,47 @@ final class UndoControllerImpl extends Notifier<UndoQueueState>
     if (_runningCallbacks) {
       throw StateError('flushAll() during commit/undo');
     }
+    if (_queue.isEmpty) return;
     _flushing = true;
     _pauseTicker();
+
+    final failedOps = <_PendingOperation>[];
+    _busy = true;
+    _publish();
+
+    _runningCallbacks = true;
     try {
-      final inFlight = _inFlight;
-      if (inFlight != null) {
-        await inFlight;
-      }
-      // Хронологический порядок: старые операции первыми (причинность).
-      final pending = _queue.reversed.toList(growable: false);
-      _queue.clear();
-      _busy = true;
-      _publish();
-      var failed = 0;
-      _runningCallbacks = true;
-      try {
-        for (final op in pending) {
-          try {
-            await op.commit();
-          } catch (_) {
-            failed++;
-          }
+      for (var i = _queue.length - 1; i >= 0; i--) {
+        final op = _queue[i];
+        try {
+          await op.commit();
+        } catch (_) {
+          failedOps.add(op);
         }
-      } finally {
-        _runningCallbacks = false;
       }
-      if (failed > 0) {
-        throw UndoFlushException(failed);
+
+      _queue.removeWhere((op) => !failedOps.contains(op));
+
+      if (failedOps.isNotEmpty) {
+        throw UndoFlushException(failedOps.length);
       }
     } finally {
+      _runningCallbacks = false;
       _flushing = false;
       _busy = false;
       _publish();
       _startTicker();
     }
+  }
+
+  @override
+  void dismissTop() {
+    if (_queue.isEmpty || _busy) return;
+    _pauseTicker();
+    final dropped = _queue.removeAt(0);
+    _publish();
+    _startTicker();
+    dropped.onDiscard?.call();
   }
 
   Future<void> _execute(UndoAction action) async {
@@ -160,13 +169,7 @@ final class UndoControllerImpl extends Notifier<UndoQueueState>
     final op = _queue.first;
     _busy = true;
     _publish();
-    final future = _run(op, action);
-    _inFlight = future;
-    try {
-      await future;
-    } finally {
-      _inFlight = null;
-    }
+    await _run(op, action);
   }
 
   Future<void> _run(_PendingOperation op, UndoAction action) async {
@@ -257,6 +260,7 @@ final class _PendingOperation {
     required this.entityId,
     required this.commit,
     required this.undo,
+    required this.onDiscard,
     required this.window,
   }) : remaining = window;
 
@@ -265,6 +269,7 @@ final class _PendingOperation {
   final String entityId;
   final Future<void> Function() commit;
   final Future<void> Function() undo;
+  final VoidCallback? onDiscard;
   final Duration window;
 
   Duration remaining;

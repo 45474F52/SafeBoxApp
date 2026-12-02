@@ -1,7 +1,7 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:safebox/domain/contracts/taggable_item.dart';
-import '../../app/l10n/strings.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
 
 class TagsInput<T extends TaggableItem> extends StatefulWidget {
   final T item;
@@ -41,7 +41,7 @@ class _TagsInputState<T extends TaggableItem> extends State<TagsInput> {
             maxLength: 16,
             maxLengthEnforcement: MaxLengthEnforcement.enforced,
             decoration: InputDecoration(
-              labelText: Strings.of(context).addTag,
+              labelText: AppLocalizations.of(context).addTag,
               suffixIcon: IconButton(
                 icon: const Icon(Icons.add),
                 onPressed: () {

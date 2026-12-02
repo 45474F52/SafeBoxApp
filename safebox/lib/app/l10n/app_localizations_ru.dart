@@ -1932,4 +1932,662 @@ class AppLocalizationsRu extends AppLocalizations {
   String passwordsDeleteAllConfirmMessage(int count) {
     return 'Будет удалено записей: $count. Отменить можно в течение 5 секунд.';
   }
+
+  @override
+  String get historyTitle => 'История';
+
+  @override
+  String get historyLoadError => 'Не удалось загрузить историю';
+
+  @override
+  String get historyEmptyTitle => 'История пуста';
+
+  @override
+  String get historyEmptyDescription =>
+      'Здесь будут отображаться последние действия с вашим хранилищем';
+
+  @override
+  String get historyTypePassword => 'Пароль';
+
+  @override
+  String get historyTypeCard => 'Карта';
+
+  @override
+  String get historyTypeOtp => 'OTP-код';
+
+  @override
+  String get historyTypeNote => 'Заметка';
+
+  @override
+  String get historyTypeIdentity => 'Личные данные';
+
+  @override
+  String historyBatchDeleted(int count) {
+    return 'Удалено записей: $count';
+  }
+
+  @override
+  String historyBatchRestored(int count) {
+    return 'Восстановлено записей: $count';
+  }
+
+  @override
+  String historySingleDeleted(String type) {
+    return 'Удаление: $type';
+  }
+
+  @override
+  String historySingleCreated(String type) {
+    return 'Создание: $type';
+  }
+
+  @override
+  String historySingleRestored(String type) {
+    return 'Восстановление: $type';
+  }
+
+  @override
+  String historySelectedCount(int count) {
+    return 'Выбрано: $count';
+  }
+
+  @override
+  String get historySelectAll => 'Выбрать всё';
+
+  @override
+  String get historyRestore => 'Откатить';
+
+  @override
+  String get historyDelete => 'Удалить';
+
+  @override
+  String get historySelect => 'Выделить';
+
+  @override
+  String historySingleUpdated(String type) {
+    return 'Изменение: $type';
+  }
+
+  @override
+  String get commonClose => 'Закрыть';
+
+  @override
+  String get syncTab => 'Синхронизация';
+
+  @override
+  String get cardsTab => 'Карты';
+
+  @override
+  String get cardsSearchHint => 'Поиск карт';
+
+  @override
+  String get cardsEmptyTitle => 'Нет карт';
+
+  @override
+  String get cardsEmptyDescription => 'Добавьте первую банковскую карту';
+
+  @override
+  String get cardsSearchEmptyTitle => 'Ничего не найдено';
+
+  @override
+  String get cardsSearchEmptyDescription =>
+      'Попробуйте изменить поиск или фильтры';
+
+  @override
+  String get cardsResetFilters => 'Сбросить фильтры';
+
+  @override
+  String get cardsAdd => 'Добавить карту';
+
+  @override
+  String get cardsDelete => 'Удалить';
+
+  @override
+  String get cardsDeleteAllConfirmTitle => 'Удалить все карты?';
+
+  @override
+  String cardsDeleteAllConfirmMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Удалить $count карты?',
+      many: 'Удалить $count карт?',
+      few: 'Удалить $count карты?',
+      one: 'Удалить $count карту?',
+      zero: 'Удалить все карты?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cardsLoadError => 'Не удалось загрузить карты';
+
+  @override
+  String get cardsFilterFavorites => 'Избранные';
+
+  @override
+  String get cardsFilterAllTags => 'Все теги';
+
+  @override
+  String get cardsSortName => 'Имя';
+
+  @override
+  String get cardsSortUpdated => 'Обновлено';
+
+  @override
+  String get cardsCopyNumber => 'Скопировать номер карты';
+
+  @override
+  String get cardsNumberCopied => 'Номер карты скопирован';
+
+  @override
+  String get cardsEditTitleNew => 'Новая карта';
+
+  @override
+  String get cardsEditTitleEdit => 'Редактирование карты';
+
+  @override
+  String get cardsSave => 'Сохранить';
+
+  @override
+  String get cardsFieldNumber => 'Номер карты';
+
+  @override
+  String get cardsFieldExpiry => 'Срок действия (ММ/ГГ)';
+
+  @override
+  String get cardsFieldCvv => 'CVV';
+
+  @override
+  String get cardsFieldHolder => 'Имя держателя';
+
+  @override
+  String get cardsFieldBank => 'Банк';
+
+  @override
+  String get cardsFieldNotes => 'Заметки';
+
+  @override
+  String get cardsFieldTag => 'Тег';
+
+  @override
+  String get cardsFieldFavorite => 'Избранное';
+
+  @override
+  String get cardsValidationLuhn => 'Неверный номер карты';
+
+  @override
+  String get cardsValidationExpiry => 'Используйте формат ММ/ГГ';
+
+  @override
+  String get cardsValidationCvv => 'CVV должен содержать 3–4 цифры';
+
+  @override
+  String get cardNotFound => 'Карта не найдена';
+
+  @override
+  String get cardLoadFailed => 'Не удалось загрузить карту';
+
+  @override
+  String get cardSaveFailed => 'Не удалось сохранить карту';
+
+  @override
+  String get cardsUnsavedTitle => 'Несохранённые изменения';
+
+  @override
+  String get cardsUnsavedMessage => 'Сохранить изменения перед выходом?';
+
+  @override
+  String get cardsUnsavedSave => 'Сохранить';
+
+  @override
+  String get cardsUnsavedDiscard => 'Не сохранять';
+
+  @override
+  String get cardsUnsavedCancel => 'Отмена';
+
+  @override
+  String get undoCardDeleted => 'Карта удалена';
+
+  @override
+  String get undoCardsDeleted => 'Карты удалены';
+
+  @override
+  String get notesTab => 'Заметки';
+
+  @override
+  String get notesSearchHint => 'Поиск заметок';
+
+  @override
+  String get notesEmptyTitle => 'Нет заметок';
+
+  @override
+  String get notesEmptyDescription => 'Добавьте первую заметку';
+
+  @override
+  String get notesSearchEmptyTitle => 'Ничего не найдено';
+
+  @override
+  String get notesSearchEmptyDescription =>
+      'Попробуйте изменить поиск или фильтры';
+
+  @override
+  String get notesResetFilters => 'Сбросить фильтры';
+
+  @override
+  String get notesAdd => 'Добавить заметку';
+
+  @override
+  String get notesDelete => 'Удалить';
+
+  @override
+  String get notesDeleteAllConfirmTitle => 'Удалить все заметки?';
+
+  @override
+  String notesDeleteAllConfirmMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Удалить $count заметки?',
+      many: 'Удалить $count заметок?',
+      few: 'Удалить $count заметки?',
+      one: 'Удалить $count заметку?',
+      zero: 'Удалить все заметки?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notesLoadError => 'Не удалось загрузить заметки';
+
+  @override
+  String get notesFilterFavorites => 'Избранные';
+
+  @override
+  String get notesFilterAllTags => 'Все теги';
+
+  @override
+  String get notesSortName => 'Имя';
+
+  @override
+  String get notesSortUpdated => 'Обновлено';
+
+  @override
+  String get notesEditTitleNew => 'Новая заметка';
+
+  @override
+  String get notesEditTitleEdit => 'Редактирование заметки';
+
+  @override
+  String get notesSave => 'Сохранить';
+
+  @override
+  String get notesFieldTitle => 'Заголовок';
+
+  @override
+  String get notesFieldContent => 'Текст заметки';
+
+  @override
+  String get notesFieldTag => 'Тег';
+
+  @override
+  String get notesFieldFavorite => 'Избранное';
+
+  @override
+  String get noteNotFound => 'Заметка не найдена';
+
+  @override
+  String get noteLoadFailed => 'Не удалось загрузить заметку';
+
+  @override
+  String get noteSaveFailed => 'Не удалось сохранить заметку';
+
+  @override
+  String get notesUnsavedTitle => 'Несохранённые изменения';
+
+  @override
+  String get notesUnsavedMessage => 'Сохранить изменения перед выходом?';
+
+  @override
+  String get notesUnsavedSave => 'Сохранить';
+
+  @override
+  String get notesUnsavedDiscard => 'Не сохранять';
+
+  @override
+  String get notesUnsavedCancel => 'Отмена';
+
+  @override
+  String get undoNoteDeleted => 'Заметка удалена';
+
+  @override
+  String get undoNotesDeleted => 'Заметки удалены';
+
+  @override
+  String get identitiesTab => 'Профили';
+
+  @override
+  String get menu => 'Меню';
+
+  @override
+  String get lock => 'Заблокировать';
+
+  @override
+  String get identitiesSearchHint => 'Поиск профилей';
+
+  @override
+  String get identitiesEmptyTitle => 'Нет профилей';
+
+  @override
+  String get identitiesEmptyDescription => 'Добавьте первый профиль';
+
+  @override
+  String get identitiesSearchEmptyTitle => 'Ничего не найдено';
+
+  @override
+  String get identitiesSearchEmptyDescription =>
+      'Попробуйте изменить поиск или фильтры';
+
+  @override
+  String get identitiesResetFilters => 'Сбросить фильтры';
+
+  @override
+  String get identitiesAdd => 'Добавить профиль';
+
+  @override
+  String get identitiesDelete => 'Удалить';
+
+  @override
+  String get identitiesDeleteAllConfirmTitle => 'Удалить все профили?';
+
+  @override
+  String identitiesDeleteAllConfirmMessage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Удалить $count профиля?',
+      many: 'Удалить $count профилей?',
+      few: 'Удалить $count профиля?',
+      one: 'Удалить $count профиль?',
+      zero: 'Удалить все профили?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get identitiesLoadError => 'Не удалось загрузить профили';
+
+  @override
+  String get identitiesFilterFavorites => 'Избранные';
+
+  @override
+  String get identitiesFilterAllTags => 'Все теги';
+
+  @override
+  String get identitiesSortName => 'Имя';
+
+  @override
+  String get identitiesSortUpdated => 'Обновлено';
+
+  @override
+  String get identitiesEditTitleNew => 'Новый профиль';
+
+  @override
+  String get identitiesEditTitleEdit => 'Редактирование профиля';
+
+  @override
+  String get identitiesSave => 'Сохранить';
+
+  @override
+  String get identitiesSectionPersonal => 'Личные данные';
+
+  @override
+  String get identitiesSectionContacts => 'Контакты';
+
+  @override
+  String get identitiesSectionDocuments => 'Документы';
+
+  @override
+  String get identitiesSectionNotes => 'Заметки';
+
+  @override
+  String get identitiesFieldFirstName => 'Имя';
+
+  @override
+  String get identitiesFieldLastName => 'Фамилия';
+
+  @override
+  String get identitiesFieldMiddleName => 'Отчество';
+
+  @override
+  String get identitiesFieldEmail => 'Email';
+
+  @override
+  String get identitiesFieldPhone => 'Телефон';
+
+  @override
+  String get identitiesFieldNotes => 'Заметки';
+
+  @override
+  String get identitiesFieldTag => 'Тег';
+
+  @override
+  String get identitiesFieldFavorite => 'Избранное';
+
+  @override
+  String get identitiesAddDocument => 'Добавить документ';
+
+  @override
+  String get identitiesFieldDocNumber => 'Номер документа';
+
+  @override
+  String get identitiesFieldDocIssuedBy => 'Кем выдан';
+
+  @override
+  String get docTypePassport => 'Паспорт';
+
+  @override
+  String get docTypeNationalId => 'Удостоверение личности';
+
+  @override
+  String get docTypeDriverLicense => 'Водительское удостоверение';
+
+  @override
+  String get docTypeTaxId => 'ИНН';
+
+  @override
+  String get docTypeInsurance => 'Страховой полис';
+
+  @override
+  String get docTypeOther => 'Другое';
+
+  @override
+  String get identityNotFound => 'Профиль не найден';
+
+  @override
+  String get identityLoadFailed => 'Не удалось загрузить профиль';
+
+  @override
+  String get identitySaveFailed => 'Не удалось сохранить профиль';
+
+  @override
+  String get identitiesUnsavedTitle => 'Несохранённые изменения';
+
+  @override
+  String get identitiesUnsavedMessage => 'Сохранить изменения перед выходом?';
+
+  @override
+  String get identitiesUnsavedSave => 'Сохранить';
+
+  @override
+  String get identitiesUnsavedDiscard => 'Не сохранять';
+
+  @override
+  String get identitiesUnsavedCancel => 'Отмена';
+
+  @override
+  String get undoIdentityDeleted => 'Профиль удалён';
+
+  @override
+  String get undoIdentitiesDeleted => 'Профили удалены';
+
+  @override
+  String get otpTab => 'OTP';
+
+  @override
+  String get otpSearchHint => 'Поиск по сервису или аккаунту';
+
+  @override
+  String get otpFilterFavorites => 'Избранные';
+
+  @override
+  String get otpFilterAllTags => 'Все теги';
+
+  @override
+  String get otpSortIssuer => 'По сервису';
+
+  @override
+  String get otpSortAccount => 'По аккаунту';
+
+  @override
+  String get otpSortUpdated => 'По обновлению';
+
+  @override
+  String get otpAdd => 'Добавить аккаунт';
+
+  @override
+  String get otpDelete => 'Удалить';
+
+  @override
+  String get otpSave => 'Сохранить';
+
+  @override
+  String get otpLoadError => 'Не удалось загрузить OTP-аккаунты';
+
+  @override
+  String get otpEmptyTitle => 'Нет OTP-аккаунтов';
+
+  @override
+  String get otpEmptyDescription =>
+      'Добавьте аккаунт двухфакторной аутентификации';
+
+  @override
+  String get otpSearchEmptyTitle => 'Ничего не найдено';
+
+  @override
+  String get otpSearchEmptyDescription =>
+      'Измените запрос или сбросьте фильтры';
+
+  @override
+  String get otpResetFilters => 'Сбросить фильтры';
+
+  @override
+  String get otpDeleteAllConfirmTitle => 'Удалить аккаунты?';
+
+  @override
+  String otpDeleteAllConfirmMessage(int count) {
+    return 'Будет удалено аккаунтов: $count';
+  }
+
+  @override
+  String get otpEditTitleNew => 'Новый OTP-аккаунт';
+
+  @override
+  String get otpEditTitleEdit => 'Изменить OTP-аккаунт';
+
+  @override
+  String get otpFieldIssuer => 'Сервис';
+
+  @override
+  String get otpFieldAccount => 'Логин или email';
+
+  @override
+  String get otpFieldSecret => 'Секретный ключ (Base32)';
+
+  @override
+  String get otpFieldAlgorithm => 'Алгоритм';
+
+  @override
+  String get otpFieldDigits => 'Длина кода';
+
+  @override
+  String get otpFieldPeriod => 'Период';
+
+  @override
+  String get otpFieldTag => 'Тег';
+
+  @override
+  String get otpFieldFavorite => 'В избранное';
+
+  @override
+  String get otpSecondsSuffix => 'с';
+
+  @override
+  String get otpAlgorithmSha1 => 'SHA1';
+
+  @override
+  String get otpAlgorithmSha256 => 'SHA256';
+
+  @override
+  String get otpAlgorithmSha512 => 'SHA512';
+
+  @override
+  String get otpSecretInvalid =>
+      'Секрет должен быть Base32 (A–Z, 2–7), без пробелов';
+
+  @override
+  String get otpCopied => 'Код скопирован';
+
+  @override
+  String get otpCopyCode => 'Копировать код';
+
+  @override
+  String get otpCopyAccount => 'Копировать логин';
+
+  @override
+  String get otpCodeUnavailable => 'Неверный секрет';
+
+  @override
+  String otpSecondsLeft(int count) {
+    return 'Осталось секунд: $count';
+  }
+
+  @override
+  String get otpScanQr => 'Сканировать QR';
+
+  @override
+  String get otpScanQrSoon => 'В разработке';
+
+  @override
+  String get otpNotFound => 'Аккаунт не найден';
+
+  @override
+  String get otpLoadFailed => 'Не удалось открыть аккаунт';
+
+  @override
+  String get otpSaveFailed => 'Не удалось сохранить аккаунт';
+
+  @override
+  String get otpDeleteFailed => 'Не удалось удалить аккаунт';
+
+  @override
+  String get otpUnsavedTitle => 'Несохранённые изменения';
+
+  @override
+  String get otpUnsavedMessage => 'Сохранить изменения перед выходом?';
+
+  @override
+  String get otpUnsavedSave => 'Сохранить';
+
+  @override
+  String get otpUnsavedDiscard => 'Не сохранять';
+
+  @override
+  String get otpUnsavedCancel => 'Отмена';
+
+  @override
+  String get undoOtpDeleted => 'Аккаунт удалён';
+
+  @override
+  String get undoOtpsDeleted => 'Аккаунты удалены';
 }

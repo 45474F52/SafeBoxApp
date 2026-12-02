@@ -1,0 +1,142 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/features/otp/presentation/edit/otp_edit_controller.dart';
+import 'package:safebox/features/otp/presentation/edit/otp_edit_view_state.dart';
+import 'package:safebox/features/otp/presentation/edit/widgets/otp_form.dart';
+import 'package:safebox/shared/widgets/unsaved_changes_dialog.dart';
+
+class OtpEditScreen extends ConsumerStatefulWidget {
+  const OtpEditScreen({super.key, this.id});
+
+  /// null = create, non-null = edit.
+  final String? id;
+
+  @override
+  ConsumerState<OtpEditScreen> createState() => _OtpEditScreenState();
+}
+
+class _OtpEditScreenState extends ConsumerState<OtpEditScreen> {
+  void _handleStateChange(OtpEditViewState? prev, OtpEditViewState next) {
+    if (!mounted) return;
+    if (next.errorMessageKey != null &&
+        prev?.errorMessageKey != next.errorMessageKey) {
+      final s = AppLocalizations.of(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(_resolveError(s, next.errorMessageKey!))),
+      );
+      ref.read(otpEditControllerProvider(widget.id).notifier).dismissError();
+    }
+    if (next.isSaved && !(prev?.isSaved ?? false)) {
+      Navigator.of(context).pop();
+    }
+    if (next.isDeleted && !(prev?.isDeleted ?? false)) {
+      Navigator.of(context).pop();
+    }
+  }
+
+  String _resolveError(AppLocalizations s, String key) {
+    switch (key) {
+      case 'otpNotFound':
+        return s.otpNotFound;
+      case 'otpLoadFailed':
+        return s.otpLoadFailed;
+      case 'otpSaveFailed':
+        return s.otpSaveFailed;
+      case 'otpDeleteFailed':
+        return s.otpDeleteFailed;
+      default:
+        return key;
+    }
+  }
+
+  Future<void> _tryPop() async {
+    final ctl = ref.read(otpEditControllerProvider(widget.id).notifier);
+    final currentState = ref.read(otpEditControllerProvider(widget.id));
+    if (!currentState.isDirty) {
+      Navigator.of(context).pop();
+      return;
+    }
+    final s = AppLocalizations.of(context);
+    final choice = await showUnsavedChangesDialog(
+      context,
+      title: s.otpUnsavedTitle,
+      message: s.otpUnsavedMessage,
+      saveLabel: s.otpUnsavedSave,
+      discardLabel: s.otpUnsavedDiscard,
+      cancelLabel: s.otpUnsavedCancel,
+    );
+    if (!mounted) return;
+    switch (choice) {
+      case UnsavedChoice.save:
+        await ctl.save();
+      case UnsavedChoice.discard:
+        if (mounted) Navigator.of(context).pop();
+      case UnsavedChoice.cancel:
+      case null:
+        break;
+    }
+  }
+
+  void _scanQrStub() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppLocalizations.of(context).otpScanQrSoon)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen<OtpEditViewState>(
+      otpEditControllerProvider(widget.id),
+      (prev, next) => _handleStateChange(prev, next),
+    );
+    final state = ref.watch(otpEditControllerProvider(widget.id));
+    final ctl = ref.read(otpEditControllerProvider(widget.id).notifier);
+    final s = AppLocalizations.of(context);
+    final title = state.mode == OtpEditMode.create
+        ? s.otpEditTitleNew
+        : s.otpEditTitleEdit;
+
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        _tryPop();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(title),
+          actions: [
+            if (state.mode == OtpEditMode.edit && !state.isLoading)
+              IconButton(
+                icon: const Icon(Icons.delete_outline),
+                color: Theme.of(context).colorScheme.error,
+                tooltip: s.otpDelete,
+                onPressed: ctl.delete,
+              ),
+          ],
+        ),
+        body: state.isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : OtpForm(state: state, controller: ctl, onScanQr: _scanQrStub),
+        bottomNavigationBar: state.isLoading
+            ? null
+            : SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: FilledButton(
+                    onPressed: state.canSave ? ctl.save : null,
+                    child: state.isSaving
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(s.otpSave),
+                  ),
+                ),
+              ),
+      ),
+    );
+  }
+}

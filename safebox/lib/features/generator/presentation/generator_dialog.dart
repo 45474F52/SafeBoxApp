@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/strings.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/features/generator/application/generator_controller.dart';
 import 'package:safebox/features/generator/presentation/widgets/generator_options.dart';
 import 'package:safebox/features/generator/presentation/widgets/generator_preview.dart';
@@ -43,7 +43,7 @@ class _GeneratorDialogState extends ConsumerState<_GeneratorDialog> {
   Widget build(BuildContext context) {
     final state = ref.watch(generatorControllerProvider);
     final ctl = _controller;
-    final s = Strings.of(context);
+    final s = AppLocalizations.of(context);
     return AlertDialog(
       title: Text(s.generatorTitle),
       content: SizedBox(

@@ -95,7 +95,10 @@ return password(_that);case CardSnapshot():
 return card(_that);case OtpSnapshot():
 return otp(_that);case NoteSnapshot():
 return note(_that);case IdentitySnapshot():
-return identity(_that);}
+return identity(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -166,7 +169,10 @@ return password(_that.item);case CardSnapshot():
 return card(_that.item);case OtpSnapshot():
 return otp(_that.item);case NoteSnapshot():
 return note(_that.item);case IdentitySnapshot():
-return identity(_that.item);}
+return identity(_that.item);case _:
+  throw StateError('Unexpected subclass');
+
+}
 }
 /// A variant of `when` that fallback to returning `null`
 ///

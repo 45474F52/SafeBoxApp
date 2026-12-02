@@ -565,5 +565,275 @@
                 "type": "int"
             }
         }
-    }
+    },
+    "historyTitle": "История",
+    "historyLoadError": "Не удалось загрузить историю",
+    "historyEmptyTitle": "История пуста",
+    "historyEmptyDescription": "Здесь будут отображаться последние действия с вашим хранилищем",
+    "historyTypePassword": "Пароль",
+    "historyTypeCard": "Карта",
+    "historyTypeOtp": "OTP-код",
+    "historyTypeNote": "Заметка",
+    "historyTypeIdentity": "Личные данные",
+    "historyBatchDeleted": "Удалено записей: {count}",
+    "@historyBatchDeleted": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "historyBatchRestored": "Восстановлено записей: {count}",
+    "@historyBatchRestored": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "historySingleDeleted": "Удаление: {type}",
+    "@historySingleDeleted": {
+        "placeholders": {
+            "type": {
+                "type": "String"
+            }
+        }
+    },
+    "historySingleCreated": "Создание: {type}",
+    "@historySingleCreated": {
+        "placeholders": {
+            "type": {
+                "type": "String"
+            }
+        }
+    },
+    "historySingleRestored": "Восстановление: {type}",
+    "@historySingleRestored": {
+        "placeholders": {
+            "type": {
+                "type": "String"
+            }
+        }
+    },
+    "historySelectedCount": "Выбрано: {count}",
+    "historySelectAll": "Выбрать всё",
+    "historyRestore": "Откатить",
+    "historyDelete": "Удалить",
+    "historySelect": "Выделить",
+    "historySingleUpdated": "Изменение: {type}",
+    "@historySingleUpdated": {
+        "placeholders": {
+            "type": {
+                "type": "String"
+            }
+        }
+    },
+    "commonClose": "Закрыть",
+    "syncTab": "Синхронизация",
+    "cardsTab": "Карты",
+    "cardsSearchHint": "Поиск карт",
+    "cardsEmptyTitle": "Нет карт",
+    "cardsEmptyDescription": "Добавьте первую банковскую карту",
+    "cardsSearchEmptyTitle": "Ничего не найдено",
+    "cardsSearchEmptyDescription": "Попробуйте изменить поиск или фильтры",
+    "cardsResetFilters": "Сбросить фильтры",
+    "cardsAdd": "Добавить карту",
+    "cardsDelete": "Удалить",
+    "cardsDeleteAllConfirmTitle": "Удалить все карты?",
+    "cardsDeleteAllConfirmMessage": "{count, plural, =0{Удалить все карты?} one{Удалить {count} карту?} few{Удалить {count} карты?} many{Удалить {count} карт?} other{Удалить {count} карты?}}",
+    "@cardsDeleteAllConfirmMessage": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "cardsLoadError": "Не удалось загрузить карты",
+    "cardsFilterFavorites": "Избранные",
+    "cardsFilterAllTags": "Все теги",
+    "cardsSortName": "Имя",
+    "cardsSortUpdated": "Обновлено",
+    "cardsCopyNumber": "Скопировать номер карты",
+    "cardsNumberCopied": "Номер карты скопирован",
+    "cardsEditTitleNew": "Новая карта",
+    "cardsEditTitleEdit": "Редактирование карты",
+    "cardsSave": "Сохранить",
+    "cardsFieldNumber": "Номер карты",
+    "cardsFieldExpiry": "Срок действия (ММ/ГГ)",
+    "cardsFieldCvv": "CVV",
+    "cardsFieldHolder": "Имя держателя",
+    "cardsFieldBank": "Банк",
+    "cardsFieldNotes": "Заметки",
+    "cardsFieldTag": "Тег",
+    "cardsFieldFavorite": "Избранное",
+    "cardsValidationLuhn": "Неверный номер карты",
+    "cardsValidationExpiry": "Используйте формат ММ/ГГ",
+    "cardsValidationCvv": "CVV должен содержать 3–4 цифры",
+    "cardNotFound": "Карта не найдена",
+    "cardLoadFailed": "Не удалось загрузить карту",
+    "cardSaveFailed": "Не удалось сохранить карту",
+    "cardsUnsavedTitle": "Несохранённые изменения",
+    "cardsUnsavedMessage": "Сохранить изменения перед выходом?",
+    "cardsUnsavedSave": "Сохранить",
+    "cardsUnsavedDiscard": "Не сохранять",
+    "cardsUnsavedCancel": "Отмена",
+    "undoCardDeleted": "Карта удалена",
+    "undoCardsDeleted": "Карты удалены",
+    "notesTab": "Заметки",
+    "notesSearchHint": "Поиск заметок",
+    "notesEmptyTitle": "Нет заметок",
+    "notesEmptyDescription": "Добавьте первую заметку",
+    "notesSearchEmptyTitle": "Ничего не найдено",
+    "notesSearchEmptyDescription": "Попробуйте изменить поиск или фильтры",
+    "notesResetFilters": "Сбросить фильтры",
+    "notesAdd": "Добавить заметку",
+    "notesDelete": "Удалить",
+    "notesDeleteAllConfirmTitle": "Удалить все заметки?",
+    "notesDeleteAllConfirmMessage": "{count, plural, =0{Удалить все заметки?} one{Удалить {count} заметку?} few{Удалить {count} заметки?} many{Удалить {count} заметок?} other{Удалить {count} заметки?}}",
+    "@notesDeleteAllConfirmMessage": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "notesLoadError": "Не удалось загрузить заметки",
+    "notesFilterFavorites": "Избранные",
+    "notesFilterAllTags": "Все теги",
+    "notesSortName": "Имя",
+    "notesSortUpdated": "Обновлено",
+    "notesEditTitleNew": "Новая заметка",
+    "notesEditTitleEdit": "Редактирование заметки",
+    "notesSave": "Сохранить",
+    "notesFieldTitle": "Заголовок",
+    "notesFieldContent": "Текст заметки",
+    "notesFieldTag": "Тег",
+    "notesFieldFavorite": "Избранное",
+    "noteNotFound": "Заметка не найдена",
+    "noteLoadFailed": "Не удалось загрузить заметку",
+    "noteSaveFailed": "Не удалось сохранить заметку",
+    "notesUnsavedTitle": "Несохранённые изменения",
+    "notesUnsavedMessage": "Сохранить изменения перед выходом?",
+    "notesUnsavedSave": "Сохранить",
+    "notesUnsavedDiscard": "Не сохранять",
+    "notesUnsavedCancel": "Отмена",
+    "undoNoteDeleted": "Заметка удалена",
+    "undoNotesDeleted": "Заметки удалены",
+    "identitiesTab": "Профили",
+    "menu": "Меню",
+    "lock": "Заблокировать",
+    "identitiesSearchHint": "Поиск профилей",
+    "identitiesEmptyTitle": "Нет профилей",
+    "identitiesEmptyDescription": "Добавьте первый профиль",
+    "identitiesSearchEmptyTitle": "Ничего не найдено",
+    "identitiesSearchEmptyDescription": "Попробуйте изменить поиск или фильтры",
+    "identitiesResetFilters": "Сбросить фильтры",
+    "identitiesAdd": "Добавить профиль",
+    "identitiesDelete": "Удалить",
+    "identitiesDeleteAllConfirmTitle": "Удалить все профили?",
+    "identitiesDeleteAllConfirmMessage": "{count, plural, =0{Удалить все профили?} one{Удалить {count} профиль?} few{Удалить {count} профиля?} many{Удалить {count} профилей?} other{Удалить {count} профиля?}}",
+    "identitiesLoadError": "Не удалось загрузить профили",
+    "identitiesFilterFavorites": "Избранные",
+    "identitiesFilterAllTags": "Все теги",
+    "identitiesSortName": "Имя",
+    "identitiesSortUpdated": "Обновлено",
+    "identitiesEditTitleNew": "Новый профиль",
+    "identitiesEditTitleEdit": "Редактирование профиля",
+    "identitiesSave": "Сохранить",
+    "identitiesSectionPersonal": "Личные данные",
+    "identitiesSectionContacts": "Контакты",
+    "identitiesSectionDocuments": "Документы",
+    "identitiesSectionNotes": "Заметки",
+    "identitiesFieldFirstName": "Имя",
+    "identitiesFieldLastName": "Фамилия",
+    "identitiesFieldMiddleName": "Отчество",
+    "identitiesFieldEmail": "Email",
+    "identitiesFieldPhone": "Телефон",
+    "identitiesFieldNotes": "Заметки",
+    "identitiesFieldTag": "Тег",
+    "identitiesFieldFavorite": "Избранное",
+    "identitiesAddDocument": "Добавить документ",
+    "identitiesFieldDocNumber": "Номер документа",
+    "identitiesFieldDocIssuedBy": "Кем выдан",
+    "docTypePassport": "Паспорт",
+    "docTypeNationalId": "Удостоверение личности",
+    "docTypeDriverLicense": "Водительское удостоверение",
+    "docTypeTaxId": "ИНН",
+    "docTypeInsurance": "Страховой полис",
+    "docTypeOther": "Другое",
+    "identityNotFound": "Профиль не найден",
+    "identityLoadFailed": "Не удалось загрузить профиль",
+    "identitySaveFailed": "Не удалось сохранить профиль",
+    "identitiesUnsavedTitle": "Несохранённые изменения",
+    "identitiesUnsavedMessage": "Сохранить изменения перед выходом?",
+    "identitiesUnsavedSave": "Сохранить",
+    "identitiesUnsavedDiscard": "Не сохранять",
+    "identitiesUnsavedCancel": "Отмена",
+    "undoIdentityDeleted": "Профиль удалён",
+    "undoIdentitiesDeleted": "Профили удалены",
+    "otpTab": "OTP",
+    "otpSearchHint": "Поиск по сервису или аккаунту",
+    "otpFilterFavorites": "Избранные",
+    "otpFilterAllTags": "Все теги",
+    "otpSortIssuer": "По сервису",
+    "otpSortAccount": "По аккаунту",
+    "otpSortUpdated": "По обновлению",
+    "otpAdd": "Добавить аккаунт",
+    "otpDelete": "Удалить",
+    "otpSave": "Сохранить",
+    "otpLoadError": "Не удалось загрузить OTP-аккаунты",
+    "otpEmptyTitle": "Нет OTP-аккаунтов",
+    "otpEmptyDescription": "Добавьте аккаунт двухфакторной аутентификации",
+    "otpSearchEmptyTitle": "Ничего не найдено",
+    "otpSearchEmptyDescription": "Измените запрос или сбросьте фильтры",
+    "otpResetFilters": "Сбросить фильтры",
+    "otpDeleteAllConfirmTitle": "Удалить аккаунты?",
+    "otpDeleteAllConfirmMessage": "Будет удалено аккаунтов: {count}",
+    "@otpDeleteAllConfirmMessage": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "otpEditTitleNew": "Новый OTP-аккаунт",
+    "otpEditTitleEdit": "Изменить OTP-аккаунт",
+    "otpFieldIssuer": "Сервис",
+    "otpFieldAccount": "Логин или email",
+    "otpFieldSecret": "Секретный ключ (Base32)",
+    "otpFieldAlgorithm": "Алгоритм",
+    "otpFieldDigits": "Длина кода",
+    "otpFieldPeriod": "Период",
+    "otpFieldTag": "Тег",
+    "otpFieldFavorite": "В избранное",
+    "otpSecondsSuffix": "с",
+    "otpAlgorithmSha1": "SHA1",
+    "otpAlgorithmSha256": "SHA256",
+    "otpAlgorithmSha512": "SHA512",
+    "otpSecretInvalid": "Секрет должен быть Base32 (A–Z, 2–7), без пробелов",
+    "otpCopied": "Код скопирован",
+    "otpCopyCode": "Копировать код",
+    "otpCopyAccount": "Копировать логин",
+    "otpCodeUnavailable": "Неверный секрет",
+    "otpSecondsLeft": "Осталось секунд: {count}",
+    "@otpSecondsLeft": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "otpScanQr": "Сканировать QR",
+    "otpScanQrSoon": "В разработке",
+    "otpNotFound": "Аккаунт не найден",
+    "otpLoadFailed": "Не удалось открыть аккаунт",
+    "otpSaveFailed": "Не удалось сохранить аккаунт",
+    "otpDeleteFailed": "Не удалось удалить аккаунт",
+    "otpUnsavedTitle": "Несохранённые изменения",
+    "otpUnsavedMessage": "Сохранить изменения перед выходом?",
+    "otpUnsavedSave": "Сохранить",
+    "otpUnsavedDiscard": "Не сохранять",
+    "otpUnsavedCancel": "Отмена",
+    "undoOtpDeleted": "Аккаунт удалён",
+    "undoOtpsDeleted": "Аккаунты удалены"
 }

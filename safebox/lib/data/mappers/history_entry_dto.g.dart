@@ -15,6 +15,7 @@ HistoryEntryDto _$HistoryEntryDtoFromJson(Map<String, dynamic> json) =>
       title: json['title'] as String,
       snapshot: json['snapshot'] as Map<String, dynamic>,
       createdAt: json['createdAt'] as String,
+      previous: json['previous'] as Map<String, dynamic>?,
     );
 
 Map<String, dynamic> _$HistoryEntryDtoToJson(HistoryEntryDto instance) =>
@@ -26,4 +27,5 @@ Map<String, dynamic> _$HistoryEntryDtoToJson(HistoryEntryDto instance) =>
       'title': instance.title,
       'snapshot': instance.snapshot,
       'createdAt': instance.createdAt,
+      'previous': ?instance.previous,
     };

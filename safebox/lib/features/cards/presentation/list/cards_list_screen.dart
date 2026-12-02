@@ -1,0 +1,246 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/features/cards/application/cards_list_controller.dart';
+import 'package:safebox/features/cards/application/cards_list_state.dart';
+import 'package:safebox/shared/widgets/app_empty_state.dart';
+import 'package:safebox/shared/widgets/app_error_retry.dart';
+import 'package:safebox/shared/widgets/app_skeleton_list.dart';
+
+import 'cards_filter_bar.dart';
+import 'cards_list_item.dart';
+import 'cards_search_bar.dart';
+
+enum _CardsMenu { add, deleteAll }
+
+class CardsListScreen extends ConsumerWidget {
+  const CardsListScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final asyncState = ref.watch(cardsListControllerProvider);
+    final controller = ref.read(cardsListControllerProvider.notifier);
+    final strings = AppLocalizations.of(context);
+
+    final value = asyncState.value;
+    final data = value is CardsListLoaded ? value : null;
+
+    final selection = data?.isSelectionMode ?? false;
+    final selectedCount = data?.selectedIds.length ?? 0;
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: selection
+            ? IconButton(
+                icon: const Icon(Icons.close),
+                tooltip: strings.close,
+                onPressed: controller.toggleSelectionMode,
+              )
+            : null,
+        title: selection ? Text(strings.selectedCount(selectedCount)) : null,
+        actions: selection
+            ? [
+                IconButton(
+                  icon: const Icon(Icons.select_all),
+                  tooltip: strings.checkAll,
+                  onPressed: (data?.isAllSelected ?? false)
+                      ? null
+                      : controller.selectAll,
+                ),
+                IconButton(
+                  icon: const Icon(Icons.delete_outline),
+                  color: Theme.of(context).colorScheme.error,
+                  tooltip: strings.cardsDelete,
+                  onPressed: selectedCount == 0
+                      ? null
+                      : controller.deleteSelected,
+                ),
+              ]
+            : [
+                PopupMenuButton<_CardsMenu>(
+                  onSelected: (action) {
+                    switch (action) {
+                      case _CardsMenu.add:
+                        context.push('/vault/cards/edit');
+                      case _CardsMenu.deleteAll:
+                        _confirmDeleteAll(
+                          context,
+                          controller,
+                          data?.items.length ?? 0,
+                        );
+                    }
+                  },
+                  itemBuilder: (context) => [
+                    PopupMenuItem(
+                      value: _CardsMenu.add,
+                      child: Text(strings.cardsAdd),
+                    ),
+                    PopupMenuItem(
+                      value: _CardsMenu.deleteAll,
+                      enabled: data?.items.isNotEmpty ?? false,
+                      child: Text(strings.cardsDelete),
+                    ),
+                  ],
+                ),
+              ],
+      ),
+      body: asyncState.when(
+        loading: () => const AppSkeletonList(
+          itemCount: 5,
+          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        ),
+        error: (error, stackTrace) => AppErrorRetry(
+          message: strings.cardsLoadError,
+          retryLabel: strings.commonRetry,
+          onRetry: controller.retry,
+        ),
+        data: (viewState) => switch (viewState) {
+          CardsListLoading() => const AppSkeletonList(
+            itemCount: 5,
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          ),
+          CardsListError(messageKey: _) => AppErrorRetry(
+            message: strings.cardsLoadError,
+            retryLabel: strings.commonRetry,
+            onRetry: controller.retry,
+          ),
+          CardsListLoaded() => _CardsBody(data: viewState),
+        },
+      ),
+    );
+  }
+
+  Future<void> _confirmDeleteAll(
+    BuildContext context,
+    CardsListController controller,
+    int count,
+  ) async {
+    final strings = AppLocalizations.of(context);
+
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(strings.cardsDeleteAllConfirmTitle),
+        content: Text(strings.cardsDeleteAllConfirmMessage(count)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(strings.cancel),
+          ),
+          FilledButton.tonal(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(strings.cardsDelete),
+          ),
+        ],
+      ),
+    );
+
+    if (!context.mounted || ok != true) return;
+
+    controller.deleteAll();
+  }
+}
+
+class _CardsBody extends ConsumerWidget {
+  const _CardsBody({required this.data});
+
+  final CardsListLoaded data;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final controller = ref.read(cardsListControllerProvider.notifier);
+    final strings = AppLocalizations.of(context);
+
+    final filtered = data.hasActiveFilters;
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: CardsSearchBar(
+            initialValue: data.filters.query,
+            onChanged: controller.setQuery,
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: CardsFilterBar(
+            filters: data.filters,
+            availableTags: data.availableTags,
+            onTagChanged: controller.setTag,
+            onFavoritesToggle: controller.toggleFavoritesOnly,
+            onSortChanged: controller.setSort,
+          ),
+        ),
+        Expanded(
+          child: data.items.isEmpty
+              ? AppEmptyState(
+                  icon: filtered ? Icons.search_off : Icons.credit_card,
+                  title: filtered
+                      ? strings.cardsSearchEmptyTitle
+                      : strings.cardsEmptyTitle,
+                  description: filtered
+                      ? strings.cardsSearchEmptyDescription
+                      : strings.cardsEmptyDescription,
+                  ctaLabel: filtered
+                      ? strings.cardsResetFilters
+                      : strings.cardsAdd,
+                  onCtaPressed: filtered
+                      ? controller.resetFilters
+                      : () => context.push('/vault/cards/edit'),
+                )
+              : _CardsListView(data: data),
+        ),
+      ],
+    );
+  }
+}
+
+class _CardsListView extends ConsumerWidget {
+  const _CardsListView({required this.data});
+
+  final CardsListLoaded data;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final controller = ref.read(cardsListControllerProvider.notifier);
+
+    return RefreshIndicator(
+      onRefresh: controller.refresh,
+      child: Stack(
+        children: [
+          ListView.builder(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            itemExtent: kCardRowExtent,
+            itemCount: data.items.length,
+            itemBuilder: (context, index) {
+              final item = data.items[index];
+
+              return RepaintBoundary(
+                child: CardsListItem(
+                  key: ValueKey(item.id),
+                  item: item,
+                  isSelectionMode: data.isSelectionMode,
+                  isSelected: data.selectedIds.contains(item.id),
+                  onTap: () => data.isSelectionMode
+                      ? controller.toggleSelection(item.id)
+                      : context.push('/vault/cards/edit?id=${item.id}'),
+                  onLongPress: () => controller.toggleSelection(item.id),
+                  onDelete: () => controller.delete(item),
+                ),
+              );
+            },
+          ),
+          if (data.isRefreshing)
+            const Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              child: LinearProgressIndicator(minHeight: 2),
+            ),
+        ],
+      ),
+    );
+  }
+}

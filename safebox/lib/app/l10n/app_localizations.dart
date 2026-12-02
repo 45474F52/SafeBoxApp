@@ -3228,6 +3228,1206 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Records to be deleted: {count}. You can cancel within 5 seconds.'**
   String passwordsDeleteAllConfirmMessage(int count);
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get historyTitle;
+
+  /// No description provided for @historyLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load history'**
+  String get historyLoadError;
+
+  /// No description provided for @historyEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The story is empty'**
+  String get historyEmptyTitle;
+
+  /// No description provided for @historyEmptyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your recent activity with your storage will be shown here'**
+  String get historyEmptyDescription;
+
+  /// No description provided for @historyTypePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get historyTypePassword;
+
+  /// No description provided for @historyTypeCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get historyTypeCard;
+
+  /// No description provided for @historyTypeOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'OTP-code'**
+  String get historyTypeOtp;
+
+  /// No description provided for @historyTypeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get historyTypeNote;
+
+  /// No description provided for @historyTypeIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity data'**
+  String get historyTypeIdentity;
+
+  /// No description provided for @historyBatchDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted records: {count}'**
+  String historyBatchDeleted(int count);
+
+  /// No description provided for @historyBatchRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored records: {count}'**
+  String historyBatchRestored(int count);
+
+  /// No description provided for @historySingleDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting: {type}'**
+  String historySingleDeleted(String type);
+
+  /// No description provided for @historySingleCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating: {type}'**
+  String historySingleCreated(String type);
+
+  /// No description provided for @historySingleRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring: {type}'**
+  String historySingleRestored(String type);
+
+  /// No description provided for @historySelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected: {count}'**
+  String historySelectedCount(int count);
+
+  /// No description provided for @historySelectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get historySelectAll;
+
+  /// No description provided for @historyRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get historyRestore;
+
+  /// No description provided for @historyDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get historyDelete;
+
+  /// No description provided for @historySelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get historySelect;
+
+  /// No description provided for @historySingleUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing: {type}'**
+  String historySingleUpdated(String type);
+
+  /// No description provided for @commonClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get commonClose;
+
+  /// No description provided for @syncTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get syncTab;
+
+  /// No description provided for @cardsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get cardsTab;
+
+  /// No description provided for @cardsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search cards'**
+  String get cardsSearchHint;
+
+  /// No description provided for @cardsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No cards'**
+  String get cardsEmptyTitle;
+
+  /// No description provided for @cardsEmptyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first bank card'**
+  String get cardsEmptyDescription;
+
+  /// No description provided for @cardsSearchEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found'**
+  String get cardsSearchEmptyTitle;
+
+  /// No description provided for @cardsSearchEmptyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Try changing your search or filters'**
+  String get cardsSearchEmptyDescription;
+
+  /// No description provided for @cardsResetFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset filters'**
+  String get cardsResetFilters;
+
+  /// No description provided for @cardsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add card'**
+  String get cardsAdd;
+
+  /// No description provided for @cardsDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get cardsDelete;
+
+  /// No description provided for @cardsDeleteAllConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all cards?'**
+  String get cardsDeleteAllConfirmTitle;
+
+  /// No description provided for @cardsDeleteAllConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Delete all cards?} =1{Delete {count} card?} other{Delete {count} cards?}}'**
+  String cardsDeleteAllConfirmMessage(int count);
+
+  /// No description provided for @cardsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load cards'**
+  String get cardsLoadError;
+
+  /// No description provided for @cardsFilterFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get cardsFilterFavorites;
+
+  /// No description provided for @cardsFilterAllTags.
+  ///
+  /// In en, this message translates to:
+  /// **'All tags'**
+  String get cardsFilterAllTags;
+
+  /// No description provided for @cardsSortName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get cardsSortName;
+
+  /// No description provided for @cardsSortUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated'**
+  String get cardsSortUpdated;
+
+  /// No description provided for @cardsCopyNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy card number'**
+  String get cardsCopyNumber;
+
+  /// No description provided for @cardsNumberCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Card number copied'**
+  String get cardsNumberCopied;
+
+  /// No description provided for @cardsEditTitleNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New card'**
+  String get cardsEditTitleNew;
+
+  /// No description provided for @cardsEditTitleEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit card'**
+  String get cardsEditTitleEdit;
+
+  /// No description provided for @cardsSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get cardsSave;
+
+  /// No description provided for @cardsFieldNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Card number'**
+  String get cardsFieldNumber;
+
+  /// No description provided for @cardsFieldExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry date (MM/YY)'**
+  String get cardsFieldExpiry;
+
+  /// No description provided for @cardsFieldCvv.
+  ///
+  /// In en, this message translates to:
+  /// **'CVV'**
+  String get cardsFieldCvv;
+
+  /// No description provided for @cardsFieldHolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Cardholder name'**
+  String get cardsFieldHolder;
+
+  /// No description provided for @cardsFieldBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank'**
+  String get cardsFieldBank;
+
+  /// No description provided for @cardsFieldNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get cardsFieldNotes;
+
+  /// No description provided for @cardsFieldTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get cardsFieldTag;
+
+  /// No description provided for @cardsFieldFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite'**
+  String get cardsFieldFavorite;
+
+  /// No description provided for @cardsValidationLuhn.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid card number'**
+  String get cardsValidationLuhn;
+
+  /// No description provided for @cardsValidationExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Use MM/YY format'**
+  String get cardsValidationExpiry;
+
+  /// No description provided for @cardsValidationCvv.
+  ///
+  /// In en, this message translates to:
+  /// **'CVV must be 3 or 4 digits'**
+  String get cardsValidationCvv;
+
+  /// No description provided for @cardNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Card not found'**
+  String get cardNotFound;
+
+  /// No description provided for @cardLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load card'**
+  String get cardLoadFailed;
+
+  /// No description provided for @cardSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to save card'**
+  String get cardSaveFailed;
+
+  /// No description provided for @cardsUnsavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes'**
+  String get cardsUnsavedTitle;
+
+  /// No description provided for @cardsUnsavedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes before leaving?'**
+  String get cardsUnsavedMessage;
+
+  /// No description provided for @cardsUnsavedSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get cardsUnsavedSave;
+
+  /// No description provided for @cardsUnsavedDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get cardsUnsavedDiscard;
+
+  /// No description provided for @cardsUnsavedCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cardsUnsavedCancel;
+
+  /// No description provided for @undoCardDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Card deleted'**
+  String get undoCardDeleted;
+
+  /// No description provided for @undoCardsDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards deleted'**
+  String get undoCardsDeleted;
+
+  /// No description provided for @notesTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get notesTab;
+
+  /// No description provided for @notesSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search notes'**
+  String get notesSearchHint;
+
+  /// No description provided for @notesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes'**
+  String get notesEmptyTitle;
+
+  /// No description provided for @notesEmptyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first note'**
+  String get notesEmptyDescription;
+
+  /// No description provided for @notesSearchEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found'**
+  String get notesSearchEmptyTitle;
+
+  /// No description provided for @notesSearchEmptyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Try changing your search or filters'**
+  String get notesSearchEmptyDescription;
+
+  /// No description provided for @notesResetFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset filters'**
+  String get notesResetFilters;
+
+  /// No description provided for @notesAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add note'**
+  String get notesAdd;
+
+  /// No description provided for @notesDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get notesDelete;
+
+  /// No description provided for @notesDeleteAllConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all notes?'**
+  String get notesDeleteAllConfirmTitle;
+
+  /// No description provided for @notesDeleteAllConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Delete all notes?} =1{Delete {count} note?} other{Delete {count} notes?}}'**
+  String notesDeleteAllConfirmMessage(int count);
+
+  /// No description provided for @notesLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load notes'**
+  String get notesLoadError;
+
+  /// No description provided for @notesFilterFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get notesFilterFavorites;
+
+  /// No description provided for @notesFilterAllTags.
+  ///
+  /// In en, this message translates to:
+  /// **'All tags'**
+  String get notesFilterAllTags;
+
+  /// No description provided for @notesSortName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get notesSortName;
+
+  /// No description provided for @notesSortUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated'**
+  String get notesSortUpdated;
+
+  /// No description provided for @notesEditTitleNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New note'**
+  String get notesEditTitleNew;
+
+  /// No description provided for @notesEditTitleEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit note'**
+  String get notesEditTitleEdit;
+
+  /// No description provided for @notesSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get notesSave;
+
+  /// No description provided for @notesFieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get notesFieldTitle;
+
+  /// No description provided for @notesFieldContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Note text'**
+  String get notesFieldContent;
+
+  /// No description provided for @notesFieldTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get notesFieldTag;
+
+  /// No description provided for @notesFieldFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite'**
+  String get notesFieldFavorite;
+
+  /// No description provided for @noteNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Note not found'**
+  String get noteNotFound;
+
+  /// No description provided for @noteLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load note'**
+  String get noteLoadFailed;
+
+  /// No description provided for @noteSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to save note'**
+  String get noteSaveFailed;
+
+  /// No description provided for @notesUnsavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes'**
+  String get notesUnsavedTitle;
+
+  /// No description provided for @notesUnsavedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes before leaving?'**
+  String get notesUnsavedMessage;
+
+  /// No description provided for @notesUnsavedSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get notesUnsavedSave;
+
+  /// No description provided for @notesUnsavedDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get notesUnsavedDiscard;
+
+  /// No description provided for @notesUnsavedCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get notesUnsavedCancel;
+
+  /// No description provided for @undoNoteDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Note deleted'**
+  String get undoNoteDeleted;
+
+  /// No description provided for @undoNotesDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes deleted'**
+  String get undoNotesDeleted;
+
+  /// No description provided for @identitiesTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Profiles'**
+  String get identitiesTab;
+
+  /// No description provided for @menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get menu;
+
+  /// No description provided for @lock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock'**
+  String get lock;
+
+  /// No description provided for @identitiesSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for profiles'**
+  String get identitiesSearchHint;
+
+  /// No description provided for @identitiesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No profiles'**
+  String get identitiesEmptyTitle;
+
+  /// No description provided for @identitiesEmptyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first profile'**
+  String get identitiesEmptyDescription;
+
+  /// No description provided for @identitiesSearchEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found'**
+  String get identitiesSearchEmptyTitle;
+
+  /// No description provided for @identitiesSearchEmptyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Try changing the search or filters'**
+  String get identitiesSearchEmptyDescription;
+
+  /// No description provided for @identitiesResetFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset filters'**
+  String get identitiesResetFilters;
+
+  /// No description provided for @identitiesAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add profile'**
+  String get identitiesAdd;
+
+  /// No description provided for @identitiesDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get identitiesDelete;
+
+  /// No description provided for @identitiesDeleteAllConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all profiles?'**
+  String get identitiesDeleteAllConfirmTitle;
+
+  /// No description provided for @identitiesDeleteAllConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Delete all profiles?} one{Delete {count} profile?} few{Delete {count} profile?} many{Delete {count} profiles?} other{Delete {count} of the profile?}}'**
+  String identitiesDeleteAllConfirmMessage(int count);
+
+  /// No description provided for @identitiesLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load profiles'**
+  String get identitiesLoadError;
+
+  /// No description provided for @identitiesFilterFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get identitiesFilterFavorites;
+
+  /// No description provided for @identitiesFilterAllTags.
+  ///
+  /// In en, this message translates to:
+  /// **'All tags'**
+  String get identitiesFilterAllTags;
+
+  /// No description provided for @identitiesSortName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get identitiesSortName;
+
+  /// No description provided for @identitiesSortUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated'**
+  String get identitiesSortUpdated;
+
+  /// No description provided for @identitiesEditTitleNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New profile'**
+  String get identitiesEditTitleNew;
+
+  /// No description provided for @identitiesEditTitleEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing profile'**
+  String get identitiesEditTitleEdit;
+
+  /// No description provided for @identitiesSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get identitiesSave;
+
+  /// No description provided for @identitiesSectionPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal data'**
+  String get identitiesSectionPersonal;
+
+  /// No description provided for @identitiesSectionContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Contacts'**
+  String get identitiesSectionContacts;
+
+  /// No description provided for @identitiesSectionDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get identitiesSectionDocuments;
+
+  /// No description provided for @identitiesSectionNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get identitiesSectionNotes;
+
+  /// No description provided for @identitiesFieldFirstName.
+  ///
+  /// In en, this message translates to:
+  /// **'First name'**
+  String get identitiesFieldFirstName;
+
+  /// No description provided for @identitiesFieldLastName.
+  ///
+  /// In en, this message translates to:
+  /// **'Last name'**
+  String get identitiesFieldLastName;
+
+  /// No description provided for @identitiesFieldMiddleName.
+  ///
+  /// In en, this message translates to:
+  /// **'Middle name'**
+  String get identitiesFieldMiddleName;
+
+  /// No description provided for @identitiesFieldEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get identitiesFieldEmail;
+
+  /// No description provided for @identitiesFieldPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get identitiesFieldPhone;
+
+  /// No description provided for @identitiesFieldNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get identitiesFieldNotes;
+
+  /// No description provided for @identitiesFieldTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get identitiesFieldTag;
+
+  /// No description provided for @identitiesFieldFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get identitiesFieldFavorite;
+
+  /// No description provided for @identitiesAddDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Add document'**
+  String get identitiesAddDocument;
+
+  /// No description provided for @identitiesFieldDocNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Document number'**
+  String get identitiesFieldDocNumber;
+
+  /// No description provided for @identitiesFieldDocIssuedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued by'**
+  String get identitiesFieldDocIssuedBy;
+
+  /// No description provided for @docTypePassport.
+  ///
+  /// In en, this message translates to:
+  /// **'Passport'**
+  String get docTypePassport;
+
+  /// No description provided for @docTypeNationalId.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity document'**
+  String get docTypeNationalId;
+
+  /// No description provided for @docTypeDriverLicense.
+  ///
+  /// In en, this message translates to:
+  /// **'Driver\'s license'**
+  String get docTypeDriverLicense;
+
+  /// No description provided for @docTypeTaxId.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax identification number'**
+  String get docTypeTaxId;
+
+  /// No description provided for @docTypeInsurance.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance policy'**
+  String get docTypeInsurance;
+
+  /// No description provided for @docTypeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get docTypeOther;
+
+  /// No description provided for @identityNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile not found'**
+  String get identityNotFound;
+
+  /// No description provided for @identityLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load profile'**
+  String get identityLoadFailed;
+
+  /// No description provided for @identitySaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to save the profile'**
+  String get identitySaveFailed;
+
+  /// No description provided for @identitiesUnsavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes'**
+  String get identitiesUnsavedTitle;
+
+  /// No description provided for @identitiesUnsavedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes before exiting?'**
+  String get identitiesUnsavedMessage;
+
+  /// No description provided for @identitiesUnsavedSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get identitiesUnsavedSave;
+
+  /// No description provided for @identitiesUnsavedDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get identitiesUnsavedDiscard;
+
+  /// No description provided for @identitiesUnsavedCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get identitiesUnsavedCancel;
+
+  /// No description provided for @undoIdentityDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile deleted'**
+  String get undoIdentityDeleted;
+
+  /// No description provided for @undoIdentitiesDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Profiles deleted'**
+  String get undoIdentitiesDeleted;
+
+  /// No description provided for @otpTab.
+  ///
+  /// In en, this message translates to:
+  /// **'OTP'**
+  String get otpTab;
+
+  /// No description provided for @otpSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by service or account'**
+  String get otpSearchHint;
+
+  /// No description provided for @otpFilterFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get otpFilterFavorites;
+
+  /// No description provided for @otpFilterAllTags.
+  ///
+  /// In en, this message translates to:
+  /// **'All tags'**
+  String get otpFilterAllTags;
+
+  /// No description provided for @otpSortIssuer.
+  ///
+  /// In en, this message translates to:
+  /// **'By service'**
+  String get otpSortIssuer;
+
+  /// No description provided for @otpSortAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'By account'**
+  String get otpSortAccount;
+
+  /// No description provided for @otpSortUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'By update'**
+  String get otpSortUpdated;
+
+  /// No description provided for @otpAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add account'**
+  String get otpAdd;
+
+  /// No description provided for @otpDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get otpDelete;
+
+  /// No description provided for @otpSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get otpSave;
+
+  /// No description provided for @otpLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load OTP accounts'**
+  String get otpLoadError;
+
+  /// No description provided for @otpEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No OTP accounts'**
+  String get otpEmptyTitle;
+
+  /// No description provided for @otpEmptyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a two‑factor authentication account'**
+  String get otpEmptyDescription;
+
+  /// No description provided for @otpSearchEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found'**
+  String get otpSearchEmptyTitle;
+
+  /// No description provided for @otpSearchEmptyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the query or reset the filters'**
+  String get otpSearchEmptyDescription;
+
+  /// No description provided for @otpResetFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset filters'**
+  String get otpResetFilters;
+
+  /// No description provided for @otpDeleteAllConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete accounts?'**
+  String get otpDeleteAllConfirmTitle;
+
+  /// No description provided for @otpDeleteAllConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The following accounts will be deleted: {count}'**
+  String otpDeleteAllConfirmMessage(int count);
+
+  /// No description provided for @otpEditTitleNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New OTP account'**
+  String get otpEditTitleNew;
+
+  /// No description provided for @otpEditTitleEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit OTP account'**
+  String get otpEditTitleEdit;
+
+  /// No description provided for @otpFieldIssuer.
+  ///
+  /// In en, this message translates to:
+  /// **'Service'**
+  String get otpFieldIssuer;
+
+  /// No description provided for @otpFieldAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Login or email'**
+  String get otpFieldAccount;
+
+  /// No description provided for @otpFieldSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'Secret key (Base32)'**
+  String get otpFieldSecret;
+
+  /// No description provided for @otpFieldAlgorithm.
+  ///
+  /// In en, this message translates to:
+  /// **'Algorithm'**
+  String get otpFieldAlgorithm;
+
+  /// No description provided for @otpFieldDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'Code length'**
+  String get otpFieldDigits;
+
+  /// No description provided for @otpFieldPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get otpFieldPeriod;
+
+  /// No description provided for @otpFieldTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get otpFieldTag;
+
+  /// No description provided for @otpFieldFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favorites'**
+  String get otpFieldFavorite;
+
+  /// No description provided for @otpSecondsSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'s'**
+  String get otpSecondsSuffix;
+
+  /// No description provided for @otpAlgorithmSha1.
+  ///
+  /// In en, this message translates to:
+  /// **'SHA1'**
+  String get otpAlgorithmSha1;
+
+  /// No description provided for @otpAlgorithmSha256.
+  ///
+  /// In en, this message translates to:
+  /// **'SHA256'**
+  String get otpAlgorithmSha256;
+
+  /// No description provided for @otpAlgorithmSha512.
+  ///
+  /// In en, this message translates to:
+  /// **'SHA512'**
+  String get otpAlgorithmSha512;
+
+  /// No description provided for @otpSecretInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The secret must be Base32 (A–Z, 2–7), without spaces'**
+  String get otpSecretInvalid;
+
+  /// No description provided for @otpCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied'**
+  String get otpCopied;
+
+  /// No description provided for @otpCopyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get otpCopyCode;
+
+  /// No description provided for @otpCopyAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy login'**
+  String get otpCopyAccount;
+
+  /// No description provided for @otpCodeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid secret'**
+  String get otpCodeUnavailable;
+
+  /// No description provided for @otpSecondsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Seconds left: {count}'**
+  String otpSecondsLeft(int count);
+
+  /// No description provided for @otpScanQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR'**
+  String get otpScanQr;
+
+  /// No description provided for @otpScanQrSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Under development'**
+  String get otpScanQrSoon;
+
+  /// No description provided for @otpNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Account not found'**
+  String get otpNotFound;
+
+  /// No description provided for @otpLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to open account'**
+  String get otpLoadFailed;
+
+  /// No description provided for @otpSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to save the account'**
+  String get otpSaveFailed;
+
+  /// No description provided for @otpDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete the account'**
+  String get otpDeleteFailed;
+
+  /// No description provided for @otpUnsavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes'**
+  String get otpUnsavedTitle;
+
+  /// No description provided for @otpUnsavedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes before exiting?'**
+  String get otpUnsavedMessage;
+
+  /// No description provided for @otpUnsavedSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get otpUnsavedSave;
+
+  /// No description provided for @otpUnsavedDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not save'**
+  String get otpUnsavedDiscard;
+
+  /// No description provided for @otpUnsavedCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get otpUnsavedCancel;
+
+  /// No description provided for @undoOtpDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Account deleted'**
+  String get undoOtpDeleted;
+
+  /// No description provided for @undoOtpsDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts deleted'**
+  String get undoOtpsDeleted;
 }
 
 class _AppLocalizationsDelegate

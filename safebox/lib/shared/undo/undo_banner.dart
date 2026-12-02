@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/strings.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
 
 import 'undo_controller.dart';
 import 'undo_messages.dart';
@@ -35,12 +35,12 @@ class _UndoBannerState extends ConsumerState<UndoBanner> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(undoControllerProvider);
-    final strings = Strings.of(context);
+    final strings = AppLocalizations.of(context);
     final current = state.current;
+    final controller = ref.read(undoControllerProvider.notifier);
 
     if (current != null) {
       final texts = resolveUndoTexts(strings, current.messageKey);
-      final controller = ref.read(undoControllerProvider.notifier);
       final String message;
       final String primaryLabel;
       final String secondaryLabel;
@@ -59,13 +59,13 @@ class _UndoBannerState extends ConsumerState<UndoBanner> {
           primaryLabel = strings.undoRetry;
           secondaryLabel = strings.undoCancel;
           onPrimary = controller.commitNow;
-          onSecondary = controller.undoNow;
+          onSecondary = () async => controller.dismissTop();
         case UndoAction.undo:
           message = strings.undoUndoFailed;
           primaryLabel = strings.undoRetry;
-          secondaryLabel = strings.undoApplyNow;
+          secondaryLabel = strings.undoCancel;
           onPrimary = controller.undoNow;
-          onSecondary = controller.commitNow;
+          onSecondary = () async => controller.dismissTop();
       }
 
       _last = _BannerData(
@@ -108,6 +108,7 @@ class _UndoBannerState extends ConsumerState<UndoBanner> {
                   secondaryLabel: data.secondaryLabel,
                   onPrimary: data.onPrimary,
                   onSecondary: data.onSecondary,
+                  onDismiss: controller.dismissTop,
                 ),
         ),
       ),
@@ -139,7 +140,6 @@ final class _BannerData {
   final Future<void> Function() onSecondary;
 }
 
-/// Dumb: примитивы + callbacks. Ни domain, ни ref.
 class _UndoBannerView extends StatelessWidget {
   const _UndoBannerView({
     required this.operationId,
@@ -152,6 +152,7 @@ class _UndoBannerView extends StatelessWidget {
     required this.secondaryLabel,
     required this.onPrimary,
     required this.onSecondary,
+    required this.onDismiss,
   });
 
   final int operationId;
@@ -164,6 +165,7 @@ class _UndoBannerView extends StatelessWidget {
   final String secondaryLabel;
   final Future<void> Function() onPrimary;
   final Future<void> Function() onSecondary;
+  final VoidCallback onDismiss;
 
   @override
   Widget build(BuildContext context) {
@@ -184,73 +186,91 @@ class _UndoBannerView extends StatelessWidget {
         top: false,
         child: Padding(
           padding: _Tokens.outerPadding,
-          child: Material(
-            color: background,
-            elevation: _Tokens.elevation,
-            borderRadius: _Tokens.radius,
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Padding(
-                  padding: _Tokens.contentPadding,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: AnimatedSwitcher(
-                          duration: _Tokens.animation,
-                          child: Text(
-                            message,
-                            key: ValueKey<String>('$operationId-$isError'),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: foreground,
+          child: Dismissible(
+            key: ValueKey(operationId),
+            direction: DismissDirection.endToStart,
+            background: Container(
+              alignment: Alignment.centerRight,
+              padding: const EdgeInsets.only(right: 24.0),
+              decoration: BoxDecoration(
+                color: scheme.error,
+                borderRadius: _Tokens.radius,
+              ),
+              child: Icon(Icons.delete_outline, color: scheme.onError),
+            ),
+            onDismissed: (_) => onDismiss(),
+            child: Material(
+              color: background,
+              elevation: _Tokens.elevation,
+              borderRadius: _Tokens.radius,
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Padding(
+                    padding: _Tokens.contentPadding,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: AnimatedSwitcher(
+                            duration: _Tokens.animation,
+                            child: Text(
+                              message,
+                              key: ValueKey<String>('$operationId-$isError'),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: foreground,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      if (moreLabel != null) ...[
-                        const SizedBox(width: _Tokens.gap),
-                        Text(
-                          moreLabel!,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: foreground,
+                        if (moreLabel != null) ...[
+                          const SizedBox(width: _Tokens.gap),
+                          Text(
+                            moreLabel!,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: foreground,
+                            ),
                           ),
-                        ),
+                        ],
                       ],
+                    ),
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: busy ? null : () => unawaited(onPrimary()),
+                        style: TextButton.styleFrom(
+                          foregroundColor: actionColor,
+                        ),
+                        child: Text(primaryLabel),
+                      ),
+                      const SizedBox(width: _Tokens.gap),
+                      TextButton(
+                        onPressed: busy ? null : () => unawaited(onSecondary()),
+                        style: TextButton.styleFrom(
+                          foregroundColor: actionColor,
+                        ),
+                        child: Text(secondaryLabel),
+                      ),
+                      const SizedBox(width: _Tokens.gap),
                     ],
                   ),
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    TextButton(
-                      onPressed: busy ? null : () => unawaited(onPrimary()),
-                      style: TextButton.styleFrom(foregroundColor: actionColor),
-                      child: Text(primaryLabel),
-                    ),
-                    const SizedBox(width: _Tokens.gap),
-                    TextButton(
-                      onPressed: busy ? null : () => unawaited(onSecondary()),
-                      style: TextButton.styleFrom(foregroundColor: actionColor),
-                      child: Text(secondaryLabel),
-                    ),
-                    const SizedBox(width: _Tokens.gap),
-                  ],
-                ),
-                SizedBox(
-                  height: _Tokens.barHeight,
-                  child: isError
-                      ? null
-                      : LinearProgressIndicator(
-                          value: busy ? null : progress,
-                          minHeight: _Tokens.barHeight,
-                          backgroundColor: Colors.transparent,
-                          color: actionColor,
-                        ),
-                ),
-              ],
+                  SizedBox(
+                    height: _Tokens.barHeight,
+                    child: isError
+                        ? null
+                        : LinearProgressIndicator(
+                            value: busy ? null : progress,
+                            minHeight: _Tokens.barHeight,
+                            backgroundColor: Colors.transparent,
+                            color: actionColor,
+                          ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:safebox/app/l10n/strings.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/domain/entities/generator_defaults.dart';
 
 class GeneratorOptions extends StatelessWidget {
@@ -26,7 +26,7 @@ class GeneratorOptions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = Strings.of(context);
+    final s = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

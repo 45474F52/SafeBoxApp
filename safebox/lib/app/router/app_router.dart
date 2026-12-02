@@ -6,8 +6,17 @@ import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/domain/session/session_state.dart';
 import 'package:safebox/features/auth/presentation/create_master_password_screen.dart';
 import 'package:safebox/features/auth/presentation/login_screen.dart';
+import 'package:safebox/features/cards/presentation/edit/cards_edit_screen.dart';
+import 'package:safebox/features/cards/presentation/list/cards_list_screen.dart';
 import 'package:safebox/features/generator/presentation/generator_screen.dart';
+import 'package:safebox/features/history/presentation/history_list_screen.dart';
+import 'package:safebox/features/identities/presentation/edit/identities_edit_screen.dart';
+import 'package:safebox/features/identities/presentation/list/identities_list_screen.dart';
 import 'package:safebox/features/import_export/presentation/import_screen.dart';
+import 'package:safebox/features/notes/presentation/edit/notes_edit_screen.dart';
+import 'package:safebox/features/notes/presentation/list/notes_list_screen.dart';
+import 'package:safebox/features/otp/presentation/edit/otp_edit_screen.dart';
+import 'package:safebox/features/otp/presentation/list/otp_list_screen.dart';
 import 'package:safebox/features/passwords/presentation/edit/password_edit_screen.dart';
 import 'package:safebox/features/passwords/presentation/list/passwords_list_screen.dart';
 import 'package:safebox/features/settings/presentation/settings_screen.dart';
@@ -91,6 +100,82 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     },
                   ),
                 ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/vault/otp',
+                builder: (context, state) => const OtpListScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    builder: (context, state) {
+                      final id = state.uri.queryParameters['id'];
+                      return OtpEditScreen(id: id);
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/vault/cards',
+                builder: (context, state) => const CardsListScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    builder: (context, state) {
+                      final id = state.uri.queryParameters['id'];
+                      return CardsEditScreen(id: id);
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/vault/notes',
+                builder: (context, state) => const NotesListScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    builder: (context, state) {
+                      final id = state.uri.queryParameters['id'];
+                      return NotesEditScreen(id: id);
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/vault/identities',
+                builder: (context, state) => const IdentitiesListScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    builder: (context, state) {
+                      final id = state.uri.queryParameters['id'];
+                      return IdentitiesEditScreen(id: id);
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/vault/history',
+                builder: (context, state) => const HistoryListScreen(),
               ),
             ],
           ),

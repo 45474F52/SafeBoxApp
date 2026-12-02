@@ -11,7 +11,7 @@
 // import 'package:safebox/shared/custom_controls/layout_changer.dart';
 // import 'package:safebox/shared/custom_controls/password_sort_bottomsheet.dart';
 // import 'package:safebox/app/l10n/app_localizations.dart';
-// import 'package:safebox/app/l10n/strings.dart';
+// import 'package:safebox/app/l10n/app_localizations.dart';
 // import 'package:safebox/domain/entities/password_item.dart';
 // import 'package:safebox/models/passwords_filtering.dart';
 // import 'package:safebox/features/screen/edit_data/edit_password_screen.dart';
@@ -57,7 +57,7 @@
 
 //   void _dispatchProcessPasswords() {
 //     final bloc = context.read<PasswordsBloc>();
-//     final strings = Strings.of(context);
+//     final strings = AppLocalizations.of(context);
 //     bloc.add(
 //       ProcessPasswordsRequested(
 //         PasswordsProcessParams(
@@ -75,7 +75,7 @@
 
 //   @override
 //   Widget build(BuildContext context) {
-//     final strings = Strings.of(context);
+//     final strings = AppLocalizations.of(context);
 //     return BlocConsumer<PasswordsBloc, PasswordsState>(
 //       listener: (context, state) {
 //         if (state is PasswordsLoaded) {

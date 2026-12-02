@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:safebox/app/theme/app_colors.dart';
 import 'package:safebox/core/utils/snackbar_provider.dart';
-import 'package:safebox/app/l10n/strings.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/features/screen/passwords/passphrase_generator_screen.dart';
 import 'package:safebox/services/clipboard_service.dart';
 import 'package:safebox/services/passwords/password_generator.dart';
@@ -15,7 +15,7 @@ class PasswordGeneratorTab extends StatefulWidget {
 }
 
 class _PasswordGeneratorTabState extends State<PasswordGeneratorTab> {
-  late final _strings = Strings.of(context);
+  late final _strings = AppLocalizations.of(context);
   final _passGen = PasswordGenerator();
   String _generatedPassword = '';
 
@@ -38,7 +38,7 @@ class _PasswordGeneratorTabState extends State<PasswordGeneratorTab> {
 
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
+    final strings = AppLocalizations.of(context);
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(

@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
-import 'package:safebox/app/l10n/strings.dart';
 import 'package:safebox/core/services/clipboard_service.dart';
 import 'package:safebox/domain/entities/password_item.dart';
 import 'package:safebox/shared/widgets/app_strength_indicator.dart';
 
-/// Шаг строки для itemExtent: контент + 8 margin Card.
 const double kPasswordRowExtent = _rowContentHeight + 8;
 
 const double _rowContentHeight = 80;
@@ -39,7 +37,7 @@ class PasswordsListItem extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final strings = Strings.of(context);
+    final strings = AppLocalizations.of(context);
     final title = _displayTitle();
     final subtitle = item.login.isNotEmpty && item.login != title
         ? item.login

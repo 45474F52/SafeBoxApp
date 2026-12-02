@@ -1,11 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/domain/entities/password_item.dart';
+import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/domain/repositories/passwords_repository.dart';
+import 'package:safebox/domain/vault/vault_revision.dart';
 import 'package:safebox/features/passwords/application/passwords_list_controller.dart';
+import 'package:safebox/features/passwords/application/passwords_list_state.dart';
 import 'package:safebox/features/passwords/presentation/edit/passwords_edit_view_state.dart';
-import 'package:safebox/shared/undo/undo_controller.dart';
-import 'package:safebox/shared/undo/undo_messages.dart';
 
 /// Провайдер контроллера. Family по id записи: null = create, non-null = edit.
 final passwordsEditControllerProvider = NotifierProvider.autoDispose
@@ -42,7 +43,12 @@ final class PasswordsEditController extends Notifier<PasswordsEditViewState> {
     strengthScore: 0.0,
   );
 
+  DateTime? _originalCreatedAt;
+  PasswordItem? _loaded;
   bool _isDeleting = false;
+
+  VaultRevisionController get _revision =>
+      ref.read(vaultRevisionProvider.notifier);
 
   @override
   PasswordsEditViewState build() {
@@ -65,7 +71,6 @@ final class PasswordsEditController extends Notifier<PasswordsEditViewState> {
   }
 
   Future<void> _load(String id) async {
-    // isLoading уже true из build() — не дублируем
     try {
       final repo = ref.read(passwordsRepositoryProvider);
       final item = await repo.getById(id);
@@ -76,6 +81,10 @@ final class PasswordsEditController extends Notifier<PasswordsEditViewState> {
         );
         return;
       }
+
+      _originalCreatedAt = item.createdAt;
+      _loaded = item;
+
       final draft = PasswordItemDraft(
         username: item.login,
         password: item.password,
@@ -151,20 +160,21 @@ final class PasswordsEditController extends Notifier<PasswordsEditViewState> {
       state = state.copyWith(errors: errors);
       return;
     }
-
     state = state.copyWith(isSaving: true, errors: const {});
-
     try {
       final repo = ref.read(passwordsRepositoryProvider);
       final entity = _toEntity(state.draft, _id);
 
       if (_id == null) {
         await repo.add(entity);
+        _revision.touch(VaultEntityType.password, withHistory: false);
       } else {
+        // update() пишет HistoryEntry(updated, previous: before) атомарно
+        // с файлом и откатом при сбое. Дублировать put() нельзя.
         await repo.update(entity);
+        _revision.touch(VaultEntityType.password, withHistory: true);
       }
 
-      ref.invalidate(passwordsListControllerProvider);
       state = state.copyWith(
         isSaving: false,
         isSaved: true,
@@ -179,28 +189,30 @@ final class PasswordsEditController extends Notifier<PasswordsEditViewState> {
   }
 
   Future<void> delete() async {
-    if (_isDeleting) {
-      return;
-    }
+    if (_isDeleting) return;
+    final id = _id;
+    if (id == null) return;
     _isDeleting = true;
 
     try {
-      final id = _id;
-      final original = state.original;
-      if (id == null || original == null) return;
-
       final repo = ref.read(passwordsRepositoryProvider);
-
-      ref
-          .read(undoControllerProvider.notifier)
-          .schedule(
-            messageKey: UndoMessageKeys.passwordDeleted,
-            entityId: id,
-            commit: () async => repo.delete(id),
-            undo: () async => repo.restore(id),
-          );
-
-      ref.invalidate(passwordsListControllerProvider);
+      final item = await repo.getById(id) ?? _loaded;
+      if (item == null) {
+        state = state.copyWith(errorMessageKey: 'passwordNotFound');
+        return;
+      }
+      // Единая точка удаления: оптимистичное удаление + undo + журнал.
+      await ref.read(passwordsListControllerProvider.future);
+      final listState = ref.read(passwordsListControllerProvider).value;
+      if (listState is PasswordsListLoaded) {
+        ref.read(passwordsListControllerProvider.notifier).delete(item);
+      } else {
+        // Список не жив (deep-link): удаляем напрямую, без undo-плашки.
+        await repo.delete(id);
+        _revision.touch(VaultEntityType.password, withHistory: true);
+      }
+    } catch (_) {
+      state = state.copyWith(errorMessageKey: 'passwordDeleteFailed');
       state = state.copyWith(isDeleted: true);
     } finally {
       _isDeleting = false;
@@ -250,8 +262,9 @@ final class PasswordsEditController extends Notifier<PasswordsEditViewState> {
         tags: List<String>.of(d.tags),
         favorite: d.favorite,
         strengthScore: d.strengthScore,
-        createdAt: DateTime.now().toUtc(),
+        createdAt: _originalCreatedAt ?? DateTime.now().toUtc(),
         updatedAt: DateTime.now().toUtc(),
+        deletedAt: _loaded?.deletedAt,
       );
     }
     return PasswordItem.create(

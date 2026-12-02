@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:safebox/shared/custom_controls/disabled_widget.dart';
-import 'package:safebox/app/l10n/strings.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/services/export_import/import_item.dart';
 import 'package:safebox/services/export_import/import_status.dart';
 
@@ -22,7 +22,7 @@ final class ExportItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
+    final strings = AppLocalizations.of(context);
     final item = importItem.item;
 
     Color accentColor;

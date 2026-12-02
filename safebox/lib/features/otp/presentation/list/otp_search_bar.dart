@@ -1,0 +1,69 @@
+import 'package:flutter/material.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+
+class OtpSearchBar extends StatefulWidget {
+  const OtpSearchBar({
+    super.key,
+    required this.initialValue,
+    required this.onChanged,
+  });
+
+  final String initialValue;
+  final ValueChanged<String> onChanged;
+
+  @override
+  State<OtpSearchBar> createState() => _OtpSearchBarState();
+}
+
+class _OtpSearchBarState extends State<OtpSearchBar> {
+  late final TextEditingController _ctl;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctl = TextEditingController(text: widget.initialValue);
+  }
+
+  @override
+  void didUpdateWidget(covariant OtpSearchBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialValue != widget.initialValue &&
+        _ctl.text != widget.initialValue) {
+      _ctl.text = widget.initialValue;
+    }
+  }
+
+  @override
+  void dispose() {
+    _ctl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    return TextField(
+      controller: _ctl,
+      textInputAction: TextInputAction.search,
+      onChanged: widget.onChanged,
+      decoration: InputDecoration(
+        prefixIcon: const Icon(Icons.search),
+        suffixIcon: _ctl.text.isEmpty
+            ? null
+            : IconButton(
+                icon: const Icon(Icons.close),
+                onPressed: () {
+                  _ctl.clear();
+                  widget.onChanged('');
+                },
+              ),
+        hintText: strings.otpSearchHint,
+        border: const OutlineInputBorder(),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 12,
+        ),
+      ),
+    );
+  }
+}

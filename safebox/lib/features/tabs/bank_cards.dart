@@ -6,7 +6,7 @@
 // import 'package:safebox/presentation/common/widgets/app_list_tile.dart';
 // import 'package:safebox/presentation/theme/design_tokens.dart';
 // import 'package:safebox/shared/custom_controls/empty_list_info.dart';
-// import 'package:safebox/app/l10n/strings.dart';
+// import 'package:safebox/app/l10n/app_localizations.dart';
 // import 'package:safebox/domain/entities/bank_card.dart';
 // import 'package:safebox/features/screen/edit_data/edit_bank_card_screen.dart';
 // import 'package:safebox/presentation/features/bank_cards/bloc/bank_cards_bloc.dart';
@@ -43,7 +43,7 @@
 
 //   @override
 //   Widget build(BuildContext context) {
-//     final strings = Strings.of(context);
+//     final strings = AppLocalizations.of(context);
 //     final bloc = context.read<BankCardsBloc>();
 
 //     return BlocBuilder<BankCardsBloc, BankCardsState>(

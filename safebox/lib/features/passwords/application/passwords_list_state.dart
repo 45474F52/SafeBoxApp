@@ -27,6 +27,7 @@ sealed class PasswordsListViewState with _$PasswordsListViewState {
     required List<String> availableTags,
     required PasswordsListFilters filters,
     required bool isRefreshing,
+    String? refreshErrorKey,
     @Default(false) bool isSelectionMode,
     @Default({}) Set<String> selectedIds,
   }) = PasswordsListLoaded;

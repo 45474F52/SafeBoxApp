@@ -2,10 +2,16 @@ import 'package:riverpod/riverpod.dart';
 import 'package:safebox/data/repositories/vault_participant.dart';
 import 'package:safebox/domain/entities/history_entry.dart';
 
-/// Append-only журнал версий. При обычных мутации записи создают
-/// репозитории сущностей; [append] — для явных сценариев (import и т.п.).
 abstract interface class HistoryRepository implements VaultParticipant {
-  Future<void> append(HistoryEntry entry);
+  /// Заменяет запись для entityId (одна запись на сущность).
+  Future<void> put(HistoryEntry entry);
+
+  /// Пакетная замена: одна запись на entityId, одна запись на диск.
+  /// Для bulk-операций — иначе N полных перешифрований файла.
+  Future<void> putAll(List<HistoryEntry> entries);
+
+  /// Забывает журнал для списка entityId.
+  Future<void> forget(List<String> entityIds);
 
   /// История сущности, новые сверху.
   Future<List<HistoryEntry>> listByEntity(String entityId);
@@ -16,7 +22,7 @@ abstract interface class HistoryRepository implements VaultParticipant {
   /// Удалить записи старше [age] по createdAt.
   Future<void> purgeOlderThan(Duration age);
 
-  /// Удалить всю историю сущности (вызывается при purge записи).
+  /// Алиас forget([entityId]).
   Future<void> deleteByEntity(String entityId);
 }
 

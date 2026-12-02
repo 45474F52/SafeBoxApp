@@ -6,7 +6,6 @@ import 'package:safebox/data/storage/encrypted_file_storage.dart';
 import 'package:safebox/domain/entities/history_entry.dart';
 import 'package:safebox/domain/repositories/history_repository.dart';
 
-/// Append-only журнал в одном файле. Retention — внешний purgeOlderThan.
 final class HistoryRepositoryImpl
     with SerializedRepository
     implements HistoryRepository, VaultParticipant {
@@ -28,9 +27,32 @@ final class HistoryRepositoryImpl
   });
 
   @override
-  Future<void> append(HistoryEntry entry) => serialized(() async {
+  Future<void> put(HistoryEntry entry) => serialized(() async {
     final items = await _loaded();
-    await _write([entry, ...items]);
+    await _write([entry, ...items.where((e) => e.entityId != entry.entityId)]);
+  });
+
+  @override
+  Future<void> putAll(List<HistoryEntry> entries) => serialized(() async {
+    if (entries.isEmpty) return;
+    final byEntity = <String, HistoryEntry>{};
+    for (final entry in entries) {
+      byEntity[entry.entityId] = entry; // последняя побеждает
+    }
+    final items = await _loaded();
+    await _write([
+      ...byEntity.values,
+      ...items.where((e) => !byEntity.containsKey(e.entityId)),
+    ]);
+  });
+
+  @override
+  Future<void> forget(List<String> entityIds) => serialized(() async {
+    if (entityIds.isEmpty) return;
+    final ids = entityIds.toSet();
+    final items = await _loaded();
+    final next = items.where((e) => !ids.contains(e.entityId)).toList();
+    if (next.length != items.length) await _write(next);
   });
 
   @override
@@ -57,11 +79,7 @@ final class HistoryRepositoryImpl
   });
 
   @override
-  Future<void> deleteByEntity(String entityId) => serialized(() async {
-    final items = await _loaded();
-    final next = items.where((e) => e.entityId != entityId).toList();
-    if (next.length != items.length) await _write(next);
-  });
+  Future<void> deleteByEntity(String entityId) => forget([entityId]);
 
   Future<List<HistoryEntry>> _loaded() async => _cache ??= await _load();
 

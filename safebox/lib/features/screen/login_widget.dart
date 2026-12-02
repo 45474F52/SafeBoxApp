@@ -14,7 +14,7 @@
 // import 'package:safebox/core/utils/snackbar_provider.dart';
 // import 'package:safebox/services/passwords/strength/password_security_checker.dart';
 // import 'package:safebox/services/reset_service.dart';
-// import 'package:safebox/app/l10n/strings.dart';
+// import 'package:safebox/app/l10n/app_localizations.dart';
 // import 'package:safebox/features/screen/home.dart';
 // import 'package:safebox/app/settings/app_settings.dart';
 // import 'package:safebox/services/auth/biometric_auth.dart';
@@ -66,7 +66,7 @@
 //   @override
 //   void didChangeDependencies() {
 //     super.didChangeDependencies();
-//     _strings = Strings.of(context);
+//     _strings = AppLocalizations.of(context);
 //     _biometricAuth = BiometricAuth(_strings);
 //     _loginHandler = LoginHandler(
 //       context: context,

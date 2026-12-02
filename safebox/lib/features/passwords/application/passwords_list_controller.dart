@@ -1,10 +1,20 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/core/utils/sensitive.dart';
+import 'package:safebox/domain/entities/history_entry.dart';
+import 'package:safebox/domain/entities/history_snapshot.dart';
 import 'package:safebox/domain/entities/password_item.dart';
+import 'package:safebox/domain/entities/vault_entity_type.dart';
+import 'package:safebox/domain/repositories/history_repository.dart';
 import 'package:safebox/domain/repositories/passwords_repository.dart';
+import 'package:safebox/domain/session/session_providers.dart';
+import 'package:safebox/domain/session/session_state.dart';
+import 'package:safebox/domain/vault/vault_revision.dart';
+import 'package:safebox/features/history/application/history_list_controller.dart';
 import 'package:safebox/shared/undo/undo_controller.dart';
 import 'package:safebox/shared/undo/undo_messages.dart';
+import 'package:uuid/uuid.dart';
 
 import 'passwords_list_state.dart';
 
@@ -20,23 +30,44 @@ class PasswordsListController extends AsyncNotifier<PasswordsListViewState> {
   final Set<String> _pendingDeletes = {};
   Timer? _searchTimer;
   List<PasswordItem> _allItems = const [];
+  bool _disposed = false;
 
   PasswordsRepository get _repo => ref.read(passwordsRepositoryProvider);
   UndoController get _undo => ref.read(undoControllerProvider.notifier);
+  VaultRevisionController get _revision =>
+      ref.read(vaultRevisionProvider.notifier);
 
   @override
   Future<PasswordsListViewState> build() async {
     ref.onDispose(() {
+      _disposed = true;
       _searchTimer?.cancel();
       _searchTimer = null;
     });
+
+    ref.listen(sessionControllerProvider, (prev, next) {
+      if (prev is SessionLocked && next is SessionUnlocked) {
+        unawaited(_resync());
+      }
+    });
+
+    // Cross-feature сигнал: edit-экран, history-rollback, импорт.
+    ref.listen(
+      vaultRevisionProvider.select((r) => r.of(VaultEntityType.password)),
+      (_, _) => unawaited(_resync()),
+    );
+
     return _reload(const PasswordsListFilters(), isInitial: true);
   }
 
   Future<void> refresh() async {
     final current = state.value;
     if (current is! PasswordsListLoaded) return;
-    state = AsyncData(current.copyWith(isRefreshing: true));
+
+    state = AsyncData(
+      current.copyWith(isRefreshing: true, refreshErrorKey: null),
+    );
+
     try {
       final next = await _reload(current.filters, isInitial: false);
       state = AsyncData(
@@ -46,9 +77,34 @@ class PasswordsListController extends AsyncNotifier<PasswordsListViewState> {
           selectedIds: _visibleSelection(current.selectedIds, next.items),
         ),
       );
-    } catch (e, st) {
-      state = AsyncData(current.copyWith(isRefreshing: false));
-      Error.throwWithStackTrace(e, st);
+    } catch (_) {
+      // stale-while-revalidate: список остаётся, ошибку показывает UI.
+      state = AsyncData(
+        current.copyWith(
+          isRefreshing: false,
+          refreshErrorKey: 'passwords.refreshFailed',
+        ),
+      );
+    }
+  }
+
+  /// Перечитать vault без индикатора: фильтры и выделение сохраняются.
+  Future<void> _resync() async {
+    if (_disposed) return;
+    final current = state.value;
+    if (current is! PasswordsListLoaded) return;
+    try {
+      final next = await _reload(current.filters, isInitial: false);
+      if (_disposed) return;
+      state = AsyncData(
+        next.copyWith(
+          isRefreshing: false,
+          isSelectionMode: current.isSelectionMode,
+          selectedIds: _visibleSelection(current.selectedIds, next.items),
+        ),
+      );
+    } catch (_) {
+      // Фоновая синхронизация: молча оставляем stale-данные.
     }
   }
 
@@ -137,11 +193,15 @@ class PasswordsListController extends AsyncNotifier<PasswordsListViewState> {
 
   // --- Удаление ---
 
-  /// Одиночное удаление — без изменений.
   void delete(PasswordItem item) {
     if (_pendingDeletes.contains(item.id)) return;
     final current = state.value;
     if (current is! PasswordsListLoaded) return;
+
+    // Захват до schedule: undo живёт дольше экрана.
+    final repo = _repo;
+    final revision = _revision;
+
     _pendingDeletes.add(item.id);
     _allItems = _allItems.where((e) => e.id != item.id).toList(growable: false);
     state = AsyncData(
@@ -152,17 +212,24 @@ class PasswordsListController extends AsyncNotifier<PasswordsListViewState> {
         selectedIds: {...current.selectedIds}..remove(item.id),
       ),
     );
+
     _undo.schedule(
       messageKey: UndoMessageKeys.passwordDeleted,
       entityId: item.id,
       commit: () async {
-        await _repo.delete(item.id);
+        await repo.delete(item.id);
         _pendingDeletes.remove(item.id);
+        revision.touch(VaultEntityType.password, withHistory: true);
       },
       undo: () async {
-        await _repo.restore(item.id);
-        _restoreItem(item);
+        await repo.restore(item.id);
         _pendingDeletes.remove(item.id);
+        _restoreItem(item);
+        revision.touch(VaultEntityType.password, withHistory: true);
+      },
+      onDiscard: () {
+        _pendingDeletes.remove(item.id);
+        _restoreItem(item);
       },
     );
   }
@@ -195,6 +262,8 @@ class PasswordsListController extends AsyncNotifier<PasswordsListViewState> {
     final ids = List<String>.unmodifiable(victims.map((e) => e.id));
     final snapshot = List<PasswordItem>.unmodifiable(victims);
     final removed = ids.toSet();
+    final repo = _repo;
+    final revision = _revision;
 
     _pendingDeletes.addAll(ids);
     _allItems = _allItems
@@ -213,16 +282,21 @@ class PasswordsListController extends AsyncNotifier<PasswordsListViewState> {
 
     _undo.schedule(
       messageKey: UndoMessageKeys.passwordsDeleted,
-      // Уникален: иначе schedule() схлопнет вторую пачку по дедупликации.
       entityId: 'bulk-${DateTime.now().microsecondsSinceEpoch}',
       commit: () async {
-        await _repo.deleteMany(ids);
+        await repo.deleteMany(ids); // журнал пачкой — putAll внутри
         _pendingDeletes.removeAll(ids);
+        revision.touch(VaultEntityType.password, withHistory: true);
       },
       undo: () async {
-        await _repo.restoreMany(snapshot);
-        _restoreItems(snapshot);
+        await repo.restoreMany(snapshot);
         _pendingDeletes.removeAll(ids);
+        _restoreItems(snapshot);
+        revision.touch(VaultEntityType.password, withHistory: true);
+      },
+      onDiscard: () {
+        _pendingDeletes.removeAll(ids);
+        _restoreItems(snapshot);
       },
     );
   }
@@ -230,6 +304,7 @@ class PasswordsListController extends AsyncNotifier<PasswordsListViewState> {
   void _restoreItem(PasswordItem item) => _restoreItems([item]);
 
   void _restoreItems(List<PasswordItem> items) {
+    if (_disposed) return;
     final known = _allItems.map((e) => e.id).toSet();
     final back = items
         .where((e) => !known.contains(e.id))

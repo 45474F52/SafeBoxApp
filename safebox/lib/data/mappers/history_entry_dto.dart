@@ -13,7 +13,6 @@ import 'package:safebox/domain/entities/vault_entity_type.dart';
 
 part 'history_entry_dto.g.dart';
 
-/// snapshot — JSON entity-DTO; конкретный тип берётся из entityType.
 @JsonSerializable(explicitToJson: true, includeIfNull: false)
 final class HistoryEntryDto {
   const HistoryEntryDto({
@@ -24,6 +23,7 @@ final class HistoryEntryDto {
     required this.title,
     required this.snapshot,
     required this.createdAt,
+    this.previous,
   });
 
   factory HistoryEntryDto.fromJson(Map<String, dynamic> json) =>
@@ -36,6 +36,7 @@ final class HistoryEntryDto {
   final String title;
   final Map<String, dynamic> snapshot;
   final String createdAt;
+  final Map<String, dynamic>? previous;
 
   Map<String, dynamic> toJson() => _$HistoryEntryDtoToJson(this);
 }
@@ -55,6 +56,9 @@ abstract final class HistoryEntryMapper {
       title: dto.title,
       snapshot: Sensitive(_snapshotFrom(type, dto.snapshot)),
       createdAt: DtoUtils.requiredDate(dto.createdAt),
+      previous: dto.previous == null
+          ? null
+          : Sensitive(_snapshotFrom(type, dto.previous!)),
     );
   }
 
@@ -66,6 +70,9 @@ abstract final class HistoryEntryMapper {
     title: entry.title,
     snapshot: _snapshotTo(entry.snapshot.value),
     createdAt: DtoUtils.encodeDate(entry.createdAt),
+    previous: entry.previous == null
+        ? null
+        : _snapshotTo(entry.previous!.value),
   );
 
   static VaultEntityType _type(String name) {
@@ -116,5 +123,7 @@ abstract final class HistoryEntryMapper {
       case IdentitySnapshot(:final item):
         return IdentityMapper.fromEntity(item).toJson();
     }
+
+    throw ArgumentError.value(snapshot);
   }
 }

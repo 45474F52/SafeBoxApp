@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:safebox/app/l10n/strings.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/core/utils/snackbar_provider.dart';
 import 'package:safebox/core/logging/app_logger.dart';
@@ -11,7 +11,7 @@ class QrScannerPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
+    final strings = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(strings.qrScanning)),
       body: PlatformExtensions.isMobile
@@ -29,8 +29,13 @@ class QrScannerPage extends StatelessWidget {
                 }
               },
               onDetectError: (error, stackTrace) {
-                AppLogger.error('QR-code scanning error: $error\n\nSTACKTRACE:\n$stackTrace');
-                SnackBarProvider.showError(context, 'QR-code scanning error: $error');
+                AppLogger.error(
+                  'QR-code scanning error: $error\n\nSTACKTRACE:\n$stackTrace',
+                );
+                SnackBarProvider.showError(
+                  context,
+                  'QR-code scanning error: $error',
+                );
               },
             )
           : Center(child: Text(strings.qrScanningNotSupported)),

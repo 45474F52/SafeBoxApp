@@ -4,7 +4,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:safebox/shared/custom_controls/disabled_widget.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
-import 'package:safebox/app/l10n/strings.dart';
 
 final class DragDropZone extends StatefulWidget {
   final Set<String> allowedExtensions;
@@ -27,7 +26,7 @@ final class _DragDropZoneState extends State<DragDropZone> {
 
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
+    final strings = AppLocalizations.of(context);
     return Column(
       children: [
         DisabledWidget(
@@ -47,7 +46,11 @@ final class _DragDropZoneState extends State<DragDropZone> {
                   setState(() => _error = null);
                   widget.onFileValidated?.call(file.path);
                 } else {
-                  setState(() => _error = strings.ivalidFileFormatError(widget.allowedExtensions.join(', ')));
+                  setState(
+                    () => _error = strings.ivalidFileFormatError(
+                      widget.allowedExtensions.join(', '),
+                    ),
+                  );
                 }
               }
             },
@@ -57,7 +60,11 @@ final class _DragDropZoneState extends State<DragDropZone> {
               child: DottedBorder(
                 options: RectDottedBorderOptions(
                   dashPattern: const [8, 4], // 8 пикселей линия, 4 пробел
-                  color: _error != null ? Colors.red : (_isDragging ? Colors.blue : Colors.grey.withAlpha(128)),
+                  color: _error != null
+                      ? Colors.red
+                      : (_isDragging
+                            ? Colors.blue
+                            : Colors.grey.withAlpha(128)),
                   strokeWidth: 2.0,
                 ),
                 child: Container(
@@ -73,9 +80,13 @@ final class _DragDropZoneState extends State<DragDropZone> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(
-                        _error != null ? Icons.error_outline : Icons.file_present_rounded,
+                        _error != null
+                            ? Icons.error_outline
+                            : Icons.file_present_rounded,
                         size: 44,
-                        color: _error != null ? Colors.red : (_isDragging ? Colors.blue : Colors.grey),
+                        color: _error != null
+                            ? Colors.red
+                            : (_isDragging ? Colors.blue : Colors.grey),
                       ),
                       const SizedBox(height: 12.0),
                       Text(
@@ -94,7 +105,10 @@ final class _DragDropZoneState extends State<DragDropZone> {
         if (_error != null)
           Padding(
             padding: const EdgeInsets.only(top: 8.0),
-            child: Text(_error!, style: const TextStyle(color: Colors.red, fontSize: 13)),
+            child: Text(
+              _error!,
+              style: const TextStyle(color: Colors.red, fontSize: 13),
+            ),
           ),
       ],
     );

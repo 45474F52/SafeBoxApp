@@ -2,7 +2,7 @@
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:safebox/shared/custom_controls/disabled_widget.dart';
 import 'package:safebox/shared/custom_controls/sync/qr_scanner_page.dart';
-import 'package:safebox/app/l10n/strings.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/domain/entities/device.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/data/sync/pairing/device_info_service.dart';
@@ -33,7 +33,7 @@ final class _QrCodeViewState extends State<QrCodeView> {
 
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
+    final strings = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(strings.qrCode)),
       body: Center(

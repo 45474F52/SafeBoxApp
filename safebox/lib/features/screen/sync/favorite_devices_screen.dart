@@ -4,7 +4,6 @@ import 'package:safebox/presentation/theme/design_tokens.dart';
 import 'package:safebox/shared/custom_controls/sync/device_card.dart';
 import 'package:safebox/shared/custom_controls/empty_list_info.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
-import 'package:safebox/app/l10n/strings.dart';
 import 'package:safebox/domain/entities/device.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/data/sync/pairing/device_persistence.dart';
@@ -42,7 +41,7 @@ final class _FavoriteDevicesScreenState extends State<FavoriteDevicesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
+    final strings = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
         title: Text(strings.favoriteDevices),
@@ -196,7 +195,7 @@ final class _FavoriteDevicesScreenState extends State<FavoriteDevicesScreen> {
             if (onCancel != null) ...[
               TextButton(
                 onPressed: onCancel,
-                child: Text(Strings.of(context).cancel),
+                child: Text(AppLocalizations.of(context).cancel),
               ),
             ],
           ],

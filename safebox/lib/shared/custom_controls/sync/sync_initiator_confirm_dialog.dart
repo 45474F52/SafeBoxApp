@@ -1,5 +1,5 @@
 ﻿import 'package:flutter/material.dart';
-import 'package:safebox/app/l10n/strings.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/domain/entities/device.dart';
 import 'package:safebox/shared/custom_controls/sync/device_card.dart';
 
@@ -22,7 +22,7 @@ final class _SyncInitiatorConfirmDialogState
     extends State<SyncInitiatorConfirmDialog> {
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
+    final strings = AppLocalizations.of(context);
 
     return AlertDialog(
       title: Text(strings.syncInitiatorConfirmTitle),

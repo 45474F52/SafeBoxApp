@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
-import 'package:safebox/app/l10n/strings.dart';
 import 'package:safebox/app/theme/app_colors.dart';
 import 'package:safebox/models/digital_legacy_config.dart';
 import 'package:safebox/core/utils/app_files_helper.dart';
@@ -180,7 +179,7 @@ final class DigitalLegacyService {
     showDialog(
       context: context,
       builder: (context) {
-        final strings = Strings.of(context);
+        final strings = AppLocalizations.of(context);
 
         return AlertDialog(
           title: Text(strings.emergencyAccessSetup),

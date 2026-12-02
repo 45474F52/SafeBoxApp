@@ -1,6 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:safebox/app/l10n/strings.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/theme/app_colors.dart';
 import 'package:safebox/core/utils/snackbar_provider.dart';
 import 'package:safebox/services/clipboard_service.dart';
@@ -15,7 +15,7 @@ class PassphraseGeneratorScreen extends StatefulWidget {
 
 class _PassphraseGeneratorScreenState extends State<PassphraseGeneratorScreen> {
   static const _maxLength = 64;
-  late final _strings = Strings.of(context);
+  late final _strings = AppLocalizations.of(context);
   int _wordCount = 4;
   String _generatedPhrase = '';
   List<String> _customWords = [];
@@ -92,7 +92,7 @@ class _PassphraseGeneratorScreenState extends State<PassphraseGeneratorScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
+    final strings = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(_strings.passphraseGenTitle)),
       body: SingleChildScrollView(

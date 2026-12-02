@@ -30,7 +30,7 @@
 // import 'package:safebox/shared/custom_controls/settings/settings_group.dart';
 // import 'package:safebox/shared/custom_controls/settings/boolean_setting.dart';
 // import 'package:safebox/shared/custom_controls/settings/iterable_setting.dart';
-// import 'package:safebox/app/l10n/strings.dart';
+// import 'package:safebox/app/l10n/app_localizations.dart';
 // import 'package:safebox/app/l10n/app_locales.dart';
 // import 'package:safebox/app/l10n/locale_provider.dart';
 // import 'package:safebox/app/l10n/app_localizations.dart';
@@ -70,7 +70,7 @@
 //   bool get wantKeepAlive => true;
 
 //   void _initData() {
-//     final strings = Strings.of(context);
+//     final strings = AppLocalizations.of(context);
 //     _futures = Future.wait([
 //       _checkBiometricsSupport(strings),
 //       DigitalLegacyService.hasEmergencyAccess(),
@@ -98,7 +98,7 @@
 //   Widget build(BuildContext context) {
 //     super.build(context);
 
-//     final strings = Strings.of(context);
+//     final strings = AppLocalizations.of(context);
 
 //     final session = context.watch<SessionManager>();
 
@@ -559,7 +559,7 @@
 //     final confirmed = await showDialog<bool>(
 //       context: context,
 //       builder: (context) {
-//         final strings = Strings.of(context);
+//         final strings = AppLocalizations.of(context);
 
 //         return AlertDialog(
 //           title: Text(strings.clearAllQuestion),
@@ -597,7 +597,7 @@
 //       if (mounted) {
 //         Navigator.pop(context);
 
-//         final strings = Strings.of(context);
+//         final strings = AppLocalizations.of(context);
 
 //         SnackBarProvider.showInfo(context, strings.allDataCleared);
 

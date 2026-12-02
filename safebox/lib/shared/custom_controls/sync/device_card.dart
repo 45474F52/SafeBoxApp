@@ -1,5 +1,5 @@
 ﻿import 'package:flutter/material.dart';
-import 'package:safebox/app/l10n/strings.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/domain/entities/device.dart';
 import 'package:safebox/domain/entities/device_type.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
@@ -20,7 +20,7 @@ final class DeviceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
+    final strings = AppLocalizations.of(context);
     Widget cardContent = Container(
       margin: const EdgeInsets.only(bottom: 12.0),
       decoration: BoxDecoration(
@@ -57,10 +57,7 @@ final class DeviceCard extends StatelessWidget {
                 color: Colors.blue.withAlpha(25),
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                getIconOfType(device.type),
-                color: Colors.blue,
-              ),
+              child: Icon(getIconOfType(device.type), color: Colors.blue),
             ),
             Positioned(
               right: 0.0,

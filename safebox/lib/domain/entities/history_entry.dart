@@ -5,12 +5,8 @@ import 'package:safebox/domain/entities/vault_entity_type.dart';
 
 part 'history_entry.freezed.dart';
 
-enum HistoryAction { created, updated, deleted, restored }
+enum HistoryAction { updated, deleted }
 
-/// Append-only запись журнала.
-/// [title] — отображаемая метка без секретов (формируется при append),
-/// чтобы лента истории не раскрывала snapshot.
-/// [entityType] дублирует тип union — фильтрация без раскрытия Sensitive.
 @Freezed(toStringOverride: false)
 abstract class HistoryEntry with _$HistoryEntry {
   const HistoryEntry._();
@@ -23,6 +19,7 @@ abstract class HistoryEntry with _$HistoryEntry {
     required String title,
     required Sensitive<HistorySnapshot> snapshot,
     required DateTime createdAt,
+    Sensitive<HistorySnapshot>? previous,
   }) = _HistoryEntry;
 
   @override

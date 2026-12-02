@@ -1,7 +1,6 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
-import 'package:safebox/app/l10n/strings.dart';
 import 'package:safebox/data/history/item_version.dart';
 import 'package:safebox/domain/contracts/storable_item.dart';
 
@@ -88,7 +87,7 @@ final class _VersionComparisonDialogState<T extends StorableItem<T>>
 
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
+    final strings = AppLocalizations.of(context);
     final isDesktop = MediaQuery.of(context).size.width > 600;
     final isRollbackDisabled =
         widget.currentItem == null || widget.oldItem == null;
