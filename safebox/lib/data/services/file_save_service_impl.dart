@@ -15,7 +15,7 @@ final class FileSaveServiceImpl implements FileSaveService {
   }) async {
     try {
       final path = await FilePickerPlatform.instance.saveFile(
-        fileName: suggestedName,
+        fileName: '$suggestedName.$extension',
         bytes: bytes,
         mimeType: MimeTypeConverter.fromExtensionOrDefault(extension),
       );

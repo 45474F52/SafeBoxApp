@@ -32,6 +32,12 @@ final class SettingsRepositoryImpl
   Future<AppSettings> get() async {
     final cached = _cache;
     if (cached != null) return cached;
+
+    // Locked-read: отдаём дефолт транзитом, НЕ кэшируем. Иначе lock травит
+    // _cache=false, и последующий unlock (если repo не пересоздан принудительно)
+    // вернёт отравленный кэш вместо диска.
+    if (_storage.isLocked) return const AppSettings();
+
     await warmUp();
     return _cache!;
   }

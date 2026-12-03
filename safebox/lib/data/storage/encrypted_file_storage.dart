@@ -6,8 +6,8 @@ import 'package:safebox/core/error/storage_exception.dart';
 import 'package:safebox/core/error/vault_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 
-/// Ключ текущей сессии. Бросает, если vault заблокирован.
-typedef VaultKeyGetter = VaultKey Function();
+/// Ключ текущей сессии. null = vault заблокирован.
+typedef VaultKeyGetter = VaultKey? Function();
 
 /// Один зашифрованный файл vault.
 /// Atomic write: tmp → (current → bak) → rename. Чтение: current → bak.
@@ -32,10 +32,16 @@ final class EncryptedFileStorage {
   File get _tmp => File('${_file.path}.tmp');
   File get _staged => File('${_file.path}.new');
 
+  /// true = сессия locked (ключ недоступен), чтение вернёт null не из-за
+  /// повреждения, а из-за отсутствия ключа. Кэшировать результат нельзя.
+  bool get isLocked => _keyGetter() == null;
+
   /// Plaintext JSON или null (первый запуск / пустой файл).
   /// current битый + bak валиден → warning + восстановление current.
   /// Оба биты → VaultException, файлы не трогаем.
   Future<String?> read() async {
+    if (_keyGetter() == null) return null;
+
     final current = await _readRawOrNull(_file);
     if (current != null && current.isNotEmpty) {
       try {
@@ -68,15 +74,14 @@ final class EncryptedFileStorage {
   }
 
   Future<void> write(String plaintext) async {
+    final key = _keyGetter();
+    if (key == null) {
+      throw VaultException('Vault <$purpose>: write while locked');
+    }
     final String payload;
     try {
-      payload = await _cipher.encrypt(
-        plaintext,
-        key: _keyGetter(),
-        purpose: purpose,
-      );
+      payload = await _cipher.encrypt(plaintext, key: key, purpose: purpose);
     } catch (e) {
-      // Детали крипто-ошибок не логируем и наружу не отдаём.
       AppLogger.error('Vault <$purpose>: encrypt failed (${e.runtimeType})');
       throw VaultException('Vault <$purpose>: encryption failed');
     }
@@ -165,8 +170,10 @@ final class EncryptedFileStorage {
   }
 
   Future<String> _decrypt(String raw) async {
+    final key = _keyGetter();
+    if (key == null) throw VaultException('Vault <$purpose>: locked');
     try {
-      return await _cipher.decrypt(raw, key: _keyGetter(), purpose: purpose);
+      return await _cipher.decrypt(raw, key: key, purpose: purpose);
     } on VaultException {
       rethrow;
     } catch (e) {

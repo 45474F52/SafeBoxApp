@@ -113,11 +113,11 @@ class EmergencySetupScreen extends ConsumerWidget {
   }
 
   Future<void> _generate(BuildContext context, WidgetRef ref) async {
-    final result = await ref
+    final errorKey = await ref
         .read(emergencySetupControllerProvider.notifier)
         .generate();
     if (!context.mounted) return;
-    if (result.errorKey != null) {
+    if (errorKey != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(AppLocalizations.of(context).emergencyGenerateFailed),
@@ -125,6 +125,6 @@ class EmergencySetupScreen extends ConsumerWidget {
       );
       return;
     }
-    context.push('/recovery/shares', extra: (result.shares, result.threshold));
+    context.push('/recovery/shares');
   }
 }

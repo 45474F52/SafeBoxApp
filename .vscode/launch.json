@@ -6,41 +6,46 @@
             "request": "launch",
             "type": "dart",
             "flutterMode": "debug",
-            "deviceId": "windows"
+            "deviceId": "windows",
+            "program": "safebox/lib/main.dart"
         },
         {
             "name": "Linux Debug",
             "request": "launch",
             "type": "dart",
             "flutterMode": "debug",
-            "deviceId": "linux"
+            "deviceId": "linux",
+            "program": "safebox/lib/main.dart"
         },
         {
             "name": "Linux Profile",
             "request": "launch",
             "type": "dart",
             "flutterMode": "profile",
-            "deviceId": "linux"
+            "deviceId": "linux",
+            "program": "safebox/lib/main.dart"
         },
         {
             "name": "Linux Release",
             "request": "launch",
             "type": "dart",
             "flutterMode": "release",
-            "deviceId": "linux"
+            "deviceId": "linux",
+            "program": "safebox/lib/main.dart"
         },
         {
             "name": "Android Debug",
             "request": "launch",
             "type": "dart",
-            "deviceId": "6335c1e5"
+            "deviceId": "6335c1e5",
+            "program": "safebox/lib/main.dart"
         },
         {
             "name": "Oppo Debug",
             "request": "launch",
             "type": "dart",
             "deviceId": "KB7X99INEQZ9UWTS",
-            "program": "./lib/main.dart"
+            "program": "safebox/lib/main.dart"
         }
     ],
     "compounds": [

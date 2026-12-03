@@ -124,4 +124,11 @@ final class EmergencyAccessRepositoryImpl implements EmergencyAccessRepository {
 
     return daysInactive >= config.inactivityDays;
   }
+
+  @override
+  Future<void> disable() async {
+    final config = await getConfig();
+    if (config == null) return;
+    await saveConfig(config.copyWith(isEnabled: false));
+  }
 }

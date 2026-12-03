@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:safebox/app/router/app_shell.dart';
-import 'package:safebox/core/utils/sensitive.dart';
-import 'package:safebox/domain/repositories/emergency_access_repository.dart';
 import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/domain/session/session_state.dart';
 import 'package:safebox/features/auth/presentation/create_master_password_screen.dart';
@@ -42,42 +40,29 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/',
     refreshListenable: sessionNotifier,
-    redirect: (context, state) async {
+    redirect: (context, state) {
       final path = state.uri.path;
-      final isLocked = ref.read(sessionControllerProvider) is SessionLocked;
-
-      const lockedRecovery = {'/recovery/reset', '/recovery/emergency'};
-      const unlockedRecovery = {
-        '/recovery/backup',
-        '/recovery/emergency-setup',
-      };
-
-      var emergencyActive = false;
-      try {
-        emergencyActive = await ref
-            .read(emergencyAccessRepositoryProvider)
-            .isEmergencyModeActive();
-      } catch (_) {}
-
-      if (emergencyActive && path != '/recovery/emergency') {
-        return '/recovery/emergency';
-      }
-
       if (path == '/') return null;
 
+      final isLocked = ref.read(sessionControllerProvider) is SessionLocked;
+
+      const lockedOk = {
+        '/login',
+        '/create-master',
+        '/recovery/reset',
+        '/recovery/emergency',
+      };
+
       if (isLocked) {
-        if (lockedRecovery.contains(path)) return null;
-        if (path == '/login' || path == '/create-master') return null;
-        return '/login';
+        return lockedOk.contains(path) ? null : '/login';
       }
 
       if (path == '/login' ||
           path == '/create-master' ||
-          lockedRecovery.contains(path)) {
+          path == '/recovery/reset' ||
+          path == '/recovery/emergency') {
         return '/vault/passwords';
       }
-
-      if (unlockedRecovery.contains(path)) return null;
 
       return null;
     },
@@ -120,13 +105,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/recovery/shares',
-        builder: (context, state) {
-          final extra = state.extra as (List<Sensitive<String>>, int)?;
-          return SharesScreen(
-            shares: extra?.$1 ?? const [],
-            threshold: extra?.$2 ?? 3,
-          );
-        },
+        builder: (context, state) => const SharesScreen(),
       ),
 
       GoRoute(

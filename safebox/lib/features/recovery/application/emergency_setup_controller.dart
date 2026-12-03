@@ -7,6 +7,7 @@ import 'package:safebox/domain/repositories/emergency_access_repository.dart';
 import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/domain/session/session_state.dart';
 import 'package:safebox/domain/session/vault_busy.dart';
+import 'package:safebox/features/recovery/application/emergency_status_provider.dart';
 
 final class EmergencySetupState {
   const EmergencySetupState({
@@ -14,22 +15,33 @@ final class EmergencySetupState {
     required this.totalShares,
     required this.threshold,
     required this.isGenerating,
+    this.shares = const [],
+    this.generatedThreshold = 0,
   });
+
   final int inactivityDays;
   final int totalShares;
   final int threshold;
   final bool isGenerating;
+  final List<Sensitive<String>> shares;
+  final int generatedThreshold;
+
+  bool get hasGenerated => shares.isNotEmpty;
 
   EmergencySetupState copyWith({
     int? inactivityDays,
     int? totalShares,
     int? threshold,
     bool? isGenerating,
+    List<Sensitive<String>>? shares,
+    int? generatedThreshold,
   }) => EmergencySetupState(
     inactivityDays: inactivityDays ?? this.inactivityDays,
     totalShares: totalShares ?? this.totalShares,
     threshold: threshold ?? this.threshold,
     isGenerating: isGenerating ?? this.isGenerating,
+    shares: shares ?? this.shares,
+    generatedThreshold: generatedThreshold ?? this.generatedThreshold,
   );
 }
 
@@ -73,25 +85,14 @@ class EmergencySetupController extends Notifier<EmergencySetupState> {
     state = state.copyWith(threshold: value.clamp(2, state.totalShares));
   }
 
-  Future<({List<Sensitive<String>> shares, int threshold, String? errorKey})>
-  generate() async {
-    if (state.isGenerating || _disposed) {
-      return (
-        shares: const <Sensitive<String>>[],
-        threshold: state.threshold,
-        errorKey: null,
-      );
-    }
+  Future<String?> generate() async {
+    if (state.isGenerating || _disposed) return null;
     state = state.copyWith(isGenerating: true);
     final busy = ref.read(vaultBusyProvider.notifier)..begin();
     try {
       final session = ref.read(sessionControllerProvider);
       if (session is! SessionUnlocked) {
-        return (
-          shares: const <Sensitive<String>>[],
-          threshold: state.threshold,
-          errorKey: 'vaultLocked',
-        );
+        return 'vaultLocked';
       }
 
       final shares = await ref
@@ -102,7 +103,6 @@ class EmergencySetupController extends Notifier<EmergencySetupState> {
             threshold: state.threshold,
           );
 
-      // Конфиг сохраняем только после успешной генерации.
       await ref
           .read(emergencyAccessRepositoryProvider)
           .saveConfig(
@@ -115,17 +115,23 @@ class EmergencySetupController extends Notifier<EmergencySetupState> {
             ),
           );
 
-      return (shares: shares, threshold: state.threshold, errorKey: null);
+      ref.invalidate(emergencyStatusProvider);
+
+      if (!_disposed) {
+        state = state.copyWith(
+          shares: shares,
+          generatedThreshold: state.threshold,
+        );
+      }
+      return null;
     } catch (e) {
       AppLogger.error('emergency setup failed (${e.runtimeType})');
-      return (
-        shares: const <Sensitive<String>>[],
-        threshold: state.threshold,
-        errorKey: 'emergencyGenerateFailed',
-      );
+      return 'emergencyGenerateFailed';
     } finally {
       busy.end();
-      if (!_disposed) state = state.copyWith(isGenerating: false);
+      if (!_disposed) {
+        state = state.copyWith(isGenerating: false);
+      }
     }
   }
 }

@@ -2937,4 +2937,103 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get changingMasterPassword => 'Updating key protection…';
+
+  @override
+  String get splashInitializing => 'Initializing…';
+
+  @override
+  String get splashSecuring => 'Securing vault…';
+
+  @override
+  String get splashAlmostReady => 'Almost ready…';
+
+  @override
+  String get skipBackupForNow => 'Skip (remind me later)';
+
+  @override
+  String get settingsBackupDoneHint => 'Recovery phrase saved';
+
+  @override
+  String get settingsBackupPendingHint => 'Recovery phrase not confirmed';
+
+  @override
+  String get recoveryNewMnemonicWarning =>
+      'Access restored. Write down the NEW recovery phrase — the old one no longer works.';
+
+  @override
+  String get recoveryNewMnemonicConfirm =>
+      'I saved the new phrase. Old phrase and shares are destroyed.';
+
+  @override
+  String get selectShareFileHint => 'Select .txt files with access shares';
+
+  @override
+  String get failedToLoadFile => 'Failed to read file';
+
+  @override
+  String get shareQrs => 'Share QR codes';
+
+  @override
+  String qrGenerated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '# shares generated',
+      one: '# share generated',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shareFailed => 'Failed to share';
+
+  @override
+  String get manualShare => 'Manual share';
+
+  @override
+  String get manualShareHint => 'Format: index:value';
+
+  @override
+  String get addShare => 'Add share';
+
+  @override
+  String get duplicateShareIndex => 'Share with this index is already added';
+
+  @override
+  String get shareText => 'Share text';
+
+  @override
+  String get sharePng => 'Share PNG';
+
+  @override
+  String get savePng => 'Save PNG';
+
+  @override
+  String get saveTxt => 'Save as txt';
+
+  @override
+  String get saveFailed => 'Failed to save file';
+
+  @override
+  String get emergencyStatusNotConfigured => 'Not configured';
+
+  @override
+  String get emergencyStatusDisabled =>
+      'Disabled (re-setup required after recovery)';
+
+  @override
+  String emergencyStatusActive(int days, int threshold, int total) {
+    return 'Active: $days days inactivity, $threshold of $total shares';
+  }
+
+  @override
+  String get emergencyStatusError => 'Failed to read configuration';
+
+  @override
+  String get emergencyRecoveryHelp =>
+      'Enter a new master password and collect the required shares (scan QR, load .txt, or type manually). After recovery you\'ll be asked to save a NEW recovery phrase — the old one stops working.';
+
+  @override
+  String get resetPasswordHelp =>
+      'Enter your recovery phrase (12 or 24 words) and a new master password. Access will be restored and the old phrase replaced with a new one.';
 }

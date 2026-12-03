@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/providers/crypto_providers.dart';
 import 'package:safebox/app/settings/app_settings.dart';
 import 'package:safebox/app/theme/accent_color.dart';
-import 'package:safebox/services/recover/digital_legacy_service.dart';
-import 'package:safebox/services/reset_service.dart';
+import 'package:safebox/domain/repositories/emergency_access_repository.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -21,9 +21,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   late AnimationController _animationController;
   late AnimationController _fadeOutController;
   late Animation<double> _fadeAnimation;
-
-  bool _hasMasterPassword = false;
-  bool _isEmergencyModeActive = false;
 
   @override
   void initState() {
@@ -52,34 +49,39 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   }
 
   Future<void> _checkAndNavigate() async {
-    ResetService.clearResetFlag();
+    // TODO: splash timeout
+    final minDisplay = Future.delayed(const Duration(seconds: 3));
 
-    final results = await Future.wait([
-      ref.read(masterKeyServiceProvider).hasMasterPassword(),
-      DigitalLegacyService.isEmergencyModeActive(),
-    ]);
+    bool hasVault = false;
+    bool emergency = false;
 
-    _hasMasterPassword = results.first;
-    _isEmergencyModeActive = results.last;
+    try {
+      final results = await Future.wait([
+        ref.read(masterKeyServiceProvider).hasMasterPassword(),
+        ref.read(emergencyAccessRepositoryProvider).isEmergencyModeActive(),
+        minDisplay,
+      ]);
 
-    await Future.delayed(const Duration(seconds: 3)); // TODO: splash timeout
+      hasVault = results[0] as bool;
+      emergency = results[1] as bool;
+    } catch (_) {
+      try {
+        hasVault = await ref.read(masterKeyServiceProvider).hasMasterPassword();
+      } catch (_) {
+        hasVault = false;
+      }
+    }
 
     if (!mounted) return;
 
-    await _navigateToLogin();
-  }
-
-  Future<void> _navigateToLogin() async {
     await _fadeOutController.forward();
 
-    if (!mounted) {
-      return;
-    }
+    if (!mounted) return;
 
     context.go(
-      _isEmergencyModeActive
-          ? '/emergency'
-          : (_hasMasterPassword ? '/login' : '/create-master'),
+      emergency
+          ? '/recovery/emergency'
+          : (hasVault ? '/login' : '/create-master'),
     );
   }
 
@@ -140,7 +142,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                   // Название с Shimmer эффектом
                   ShimmerWidget(
                     child: Text(
-                      'SafeBox',
+                      AppLocalizations.of(context).appName,
                       style: TextStyle(
                         fontSize: 36.0,
                         fontWeight: FontWeight.bold,
@@ -175,14 +177,15 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     return AnimatedBuilder(
       animation: _animationController,
       builder: (context, child) {
+        final l10n = AppLocalizations.of(context);
         // Меняем текст в зависимости от прогресса анимации
         String text;
         if (_animationController.value < 0.33) {
-          text = 'Initializing...';
+          text = l10n.splashInitializing;
         } else if (_animationController.value < 0.66) {
-          text = 'Securing vault...';
+          text = l10n.splashSecuring;
         } else {
-          text = 'Almost ready...';
+          text = l10n.splashAlmostReady;
         }
 
         return Text(

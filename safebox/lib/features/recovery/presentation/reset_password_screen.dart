@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/core/services/clipboard_service.dart';
 import 'package:safebox/features/recovery/application/reset_password_controller.dart';
+import 'package:safebox/features/recovery/presentation/widgets/new_mnemonic_step.dart';
+import 'package:safebox/shared/widgets/app_card.dart';
 import 'package:safebox/shared/widgets/app_password_field.dart';
 import 'package:safebox/shared/widgets/app_text_field.dart';
 
@@ -34,67 +37,99 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.resetPasswordTitle)),
-      body: AbsorbPointer(
-        absorbing: state.isSubmitting,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AppTextField(
-                controller: _mnemonic,
-                label: l10n.recoveryPhrase,
-                hint: l10n.recoveryPhraseHint,
-                maxLines: 3,
-                errorText: state.mnemonicError == null
-                    ? null
-                    : _msg(l10n, state.mnemonicError!),
-                onChanged: controller.onMnemonicChanged,
-                textInputAction: TextInputAction.next,
-              ),
-              const SizedBox(height: 16),
-              AppPasswordField(
-                controller: _next,
-                label: l10n.newPassword,
-                errorText: state.passwordError == null
-                    ? null
-                    : _msg(l10n, state.passwordError!),
-                onChanged: (_) =>
-                    controller.onPasswordChanged(_next.text, _repeat.text),
-                textInputAction: TextInputAction.next,
-              ),
-              const SizedBox(height: 16),
-              AppPasswordField(
-                controller: _repeat,
-                label: l10n.repeatNewPassword,
-                onChanged: (_) =>
-                    controller.onPasswordChanged(_next.text, _repeat.text),
-                textInputAction: TextInputAction.done,
-              ),
-              if (state.submitError != null) ...[
-                const SizedBox(height: 12),
-                Text(
-                  _msg(l10n, state.submitError!),
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+      body: (state.step != 0 && state.newMnemonic != null)
+          ? NewMnemonicStep(
+              mnemonic: state.newMnemonic!,
+              clipboard: ref.read(clipboardServiceProvider),
+              isSubmitting: state.isSubmitting,
+              onConfirm: () => _confirmNewMnemonic(l10n),
+            )
+          : AbsorbPointer(
+              absorbing: state.isSubmitting,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AppCard(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.help_outline,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              l10n.resetPasswordHelp,
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    AppTextField(
+                      controller: _mnemonic,
+                      label: l10n.recoveryPhrase,
+                      hint: l10n.recoveryPhraseHint,
+                      maxLines: 3,
+                      errorText: state.mnemonicError == null
+                          ? null
+                          : _msg(l10n, state.mnemonicError!),
+                      onChanged: controller.onMnemonicChanged,
+                      textInputAction: TextInputAction.next,
+                    ),
+                    const SizedBox(height: 16),
+                    AppPasswordField(
+                      controller: _next,
+                      label: l10n.newPassword,
+                      errorText: state.passwordError == null
+                          ? null
+                          : _msg(l10n, state.passwordError!),
+                      onChanged: (_) => controller.onPasswordChanged(
+                        _next.text,
+                        _repeat.text,
+                      ),
+                      textInputAction: TextInputAction.next,
+                    ),
+                    const SizedBox(height: 16),
+                    AppPasswordField(
+                      controller: _repeat,
+                      label: l10n.repeatNewPassword,
+                      onChanged: (_) => controller.onPasswordChanged(
+                        _next.text,
+                        _repeat.text,
+                      ),
+                      textInputAction: TextInputAction.done,
+                    ),
+                    if (state.submitError != null) ...[
+                      const SizedBox(height: 12),
+                      Text(
+                        _msg(l10n, state.submitError!),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 24),
+                    FilledButton(
+                      onPressed: state.canSubmit
+                          ? () => _submit(context, controller)
+                          : null,
+                      child: state.isSubmitting
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : Text(l10n.resetPasswordAction),
+                    ),
+                  ],
                 ),
-              ],
-              const SizedBox(height: 24),
-              FilledButton(
-                onPressed: state.canSubmit
-                    ? () => _submit(context, controller)
-                    : null,
-                child: state.isSubmitting
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(l10n.resetPasswordAction),
               ),
-            ],
-          ),
-        ),
-      ),
+            ),
     );
   }
 
@@ -127,4 +162,20 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     'resetPasswordCritical' => s.resetPasswordCritical,
     _ => s.resetPasswordFailed,
   };
+
+  Future<void> _confirmNewMnemonic(AppLocalizations l10n) async {
+    final errorKey = await ref
+        .read(resetPasswordControllerProvider.notifier)
+        .confirmNewMnemonic();
+
+    if (!mounted) return;
+
+    if (errorKey == null) {
+      context.go('/login');
+    } else {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_msg(l10n, errorKey))));
+    }
+  }
 }

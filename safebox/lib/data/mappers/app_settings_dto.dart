@@ -17,7 +17,7 @@ final class AppSettingsDto {
     this.generatorDefaults,
     this.clipboardClearSeconds,
     this.lockOnBackground,
-    this.isBackupCompleted,
+    this.isBackupCompleted = false,
   });
 
   factory AppSettingsDto.fromJson(Map<String, dynamic> json) =>
@@ -30,7 +30,7 @@ final class AppSettingsDto {
   final GeneratorDefaultsDto? generatorDefaults;
   final int? clipboardClearSeconds;
   final bool? lockOnBackground;
-  final bool? isBackupCompleted;
+  final bool isBackupCompleted;
 
   Map<String, dynamic> toJson() => _$AppSettingsDtoToJson(this);
 }
@@ -48,7 +48,7 @@ abstract final class AppSettingsMapper {
         : GeneratorDefaultsMapper.toEntity(dto.generatorDefaults!),
     clipboardClearSeconds: dto.clipboardClearSeconds ?? 30,
     lockOnBackground: dto.lockOnBackground ?? PlatformExtensions.isMobile,
-    isBackupCompleted: dto.isBackupCompleted ?? false,
+    isBackupCompleted: dto.isBackupCompleted,
   );
 
   static AppSettingsDto fromEntity(AppSettings settings) => AppSettingsDto(

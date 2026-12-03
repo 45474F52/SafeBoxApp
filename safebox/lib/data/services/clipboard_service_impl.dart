@@ -28,6 +28,6 @@ final class ClipboardServiceImpl implements ClipboardService {
     _autoClearTimer?.cancel();
     _autoClearTimer = null;
     // TODO: Нет надёжного способа очистить буфер — кладём пустую строку.
-    await Clipboard.setData(const ClipboardData(text: ''));
+    // await Clipboard.setData(const ClipboardData(text: ''));
   }
 }

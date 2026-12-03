@@ -1571,5 +1571,53 @@
     "createMasterDescription": "Come up with a master password. It will encrypt your vault.",
     "createMasterAction": "Create the vault",
     "createMasterFailed": "Failed to create the vault",
-    "changingMasterPassword": "Updating key protection…"
+    "changingMasterPassword": "Updating key protection…",
+    "splashInitializing": "Initializing…",
+    "splashSecuring": "Securing vault…",
+    "splashAlmostReady": "Almost ready…",
+    "skipBackupForNow": "Skip (remind me later)",
+    "settingsBackupDoneHint": "Recovery phrase saved",
+    "settingsBackupPendingHint": "Recovery phrase not confirmed",
+    "recoveryNewMnemonicWarning": "Access restored. Write down the NEW recovery phrase — the old one no longer works.",
+    "recoveryNewMnemonicConfirm": "I saved the new phrase. Old phrase and shares are destroyed.",
+    "selectShareFileHint": "Select .txt files with access shares",
+    "failedToLoadFile": "Failed to read file",
+    "shareQrs": "Share QR codes",
+    "qrGenerated": "{count, plural, one{# share generated}other{# shares generated}}",
+    "@qrGenerated": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "shareFailed": "Failed to share",
+    "manualShare": "Manual share",
+    "manualShareHint": "Format: index:value",
+    "addShare": "Add share",
+    "duplicateShareIndex": "Share with this index is already added",
+    "shareText": "Share text",
+    "sharePng": "Share PNG",
+    "savePng": "Save PNG",
+    "saveTxt": "Save as txt",
+    "saveFailed": "Failed to save file",
+    "emergencyStatusNotConfigured": "Not configured",
+    "emergencyStatusDisabled": "Disabled (re-setup required after recovery)",
+    "emergencyStatusActive": "Active: {days} days inactivity, {threshold} of {total} shares",
+    "@emergencyStatusActive": {
+        "placeholders": {
+            "days": {
+                "type": "int"
+            },
+            "threshold": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "emergencyStatusError": "Failed to read configuration",
+    "emergencyRecoveryHelp": "Enter a new master password and collect the required shares (scan QR, load .txt, or type manually). After recovery you'll be asked to save a NEW recovery phrase — the old one stops working.",
+    "resetPasswordHelp": "Enter your recovery phrase (12 or 24 words) and a new master password. Access will be restored and the old phrase replaced with a new one."
 }

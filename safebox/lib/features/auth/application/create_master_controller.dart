@@ -4,6 +4,7 @@ import 'package:safebox/core/error/auth_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/domain/session/session_providers.dart';
+import 'package:safebox/features/settings/application/settings_controller.dart';
 
 final class CreateMasterState {
   const CreateMasterState({
@@ -93,10 +94,40 @@ class CreateMasterController extends Notifier<CreateMasterState> {
         return null;
       }
       await ref.read(sessionControllerProvider.notifier).unlock(key);
+
+      // Сессия открыта → settingsRepository доступен.
+      await ref
+          .read(settingsControllerProvider.notifier)
+          .setBackupCompleted(true);
+
       return null;
     } catch (e) {
       key?.zeroize();
       AppLogger.error('unlock after create failed (${e.runtimeType})');
+      if (!_disposed) state = state.copyWith(isSubmitting: false);
+      return 'createMasterFailed';
+    }
+  }
+
+  /// Пропустить показ мнемоники → сразу unlock.
+  /// isBackupCompleted остаётся false.
+  Future<String?> skipMnemonic(String password) async {
+    if (state.isSubmitting || _disposed) return null;
+    state = state.copyWith(isSubmitting: true, clearError: true);
+    VaultKey? key;
+    try {
+      key = await ref
+          .read(sessionMasterKeyProvider)
+          .unlockWithPassword(password);
+      if (_disposed) {
+        key.zeroize();
+        return null;
+      }
+      await ref.read(sessionControllerProvider.notifier).unlock(key);
+      return null;
+    } catch (e) {
+      key?.zeroize();
+      AppLogger.error('skip mnemonic unlock failed (${e.runtimeType})');
       if (!_disposed) state = state.copyWith(isSubmitting: false);
       return 'createMasterFailed';
     }

@@ -2996,4 +2996,103 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get changingMasterPassword => 'Обновляем защиту ключа…';
+
+  @override
+  String get splashInitializing => 'Инициализация…';
+
+  @override
+  String get splashSecuring => 'Защита хранилища…';
+
+  @override
+  String get splashAlmostReady => 'Почти готово…';
+
+  @override
+  String get skipBackupForNow => 'Пропустить (напомню позже)';
+
+  @override
+  String get settingsBackupDoneHint => 'Резервная фраза сохранена';
+
+  @override
+  String get settingsBackupPendingHint => 'Резервная фраза не подтверждена';
+
+  @override
+  String get recoveryNewMnemonicWarning =>
+      'Доступ восстановлен. Запишите НОВУЮ резервную фразу — старая больше не работает.';
+
+  @override
+  String get recoveryNewMnemonicConfirm =>
+      'Я сохранил новую фразу. Старую фразу и фрагменты уничтожил.';
+
+  @override
+  String get selectShareFileHint => 'Выберите .txt файлы с фрагментами доступа';
+
+  @override
+  String get failedToLoadFile => 'Не удалось прочитать файл';
+
+  @override
+  String get shareQrs => 'Поделиться QR-кодами';
+
+  @override
+  String qrGenerated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Сгенерировано # фрагментов',
+      one: 'Сгенерирован # фрагмент',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get shareFailed => 'Не удалось поделиться';
+
+  @override
+  String get manualShare => 'Фрагмент вручную';
+
+  @override
+  String get manualShareHint => 'Формат: номер:значение';
+
+  @override
+  String get addShare => 'Добавить фрагмент';
+
+  @override
+  String get duplicateShareIndex => 'Фрагмент с таким номером уже добавлен';
+
+  @override
+  String get shareText => 'Поделиться текстом';
+
+  @override
+  String get sharePng => 'Поделиться PNG';
+
+  @override
+  String get savePng => 'Сохранить PNG';
+
+  @override
+  String get saveTxt => 'Сохранить как txt';
+
+  @override
+  String get saveFailed => 'Не удалось сохранить файл';
+
+  @override
+  String get emergencyStatusNotConfigured => 'Не настроено';
+
+  @override
+  String get emergencyStatusDisabled =>
+      'Отключено (требуется перенастройка после восстановления)';
+
+  @override
+  String emergencyStatusActive(int days, int threshold, int total) {
+    return 'Активно: $days дн. неактивности, $threshold из $total фрагментов';
+  }
+
+  @override
+  String get emergencyStatusError => 'Не удалось прочитать конфигурацию';
+
+  @override
+  String get emergencyRecoveryHelp =>
+      'Введите новый мастер-пароль и соберите нужное количество фрагментов (сканируйте QR, загружайте .txt или вводите вручную). После успешного восстановления будет предложено сохранить НОВУЮ резервную фразу — старая перестанет работать.';
+
+  @override
+  String get resetPasswordHelp =>
+      'Введите резервную фразу (12 или 24 слова) и новый мастер-пароль. Доступ будет восстановлен, а старая фраза заменена новой.';
 }

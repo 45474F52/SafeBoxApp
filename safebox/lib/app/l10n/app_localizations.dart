@@ -5136,6 +5136,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Updating key protection…'**
   String get changingMasterPassword;
+
+  /// No description provided for @splashInitializing.
+  ///
+  /// In en, this message translates to:
+  /// **'Initializing…'**
+  String get splashInitializing;
+
+  /// No description provided for @splashSecuring.
+  ///
+  /// In en, this message translates to:
+  /// **'Securing vault…'**
+  String get splashSecuring;
+
+  /// No description provided for @splashAlmostReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Almost ready…'**
+  String get splashAlmostReady;
+
+  /// No description provided for @skipBackupForNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip (remind me later)'**
+  String get skipBackupForNow;
+
+  /// No description provided for @settingsBackupDoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery phrase saved'**
+  String get settingsBackupDoneHint;
+
+  /// No description provided for @settingsBackupPendingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery phrase not confirmed'**
+  String get settingsBackupPendingHint;
+
+  /// No description provided for @recoveryNewMnemonicWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Access restored. Write down the NEW recovery phrase — the old one no longer works.'**
+  String get recoveryNewMnemonicWarning;
+
+  /// No description provided for @recoveryNewMnemonicConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'I saved the new phrase. Old phrase and shares are destroyed.'**
+  String get recoveryNewMnemonicConfirm;
+
+  /// No description provided for @selectShareFileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select .txt files with access shares'**
+  String get selectShareFileHint;
+
+  /// No description provided for @failedToLoadFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to read file'**
+  String get failedToLoadFile;
+
+  /// No description provided for @shareQrs.
+  ///
+  /// In en, this message translates to:
+  /// **'Share QR codes'**
+  String get shareQrs;
+
+  /// No description provided for @qrGenerated.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{# share generated}other{# shares generated}}'**
+  String qrGenerated(int count);
+
+  /// No description provided for @shareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to share'**
+  String get shareFailed;
+
+  /// No description provided for @manualShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual share'**
+  String get manualShare;
+
+  /// No description provided for @manualShareHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Format: index:value'**
+  String get manualShareHint;
+
+  /// No description provided for @addShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Add share'**
+  String get addShare;
+
+  /// No description provided for @duplicateShareIndex.
+  ///
+  /// In en, this message translates to:
+  /// **'Share with this index is already added'**
+  String get duplicateShareIndex;
+
+  /// No description provided for @shareText.
+  ///
+  /// In en, this message translates to:
+  /// **'Share text'**
+  String get shareText;
+
+  /// No description provided for @sharePng.
+  ///
+  /// In en, this message translates to:
+  /// **'Share PNG'**
+  String get sharePng;
+
+  /// No description provided for @savePng.
+  ///
+  /// In en, this message translates to:
+  /// **'Save PNG'**
+  String get savePng;
+
+  /// No description provided for @saveTxt.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as txt'**
+  String get saveTxt;
+
+  /// No description provided for @saveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to save file'**
+  String get saveFailed;
+
+  /// No description provided for @emergencyStatusNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Not configured'**
+  String get emergencyStatusNotConfigured;
+
+  /// No description provided for @emergencyStatusDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled (re-setup required after recovery)'**
+  String get emergencyStatusDisabled;
+
+  /// No description provided for @emergencyStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active: {days} days inactivity, {threshold} of {total} shares'**
+  String emergencyStatusActive(int days, int threshold, int total);
+
+  /// No description provided for @emergencyStatusError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to read configuration'**
+  String get emergencyStatusError;
+
+  /// No description provided for @emergencyRecoveryHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a new master password and collect the required shares (scan QR, load .txt, or type manually). After recovery you\'ll be asked to save a NEW recovery phrase — the old one stops working.'**
+  String get emergencyRecoveryHelp;
+
+  /// No description provided for @resetPasswordHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your recovery phrase (12 or 24 words) and a new master password. Access will be restored and the old phrase replaced with a new one.'**
+  String get resetPasswordHelp;
 }
 
 class _AppLocalizationsDelegate

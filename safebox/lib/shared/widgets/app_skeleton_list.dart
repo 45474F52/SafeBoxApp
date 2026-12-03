@@ -50,7 +50,7 @@ class _AppSkeletonListState extends State<AppSkeletonList>
       padding: widget.padding,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: widget.itemCount,
-      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (context, index) => RepaintBoundary(
         child: AnimatedBuilder(
           animation: _shimmerAnim,

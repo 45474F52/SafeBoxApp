@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:safebox/app/providers/app_dirs_provider.dart';
 import 'package:safebox/app/providers/crypto_providers.dart';
 import 'package:safebox/core/crypto/crypto_purpose.dart';
+import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/core/services/file_save_service.dart';
 import 'package:safebox/data/repositories/cards_repository_impl.dart';
 import 'package:safebox/data/repositories/history_repository_impl.dart';
@@ -31,18 +32,17 @@ import 'package:safebox/domain/session/session_state.dart';
 import 'package:safebox/domain/vault/vault_revision.dart';
 
 EncryptedFileStorage _createStorage(Ref ref, String fileName, String purpose) {
-  final session = ref.watch(sessionControllerProvider);
-
-  if (session is! SessionUnlocked) {
-    throw StateError('Vault is locked');
-  }
-
+  ref.watch(sessionControllerProvider);
+  AppLogger.info('storage recreated: $purpose');
   return EncryptedFileStorage(
     fileName: fileName,
     purpose: purpose,
     directory: ref.watch(appSupportDirProvider),
     cipher: ref.watch(vaultCipherProvider),
-    keyGetter: () => session.key,
+    keyGetter: () {
+      final session = ref.read(sessionControllerProvider);
+      return session is SessionUnlocked ? session.key : null;
+    },
   );
 }
 

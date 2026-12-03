@@ -23,10 +23,15 @@ abstract class MasterKeyService {
     required String next,
   });
 
-  /// Сброс по verified key (recovery): перешифровывает под новый пароль.
-  Future<void> resetMasterPassword({
+  /// Recovery-сброс с ротацией ключа.
+  /// verifiedKey — старый ключ (уже проверен через verifyKey).
+  /// newKey — новый ключ (из новой мнемоники), для него устанавливается verifier.
+  /// encryptedMnemonic — новая мнемоника, зашифрованная newKey.
+  Future<void> resetMasterPasswordWithRotation({
     required VaultKey verifiedKey,
+    required VaultKey newKey,
     required String newPassword,
+    required String encryptedMnemonic,
   });
 
   Future<void> commitPasswordChange();

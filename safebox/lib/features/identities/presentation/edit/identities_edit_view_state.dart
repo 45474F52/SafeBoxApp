@@ -82,13 +82,17 @@ abstract class IdentitiesEditViewState with _$IdentitiesEditViewState {
 
   static bool _listEquals(List<String> a, List<String> b) {
     if (a.length != b.length) return false;
-    for (var i = 0; i < a.length; i++) if (a[i] != b[i]) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
     return true;
   }
 
   static bool _docsEqual(List<IdentityDocument> a, List<IdentityDocument> b) {
     if (a.length != b.length) return false;
-    for (var i = 0; i < a.length; i++) if (a[i] != b[i]) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
     return true;
   }
 }

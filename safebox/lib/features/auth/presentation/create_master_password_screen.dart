@@ -52,6 +52,7 @@ class _CreateMasterPasswordScreenState
               onContinue: () => _confirm(l10n),
               onCopy: _copyMnemonic,
               isCopied: _isCopied,
+              onSkip: () => _skip(l10n),
             ),
     );
   }
@@ -107,6 +108,20 @@ class _CreateMasterPasswordScreenState
     'passwordsDoNotMatch' => s.passwordsDoNotMatch,
     _ => s.createMasterFailed,
   };
+
+  Future<void> _skip(AppLocalizations l10n) async {
+    if (_password == null) return;
+    final controller = ref.read(createMasterControllerProvider.notifier);
+    final errorKey = await controller.skipMnemonic(_password!);
+    if (!mounted) return;
+    if (errorKey == null) {
+      context.go('/vault/passwords');
+    } else {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_msg(l10n, errorKey))));
+    }
+  }
 }
 
 class _PasswordStep extends StatelessWidget {
@@ -182,16 +197,18 @@ class _MnemonicStep extends StatelessWidget {
     required this.confirmed,
     required this.onConfirmed,
     required this.onContinue,
-    required this.onCopy, // ← НОВОЕ
-    required this.isCopied, // ← НОВОЕ
+    required this.onCopy,
+    required this.isCopied,
+    required this.onSkip,
   });
   final String mnemonic;
   final bool isSubmitting;
   final bool confirmed;
   final ValueChanged<bool> onConfirmed;
   final VoidCallback onContinue;
-  final VoidCallback onCopy; // ← НОВОЕ
-  final bool isCopied; // ← НОВОЕ
+  final VoidCallback onCopy;
+  final bool isCopied;
+  final VoidCallback onSkip;
 
   @override
   Widget build(BuildContext context) {
@@ -261,6 +278,11 @@ class _MnemonicStep extends StatelessWidget {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : Text(l10n.commonContinue),
+            ),
+            const SizedBox(height: 12),
+            TextButton(
+              onPressed: isSubmitting ? null : onSkip,
+              child: Text(l10n.skipBackupForNow),
             ),
           ],
         ),

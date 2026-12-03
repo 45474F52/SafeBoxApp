@@ -67,6 +67,8 @@ final class MasterKeyServiceImpl implements MasterKeyService {
       throw const AuthException('vault already exists');
     }
 
+    await _purgeStaleVaultFiles();
+
     // 1. Генерируем мнемонику → VaultKey
     final mnemonic = await _recoveryCrypto.generateMnemonic();
     final vaultKey = await _recoveryCrypto.deriveKeyFromMnemonic(mnemonic);
@@ -115,6 +117,23 @@ final class MasterKeyServiceImpl implements MasterKeyService {
     vaultKey.zeroize();
     AppLogger.info('vault created');
     return mnemonic;
+  }
+
+  Future<void> _purgeStaleVaultFiles() async {
+    final dir = _appSupportDir;
+    if (!await dir.exists()) return;
+    await for (final entity in dir.list()) {
+      if (entity is! File) continue;
+      final name = entity.uri.pathSegments.last;
+      if (name.startsWith('vault-') ||
+          name.endsWith('.bak') ||
+          name.endsWith('.new') ||
+          name.endsWith('.tmp')) {
+        try {
+          await entity.delete();
+        } catch (_) {}
+      }
+    }
   }
 
   @override
@@ -271,54 +290,51 @@ final class MasterKeyServiceImpl implements MasterKeyService {
   }
 
   @override
-  Future<void> resetMasterPassword({
+  Future<void> resetMasterPasswordWithRotation({
     required VaultKey verifiedKey,
+    required VaultKey newKey,
     required String newPassword,
+    required String encryptedMnemonic,
   }) async {
     final verified = await verifyKey(verifiedKey);
-    if (!verified) {
-      throw const AuthException('unverified recovery key');
-    }
+    if (!verified) throw const AuthException('unverified recovery key');
     if (newPassword.length < 8) throw const AuthException('weak password');
 
-    final meta = await _requireMetadata();
-
-    // Шифруем тот же ключ новым паролем
     final salt = _randomBytes(32);
-    final newKeyBytes = await _deriveIsolated(
+    final passwordKeyBytes = await _deriveIsolated(
       newPassword,
       salt,
       _kdfIterations,
     );
-    final newKey = VaultKey(newKeyBytes);
+    final passwordKey = VaultKey(passwordKeyBytes);
 
-    final keyBase64 = base64Encode(verifiedKey.bytes);
+    final keyBase64 = base64Encode(newKey.bytes);
     final newEncryptedVaultKey = await _vaultCipher.encrypt(
       keyBase64,
-      key: newKey,
+      key: passwordKey,
       purpose: CryptoPurpose.vaultMasterKey,
     );
-    newKey.zeroize();
+    passwordKey.zeroize();
 
     final pending = VaultMetadata(
-      version: meta.version,
+      version: 1,
       kdf: _kdfName,
       iterations: _kdfIterations,
       salt: salt,
-      verifier: meta.verifier,
+      verifier: _computeVerifier(newKey.bytes),
       encryptedVaultKey: newEncryptedVaultKey,
-      encryptedMnemonic: meta.encryptedMnemonic,
+      encryptedMnemonic: encryptedMnemonic,
     );
 
     final staged = File('${(await _metaFile).path}.new');
     try {
       await staged.writeAsString(jsonEncode(pending.toJson()), flush: true);
     } on FileSystemException {
-      throw const StorageException('master key reset staging failed');
+      throw const StorageException('master key rotation staging failed');
     }
 
     _pendingMetadata = pending;
-    AppLogger.info('master key reset staged');
+    AppLogger.info('master key rotation staged (recovery)');
   }
 
   @override

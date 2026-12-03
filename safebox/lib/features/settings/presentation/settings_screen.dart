@@ -5,6 +5,7 @@ import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/core/utils/app_version.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/features/auth/application/lock_controller.dart';
+import 'package:safebox/features/recovery/application/emergency_status_provider.dart';
 import 'package:safebox/features/settings/application/passwords_export_controller.dart';
 import 'package:safebox/features/settings/application/settings_controller.dart';
 import 'package:safebox/features/settings/presentation/widgets/auto_lock_file.dart';
@@ -22,6 +23,7 @@ class SettingsScreen extends ConsumerWidget {
     final async = ref.watch(settingsControllerProvider);
     final isLocking = ref.watch(lockControllerProvider);
     final isExporting = ref.watch(passwordsExportControllerProvider);
+    final emergency = ref.watch(emergencyStatusProvider);
 
     return Scaffold(
       body: async.when(
@@ -69,18 +71,73 @@ class SettingsScreen extends ConsumerWidget {
             ),
             _SectionHeader(l10n.settingsRecoverySection),
             ListTile(
-              leading: const Icon(Icons.security_outlined),
+              leading: const Icon(Icons.key_outlined),
               title: Text(l10n.settingsBackup),
-              subtitle: Text(l10n.settingsBackupHint),
-              trailing: const Icon(Icons.chevron_right),
+              subtitle: Text(
+                settings.isBackupCompleted
+                    ? l10n.settingsBackupDoneHint
+                    : l10n.settingsBackupPendingHint,
+              ),
+              trailing: settings.isBackupCompleted
+                  ? Icon(
+                      Icons.check_circle,
+                      color: Theme.of(context).colorScheme.primary,
+                    )
+                  : Icon(
+                      Icons.warning_amber,
+                      color: Theme.of(context).colorScheme.error,
+                    ),
               onTap: () => context.push('/recovery/backup'),
             ),
-            ListTile(
-              leading: const Icon(Icons.family_restroom_outlined),
-              title: Text(l10n.settingsEmergencyAccess),
-              subtitle: Text(l10n.settingsEmergencyAccessHint),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push('/recovery/emergency-setup'),
+            emergency.when(
+              loading: () => const ListTile(
+                leading: Icon(Icons.family_restroom_outlined),
+                title: Text('—'),
+              ),
+              error: (_, _) => ListTile(
+                leading: Icon(
+                  Icons.family_restroom_outlined,
+                  color: Theme.of(context).colorScheme.error,
+                ),
+                title: Text(l10n.settingsEmergencyAccess),
+                subtitle: Text(l10n.emergencyStatusError),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/recovery/emergency-setup'),
+              ),
+              data: (config) {
+                final enabled = config?.isEnabled ?? false;
+                final String subtitle;
+                final IconData trailingIcon;
+                final Color trailingColor;
+                if (config == null) {
+                  subtitle = l10n.emergencyStatusNotConfigured;
+                  trailingIcon = Icons.chevron_right;
+                  trailingColor = Theme.of(
+                    context,
+                  ).colorScheme.onSurfaceVariant;
+                } else if (!enabled) {
+                  subtitle = l10n.emergencyStatusDisabled;
+                  trailingIcon = Icons.toggle_off_outlined;
+                  trailingColor = Theme.of(
+                    context,
+                  ).colorScheme.onSurfaceVariant;
+                } else {
+                  subtitle = l10n.emergencyStatusActive(
+                    config.inactivityDays,
+                    config.threshold,
+                    config.totalShares,
+                  );
+                  trailingIcon = Icons.check_circle;
+                  trailingColor = Theme.of(context).colorScheme.primary;
+                }
+                return ListTile(
+                  leading: const Icon(Icons.family_restroom_outlined),
+                  title: Text(l10n.settingsEmergencyAccess),
+                  subtitle: Text(subtitle),
+                  trailing: Icon(trailingIcon, color: trailingColor),
+                  onTap: () => context.push('/recovery/emergency-setup'),
+                );
+              },
             ),
             _SectionHeader(l10n.settingsDataSection),
             ListTile(
