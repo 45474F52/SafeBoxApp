@@ -18,6 +18,7 @@ AppSettingsDto _$AppSettingsDtoFromJson(Map<String, dynamic> json) =>
               json['generatorDefaults'] as Map<String, dynamic>,
             ),
       clipboardClearSeconds: (json['clipboardClearSeconds'] as num?)?.toInt(),
+      lockOnBackground: json['lockOnBackground'] as bool?,
     );
 
 Map<String, dynamic> _$AppSettingsDtoToJson(AppSettingsDto instance) =>
@@ -28,4 +29,5 @@ Map<String, dynamic> _$AppSettingsDtoToJson(AppSettingsDto instance) =>
       'locale': ?instance.locale,
       'generatorDefaults': ?instance.generatorDefaults?.toJson(),
       'clipboardClearSeconds': ?instance.clipboardClearSeconds,
+      'lockOnBackground': ?instance.lockOnBackground,
     };

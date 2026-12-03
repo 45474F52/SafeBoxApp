@@ -1,14 +1,51 @@
 import 'package:safebox/core/crypto/master_key_service.dart';
-import 'package:safebox/domain/repositories/vault_repository.dart';
+import 'package:safebox/core/error/auth_exception.dart';
+import 'package:safebox/core/logging/app_logger.dart';
 
-/// unlock(current) → rotateTo(next) → reencryptAll → атомарная замена.
-/// Реализация — отдельная сессия.
+enum ChangeMasterPasswordStatus { success, wrongCurrent, failed }
+
+final class ChangeMasterPasswordResult {
+  const ChangeMasterPasswordResult(this.status);
+  final ChangeMasterPasswordStatus status;
+}
+
 final class ChangeMasterPassword {
-  const ChangeMasterPassword({required this.masterKeys, required this.vault});
+  const ChangeMasterPassword({required MasterKeyService masterKey})
+    : _masterKey = masterKey;
 
-  final MasterKeyService masterKeys;
-  final VaultRepository vault;
+  final MasterKeyService _masterKey;
 
-  Future<void> call({required String current, required String next}) =>
-      throw UnimplementedError('ChangeMasterPassword: отдельная сессия');
+  Future<ChangeMasterPasswordResult> call({
+    required String current,
+    required String next,
+  }) async {
+    try {
+      final key = await _masterKey.changeMasterPassword(
+        current: current,
+        next: next,
+      );
+      key.zeroize();
+      await _masterKey.commitPasswordChange();
+      return const ChangeMasterPasswordResult(
+        ChangeMasterPasswordStatus.success,
+      );
+    } on AuthException {
+      await _discard();
+      return const ChangeMasterPasswordResult(
+        ChangeMasterPasswordStatus.wrongCurrent,
+      );
+    } catch (e) {
+      AppLogger.error('master change failed (${e.runtimeType})');
+      await _discard();
+      return const ChangeMasterPasswordResult(
+        ChangeMasterPasswordStatus.failed,
+      );
+    }
+  }
+
+  Future<void> _discard() async {
+    try {
+      await _masterKey.discardPasswordChange();
+    } catch (_) {}
+  }
 }

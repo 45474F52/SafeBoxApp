@@ -1,0 +1,127 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:safebox/core/error/storage_exception.dart';
+import 'package:safebox/domain/entities/emergency_access_config.dart';
+import 'package:safebox/domain/repositories/emergency_access_repository.dart';
+
+final class EmergencyAccessRepositoryImpl implements EmergencyAccessRepository {
+  final String _configPath;
+  final DateTime Function() _now;
+
+  EmergencyAccessRepositoryImpl({
+    required String configPath,
+    DateTime Function()? now,
+  }) : _configPath = configPath,
+       _now = now ?? DateTime.now;
+
+  @override
+  Future<EmergencyAccessConfig?> getConfig() async {
+    final file = File(_configPath);
+    if (!await file.exists()) return null;
+
+    try {
+      final raw = await file.readAsString();
+      final json = jsonDecode(raw) as Map<String, dynamic>;
+
+      return EmergencyAccessConfig(
+        inactivityDays: json['inactivityDays'] as int? ?? 30,
+        totalShares: json['totalShares'] as int? ?? 5,
+        threshold: json['threshold'] as int? ?? 3,
+        lastActivity: DateTime.parse(
+          json['lastActivity'] as String? ??
+              DateTime.now().toUtc().toIso8601String(),
+        ).toUtc(),
+        isEnabled: json['isEnabled'] as bool? ?? false,
+      );
+    } on FileSystemException catch (_) {
+      throw StorageException('emergency_access_config_io');
+    } catch (_) {
+      throw StorageException('emergency_access_config_corrupt');
+    }
+  }
+
+  @override
+  Future<void> saveConfig(EmergencyAccessConfig config) async {
+    if (config.inactivityDays < 7 || config.inactivityDays > 90) {
+      throw StorageException('emergency_access_invalid_config');
+    }
+
+    final file = File(_configPath);
+    final tmp = File('$_configPath.tmp');
+    final bak = File('$_configPath.bak');
+
+    await file.parent.create(recursive: true);
+
+    final payload = jsonEncode({
+      'inactivityDays': config.inactivityDays,
+      'totalShares': config.totalShares,
+      'threshold': config.threshold,
+      'lastActivity': config.lastActivity.toUtc().toIso8601String(),
+      'isEnabled': config.isEnabled,
+    });
+
+    var backedUp = false;
+
+    try {
+      await tmp.writeAsString(payload, flush: true);
+
+      if (await file.exists()) {
+        if (await bak.exists()) {
+          await bak.delete();
+        }
+
+        await file.rename(bak.path);
+        backedUp = true;
+      }
+
+      await tmp.rename(file.path);
+
+      if (backedUp && await bak.exists()) {
+        await bak.delete();
+      }
+    } catch (_) {
+      if (backedUp && !await file.exists() && await bak.exists()) {
+        await bak.rename(file.path);
+      }
+
+      if (await tmp.exists()) {
+        await tmp.delete();
+      }
+
+      throw StorageException('emergency_access_config_io');
+    }
+  }
+
+  @override
+  Future<void> updateLastActivity() async {
+    final config = await getConfig();
+
+    if (config == null || !config.isEnabled) {
+      return;
+    }
+
+    await saveConfig(
+      EmergencyAccessConfig(
+        inactivityDays: config.inactivityDays,
+        totalShares: config.totalShares,
+        threshold: config.threshold,
+        lastActivity: _now().toUtc(),
+        isEnabled: config.isEnabled,
+      ),
+    );
+  }
+
+  @override
+  Future<bool> isEmergencyModeActive() async {
+    final config = await getConfig();
+
+    if (config == null || !config.isEnabled) {
+      return false;
+    }
+
+    final daysInactive = _now().toUtc().difference(config.lastActivity).inDays;
+
+    return daysInactive >= config.inactivityDays;
+  }
+}

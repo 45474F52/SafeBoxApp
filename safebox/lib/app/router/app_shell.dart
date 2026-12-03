@@ -5,7 +5,9 @@ import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/features/auth/application/lock_controller.dart';
 import 'package:safebox/shared/undo/undo_banner.dart';
 
-const List<int> _compactBranches = [0, 1, 2, 3, 5, 7];
+/// 0 - passwords, 1 - otp, 2 - cards, 3 - notes, 5 - history, 6 - settings.
+/// 4 - identity, 7 - sync
+const List<int> _compactBranches = [0, 1, 2, 3, 5, 6];
 
 class AppShell extends ConsumerWidget {
   final StatefulNavigationShell navigationShell;
@@ -79,7 +81,7 @@ class _CompactShell extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.sync),
             tooltip: strings.syncTab,
-            onPressed: () => navigationShell.goBranch(6),
+            onPressed: () => navigationShell.goBranch(7),
           ),
           IconButton(
             icon: const Icon(Icons.person_outline),
@@ -101,6 +103,10 @@ class _CompactShell extends StatelessWidget {
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: navIndex,
+        onDestinationSelected: (index) {
+          final branchIndex = _compactBranches[index];
+          navigationShell.goBranch(branchIndex);
+        },
         destinations: [
           NavigationDestination(
             icon: const Icon(Icons.key),
@@ -197,12 +203,12 @@ class _RailShell extends StatelessWidget {
                 label: Text(strings.historyTitle),
               ),
               NavigationRailDestination(
-                icon: const Icon(Icons.sync),
-                label: Text(strings.syncTab),
-              ),
-              NavigationRailDestination(
                 icon: const Icon(Icons.settings),
                 label: Text(strings.settingsTab),
+              ),
+              NavigationRailDestination(
+                icon: const Icon(Icons.sync),
+                label: Text(strings.syncTab),
               ),
             ],
           ),
@@ -244,9 +250,9 @@ String _getTitle(int index, AppLocalizations strings) {
     case 5:
       return strings.historyTitle;
     case 6:
-      return strings.syncTab;
-    case 7:
       return strings.settingsTab;
+    case 7:
+      return strings.syncTab;
     default:
       return strings.appName;
   }

@@ -1,7 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/core/utils/app_version.dart';
+import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/features/auth/application/lock_controller.dart';
+import 'package:safebox/features/settings/application/passwords_export_controller.dart';
+import 'package:safebox/features/settings/application/settings_controller.dart';
+import 'package:safebox/features/settings/presentation/widgets/auto_lock_file.dart';
+import 'package:safebox/features/settings/presentation/widgets/change_master_passwords_dialog.dart';
+import 'package:safebox/features/settings/presentation/widgets/export_csv_dialog.dart';
+import 'package:safebox/shared/widgets/app_error_retry.dart';
+import 'package:safebox/shared/widgets/app_skeleton_list.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -9,32 +19,175 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final async = ref.watch(settingsControllerProvider);
     final isLocking = ref.watch(lockControllerProvider);
+    final isExporting = ref.watch(passwordsExportControllerProvider);
 
     return Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+      body: async.when(
+        loading: () => const AppSkeletonList(
+          itemCount: 4,
+          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        ),
+        error: (_, _) => AppErrorRetry(
+          message: l10n.settingsLoadError,
+          retryLabel: l10n.commonRetry,
+          onRetry: () => ref.invalidate(settingsControllerProvider),
+        ),
+        data: (settings) => ListView(
+          padding: const EdgeInsets.only(bottom: 24),
           children: [
-            Text(
-              l10n.settingsPlaceholder,
-              style: Theme.of(context).textTheme.titleLarge,
+            _SectionHeader(l10n.settingsSecuritySection),
+            AutoLockTile(
+              timeout: settings.autoLockTimeout,
+              onChanged: (value) => _save(
+                context,
+                () => ref
+                    .read(settingsControllerProvider.notifier)
+                    .setAutoLockTimeout(value),
+              ),
             ),
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              onPressed: isLocking
-                  ? null
-                  : () => ref.read(lockControllerProvider.notifier).lock(),
-              icon: isLocking
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.lock_outline),
-              label: Text(l10n.lockVault),
+            if (PlatformExtensions.isMobile)
+              SwitchListTile(
+                secondary: const Icon(Icons.phonelink_lock_outlined),
+                title: Text(l10n.settingsLockOnBackground),
+                subtitle: Text(l10n.settingsLockOnBackgroundHint),
+                value: settings.lockOnBackground,
+                onChanged: (value) => _save(
+                  context,
+                  () => ref
+                      .read(settingsControllerProvider.notifier)
+                      .setLockOnBackground(value),
+                ),
+              ),
+            ListTile(
+              leading: const Icon(Icons.password_outlined),
+              title: Text(l10n.settingsChangeMasterPassword),
+              subtitle: Text(l10n.settingsChangeMasterPasswordHint),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _changeMasterPassword(context),
+            ),
+            _SectionHeader(l10n.settingsRecoverySection),
+            ListTile(
+              leading: const Icon(Icons.security_outlined),
+              title: Text(l10n.settingsBackup),
+              subtitle: Text(l10n.settingsBackupHint),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/recovery/backup'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.family_restroom_outlined),
+              title: Text(l10n.settingsEmergencyAccess),
+              subtitle: Text(l10n.settingsEmergencyAccessHint),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/recovery/emergency-setup'),
+            ),
+            _SectionHeader(l10n.settingsDataSection),
+            ListTile(
+              leading: const Icon(Icons.file_upload_outlined),
+              title: Text(l10n.settingsExportPasswords),
+              subtitle: Text(l10n.settingsExportPasswordsHint),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: isExporting ? null : () => _exportPasswords(context, ref),
+            ),
+            _SectionHeader(l10n.settingsAboutSection),
+            ListTile(
+              leading: const Icon(Icons.info_outline),
+              title: Text(l10n.appName),
+              subtitle: Text(l10n.settingsVersion(AppVersion.value)),
+            ),
+            const Divider(height: 32),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: FilledButton.icon(
+                onPressed: isLocking
+                    ? null
+                    : () => ref.read(lockControllerProvider.notifier).lock(),
+                icon: isLocking
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.lock_outline),
+                label: Text(l10n.lockVault),
+              ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _save(
+    BuildContext context,
+    Future<bool> Function() action,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await action();
+    if (!context.mounted || ok) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l10n.settingsSaveFailed)));
+  }
+
+  Future<void> _changeMasterPassword(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const ChangeMasterPasswordDialog(),
+    );
+    if (!context.mounted || ok != true) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l10n.masterPasswordChanged)));
+  }
+
+  Future<void> _exportPasswords(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final options = await showDialog<ExportCsvOptions>(
+      context: context,
+      builder: (_) => const ExportCsvDialog(),
+    );
+    if (options == null || !context.mounted) return;
+
+    final outcome = await ref
+        .read(passwordsExportControllerProvider.notifier)
+        .exportCsv(
+          tagSeparator: options.tagSeparator,
+          withBom: options.withBom,
+        );
+    if (!context.mounted) return;
+
+    String? message;
+    if (outcome.errorKey == 'exportEmpty') {
+      message = l10n.exportEmpty;
+    } else if (outcome.errorKey != null) {
+      message = l10n.exportFailed;
+    } else if (!outcome.cancelled) {
+      message = l10n.exportDone(outcome.exported);
+    }
+    if (message == null) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader(this.title);
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      child: Text(
+        title,
+        style: theme.textTheme.labelLarge?.copyWith(
+          color: theme.colorScheme.primary,
         ),
       ),
     );

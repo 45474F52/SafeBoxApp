@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:safebox/app/router/app_shell.dart';
+import 'package:safebox/core/utils/sensitive.dart';
+import 'package:safebox/domain/repositories/emergency_access_repository.dart';
 import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/domain/session/session_state.dart';
 import 'package:safebox/features/auth/presentation/create_master_password_screen.dart';
@@ -19,6 +21,11 @@ import 'package:safebox/features/otp/presentation/edit/otp_edit_screen.dart';
 import 'package:safebox/features/otp/presentation/list/otp_list_screen.dart';
 import 'package:safebox/features/passwords/presentation/edit/password_edit_screen.dart';
 import 'package:safebox/features/passwords/presentation/list/passwords_list_screen.dart';
+import 'package:safebox/features/recovery/presentation/backup_screen.dart';
+import 'package:safebox/features/recovery/presentation/emergency_recovery_screen.dart';
+import 'package:safebox/features/recovery/presentation/emergency_setup_screen.dart';
+import 'package:safebox/features/recovery/presentation/reset_password_screen.dart';
+import 'package:safebox/features/recovery/presentation/shares_screen.dart';
 import 'package:safebox/features/settings/presentation/settings_screen.dart';
 import 'package:safebox/features/splash_screen.dart';
 import 'package:safebox/features/sync/presentation/sync_screen.dart';
@@ -27,30 +34,51 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   final sessionNotifier = ValueNotifier<SessionState>(
     ref.read(sessionControllerProvider),
   );
-
   ref.listen<SessionState>(sessionControllerProvider, (_, next) {
     sessionNotifier.value = next;
   });
-
   ref.onDispose(sessionNotifier.dispose);
 
   return GoRouter(
     initialLocation: '/',
     refreshListenable: sessionNotifier,
-    redirect: (context, state) {
+    redirect: (context, state) async {
       final path = state.uri.path;
-      final session = ref.read(sessionControllerProvider);
-      final isLocked = session is SessionLocked;
+      final isLocked = ref.read(sessionControllerProvider) is SessionLocked;
+
+      const lockedRecovery = {'/recovery/reset', '/recovery/emergency'};
+      const unlockedRecovery = {
+        '/recovery/backup',
+        '/recovery/emergency-setup',
+      };
+
+      var emergencyActive = false;
+      try {
+        emergencyActive = await ref
+            .read(emergencyAccessRepositoryProvider)
+            .isEmergencyModeActive();
+      } catch (_) {}
+
+      if (emergencyActive && path != '/recovery/emergency') {
+        return '/recovery/emergency';
+      }
+
       if (path == '/') return null;
 
-      final isAuthRoute = path == '/login' || path == '/create-master';
-
-      if (isLocked && !isAuthRoute) {
+      if (isLocked) {
+        if (lockedRecovery.contains(path)) return null;
+        if (path == '/login' || path == '/create-master') return null;
         return '/login';
       }
-      if (!isLocked && isAuthRoute) {
+
+      if (path == '/login' ||
+          path == '/create-master' ||
+          lockedRecovery.contains(path)) {
         return '/vault/passwords';
       }
+
+      if (unlockedRecovery.contains(path)) return null;
+
       return null;
     },
     routes: [
@@ -73,6 +101,34 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           transitionDuration: const Duration(milliseconds: 400),
         ),
       ),
+
+      GoRoute(
+        path: '/recovery/backup',
+        builder: (context, state) => const BackupScreen(),
+      ),
+      GoRoute(
+        path: '/recovery/reset',
+        builder: (context, state) => const ResetPasswordScreen(),
+      ),
+      GoRoute(
+        path: '/recovery/emergency-setup',
+        builder: (context, state) => const EmergencySetupScreen(),
+      ),
+      GoRoute(
+        path: '/recovery/emergency',
+        builder: (context, state) => const EmergencyRecoveryScreen(),
+      ),
+      GoRoute(
+        path: '/recovery/shares',
+        builder: (context, state) {
+          final extra = state.extra as (List<Sensitive<String>>, int)?;
+          return SharesScreen(
+            shares: extra?.$1 ?? const [],
+            threshold: extra?.$2 ?? 3,
+          );
+        },
+      ),
+
       GoRoute(
         path: '/generator',
         builder: (context, state) => const GeneratorScreen(),

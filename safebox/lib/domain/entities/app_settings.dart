@@ -20,5 +20,7 @@ abstract class AppSettings with _$AppSettings {
     String? locale,
     @Default(GeneratorDefaults()) GeneratorDefaults generatorDefaults,
     @Default(30) int clipboardClearSeconds,
+    @Default(true) bool lockOnBackground,
+    @Default(false) bool isBackupCompleted,
   }) = _AppSettings;
 }

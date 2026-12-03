@@ -47,8 +47,12 @@ final class VaultRepositoryImpl implements VaultRepository {
     final staged = <VaultParticipant>[];
     final committed = <VaultParticipant>[];
     try {
-      // Фаза 1: decrypt(old) → encrypt(new) → .new.
-      // Сбой здесь: current и .bak не тронуты.
+      // Crash-хвосты прошлой ротации не должны попасть в commit.
+      for (final p in _participants) {
+        await p.storage.cleanupTemp();
+      }
+
+      // decrypt(old) → encrypt(new) → .new. current и .bak не тронуты.
       for (final p in _participants) {
         final s = p.storage;
         final raw = await s.readRaw();
@@ -66,11 +70,15 @@ final class VaultRepositoryImpl implements VaultRepository {
         await s.stage(next);
         staged.add(p);
       }
-      // Фаза 2: commit. IO-сбой — best-effort rollback из .bak.
+
+      // commit только если ВСЕ файлы staged.
       for (final p in staged) {
         await p.storage.commitStaged();
         committed.add(p);
       }
+
+      // Кэши прогреем заново уже под новым ключом.
+      await clearAll();
     } catch (e) {
       for (final p in committed.reversed) {
         await p.storage.rollbackCommitted();
@@ -78,6 +86,7 @@ final class VaultRepositoryImpl implements VaultRepository {
       for (final p in _participants) {
         await p.storage.discardStaged();
       }
+      await clearAll();
       if (e is VaultException || e is StorageException) rethrow;
       AppLogger.error('Vault rekey failed (${e.runtimeType})');
       throw const VaultException('reencryption failed');
@@ -96,6 +105,28 @@ final class VaultRepositoryImpl implements VaultRepository {
     await clearAll();
     for (final p in _participants) {
       await p.storage.destroy();
+    }
+  }
+
+  @override
+  Future<void> rollbackReencryption({required VaultKey oldKey}) async {
+    for (final p in _participants.reversed) {
+      await p.storage.rollbackCommitted(); // best effort внутри
+      await p.storage.discardStaged();
+    }
+    await clearAll();
+    // Верификация: каждый current обязан читаться СТАРЫМ ключом.
+    for (final p in _participants) {
+      final raw = await p.storage.readRaw();
+      if (raw == null || raw.isEmpty) continue;
+      await _cipher.decrypt(raw, key: oldKey, purpose: p.storage.purpose);
+    }
+  }
+
+  @override
+  Future<void> purgeBackups() async {
+    for (final p in _participants) {
+      await p.storage.discardBackup();
     }
   }
 }

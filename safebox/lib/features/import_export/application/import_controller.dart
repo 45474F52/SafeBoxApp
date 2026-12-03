@@ -1,9 +1,9 @@
-import 'package:cross_file/cross_file.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/domain/usecases/import_passwords.dart';
 import 'package:safebox/domain/vault/vault_revision.dart';
+import 'package:share_plus/share_plus.dart';
 
 import 'import_state.dart';
 
@@ -73,7 +73,9 @@ class ImportController extends AsyncNotifier<ImportState> {
       if (!ref.mounted) return;
 
       if (result.total == 0) {
-        state = const AsyncData(ImportState.failure(messageKey: 'import_empty'));
+        state = const AsyncData(
+          ImportState.failure(messageKey: 'import_empty'),
+        );
         return;
       }
 

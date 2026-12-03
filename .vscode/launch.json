@@ -43,7 +43,7 @@
             "program": "./lib/main.dart"
         }
     ],
-    "compounds":[
+    "compounds": [
         {
             "name": "Debug Linux + Android",
             "configurations": [

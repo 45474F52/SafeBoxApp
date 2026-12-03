@@ -6,8 +6,8 @@ import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:safebox/app/app.dart';
-import 'package:safebox/app/providers/crypto_providers.dart';
-import 'package:safebox/app/providers/data_providers.dart';
+import 'package:safebox/app/providers/app_dirs_provider.dart';
+import 'package:safebox/app/providers/app_overrides.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/core/services/clipboard_service.dart';
 import 'package:safebox/core/utils/env.dart';
@@ -67,7 +67,7 @@ Widget _buildProviderScope(Directory dir) {
   return ProviderScope(
     overrides: [
       appSupportDirProvider.overrideWithValue(dir),
-      ...dataProviderOverrides,
+      ...appOverrides,
       clipboardServiceProvider.overrideWithValue(ClipboardServiceImpl()),
     ],
     child: const SafeBoxApp(),

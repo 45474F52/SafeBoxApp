@@ -8,6 +8,8 @@ final class VaultMetadata {
     required this.iterations,
     required this.salt,
     required this.verifier,
+    required this.encryptedVaultKey,
+    required this.encryptedMnemonic,
   });
 
   final int version;
@@ -15,6 +17,8 @@ final class VaultMetadata {
   final int iterations;
   final Uint8List salt;
   final Uint8List verifier;
+  final String encryptedVaultKey;
+  final String encryptedMnemonic;
 
   Map<String, dynamic> toJson() => {
     'version': version,
@@ -22,15 +26,17 @@ final class VaultMetadata {
     'iterations': iterations,
     'salt': base64Encode(salt),
     'verifier': base64Encode(verifier),
+    'encryptedVaultKey': encryptedVaultKey,
+    'encryptedMnemonic': encryptedMnemonic,
   };
 
-  factory VaultMetadata.fromJson(Map<String, dynamic> json) {
-    return VaultMetadata(
-      version: json['version'] as int,
-      kdf: json['kdf'] as String,
-      iterations: json['iterations'] as int,
-      salt: base64Decode(json['salt'] as String),
-      verifier: base64Decode(json['verifier'] as String),
-    );
-  }
+  factory VaultMetadata.fromJson(Map<String, dynamic> json) => VaultMetadata(
+    version: json['version'] as int,
+    kdf: json['kdf'] as String,
+    iterations: json['iterations'] as int,
+    salt: Uint8List.fromList(base64Decode(json['salt'] as String)),
+    verifier: Uint8List.fromList(base64Decode(json['verifier'] as String)),
+    encryptedVaultKey: json['encryptedVaultKey'] as String,
+    encryptedMnemonic: json['encryptedMnemonic'] as String,
+  );
 }

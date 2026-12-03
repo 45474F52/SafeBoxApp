@@ -96,6 +96,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get confirm => 'Подтвердить';
 
   @override
+  String get commonContinue => 'Продолжить';
+
+  @override
+  String get commonDone => 'Готово';
+
+  @override
   String selectedCount(int count) {
     return 'Выбрано: $count';
   }
@@ -1189,9 +1195,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get backupSavedInfo => 'Запасная фраза сохранена! Запишите её!';
 
   @override
-  String get backupTitle => 'Резервная копия SafeBox';
-
-  @override
   String get writeDownDescription =>
       'Запишите эти 12 слов по порядку. Они могут восстановить доступ, если вы забудете свой мастер-пароль';
 
@@ -1251,9 +1254,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get generatingEmergencyShares =>
       'Генерирование частей для восстановления доступа...';
-
-  @override
-  String get emergencyAccessSetup => 'Настройка аварийного доступа';
 
   @override
   String emergencyAccessFirstInfo(int count) {
@@ -1399,9 +1399,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get recoveryPhrase => 'Фраза для восстановления';
-
-  @override
-  String get recoveryPhraseHint => 'Введите 12 слов, разделенных пробелами...';
 
   @override
   String get newMasterPassword => 'Новый мастер-пароль';
@@ -2650,4 +2647,353 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get fieldGenerate => 'Сгенерировать';
+
+  @override
+  String get settingsSecuritySection => 'Безопасность';
+
+  @override
+  String get settingsDataSection => 'Данные';
+
+  @override
+  String get settingsAboutSection => 'О приложении';
+
+  @override
+  String get settingsAutoLock => 'Автоблокировка';
+
+  @override
+  String get autoLockNever => 'Никогда';
+
+  @override
+  String get autoLock1Min => '1 минута';
+
+  @override
+  String get autoLock5Min => '5 минут';
+
+  @override
+  String get autoLock15Min => '15 минут';
+
+  @override
+  String get autoLock1Hour => '1 час';
+
+  @override
+  String get settingsLockOnBackground => 'Блокировать при сворачивании';
+
+  @override
+  String get settingsLockOnBackgroundHint =>
+      'Мгновенная блокировка, когда приложение уходит в фон';
+
+  @override
+  String get settingsChangeMasterPassword => 'Сменить мастер-пароль';
+
+  @override
+  String get settingsChangeMasterPasswordHint =>
+      'Все данные будут перешифрованы новым ключом';
+
+  @override
+  String get settingsExportPasswords => 'Экспорт паролей';
+
+  @override
+  String get settingsExportPasswordsHint => 'CSV-файл без шифрования';
+
+  @override
+  String settingsVersion(String version) {
+    return 'Версия $version';
+  }
+
+  @override
+  String get settingsLoadError => 'Не удалось загрузить настройки';
+
+  @override
+  String get settingsSaveFailed => 'Не удалось сохранить настройку';
+
+  @override
+  String get changeMasterPasswordTitle => 'Смена мастер-пароля';
+
+  @override
+  String get changeMasterPasswordAction => 'Сменить';
+
+  @override
+  String get currentPassword => 'Текущий пароль';
+
+  @override
+  String get newPassword => 'Новый пароль';
+
+  @override
+  String get repeatNewPassword => 'Повторите новый пароль';
+
+  @override
+  String get passwordSameAsCurrent => 'Новый пароль совпадает с текущим';
+
+  @override
+  String get changeMasterPasswordWrongCurrent => 'Неверный текущий пароль';
+
+  @override
+  String get changeMasterPasswordFailed =>
+      'Смена пароля не выполнена. Данные не изменены';
+
+  @override
+  String get changeMasterPasswordCritical =>
+      'Смена пароля прервана при записи. Не закрывайте приложение и повторите попытку';
+
+  @override
+  String get reencryptingVault => 'Перешифровка хранилища…';
+
+  @override
+  String get masterPasswordChanged => 'Пароль изменён';
+
+  @override
+  String get exportCsvTitle => 'Экспорт паролей в CSV';
+
+  @override
+  String get exportCsvWarning =>
+      'Файл будет сохранён без шифрования: пароли и заметки будут доступны в открытом виде';
+
+  @override
+  String get exportTagSeparator => 'Разделитель тегов';
+
+  @override
+  String get exportSeparatorComma => 'Запятая (,)';
+
+  @override
+  String get exportSeparatorSemicolon => 'Точка с запятой (;)';
+
+  @override
+  String get exportSeparatorPipe => 'Вертикальная черта (|)';
+
+  @override
+  String get exportSeparatorTab => 'Табуляция';
+
+  @override
+  String get exportSeparatorCustom => 'Свой вариант';
+
+  @override
+  String get exportSeparatorCustomLabel => 'Свой разделитель';
+
+  @override
+  String get exportUtf8Bom => 'UTF-8 BOM';
+
+  @override
+  String get exportUtf8BomHint => 'Для корректного открытия в Excel';
+
+  @override
+  String get exportConfirm => 'Экспортировать';
+
+  @override
+  String exportDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Экспортировано $count записей',
+      many: 'Экспортированы $count записей',
+      few: 'Экспортированы $count записи',
+      one: 'Экспортирована $count запись',
+      zero: 'Экспортировано 0 записей',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportEmpty => 'Нет записей для экспорта';
+
+  @override
+  String get exportFailed => 'Не удалось экспортировать данные';
+
+  @override
+  String get recovery_invalid_mnemonic =>
+      'Некорректная восстановительная фраза.';
+
+  @override
+  String get recovery_invalid_shamir_params =>
+      'Некорректные параметры фрагментов восстановления.';
+
+  @override
+  String get recovery_split_failed =>
+      'Не удалось создать фрагменты восстановления.';
+
+  @override
+  String get recovery_insufficient_shares =>
+      'Недостаточно фрагментов для восстановления.';
+
+  @override
+  String get recovery_corrupt_shares =>
+      'Фрагменты восстановления повреждены или несовместимы.';
+
+  @override
+  String get recovery_invalid_key =>
+      'Ключ восстановления не подходит к хранилищу.';
+
+  @override
+  String get emergency_access_config_io =>
+      'Не удалось прочитать или сохранить настройки экстренного доступа.';
+
+  @override
+  String get emergency_access_config_corrupt =>
+      'Настройки экстренного доступа повреждены.';
+
+  @override
+  String get emergency_access_invalid_config =>
+      'Настройки экстренного доступа содержат некорректные значения.';
+
+  @override
+  String get backupTitle => 'Фраза для восстановления резервной копии';
+
+  @override
+  String get backupWarningWriteDown =>
+      'Запишите эти 12 слов по порядку. Сохраните их в надежном месте. Это единственный способ восстановить доступ к хранилищу, если вы забудете мастер-пароль.';
+
+  @override
+  String get backupConfirmSaved =>
+      'Я надежно сохранил фразу для восстановления';
+
+  @override
+  String get backupSaveFailed => 'Не удалось сохранить статус резервной копии';
+
+  @override
+  String get backupLoadError =>
+      'Не удалось сгенерировать фразу для восстановления';
+
+  @override
+  String get resetPasswordTitle => 'Сброс мастер-пароля';
+
+  @override
+  String get resetPasswordAction => 'Сбросить пароль';
+
+  @override
+  String get resetPasswordSuccess =>
+      'Мастер-пароль сброшен. Пожалуйста, войдите в систему с новым паролем.';
+
+  @override
+  String get resetPasswordFailed => 'Не удалось сбросить мастер-пароль';
+
+  @override
+  String get resetPasswordCritical =>
+      'Критическая ошибка при сбросе пароля. Обратитесь в службу поддержки.';
+
+  @override
+  String get recoveryPhraseHint =>
+      'Введите 12 или 24 слова, разделенных пробелами';
+
+  @override
+  String get recoveryInvalidMnemonic =>
+      'Фраза для восстановления должна содержать 12 или 24 слова';
+
+  @override
+  String get recoveryInvalidKey =>
+      'Фраза для восстановления не соответствует этому хранилищу';
+
+  @override
+  String get recoveryNotEnoughShares => 'Собрано недостаточно шар';
+
+  @override
+  String get emergencyAccessSetup => 'Экстренный доступ';
+
+  @override
+  String get emergencyInactivityPeriod => 'Период бездействия (дней)';
+
+  @override
+  String emergencyDaysLabel(int days) {
+    return '$days дней';
+  }
+
+  @override
+  String get emergencyNumberOfShares => 'Количество шар';
+
+  @override
+  String get emergencyThreshold =>
+      'Порог (количество шар, необходимое для восстановления)';
+
+  @override
+  String emergencySharesExplanation(int threshold, int total) {
+    return 'Соберите $threshold из $total шар, чтобы восстановить доступ.';
+  }
+
+  @override
+  String get emergencyGenerateAction => 'Настроить и сгенерировать';
+
+  @override
+  String get emergencyGenerateFailed =>
+      'Не удалось сгенерировать аварийные доли';
+
+  @override
+  String sharesWarning(int threshold, int total) {
+    return 'Для восстановления необходимо собрать $threshold из $total долей.';
+  }
+
+  @override
+  String get sharesShareAll => 'Поделиться всеми';
+
+  @override
+  String sharesShareAllText(int count, int threshold) {
+    return 'Аварийные доли SafeBox ($count всего, требуется $threshold). Храните каждую долю в отдельном безопасном месте.';
+  }
+
+  @override
+  String get emergencyRecoveryTitle => 'Экстренное восстановление';
+
+  @override
+  String get emergencyConfigLoadFailed =>
+      'Не удалось загрузить аварийную конфигурацию';
+
+  @override
+  String get emergencyNotConfigured => 'Аварийный доступ не настроен';
+
+  @override
+  String emergencyShareIndex(int index) {
+    return 'Поделиться #$index';
+  }
+
+  @override
+  String get emergencyShareHint => 'Вставьте или отсканируйте QR-код';
+
+  @override
+  String get emergencyAddShare => 'Добавить';
+
+  @override
+  String get emergencyRestoreAction => 'Восстановить доступ';
+
+  @override
+  String get qrScannerNotImplemented => 'QR-сканер пока не реализован';
+
+  @override
+  String get scanQrCode => 'Сканировать QR-код';
+
+  @override
+  String get settingsRecoverySection => 'Восстановление';
+
+  @override
+  String get settingsBackup => 'Резервная фраза для восстановления';
+
+  @override
+  String get settingsBackupHint =>
+      'Сгенерируйте и сохраните резервную фразу из 12 слов';
+
+  @override
+  String get settingsEmergencyAccess => 'Цифровой аварийный доступ';
+
+  @override
+  String get settingsEmergencyAccessHint =>
+      'Настройте доли Шамира для доверенных контактов';
+
+  @override
+  String get settingsResetPassword => 'Сбросить мастер-пароль';
+
+  @override
+  String get settingsResetPasswordHint =>
+      'Восстановить доступ с помощью резервной фразы';
+
+  @override
+  String get createMasterTitle => 'Создание хранилища';
+
+  @override
+  String get createMasterDescription =>
+      'Придумайте мастер-пароль. Он будет шифровать ваше хранилище.';
+
+  @override
+  String get createMasterAction => 'Создать хранилище';
+
+  @override
+  String get createMasterFailed => 'Не удалось создать хранилище';
+
+  @override
+  String get changingMasterPassword => 'Обновляем защиту ключа…';
 }

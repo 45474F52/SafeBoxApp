@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/data/mappers/dto_utils.dart';
 import 'package:safebox/data/mappers/generator_defaults_dto.dart';
 import 'package:safebox/domain/entities/app_settings.dart';
@@ -15,6 +16,8 @@ final class AppSettingsDto {
     this.locale,
     this.generatorDefaults,
     this.clipboardClearSeconds,
+    this.lockOnBackground,
+    this.isBackupCompleted,
   });
 
   factory AppSettingsDto.fromJson(Map<String, dynamic> json) =>
@@ -26,6 +29,8 @@ final class AppSettingsDto {
   final String? locale;
   final GeneratorDefaultsDto? generatorDefaults;
   final int? clipboardClearSeconds;
+  final bool? lockOnBackground;
+  final bool? isBackupCompleted;
 
   Map<String, dynamic> toJson() => _$AppSettingsDtoToJson(this);
 }
@@ -42,6 +47,8 @@ abstract final class AppSettingsMapper {
         ? const GeneratorDefaults()
         : GeneratorDefaultsMapper.toEntity(dto.generatorDefaults!),
     clipboardClearSeconds: dto.clipboardClearSeconds ?? 30,
+    lockOnBackground: dto.lockOnBackground ?? PlatformExtensions.isMobile,
+    isBackupCompleted: dto.isBackupCompleted ?? false,
   );
 
   static AppSettingsDto fromEntity(AppSettings settings) => AppSettingsDto(
@@ -53,5 +60,7 @@ abstract final class AppSettingsMapper {
       settings.generatorDefaults,
     ),
     clipboardClearSeconds: settings.clipboardClearSeconds,
+    lockOnBackground: settings.lockOnBackground,
+    isBackupCompleted: settings.isBackupCompleted,
   );
 }

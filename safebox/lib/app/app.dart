@@ -9,6 +9,7 @@ import 'package:safebox/app/theme/theme_notifier.dart';
 import 'package:safebox/app/settings/locale_notifier.dart';
 import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/domain/session/session_state.dart';
+import 'package:safebox/features/auth/presentation/inactivity_shell.dart';
 
 final class SafeBoxApp extends ConsumerWidget {
   const SafeBoxApp({super.key});
@@ -37,10 +38,7 @@ final class SafeBoxApp extends ConsumerWidget {
       darkTheme: AppTheme.getDarkTheme(accentColor),
       debugShowCheckedModeBanner: false,
       builder: (context, child) {
-        return Stack(
-          textDirection: TextDirection.ltr,
-          children: [child ?? const SizedBox.shrink()],
-        );
+        return InactivityShell(child: child ?? const SizedBox.shrink());
       },
     );
   }

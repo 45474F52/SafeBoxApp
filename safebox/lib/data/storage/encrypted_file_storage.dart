@@ -153,6 +153,17 @@ final class EncryptedFileStorage {
     }
   }
 
+  /// Удалить .bak. После смены мастера старая копия читается старым паролем.
+  Future<void> discardBackup() async {
+    try {
+      if (await _bak.exists()) await _bak.delete();
+    } catch (e) {
+      AppLogger.warning(
+        'Vault <$purpose>: backup purge failed (${e.runtimeType})',
+      );
+    }
+  }
+
   Future<String> _decrypt(String raw) async {
     try {
       return await _cipher.decrypt(raw, key: _keyGetter(), purpose: purpose);

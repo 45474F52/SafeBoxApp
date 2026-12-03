@@ -1,0 +1,491 @@
+// === FILE: .\lib\services\recover\digital_legacy_service.dart ===
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui';
+
+import 'package:encrypt/encrypt.dart' as encrypt;
+import 'package:flutter/services.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/theme/app_colors.dart';
+import 'package:safebox/models/digital_legacy_config.dart';
+import 'package:safebox/core/utils/app_files_helper.dart';
+import 'package:safebox/core/utils/path_helper.dart';
+import 'package:safebox/core/utils/platform_extensions.dart';
+import 'package:safebox/core/utils/snackbar_provider.dart';
+import 'package:safebox/core/logging/app_logger.dart';
+import 'package:safebox/services/recover/shamir_secret_sharing.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+final class DigitalLegacyService {
+  static const _storage = FlutterSecureStorage();
+  static const _configKey = 'sb_digital_legacy_config';
+
+  final ShamirSecretSharing shamir;
+  final List<File> _files = [];
+
+  int totalShares;
+  int threshold;
+
+  DigitalLegacyService({
+    required this.shamir,
+    required this.totalShares,
+    required this.threshold,
+  });
+
+  // ==================== Генерация файлов (QR и txt) ====================
+
+  Future<void> setupFiles(BuildContext context, encrypt.Key key) async {
+    _files.clear();
+
+    final secret = key.base64;
+    final shares = shamir.split(secret);
+
+    final config = {
+      'threshold': shamir.threshold,
+      'totalShares': shamir.totalShares,
+    };
+
+    final configFile = await AppFilesHelper.initializeFile(
+      PathHelper.combineAll(['DigitalLegacy', 'config.json']),
+    );
+
+    await configFile.writeAsString(jsonEncode(config));
+    _files.add(configFile);
+
+    for (int i = 0; i < shares.length; i++) {
+      final filePath = PathHelper.combineAll([
+        'DigitalLegacy',
+        'txt',
+        'emergency_share_${i + 1}.txt',
+      ]);
+      final file = await AppFilesHelper.initializeFile(filePath);
+      await file.writeAsString(shares[i]);
+      _files.add(file);
+
+      final qr = QrPainter(
+        data: shares[i],
+        version: QrVersions.auto,
+        errorCorrectionLevel: QrErrorCorrectLevel.H,
+      );
+
+      final imgBytes = await qr.toImageData(300.0, format: ImageByteFormat.png);
+      if (imgBytes == null) {
+        final error = 'QR-image byte data is null';
+        AppLogger.error(error);
+        throw Exception(error);
+      }
+
+      final data = imgBytes.buffer.asUint8List(
+        imgBytes.offsetInBytes,
+        imgBytes.lengthInBytes,
+      );
+
+      final qrPath = PathHelper.combineAll([
+        'DigitalLegacy',
+        'qr',
+        'emergency_share_${i + 1}.png',
+      ]);
+
+      final qrFile = await AppFilesHelper.initializeFile(qrPath);
+      await qrFile.writeAsBytes(data);
+      _files.add(qrFile);
+    }
+
+    if (context.mounted) {
+      _showDistributionInstructions(context);
+    }
+  }
+
+  // ==================== Восстановление ====================
+
+  encrypt.Key? recoverFromFiles(List<String> shares) {
+    final secret = shamir.combine(shares);
+    if (secret != null) {
+      return encrypt.Key.fromBase64(secret);
+    }
+    return null;
+  }
+
+  // ==================== Управление конфигурацией ====================
+
+  static Future<void> saveConfig(DigitalLegacyConfig config) async {
+    await _storage.write(key: _configKey, value: jsonEncode(config.toJson()));
+  }
+
+  static Future<DigitalLegacyConfig?> getConfig() async {
+    final jsonStr = await _storage.read(key: _configKey);
+    if (jsonStr == null) return null;
+    return DigitalLegacyConfig.fromJson(jsonDecode(jsonStr));
+  }
+
+  static Future<void> setup({
+    required int inactivityDays,
+    required int totalShares,
+    required int threshold,
+  }) async {
+    final config = DigitalLegacyConfig(
+      isEnabled: true,
+      inactivityDays: inactivityDays,
+      lastActivity: DateTime.now().toUtc(),
+      totalShares: totalShares,
+      threshold: threshold,
+      createdAt: DateTime.now().toUtc(),
+    );
+
+    await saveConfig(config);
+  }
+
+  static Future<bool> isEmergencyModeActive() async {
+    final config = await getConfig();
+    if (config == null || !config.isEnabled) return false;
+
+    final daysInactive = DateTime.now()
+        .toUtc()
+        .difference(config.lastActivity)
+        .inDays;
+    return daysInactive >= config.inactivityDays;
+  }
+
+  static Future<void> updateLastActivity() async {
+    final config = await getConfig();
+    if (config == null || !config.isEnabled) return;
+
+    final updatedConfig = DigitalLegacyConfig(
+      isEnabled: config.isEnabled,
+      inactivityDays: config.inactivityDays,
+      lastActivity: DateTime.now().toUtc(),
+      totalShares: config.totalShares,
+      threshold: config.threshold,
+      createdAt: config.createdAt,
+    );
+
+    await saveConfig(updatedConfig);
+  }
+
+  static Future<void> disableEmergencyAccess() async {
+    await _storage.delete(key: _configKey);
+  }
+
+  static Future<bool> hasEmergencyAccess() async {
+    return await getConfig() != null;
+  }
+
+  // ==================== UI методы ====================
+
+  void _showDistributionInstructions(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        final strings = AppLocalizations.of(context);
+
+        return AlertDialog(
+          title: Text(strings.emergencyAccessSetup),
+          content: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(strings.qrSharesHints(totalShares)),
+                const SizedBox(height: 16.0),
+                ...List.generate(
+                  totalShares,
+                  (i) => Padding(
+                    padding: const EdgeInsets.only(bottom: 8.0),
+                    child: Text(
+                      '${i + 1}️⃣ ${_getDefaultLocation(strings, i)}',
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16.0),
+                Center(
+                  child: Container(
+                    padding: const EdgeInsets.all(12.0),
+                    decoration: BoxDecoration(
+                      color: context.colors.errorContainer,
+                      borderRadius: BorderRadius.circular(8.0),
+                    ),
+                    child: Text(
+                      '${strings.qrSharesExplanationFirst(threshold, totalShares)}\n'
+                      '${strings.qrSharesExplanationSecond}',
+                      style: TextStyle(
+                        color: context.colors.textOnErrorContainer,
+                        fontSize: 12.0,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            if (PlatformExtensions.isMobile) ...[
+              TextButton.icon(
+                onPressed: () => _shareQRsDigitally(strings),
+                icon: const Icon(Icons.share),
+                label: Text(strings.shareQRs),
+              ),
+            ] else ...[
+              TextButton.icon(
+                onPressed: () => _openQrDir(context),
+                icon: const Icon(Icons.folder_open),
+                label: Text(strings.openFolder),
+              ),
+            ],
+            TextButton(
+              onPressed: Navigator.of(context).pop,
+              style: TextButton.styleFrom(
+                foregroundColor: context.colors.textDisabled,
+              ),
+              child: Text(strings.alreadyShared),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  String _getDefaultLocation(AppLocalizations strings, int index) {
+    final locations = strings.shareSuggestions.split(', ');
+
+    if (index < locations.length) {
+      return locations[index];
+    }
+    return strings.storeInSecureLocation((index + 1));
+  }
+
+  Future<void> _openQrDir(BuildContext context) async {
+    if (_files.isEmpty) return;
+
+    final uri = Uri.directory(
+      _files.first.parent.absolute.path,
+      windows: Platform.isWindows,
+    );
+
+    try {
+      await launchUrl(uri);
+    } on PlatformException catch (e) {
+      if (context.mounted) {
+        SnackBarProvider.showError(context, e);
+      }
+    }
+  }
+
+  Future<void> _shareQRsDigitally(AppLocalizations strings) async {
+    final files = List<XFile>.generate(
+      _files.length,
+      (i) => XFile(_files[i].absolute.path),
+      growable: false,
+    );
+
+    final params = ShareParams(
+      title: strings.emergencySharesTitle,
+      text: strings.emergencySharesDescription(
+        shamir.totalShares,
+        shamir.threshold,
+      ),
+      files: files,
+    );
+
+    await SharePlus.instance.share(params);
+  }
+
+  List<File> get files => _files;
+}
+
+// === END: .\lib\services\recover\digital_legacy_service.dart ===
+
+// === FILE: .\lib\services\recover\mnemonics_service.dart ===
+import 'dart:typed_data';
+
+import 'package:bip39/bip39.dart' as bip39;
+import 'package:convert/convert.dart';
+
+abstract final class MnemonicsService {
+  /// 128 = 12 слов
+  static String generateMnemonic({int strength = 128}) {
+    return bip39.generateMnemonic(strength: strength);
+  }
+
+  static bool validateMnemonic(String mnemonic) {
+    return bip39.validateMnemonic(mnemonic);
+  }
+
+  static Uint8List getSeedFromMnemonic(String mnemonic, {String passphrase = ''}) {
+    return bip39.mnemonicToSeed(mnemonic, passphrase: passphrase);
+  }
+
+  static String getSeedHexFromMnemonic(String mnemonic, {String passphrase = ''}) {
+    return hex.encode(getSeedFromMnemonic(mnemonic, passphrase: passphrase));
+  }
+}
+// === END: .\lib\services\recover\mnemonics_service.dart ===
+
+// === FILE: .\lib\services\recover\shamir_secret_sharing.dart ===
+import 'dart:convert';
+import 'dart:math';
+import 'dart:typed_data';
+
+import 'package:convert/convert.dart';
+import 'package:pointycastle/export.dart';
+import 'package:safebox/models/data_types/bigint_point.dart';
+
+final class ShamirSecretSharing {
+  final int threshold;
+  final int totalShares;
+
+  const ShamirSecretSharing({
+    required this.threshold,
+    required this.totalShares,
+  });
+
+  /// Большое простое число (2^521 - 1, безопасная длина для секретов)
+  static final BigInt _prime = BigInt.parse(
+    '6864797660130609714981900799081393217269435300143305409394463459185543183397656052122559640661454554977296311391480858037121987999716643812574028291115057151',
+  );
+
+  List<String> split(String secret) {
+    final secretBytes = utf8.encode(secret);
+
+    final random = FortunaRandom()
+      ..seed(
+        KeyParameter(
+          Uint8List.fromList(
+            List.generate(32, (_) => Random.secure().nextInt(256)),
+          ),
+        ),
+      );
+
+    final secretInt = BigInt.parse(hex.encode(secretBytes), radix: 16);
+
+    final coefficients = List<BigInt>.generate(
+      threshold - 1,
+      (_) => _randomBigInt(random),
+    );
+
+    final shares = <String>[];
+    for (int i = 1; i <= totalShares; i++) {
+      final x = BigInt.from(i);
+      var y = secretInt;
+
+      for (int j = 0; j < coefficients.length; j++) {
+        y = (y + coefficients[j] * _modPow(x, j + 1, _prime)) % _prime;
+      }
+
+      shares.add('$i:${y.toRadixString(16)}');
+    }
+
+    return shares;
+  }
+
+  String? combine(List<String> shares) {
+    if (shares.length < threshold) {
+      return null;
+    }
+
+    final points = shares.map((share) {
+      final parts = share.split(':');
+      return BigIntPoint(
+        BigInt.from(int.parse(parts[0])),
+        BigInt.parse(parts[1], radix: 16),
+      );
+    }).toList();
+
+    BigInt secret = BigInt.zero;
+
+    for (int i = 0; i < points.length; i++) {
+      BigInt numerator = BigInt.one;
+      BigInt denominator = BigInt.one;
+
+      for (int j = 0; j < points.length; j++) {
+        if (i != j) {
+          numerator = (numerator * (-points[j].x)) % _prime;
+          denominator = (denominator * (points[i].x - points[j].x)) % _prime;
+        }
+      }
+
+      final lagrange = points[i].y * numerator % _prime;
+      final modInverse = _modInverse(denominator, _prime);
+      final term = (lagrange * modInverse) % _prime;
+
+      secret = (secret + term) % _prime;
+    }
+
+    try {
+      final hexValue = secret.toRadixString(16);
+      final hexPadded = hexValue.length.isEven ? hexValue : '0$hexValue';
+      final bytes = hex.decode(hexPadded);
+      final trimmedBytes = _trimLeadingZeros(bytes);
+      return utf8.decode(trimmedBytes);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  BigInt _randomBigInt(FortunaRandom random) {
+    final bytesLength = (_prime.bitLength + 7) ~/ 8;
+    Uint8List rndBytes;
+    BigInt rnd;
+
+    do {
+      rndBytes = Uint8List(bytesLength);
+      for (int i = 0; i < bytesLength; i++) {
+        rndBytes[i] = random.nextUint8();
+      }
+      rnd = BigInt.parse(hex.encode(rndBytes), radix: 16);
+    } while (rnd >= _prime);
+
+    return rnd;
+  }
+
+  BigInt _modPow(BigInt base, int exponent, BigInt modulus) {
+    BigInt result = BigInt.one;
+    BigInt b = base % modulus;
+    int e = exponent;
+
+    while (e > 0) {
+      if (e.isOdd) {
+        result = (result * b) % modulus;
+      }
+      b = (b * b) % modulus;
+      e >>= 1;
+    }
+    return result;
+  }
+
+  BigInt _modInverse(BigInt a, BigInt m) {
+    BigInt m0 = m;
+    BigInt y = BigInt.zero;
+    BigInt x = BigInt.one;
+
+    if (m == BigInt.one) return BigInt.zero;
+
+    BigInt aMod = a % m;
+    while (aMod > BigInt.one) {
+      BigInt q = aMod ~/ m;
+      BigInt t = m;
+      m = aMod % m;
+      aMod = t;
+      t = y;
+      y = x - q * y;
+      x = t;
+    }
+
+    if (x < BigInt.zero) x = x + m0;
+    return x;
+  }
+
+  List<int> _trimLeadingZeros(List<int> bytes) {
+    int i = 0;
+    while (i < bytes.length && bytes[i] == 0) {
+      i++;
+    }
+    return bytes.sublist(i);
+  }
+}
+
+// === END: .\lib\services\recover\shamir_secret_sharing.dart ===
+

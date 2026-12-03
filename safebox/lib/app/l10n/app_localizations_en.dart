@@ -96,6 +96,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirm => 'Confirm';
 
   @override
+  String get commonContinue => 'Continue';
+
+  @override
+  String get commonDone => 'Done';
+
+  @override
   String selectedCount(int count) {
     return 'Selected: $count';
   }
@@ -1171,9 +1177,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupSavedInfo => 'Backup phrase is saved! Write it down!';
 
   @override
-  String get backupTitle => 'SafeBox Backup';
-
-  @override
   String get writeDownDescription =>
       'Write down these 12 words in order. They can restore access if you forget your master password';
 
@@ -1231,9 +1234,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get generatingEmergencyShares => 'Generating emergency shares...';
-
-  @override
-  String get emergencyAccessSetup => 'Emergency access setup';
 
   @override
   String emergencyAccessFirstInfo(int count) {
@@ -1366,9 +1366,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recoveryPhrase => 'Recovery phrase';
-
-  @override
-  String get recoveryPhraseHint => 'Enter 12 words separated by spaces...';
 
   @override
   String get newMasterPassword => 'New master password';
@@ -2602,4 +2599,342 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fieldGenerate => 'Generate';
+
+  @override
+  String get settingsSecuritySection => 'Security';
+
+  @override
+  String get settingsDataSection => 'Data';
+
+  @override
+  String get settingsAboutSection => 'About';
+
+  @override
+  String get settingsAutoLock => 'Auto-lock';
+
+  @override
+  String get autoLockNever => 'Never';
+
+  @override
+  String get autoLock1Min => '1 minute';
+
+  @override
+  String get autoLock5Min => '5 minutes';
+
+  @override
+  String get autoLock15Min => '15 minutes';
+
+  @override
+  String get autoLock1Hour => '1 hour';
+
+  @override
+  String get settingsLockOnBackground => 'Lock on background';
+
+  @override
+  String get settingsLockOnBackgroundHint =>
+      'Lock immediately when the app goes to background';
+
+  @override
+  String get settingsChangeMasterPassword => 'Change master password';
+
+  @override
+  String get settingsChangeMasterPasswordHint =>
+      'All data will be re-encrypted with a new key';
+
+  @override
+  String get settingsExportPasswords => 'Export passwords';
+
+  @override
+  String get settingsExportPasswordsHint => 'Unencrypted CSV file';
+
+  @override
+  String settingsVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get settingsLoadError => 'Failed to load settings';
+
+  @override
+  String get settingsSaveFailed => 'Failed to save the setting';
+
+  @override
+  String get changeMasterPasswordTitle => 'Change master password';
+
+  @override
+  String get changeMasterPasswordAction => 'Change';
+
+  @override
+  String get currentPassword => 'Current password';
+
+  @override
+  String get newPassword => 'New password';
+
+  @override
+  String get repeatNewPassword => 'Repeat new password';
+
+  @override
+  String get passwordSameAsCurrent => 'New password matches the current one';
+
+  @override
+  String get changeMasterPasswordWrongCurrent => 'Wrong current password';
+
+  @override
+  String get changeMasterPasswordFailed =>
+      'Password change failed. Data is unchanged';
+
+  @override
+  String get changeMasterPasswordCritical =>
+      'Password change was interrupted while writing. Keep the app open and retry';
+
+  @override
+  String get reencryptingVault => 'Re-encrypting vault…';
+
+  @override
+  String get masterPasswordChanged => 'Password changed';
+
+  @override
+  String get exportCsvTitle => 'Export passwords to CSV';
+
+  @override
+  String get exportCsvWarning =>
+      'The file will be saved unencrypted: passwords and notes will be readable in plain text';
+
+  @override
+  String get exportTagSeparator => 'Tag separator';
+
+  @override
+  String get exportSeparatorComma => 'Comma (,)';
+
+  @override
+  String get exportSeparatorSemicolon => 'Semicolon (;)';
+
+  @override
+  String get exportSeparatorPipe => 'Pipe (|)';
+
+  @override
+  String get exportSeparatorTab => 'Tab';
+
+  @override
+  String get exportSeparatorCustom => 'Custom';
+
+  @override
+  String get exportSeparatorCustomLabel => 'Custom separator';
+
+  @override
+  String get exportUtf8Bom => 'UTF-8 BOM';
+
+  @override
+  String get exportUtf8BomHint => 'For correct opening in Excel';
+
+  @override
+  String get exportConfirm => 'Export';
+
+  @override
+  String exportDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Exported $count records',
+      one: 'Exported $count record',
+      zero: 'Exported 0 records',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportEmpty => 'Nothing to export';
+
+  @override
+  String get exportFailed => 'Export failed';
+
+  @override
+  String get recovery_invalid_mnemonic => 'Invalid recovery phrase.';
+
+  @override
+  String get recovery_invalid_shamir_params =>
+      'Invalid recovery share parameters.';
+
+  @override
+  String get recovery_split_failed => 'Failed to create recovery shares.';
+
+  @override
+  String get recovery_insufficient_shares =>
+      'Not enough recovery shares provided.';
+
+  @override
+  String get recovery_corrupt_shares =>
+      'Recovery shares are corrupted or incompatible.';
+
+  @override
+  String get recovery_invalid_key => 'Recovery key does not match the vault.';
+
+  @override
+  String get emergency_access_config_io =>
+      'Cannot read or write emergency access settings.';
+
+  @override
+  String get emergency_access_config_corrupt =>
+      'Emergency access settings are corrupted.';
+
+  @override
+  String get emergency_access_invalid_config =>
+      'Emergency access settings contain invalid values.';
+
+  @override
+  String get backupTitle => 'Backup Recovery Phrase';
+
+  @override
+  String get backupWarningWriteDown =>
+      'Write down these 12 words in order. Store them in a safe place. They are the only way to recover your vault if you forget your master password.';
+
+  @override
+  String get backupConfirmSaved => 'I have safely stored the recovery phrase';
+
+  @override
+  String get backupSaveFailed => 'Failed to save backup status';
+
+  @override
+  String get backupLoadError => 'Failed to generate recovery phrase';
+
+  @override
+  String get resetPasswordTitle => 'Reset Master Password';
+
+  @override
+  String get resetPasswordAction => 'Reset Password';
+
+  @override
+  String get resetPasswordSuccess =>
+      'Master password has been reset. Please sign in with the new password.';
+
+  @override
+  String get resetPasswordFailed => 'Failed to reset master password';
+
+  @override
+  String get resetPasswordCritical =>
+      'Critical error during password reset. Contact support.';
+
+  @override
+  String get recoveryPhraseHint =>
+      'Enter your 12 or 24 words separated by spaces';
+
+  @override
+  String get recoveryInvalidMnemonic =>
+      'Recovery phrase must contain 12 or 24 words';
+
+  @override
+  String get recoveryInvalidKey => 'Recovery phrase does not match this vault';
+
+  @override
+  String get recoveryNotEnoughShares => 'Not enough shares collected';
+
+  @override
+  String get emergencyAccessSetup => 'Emergency Access';
+
+  @override
+  String get emergencyInactivityPeriod => 'Inactivity period (days)';
+
+  @override
+  String emergencyDaysLabel(int days) {
+    return '$days days';
+  }
+
+  @override
+  String get emergencyNumberOfShares => 'Number of shares';
+
+  @override
+  String get emergencyThreshold => 'Threshold (shares required to recover)';
+
+  @override
+  String emergencySharesExplanation(int threshold, int total) {
+    return 'Collect $threshold of $total shares to recover access.';
+  }
+
+  @override
+  String get emergencyGenerateAction => 'Configure and Generate';
+
+  @override
+  String get emergencyGenerateFailed => 'Failed to generate emergency shares';
+
+  @override
+  String sharesWarning(int threshold, int total) {
+    return 'Collect $threshold of $total shares to recover.';
+  }
+
+  @override
+  String get sharesShareAll => 'Share All';
+
+  @override
+  String sharesShareAllText(int count, int threshold) {
+    return 'SafeBox emergency shares ($count total, $threshold required). Store each in a separate secure location.';
+  }
+
+  @override
+  String get emergencyRecoveryTitle => 'Emergency Recovery';
+
+  @override
+  String get emergencyConfigLoadFailed =>
+      'Failed to load emergency configuration';
+
+  @override
+  String get emergencyNotConfigured => 'Emergency access is not configured';
+
+  @override
+  String emergencyShareIndex(int index) {
+    return 'Share #$index';
+  }
+
+  @override
+  String get emergencyShareHint => 'Paste or scan share';
+
+  @override
+  String get emergencyAddShare => 'Add Share';
+
+  @override
+  String get emergencyRestoreAction => 'Restore Access';
+
+  @override
+  String get qrScannerNotImplemented => 'QR scanner not implemented yet';
+
+  @override
+  String get scanQrCode => 'Scan QR Code';
+
+  @override
+  String get settingsRecoverySection => 'Recovery';
+
+  @override
+  String get settingsBackup => 'Backup Recovery Phrase';
+
+  @override
+  String get settingsBackupHint => 'Generate and save a 12-word backup phrase';
+
+  @override
+  String get settingsEmergencyAccess => 'Digital Emergency Access';
+
+  @override
+  String get settingsEmergencyAccessHint =>
+      'Configure Shamir shares for trusted contacts';
+
+  @override
+  String get settingsResetPassword => 'Reset Master Password';
+
+  @override
+  String get settingsResetPasswordHint =>
+      'Restore access using recovery phrase';
+
+  @override
+  String get createMasterTitle => 'Create a vault';
+
+  @override
+  String get createMasterDescription =>
+      'Come up with a master password. It will encrypt your vault.';
+
+  @override
+  String get createMasterAction => 'Create the vault';
+
+  @override
+  String get createMasterFailed => 'Failed to create the vault';
+
+  @override
+  String get changingMasterPassword => 'Updating key protection…';
 }

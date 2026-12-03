@@ -1,0 +1,292 @@
+// === FILE: .\lib\app\providers\app_dirs_provider.dart ===
+import 'dart:io';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+final appSupportDirProvider = Provider<Directory>(
+  (ref) => throw UnimplementedError(
+    'appSupportDirProvider must be overridden in main',
+  ),
+);
+
+// === END: .\lib\app\providers\app_dirs_provider.dart ===
+
+// === FILE: .\lib\app\providers\app_overrides.dart ===
+import 'package:flutter_riverpod/misc.dart';
+import 'package:safebox/app/providers/crypto_overrides.dart';
+import 'package:safebox/app/providers/data_providers.dart';
+import 'package:safebox/app/providers/repositories_overrides.dart';
+
+final List<Override> appOverrides = [
+  ...cryptoOverrides,
+  ...repositoriesOverrides,
+  ...dataProviderOverrides,
+];
+
+// === END: .\lib\app\providers\app_overrides.dart ===
+
+// === FILE: .\lib\app\providers\crypto_overrides.dart ===
+import 'package:flutter_riverpod/misc.dart';
+
+import 'package:safebox/app/providers/app_dirs_provider.dart';
+import 'package:safebox/app/providers/crypto_providers.dart';
+import 'package:safebox/core/crypto/random_service.dart';
+import 'package:safebox/data/crypto/adapters/aes_gcm_vault_cipher.dart';
+import 'package:safebox/data/crypto/adapters/master_key_service_impl.dart';
+import 'package:safebox/data/crypto/adapters/recovery_crypto_impl.dart';
+
+final List<Override> cryptoOverrides = [
+  vaultCipherProvider.overrideWith((ref) => AesGcmVaultCipher()),
+
+  masterKeyServiceProvider.overrideWith(
+    (ref) =>
+        MasterKeyServiceImpl(appSupportDir: ref.watch(appSupportDirProvider)),
+  ),
+
+  recoveryCryptoProvider.overrideWith((ref) => const RecoveryCryptoImpl()),
+
+  randomServiceProvider.overrideWith((ref) => RandomService()),
+];
+
+// === END: .\lib\app\providers\crypto_overrides.dart ===
+
+// === FILE: .\lib\app\providers\crypto_providers.dart ===
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/core/crypto/master_key_service.dart';
+import 'package:safebox/core/crypto/random_service.dart';
+import 'package:safebox/core/crypto/recovery_crypto.dart';
+import 'package:safebox/core/crypto/vault_cipher.dart';
+
+final vaultCipherProvider = Provider<VaultCipher>(
+  (ref) => throw UnimplementedError('vaultCipherProvider binding is missing'),
+);
+
+final masterKeyServiceProvider = Provider<MasterKeyService>(
+  (ref) =>
+      throw UnimplementedError('masterKeyServiceProvider binding is missing'),
+);
+
+final randomServiceProvider = Provider<RandomService>(
+  (ref) => throw UnimplementedError('randomServiceProvider binding is missing'),
+);
+
+final recoveryCryptoProvider = Provider<RecoveryCrypto>(
+  (ref) =>
+      throw UnimplementedError('recoveryCryptoProvider binding is missing'),
+);
+
+// === END: .\lib\app\providers\crypto_providers.dart ===
+
+// === FILE: .\lib\app\providers\data_providers.dart ===
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
+
+import 'package:safebox/app/providers/app_dirs_provider.dart';
+import 'package:safebox/app/providers/crypto_providers.dart';
+import 'package:safebox/core/crypto/crypto_purpose.dart';
+import 'package:safebox/core/services/file_save_service.dart';
+import 'package:safebox/data/repositories/cards_repository_impl.dart';
+import 'package:safebox/data/repositories/history_repository_impl.dart';
+import 'package:safebox/data/repositories/identities_repository_impl.dart';
+import 'package:safebox/data/repositories/notes_repository_impl.dart';
+import 'package:safebox/data/repositories/otp_repository_impl.dart';
+import 'package:safebox/data/repositories/passwords_repository_impl.dart';
+import 'package:safebox/data/repositories/settings_repository_impl.dart';
+import 'package:safebox/data/repositories/vault_repository_impl.dart';
+import 'package:safebox/data/services/file_save_service_impl.dart';
+import 'package:safebox/data/storage/encrypted_file_storage.dart';
+import 'package:safebox/data/storage/vault_files.dart';
+import 'package:safebox/data/sync/sync_repository_impl.dart';
+import 'package:safebox/domain/repositories/cards_repository.dart';
+import 'package:safebox/domain/repositories/history_repository.dart';
+import 'package:safebox/domain/repositories/identities_repository.dart';
+import 'package:safebox/domain/repositories/notes_repository.dart';
+import 'package:safebox/domain/repositories/otp_repository.dart';
+import 'package:safebox/domain/repositories/passwords_repository.dart';
+import 'package:safebox/domain/repositories/settings_repository.dart';
+import 'package:safebox/domain/repositories/sync_repository.dart';
+import 'package:safebox/domain/repositories/vault_repository.dart';
+import 'package:safebox/domain/session/session_providers.dart';
+import 'package:safebox/domain/session/session_state.dart';
+import 'package:safebox/domain/vault/vault_revision.dart';
+
+EncryptedFileStorage _createStorage(Ref ref, String fileName, String purpose) {
+  final session = ref.watch(sessionControllerProvider);
+
+  if (session is! SessionUnlocked) {
+    throw StateError('Vault is locked');
+  }
+
+  return EncryptedFileStorage(
+    fileName: fileName,
+    purpose: purpose,
+    directory: ref.watch(appSupportDirProvider),
+    cipher: ref.watch(vaultCipherProvider),
+    keyGetter: () => session.key,
+  );
+}
+
+HistoryRepository _historyFactory(Ref ref) {
+  return HistoryRepositoryImpl(
+    storage: _createStorage(
+      ref,
+      VaultFiles.history,
+      CryptoPurpose.vaultHistory,
+    ),
+  );
+}
+
+PasswordsRepository _passwordsFactory(Ref ref) {
+  return PasswordsRepositoryImpl(
+    storage: _createStorage(
+      ref,
+      VaultFiles.passwords,
+      CryptoPurpose.vaultPasswords,
+    ),
+    history: ref.watch(historyRepositoryProvider),
+  );
+}
+
+CardsRepository _cardsFactory(Ref ref) {
+  return CardsRepositoryImpl(
+    storage: _createStorage(ref, VaultFiles.cards, CryptoPurpose.vaultCards),
+    history: ref.watch(historyRepositoryProvider),
+  );
+}
+
+NotesRepository _notesFactory(Ref ref) {
+  return NotesRepositoryImpl(
+    storage: _createStorage(ref, VaultFiles.notes, CryptoPurpose.vaultNotes),
+    history: ref.watch(historyRepositoryProvider),
+  );
+}
+
+IdentitiesRepository _identitiesFactory(Ref ref) {
+  return IdentitiesRepositoryImpl(
+    storage: _createStorage(
+      ref,
+      VaultFiles.identities,
+      CryptoPurpose.vaultIdentities,
+    ),
+    history: ref.watch(historyRepositoryProvider),
+  );
+}
+
+OtpRepository _otpFactory(Ref ref) {
+  return OtpRepositoryImpl(
+    storage: _createStorage(ref, VaultFiles.otp, CryptoPurpose.vaultOtp),
+    history: ref.watch(historyRepositoryProvider),
+  );
+}
+
+SettingsRepository _settingsFactory(Ref ref) {
+  return SettingsRepositoryImpl(
+    storage: _createStorage(
+      ref,
+      VaultFiles.settings,
+      CryptoPurpose.vaultSettings,
+    ),
+  );
+}
+
+VaultRepository _vaultFactory(Ref ref) {
+  return VaultRepositoryImpl(
+    cipher: ref.watch(vaultCipherProvider),
+    participants: [
+      ref.watch(passwordsRepositoryProvider),
+      ref.watch(cardsRepositoryProvider),
+      ref.watch(notesRepositoryProvider),
+      ref.watch(identitiesRepositoryProvider),
+      ref.watch(otpRepositoryProvider),
+      ref.watch(historyRepositoryProvider),
+      ref.watch(settingsRepositoryProvider),
+    ],
+  );
+}
+
+SyncRepository _syncFactory(Ref ref) {
+  return const SyncRepositoryImpl();
+}
+
+final List<Override> dataProviderOverrides = [
+  sessionMasterKeyProvider.overrideWith(
+    (ref) => ref.watch(masterKeyServiceProvider),
+  ),
+
+  fileSaveServiceProvider.overrideWithValue(FileSaveServiceImpl()),
+
+  historyRepositoryProvider.overrideWith(_historyFactory),
+  passwordsRepositoryProvider.overrideWith(_passwordsFactory),
+  cardsRepositoryProvider.overrideWith(_cardsFactory),
+  notesRepositoryProvider.overrideWith(_notesFactory),
+  identitiesRepositoryProvider.overrideWith(_identitiesFactory),
+  otpRepositoryProvider.overrideWith(_otpFactory),
+  settingsRepositoryProvider.overrideWith(_settingsFactory),
+  vaultRepositoryProvider.overrideWith(_vaultFactory),
+  syncRepositoryProvider.overrideWith(_syncFactory),
+];
+
+void invalidateAllDataProviders(WidgetRef ref) {
+  ref.invalidate(historyRepositoryProvider);
+  ref.invalidate(passwordsRepositoryProvider);
+  ref.invalidate(cardsRepositoryProvider);
+  ref.invalidate(notesRepositoryProvider);
+  ref.invalidate(identitiesRepositoryProvider);
+  ref.invalidate(otpRepositoryProvider);
+  ref.invalidate(settingsRepositoryProvider);
+  ref.invalidate(vaultRepositoryProvider);
+  ref.invalidate(syncRepositoryProvider);
+
+  // Счётчики ревизий принадлежат сессии: после lock/unlock начинаем с нуля,
+  // иначе живые списки получат ложный сигнал о мутации.
+  ref.invalidate(vaultRevisionProvider);
+}
+
+// === END: .\lib\app\providers\data_providers.dart ===
+
+// === FILE: .\lib\app\providers\recovery_providers.dart ===
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:safebox/app/providers/crypto_providers.dart';
+import 'package:safebox/domain/usecases/generate_recovery_kit.dart';
+import 'package:safebox/domain/usecases/restore_from_mnemonic.dart';
+import 'package:safebox/domain/usecases/restore_from_shares.dart';
+
+final generateRecoveryKitProvider = Provider<GenerateRecoveryKit>(
+  (ref) => GenerateRecoveryKit(ref.watch(recoveryCryptoProvider)),
+);
+
+final restoreFromMnemonicProvider = Provider<RestoreFromMnemonic>(
+  (ref) => RestoreFromMnemonic(
+    ref.watch(recoveryCryptoProvider),
+    ref.watch(masterKeyServiceProvider),
+  ),
+);
+
+final restoreFromSharesProvider = Provider<RestoreFromShares>(
+  (ref) => RestoreFromShares(
+    ref.watch(recoveryCryptoProvider),
+    ref.watch(masterKeyServiceProvider),
+  ),
+);
+
+// === END: .\lib\app\providers\recovery_providers.dart ===
+
+// === FILE: .\lib\app\providers\repositories_overrides.dart ===
+import 'dart:io';
+
+import 'package:safebox/app/providers/app_dirs_provider.dart';
+import 'package:safebox/data/repositories/emergency_access_repository_impl.dart';
+import 'package:safebox/domain/repositories/emergency_access_repository.dart';
+
+final repositoriesOverrides = [
+  emergencyAccessRepositoryProvider.overrideWith(
+    (ref) => EmergencyAccessRepositoryImpl(
+      configPath:
+          '${ref.watch(appSupportDirProvider).path}${Platform.pathSeparator}emergency_access.json',
+    ),
+  ),
+];
+
+// === END: .\lib\app\providers\repositories_overrides.dart ===
+

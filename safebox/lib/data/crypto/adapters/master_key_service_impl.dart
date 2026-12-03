@@ -1,21 +1,52 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:hashlib/hashlib.dart';
+import 'package:safebox/core/crypto/crypto_purpose.dart';
 import 'package:safebox/core/crypto/master_key_service.dart';
+import 'package:safebox/core/crypto/recovery_crypto.dart';
+import 'package:safebox/core/crypto/vault_cipher.dart';
 import 'package:safebox/core/crypto/vault_key.dart';
 import 'package:safebox/core/crypto/vault_metadata.dart';
 import 'package:safebox/core/error/auth_exception.dart';
+import 'package:safebox/core/error/storage_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
+import 'package:safebox/core/utils/sensitive.dart';
+
+typedef _KdfArgs = ({Uint8List password, Uint8List salt, int iterations});
+
+Uint8List _kdfWorker(_KdfArgs args) {
+  final pbkdf2 = PBKDF2(
+    HMAC(sha256),
+    args.iterations,
+    salt: args.salt,
+    keyLength: 32,
+  );
+  final key = pbkdf2.convert(args.password).bytes;
+  args.password.fillRange(0, args.password.length, 0);
+  return key;
+}
 
 final class MasterKeyServiceImpl implements MasterKeyService {
-  MasterKeyServiceImpl({required Directory appSupportDir})
-    : _appSupportDir = appSupportDir;
+  MasterKeyServiceImpl({
+    required Directory appSupportDir,
+    required RecoveryCrypto recoveryCrypto,
+    required VaultCipher vaultCipher,
+  }) : _appSupportDir = appSupportDir,
+       _recoveryCrypto = recoveryCrypto,
+       _vaultCipher = vaultCipher;
+
+  static const int _kdfIterations = 300_000;
+  static const String _kdfName = 'pbkdf2-sha256';
 
   final Directory _appSupportDir;
+  final RecoveryCrypto _recoveryCrypto;
+  final VaultCipher _vaultCipher;
   VaultMetadata? _cachedMetadata;
+  VaultMetadata? _pendingMetadata;
 
   Future<File> get _metaFile async {
     final dir = _appSupportDir;
@@ -31,33 +62,59 @@ final class MasterKeyServiceImpl implements MasterKeyService {
   }
 
   @override
-  Future<void> createMasterPassword(String password) async {
+  Future<Sensitive<String>> createMasterPassword(String password) async {
     if (await hasMasterPassword()) {
       throw const AuthException('vault already exists');
     }
 
-    final salt = Uint8List(32);
-    final random = Random.secure();
-    for (int i = 0; i < salt.length; i++) {
-      salt[i] = random.nextInt(256);
-    }
+    // 1. Генерируем мнемонику → VaultKey
+    final mnemonic = await _recoveryCrypto.generateMnemonic();
+    final vaultKey = await _recoveryCrypto.deriveKeyFromMnemonic(mnemonic);
 
-    final keyBytes = _deriveKey(password, salt, 300000);
-    final verifier = _computeVerifier(keyBytes);
+    // 2. Derive password key
+    final salt = _randomBytes(32);
+    final passwordKeyBytes = await _deriveIsolated(
+      password,
+      salt,
+      _kdfIterations,
+    );
+    final passwordKey = VaultKey(passwordKeyBytes);
 
+    // 3. Шифруем VaultKey паролем
+    final keyBase64 = base64Encode(vaultKey.bytes);
+    final encryptedVaultKey = await _vaultCipher.encrypt(
+      keyBase64,
+      key: passwordKey,
+      purpose: CryptoPurpose.vaultMasterKey,
+    );
+    passwordKey.zeroize();
+
+    // 4. Шифруем мнемонику VaultKey'ом
+    final encryptedMnemonic = await _vaultCipher.encrypt(
+      mnemonic.value,
+      key: vaultKey,
+      purpose: CryptoPurpose.vaultMnemonic,
+    );
+
+    // 5. Verifier
+    final verifier = _computeVerifier(vaultKey.bytes);
+
+    // 6. Сохраняем
     final metadata = VaultMetadata(
       version: 1,
-      kdf: 'pbkdf2-sha256',
-      iterations: 300000,
+      kdf: _kdfName,
+      iterations: _kdfIterations,
       salt: salt,
       verifier: verifier,
+      encryptedVaultKey: encryptedVaultKey,
+      encryptedMnemonic: encryptedMnemonic,
     );
 
     await _atomicWrite(await _metaFile, jsonEncode(metadata.toJson()));
 
-    // Zeroize local key copy
-    keyBytes.fillRange(0, keyBytes.length, 0);
+    vaultKey.zeroize();
     AppLogger.info('vault created');
+    return mnemonic;
   }
 
   @override
@@ -66,36 +123,304 @@ final class MasterKeyServiceImpl implements MasterKeyService {
       throw const AuthException('no vault');
     }
 
-    final file = await _metaFile;
-    VaultMetadata? meta = _cachedMetadata;
-    if (meta == null) {
-      final content = await file.readAsString();
-      meta = VaultMetadata.fromJson(
-        jsonDecode(content) as Map<String, dynamic>,
-      );
-      _cachedMetadata = meta;
-    }
+    final meta = await _requireMetadata();
 
-    final keyBytes = _deriveKey(password, meta.salt, meta.iterations);
-    final computed = _computeVerifier(keyBytes);
+    // Derive password key
+    final passwordKeyBytes = await _deriveIsolated(
+      password,
+      meta.salt,
+      meta.iterations,
+    );
+    final passwordKey = VaultKey(passwordKeyBytes);
 
+    // Расшифровываем VaultKey
+    final keyBase64 = await _vaultCipher.decrypt(
+      meta.encryptedVaultKey,
+      key: passwordKey,
+      purpose: CryptoPurpose.vaultMasterKey,
+    );
+    passwordKey.zeroize();
+
+    final vaultKeyBytes = base64Decode(keyBase64);
+
+    // Проверяем verifier
+    final computed = _computeVerifier(vaultKeyBytes);
     if (!_constantTimeEqual(computed, meta.verifier)) {
-      keyBytes.fillRange(0, keyBytes.length, 0);
+      vaultKeyBytes.fillRange(0, vaultKeyBytes.length, 0);
+      computed.fillRange(0, computed.length, 0);
       throw const AuthException('wrong password');
     }
 
+    computed.fillRange(0, computed.length, 0);
+    final key = VaultKey(vaultKeyBytes);
+    vaultKeyBytes.fillRange(0, vaultKeyBytes.length, 0);
+
     AppLogger.info('vault unlocked');
-    return VaultKey(keyBytes);
+    return key;
+  }
+
+  @override
+  Future<VaultKey> unlockWithBiometrics() async {
+    throw UnsupportedError('Biometrics not supported on this platform');
+  }
+
+  @override
+  Future<bool> isBiometricsEnabled() async => false;
+
+  @override
+  Future<void> enableBiometrics(VaultKey key) async {
+    throw UnsupportedError('Biometrics not supported on this platform');
+  }
+
+  @override
+  Future<void> disableBiometrics() async {
+    // TODO: No-op: биометрия не поддерживается.
+  }
+
+  @override
+  Future<Sensitive<String>> getMnemonic(VaultKey key) async {
+    final meta = await _requireMetadata();
+    final mnemonicString = await _vaultCipher.decrypt(
+      meta.encryptedMnemonic,
+      key: key,
+      purpose: CryptoPurpose.vaultMnemonic,
+    );
+    return Sensitive(mnemonicString);
+  }
+
+  @override
+  Future<VaultKey> changeMasterPassword({
+    required String current,
+    required String next,
+  }) async {
+    final meta = await _requireMetadata();
+
+    if (current.isEmpty) throw const AuthException('empty password');
+    if (next.length < 8) throw const AuthException('weak password');
+    if (current == next) throw const AuthException('password unchanged');
+
+    // Расшифровываем VaultKey старым паролем
+    final currentKeyBytes = await _deriveIsolated(
+      current,
+      meta.salt,
+      meta.iterations,
+    );
+    final currentKey = VaultKey(currentKeyBytes);
+
+    String keyBase64;
+    try {
+      keyBase64 = await _vaultCipher.decrypt(
+        meta.encryptedVaultKey,
+        key: currentKey,
+        purpose: CryptoPurpose.vaultMasterKey,
+      );
+    } catch (_) {
+      currentKey.zeroize();
+      throw const AuthException('wrong password');
+    }
+    currentKey.zeroize();
+
+    final vaultKeyBytes = base64Decode(keyBase64);
+
+    // Проверяем verifier
+    final computed = _computeVerifier(vaultKeyBytes);
+    if (!_constantTimeEqual(computed, meta.verifier)) {
+      vaultKeyBytes.fillRange(0, vaultKeyBytes.length, 0);
+      computed.fillRange(0, computed.length, 0);
+      throw const AuthException('wrong password');
+    }
+    computed.fillRange(0, computed.length, 0);
+
+    // Шифруем тот же ключ новым паролем
+    final salt = _randomBytes(32);
+    final newKeyBytes = await _deriveIsolated(next, salt, _kdfIterations);
+    final newKey = VaultKey(newKeyBytes);
+
+    final newEncryptedVaultKey = await _vaultCipher.encrypt(
+      keyBase64,
+      key: newKey,
+      purpose: CryptoPurpose.vaultMasterKey,
+    );
+    newKey.zeroize();
+
+    // Стаджим
+    final pending = VaultMetadata(
+      version: meta.version,
+      kdf: _kdfName,
+      iterations: _kdfIterations,
+      salt: salt,
+      verifier: meta.verifier,
+      encryptedVaultKey: newEncryptedVaultKey,
+      encryptedMnemonic: meta.encryptedMnemonic,
+    );
+
+    final staged = File('${(await _metaFile).path}.new');
+    try {
+      await staged.writeAsString(jsonEncode(pending.toJson()), flush: true);
+    } on FileSystemException {
+      vaultKeyBytes.fillRange(0, vaultKeyBytes.length, 0);
+      throw const StorageException('master key staging failed');
+    }
+
+    _pendingMetadata = pending;
+    final resultKey = VaultKey(vaultKeyBytes);
+    vaultKeyBytes.fillRange(0, vaultKeyBytes.length, 0);
+
+    AppLogger.info('master key rotation staged');
+    return resultKey;
+  }
+
+  @override
+  Future<void> resetMasterPassword({
+    required VaultKey verifiedKey,
+    required String newPassword,
+  }) async {
+    final verified = await verifyKey(verifiedKey);
+    if (!verified) {
+      throw const AuthException('unverified recovery key');
+    }
+    if (newPassword.length < 8) throw const AuthException('weak password');
+
+    final meta = await _requireMetadata();
+
+    // Шифруем тот же ключ новым паролем
+    final salt = _randomBytes(32);
+    final newKeyBytes = await _deriveIsolated(
+      newPassword,
+      salt,
+      _kdfIterations,
+    );
+    final newKey = VaultKey(newKeyBytes);
+
+    final keyBase64 = base64Encode(verifiedKey.bytes);
+    final newEncryptedVaultKey = await _vaultCipher.encrypt(
+      keyBase64,
+      key: newKey,
+      purpose: CryptoPurpose.vaultMasterKey,
+    );
+    newKey.zeroize();
+
+    final pending = VaultMetadata(
+      version: meta.version,
+      kdf: _kdfName,
+      iterations: _kdfIterations,
+      salt: salt,
+      verifier: meta.verifier,
+      encryptedVaultKey: newEncryptedVaultKey,
+      encryptedMnemonic: meta.encryptedMnemonic,
+    );
+
+    final staged = File('${(await _metaFile).path}.new');
+    try {
+      await staged.writeAsString(jsonEncode(pending.toJson()), flush: true);
+    } on FileSystemException {
+      throw const StorageException('master key reset staging failed');
+    }
+
+    _pendingMetadata = pending;
+    AppLogger.info('master key reset staged');
+  }
+
+  @override
+  Future<void> commitPasswordChange() async {
+    final pending = _pendingMetadata;
+    if (pending == null) throw const AuthException('no staged master key');
+
+    final meta = await _metaFile;
+    final staged = File('${meta.path}.new');
+    final bak = File('${meta.path}.bak');
+
+    try {
+      if (!await staged.exists()) {
+        throw const StorageException('staged master key missing');
+      }
+      if (await bak.exists()) await bak.delete();
+      if (await meta.exists()) await meta.rename(bak.path);
+      await staged.rename(meta.path);
+    } on FileSystemException {
+      try {
+        if (!await meta.exists() && await bak.exists()) {
+          await bak.rename(meta.path);
+        }
+      } catch (_) {}
+      throw const StorageException('master key commit failed');
+    }
+
+    try {
+      if (await bak.exists()) await bak.delete();
+    } catch (_) {}
+
+    _cachedMetadata = pending;
+    _pendingMetadata = null;
+    AppLogger.info('master key committed');
+  }
+
+  @override
+  Future<void> discardPasswordChange() async {
+    _pendingMetadata = null;
+    final meta = await _metaFile;
+    for (final file in [File('${meta.path}.new'), File('${meta.path}.tmp')]) {
+      try {
+        if (await file.exists()) await file.delete();
+      } catch (_) {}
+    }
+  }
+
+  @override
+  Future<bool> verifyKey(VaultKey key) async {
+    final meta = await _requireMetadata();
+    final computed = _computeVerifier(key.bytes);
+    final matches = _constantTimeEqual(computed, meta.verifier);
+    computed.fillRange(0, computed.length, 0);
+    return matches;
   }
 
   @override
   void lock() {
     _cachedMetadata = null;
+    _pendingMetadata = null;
   }
 
-  Uint8List _deriveKey(String password, Uint8List salt, int iterations) {
-    final pbkdf2 = PBKDF2(HMAC(sha256), iterations, salt: salt, keyLength: 32);
-    return pbkdf2.convert(utf8.encode(password)).bytes;
+  // --- Internals ---
+
+  Future<VaultMetadata> _requireMetadata() async {
+    if (!await hasMasterPassword()) throw const AuthException('no vault');
+    final cached = _cachedMetadata;
+    if (cached != null) return cached;
+    final content = await (await _metaFile).readAsString();
+    final meta = VaultMetadata.fromJson(
+      jsonDecode(content) as Map<String, dynamic>,
+    );
+    _cachedMetadata = meta;
+    return meta;
+  }
+
+  Future<Uint8List> _deriveIsolated(
+    String password,
+    Uint8List salt,
+    int iterations,
+  ) async {
+    final passBytes = Uint8List.fromList(utf8.encode(password));
+    try {
+      return await Isolate.run(
+        () => _kdfWorker((
+          password: passBytes,
+          salt: salt,
+          iterations: iterations,
+        )),
+      );
+    } finally {
+      passBytes.fillRange(0, passBytes.length, 0);
+    }
+  }
+
+  Uint8List _randomBytes(int length) {
+    final random = Random.secure();
+    final out = Uint8List(length);
+    for (var i = 0; i < length; i++) {
+      out[i] = random.nextInt(256);
+    }
+    return out;
   }
 
   Uint8List _computeVerifier(Uint8List keyBytes) {

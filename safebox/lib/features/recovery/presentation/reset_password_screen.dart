@@ -1,0 +1,130 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/features/recovery/application/reset_password_controller.dart';
+import 'package:safebox/shared/widgets/app_password_field.dart';
+import 'package:safebox/shared/widgets/app_text_field.dart';
+
+class ResetPasswordScreen extends ConsumerStatefulWidget {
+  const ResetPasswordScreen({super.key});
+  @override
+  ConsumerState<ResetPasswordScreen> createState() =>
+      _ResetPasswordScreenState();
+}
+
+class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
+  final _mnemonic = TextEditingController();
+  final _next = TextEditingController();
+  final _repeat = TextEditingController();
+
+  @override
+  void dispose() {
+    _mnemonic.dispose();
+    _next.dispose();
+    _repeat.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final state = ref.watch(resetPasswordControllerProvider);
+    final controller = ref.read(resetPasswordControllerProvider.notifier);
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.resetPasswordTitle)),
+      body: AbsorbPointer(
+        absorbing: state.isSubmitting,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppTextField(
+                controller: _mnemonic,
+                label: l10n.recoveryPhrase,
+                hint: l10n.recoveryPhraseHint,
+                maxLines: 3,
+                errorText: state.mnemonicError == null
+                    ? null
+                    : _msg(l10n, state.mnemonicError!),
+                onChanged: controller.onMnemonicChanged,
+                textInputAction: TextInputAction.next,
+              ),
+              const SizedBox(height: 16),
+              AppPasswordField(
+                controller: _next,
+                label: l10n.newPassword,
+                errorText: state.passwordError == null
+                    ? null
+                    : _msg(l10n, state.passwordError!),
+                onChanged: (_) =>
+                    controller.onPasswordChanged(_next.text, _repeat.text),
+                textInputAction: TextInputAction.next,
+              ),
+              const SizedBox(height: 16),
+              AppPasswordField(
+                controller: _repeat,
+                label: l10n.repeatNewPassword,
+                onChanged: (_) =>
+                    controller.onPasswordChanged(_next.text, _repeat.text),
+                textInputAction: TextInputAction.done,
+              ),
+              if (state.submitError != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  _msg(l10n, state.submitError!),
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ],
+              const SizedBox(height: 24),
+              FilledButton(
+                onPressed: state.canSubmit
+                    ? () => _submit(context, controller)
+                    : null,
+                child: state.isSubmitting
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text(l10n.resetPasswordAction),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _submit(
+    BuildContext context,
+    ResetPasswordController controller,
+  ) async {
+    final errorKey = await controller.submit(
+      mnemonic: _mnemonic.text,
+      newPassword: _next.text,
+    );
+    if (!context.mounted) return;
+    if (errorKey == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).resetPasswordSuccess),
+        ),
+      );
+      context.go('/login');
+    }
+  }
+
+  String _msg(AppLocalizations s, String key) => switch (key) {
+    'fieldRequired' => s.fieldRequired,
+    'passwordTooShort' => s.passwordTooShort,
+    'passwordsDoNotMatch' => s.passwordsDoNotMatch,
+    'recoveryInvalidMnemonic' => s.recoveryInvalidMnemonic,
+    'recovery_invalid_key' => s.recoveryInvalidKey,
+    'resetPasswordFailed' => s.resetPasswordFailed,
+    'resetPasswordCritical' => s.resetPasswordCritical,
+    _ => s.resetPasswordFailed,
+  };
+}

@@ -21,6 +21,13 @@ abstract interface class VaultRepository {
 
   /// Безвозвратно удалить файлы vault и кэши (use-case ResetAllData).
   Future<void> destroyAll();
+
+  /// Откат последнего reencryptAll: .bak (старый ключ) → current + верификация.
+  /// Только для транзакции смены мастера, если commit meta упал.
+  Future<void> rollbackReencryption({required VaultKey oldKey});
+
+  /// Удалить .bak всех purpose после успешной ротации. Не бросает.
+  Future<void> purgeBackups();
 }
 
 final vaultRepositoryProvider = Provider<VaultRepository>(

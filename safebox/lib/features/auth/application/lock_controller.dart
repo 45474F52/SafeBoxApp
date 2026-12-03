@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/domain/session/session_state.dart';
+import 'package:safebox/domain/session/vault_busy.dart';
 import 'package:safebox/shared/undo/undo_controller.dart';
 
 /// Единственная точка блокировки. Прямой вызов sessionController.lock()
@@ -16,6 +17,7 @@ final class LockController extends Notifier<bool> {
 
   Future<void> lock({LockReason reason = LockReason.manual}) async {
     if (state) return;
+    if (ref.read(vaultBusyProvider)) return;
     state = true;
     final undo = ref.read(undoControllerProvider.notifier);
     try {

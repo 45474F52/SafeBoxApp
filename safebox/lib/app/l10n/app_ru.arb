@@ -29,6 +29,8 @@
     "share": "Поделиться",
     "disable": "Отключить",
     "confirm": "Подтвердить",
+    "commonContinue": "Продолжить",
+    "commonDone": "Готово",
     "selectedCount": "Выбрано: {count}",
     "minutesPrefix": "мин.",
     "secondsPrefix": "сек.",
@@ -323,7 +325,6 @@
     "digitalLegacy": "Цифровое наследие",
     "digitalLegacyDescription": "Настройка экстренного доступа для доверенных лиц",
     "backupSavedInfo": "Запасная фраза сохранена! Запишите её!",
-    "backupTitle": "Резервная копия SafeBox",
     "writeDownDescription": "Запишите эти 12 слов по порядку. Они могут восстановить доступ, если вы забудете свой мастер-пароль",
     "backupOkButton": "Я записал эту фразу",
     "recoverySetttings": "Параметры восстановления",
@@ -339,7 +340,6 @@
     "otpAccountNameHint": "Название: GitHub...",
     "otpAccountKeyHint": "Секретный ключ...",
     "generatingEmergencyShares": "Генерирование частей для восстановления доступа...",
-    "emergencyAccessSetup": "Настройка аварийного доступа",
     "emergencyAccessFirstInfo": "Разделите свой мастер-ключ на {count} частей. ",
     "emergencyAccessSecondInfo": "Любые {count} из них могут восстановить доступ",
     "numberOfShares": "Количество частей",
@@ -367,7 +367,6 @@
     "resetPassword": "Сбросить пароль",
     "enterRecoveryCode": "Введите фразу для восстановления (12 слов) и установите новый мастер-пароль",
     "recoveryPhrase": "Фраза для восстановления",
-    "recoveryPhraseHint": "Введите 12 слов, разделенных пробелами...",
     "newMasterPassword": "Новый мастер-пароль",
     "confirmNewPassword": "Подтвердите новый пароль",
     "resetBtnResettingState": "Сброс...",
@@ -855,5 +854,162 @@
     "fieldHide": "Скрыть",
     "fieldCopy": "Копировать",
     "fieldClear": "Очистить",
-    "fieldGenerate": "Сгенерировать"
+    "fieldGenerate": "Сгенерировать",
+    "settingsSecuritySection": "Безопасность",
+    "settingsDataSection": "Данные",
+    "settingsAboutSection": "О приложении",
+    "settingsAutoLock": "Автоблокировка",
+    "autoLockNever": "Никогда",
+    "autoLock1Min": "1 минута",
+    "autoLock5Min": "5 минут",
+    "autoLock15Min": "15 минут",
+    "autoLock1Hour": "1 час",
+    "settingsLockOnBackground": "Блокировать при сворачивании",
+    "settingsLockOnBackgroundHint": "Мгновенная блокировка, когда приложение уходит в фон",
+    "settingsChangeMasterPassword": "Сменить мастер-пароль",
+    "settingsChangeMasterPasswordHint": "Все данные будут перешифрованы новым ключом",
+    "settingsExportPasswords": "Экспорт паролей",
+    "settingsExportPasswordsHint": "CSV-файл без шифрования",
+    "settingsVersion": "Версия {version}",
+    "@settingsVersion": {
+        "placeholders": {
+            "version": {
+                "type": "String"
+            }
+        }
+    },
+    "settingsLoadError": "Не удалось загрузить настройки",
+    "settingsSaveFailed": "Не удалось сохранить настройку",
+    "changeMasterPasswordTitle": "Смена мастер-пароля",
+    "changeMasterPasswordAction": "Сменить",
+    "currentPassword": "Текущий пароль",
+    "newPassword": "Новый пароль",
+    "repeatNewPassword": "Повторите новый пароль",
+    "passwordSameAsCurrent": "Новый пароль совпадает с текущим",
+    "changeMasterPasswordWrongCurrent": "Неверный текущий пароль",
+    "changeMasterPasswordFailed": "Смена пароля не выполнена. Данные не изменены",
+    "changeMasterPasswordCritical": "Смена пароля прервана при записи. Не закрывайте приложение и повторите попытку",
+    "reencryptingVault": "Перешифровка хранилища…",
+    "masterPasswordChanged": "Пароль изменён",
+    "exportCsvTitle": "Экспорт паролей в CSV",
+    "exportCsvWarning": "Файл будет сохранён без шифрования: пароли и заметки будут доступны в открытом виде",
+    "exportTagSeparator": "Разделитель тегов",
+    "exportSeparatorComma": "Запятая (,)",
+    "exportSeparatorSemicolon": "Точка с запятой (;)",
+    "exportSeparatorPipe": "Вертикальная черта (|)",
+    "exportSeparatorTab": "Табуляция",
+    "exportSeparatorCustom": "Свой вариант",
+    "exportSeparatorCustomLabel": "Свой разделитель",
+    "exportUtf8Bom": "UTF-8 BOM",
+    "exportUtf8BomHint": "Для корректного открытия в Excel",
+    "exportConfirm": "Экспортировать",
+    "exportDone": "{count, plural, =0{Экспортировано 0 записей} one{Экспортирована {count} запись} few{Экспортированы {count} записи} many{Экспортированы {count} записей} other{Экспортировано {count} записей}}",
+    "@exportDone": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "exportEmpty": "Нет записей для экспорта",
+    "exportFailed": "Не удалось экспортировать данные",
+    "recovery_invalid_mnemonic": "Некорректная восстановительная фраза.",
+    "recovery_invalid_shamir_params": "Некорректные параметры фрагментов восстановления.",
+    "recovery_split_failed": "Не удалось создать фрагменты восстановления.",
+    "recovery_insufficient_shares": "Недостаточно фрагментов для восстановления.",
+    "recovery_corrupt_shares": "Фрагменты восстановления повреждены или несовместимы.",
+    "recovery_invalid_key": "Ключ восстановления не подходит к хранилищу.",
+    "emergency_access_config_io": "Не удалось прочитать или сохранить настройки экстренного доступа.",
+    "emergency_access_config_corrupt": "Настройки экстренного доступа повреждены.",
+    "emergency_access_invalid_config": "Настройки экстренного доступа содержат некорректные значения.",
+    "backupTitle": "Фраза для восстановления резервной копии",
+    "backupWarningWriteDown": "Запишите эти 12 слов по порядку. Сохраните их в надежном месте. Это единственный способ восстановить доступ к хранилищу, если вы забудете мастер-пароль.",
+    "backupConfirmSaved": "Я надежно сохранил фразу для восстановления",
+    "backupSaveFailed": "Не удалось сохранить статус резервной копии",
+    "backupLoadError": "Не удалось сгенерировать фразу для восстановления",
+    "resetPasswordTitle": "Сброс мастер-пароля",
+    "resetPasswordAction": "Сбросить пароль",
+    "resetPasswordSuccess": "Мастер-пароль сброшен. Пожалуйста, войдите в систему с новым паролем.",
+    "resetPasswordFailed": "Не удалось сбросить мастер-пароль",
+    "resetPasswordCritical": "Критическая ошибка при сбросе пароля. Обратитесь в службу поддержки.",
+    "recoveryPhraseHint": "Введите 12 или 24 слова, разделенных пробелами",
+    "recoveryInvalidMnemonic": "Фраза для восстановления должна содержать 12 или 24 слова",
+    "recoveryInvalidKey": "Фраза для восстановления не соответствует этому хранилищу",
+    "recoveryNotEnoughShares": "Собрано недостаточно шар",
+    "emergencyAccessSetup": "Экстренный доступ",
+    "emergencyInactivityPeriod": "Период бездействия (дней)",
+    "emergencyDaysLabel": "{days} дней",
+    "@emergencyDaysLabel": {
+        "placeholders": {
+            "days": {
+                "type": "int"
+            }
+        }
+    },
+    "emergencyNumberOfShares": "Количество шар",
+    "emergencyThreshold": "Порог (количество шар, необходимое для восстановления)",
+    "emergencySharesExplanation": "Соберите {threshold} из {total} шар, чтобы восстановить доступ.",
+    "@emergencySharesExplanation": {
+        "placeholders": {
+            "threshold": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "emergencyGenerateAction": "Настроить и сгенерировать",
+    "emergencyGenerateFailed": "Не удалось сгенерировать аварийные доли",
+    "sharesWarning": "Для восстановления необходимо собрать {threshold} из {total} долей.",
+    "@sharesWarning": {
+        "placeholders": {
+            "threshold": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "sharesShareAll": "Поделиться всеми",
+    "sharesShareAllText": "Аварийные доли SafeBox ({count} всего, требуется {threshold}). Храните каждую долю в отдельном безопасном месте.",
+    "@sharesShareAllText": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            },
+            "threshold": {
+                "type": "int"
+            }
+        }
+    },
+    "emergencyRecoveryTitle": "Экстренное восстановление",
+    "emergencyConfigLoadFailed": "Не удалось загрузить аварийную конфигурацию",
+    "emergencyNotConfigured": "Аварийный доступ не настроен",
+    "emergencyShareIndex": "Поделиться #{index}",
+    "@emergencyShareIndex": {
+        "placeholders": {
+            "index": {
+                "type": "int"
+            }
+        }
+    },
+    "emergencyShareHint": "Вставьте или отсканируйте QR-код",
+    "emergencyAddShare": "Добавить",
+    "emergencyRestoreAction": "Восстановить доступ",
+    "qrScannerNotImplemented": "QR-сканер пока не реализован",
+    "scanQrCode": "Сканировать QR-код",
+    "settingsRecoverySection": "Восстановление",
+    "settingsBackup": "Резервная фраза для восстановления",
+    "settingsBackupHint": "Сгенерируйте и сохраните резервную фразу из 12 слов",
+    "settingsEmergencyAccess": "Цифровой аварийный доступ",
+    "settingsEmergencyAccessHint": "Настройте доли Шамира для доверенных контактов",
+    "settingsResetPassword": "Сбросить мастер-пароль",
+    "settingsResetPasswordHint": "Восстановить доступ с помощью резервной фразы",
+    "createMasterTitle": "Создание хранилища",
+    "createMasterDescription": "Придумайте мастер-пароль. Он будет шифровать ваше хранилище.",
+    "createMasterAction": "Создать хранилище",
+    "createMasterFailed": "Не удалось создать хранилище",
+    "changingMasterPassword": "Обновляем защиту ключа…"
 }

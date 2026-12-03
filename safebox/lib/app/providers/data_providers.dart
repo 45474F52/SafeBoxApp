@@ -1,7 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+
+import 'package:safebox/app/providers/app_dirs_provider.dart';
 import 'package:safebox/app/providers/crypto_providers.dart';
 import 'package:safebox/core/crypto/crypto_purpose.dart';
+import 'package:safebox/core/services/file_save_service.dart';
 import 'package:safebox/data/repositories/cards_repository_impl.dart';
 import 'package:safebox/data/repositories/history_repository_impl.dart';
 import 'package:safebox/data/repositories/identities_repository_impl.dart';
@@ -10,6 +13,7 @@ import 'package:safebox/data/repositories/otp_repository_impl.dart';
 import 'package:safebox/data/repositories/passwords_repository_impl.dart';
 import 'package:safebox/data/repositories/settings_repository_impl.dart';
 import 'package:safebox/data/repositories/vault_repository_impl.dart';
+import 'package:safebox/data/services/file_save_service_impl.dart';
 import 'package:safebox/data/storage/encrypted_file_storage.dart';
 import 'package:safebox/data/storage/vault_files.dart';
 import 'package:safebox/data/sync/sync_repository_impl.dart';
@@ -125,6 +129,12 @@ SyncRepository _syncFactory(Ref ref) {
 }
 
 final List<Override> dataProviderOverrides = [
+  sessionMasterKeyProvider.overrideWith(
+    (ref) => ref.watch(masterKeyServiceProvider),
+  ),
+
+  fileSaveServiceProvider.overrideWithValue(FileSaveServiceImpl()),
+
   historyRepositoryProvider.overrideWith(_historyFactory),
   passwordsRepositoryProvider.overrideWith(_passwordsFactory),
   cardsRepositoryProvider.overrideWith(_cardsFactory),

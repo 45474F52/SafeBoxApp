@@ -29,6 +29,8 @@
     "share": "Share",
     "disable": "Disable",
     "confirm": "Confirm",
+    "commonContinue": "Continue",
+    "commonDone": "Done",
     "selectedCount": "Selected: {count}",
     "@selectedCount": {
         "description": "Enter selected length",
@@ -724,7 +726,6 @@
     "digitalLegacy": "Digital Legacy",
     "digitalLegacyDescription": "Setup emergency access for trusted people",
     "backupSavedInfo": "Backup phrase is saved! Write it down!",
-    "backupTitle": "SafeBox Backup",
     "writeDownDescription": "Write down these 12 words in order. They can restore access if you forget your master password",
     "backupOkButton": "I wrote this phrase down",
     "recoverySetttings": "Recovery parameters",
@@ -755,7 +756,6 @@
     "otpAccountNameHint": "Name: GitHub...",
     "otpAccountKeyHint": "Secret key...",
     "generatingEmergencyShares": "Generating emergency shares...",
-    "emergencyAccessSetup": "Emergency access setup",
     "emergencyAccessFirstInfo": "Split your master key into {count} shares. ",
     "@emergencyAccessFirstInfo": {
         "placeholders": {
@@ -862,7 +862,6 @@
     "resetPassword": "Reset password",
     "enterRecoveryCode": "Enter a recovery phrase (12 words) and set a new master password",
     "recoveryPhrase": "Recovery phrase",
-    "recoveryPhraseHint": "Enter 12 words separated by spaces...",
     "newMasterPassword": "New master password",
     "confirmNewPassword": "Confirm new password",
     "resetBtnResettingState": "Reset...",
@@ -1415,5 +1414,162 @@
     "fieldHide": "Hide",
     "fieldCopy": "Copy",
     "fieldClear": "Clear",
-    "fieldGenerate": "Generate"
+    "fieldGenerate": "Generate",
+    "settingsSecuritySection": "Security",
+    "settingsDataSection": "Data",
+    "settingsAboutSection": "About",
+    "settingsAutoLock": "Auto-lock",
+    "autoLockNever": "Never",
+    "autoLock1Min": "1 minute",
+    "autoLock5Min": "5 minutes",
+    "autoLock15Min": "15 minutes",
+    "autoLock1Hour": "1 hour",
+    "settingsLockOnBackground": "Lock on background",
+    "settingsLockOnBackgroundHint": "Lock immediately when the app goes to background",
+    "settingsChangeMasterPassword": "Change master password",
+    "settingsChangeMasterPasswordHint": "All data will be re-encrypted with a new key",
+    "settingsExportPasswords": "Export passwords",
+    "settingsExportPasswordsHint": "Unencrypted CSV file",
+    "settingsVersion": "Version {version}",
+    "@settingsVersion": {
+        "placeholders": {
+            "version": {
+                "type": "String"
+            }
+        }
+    },
+    "settingsLoadError": "Failed to load settings",
+    "settingsSaveFailed": "Failed to save the setting",
+    "changeMasterPasswordTitle": "Change master password",
+    "changeMasterPasswordAction": "Change",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "repeatNewPassword": "Repeat new password",
+    "passwordSameAsCurrent": "New password matches the current one",
+    "changeMasterPasswordWrongCurrent": "Wrong current password",
+    "changeMasterPasswordFailed": "Password change failed. Data is unchanged",
+    "changeMasterPasswordCritical": "Password change was interrupted while writing. Keep the app open and retry",
+    "reencryptingVault": "Re-encrypting vault…",
+    "masterPasswordChanged": "Password changed",
+    "exportCsvTitle": "Export passwords to CSV",
+    "exportCsvWarning": "The file will be saved unencrypted: passwords and notes will be readable in plain text",
+    "exportTagSeparator": "Tag separator",
+    "exportSeparatorComma": "Comma (,)",
+    "exportSeparatorSemicolon": "Semicolon (;)",
+    "exportSeparatorPipe": "Pipe (|)",
+    "exportSeparatorTab": "Tab",
+    "exportSeparatorCustom": "Custom",
+    "exportSeparatorCustomLabel": "Custom separator",
+    "exportUtf8Bom": "UTF-8 BOM",
+    "exportUtf8BomHint": "For correct opening in Excel",
+    "exportConfirm": "Export",
+    "exportDone": "{count, plural, =0{Exported 0 records} one{Exported {count} record} other{Exported {count} records}}",
+    "@exportDone": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "exportEmpty": "Nothing to export",
+    "exportFailed": "Export failed",
+    "recovery_invalid_mnemonic": "Invalid recovery phrase.",
+    "recovery_invalid_shamir_params": "Invalid recovery share parameters.",
+    "recovery_split_failed": "Failed to create recovery shares.",
+    "recovery_insufficient_shares": "Not enough recovery shares provided.",
+    "recovery_corrupt_shares": "Recovery shares are corrupted or incompatible.",
+    "recovery_invalid_key": "Recovery key does not match the vault.",
+    "emergency_access_config_io": "Cannot read or write emergency access settings.",
+    "emergency_access_config_corrupt": "Emergency access settings are corrupted.",
+    "emergency_access_invalid_config": "Emergency access settings contain invalid values.",
+    "backupTitle": "Backup Recovery Phrase",
+    "backupWarningWriteDown": "Write down these 12 words in order. Store them in a safe place. They are the only way to recover your vault if you forget your master password.",
+    "backupConfirmSaved": "I have safely stored the recovery phrase",
+    "backupSaveFailed": "Failed to save backup status",
+    "backupLoadError": "Failed to generate recovery phrase",
+    "resetPasswordTitle": "Reset Master Password",
+    "resetPasswordAction": "Reset Password",
+    "resetPasswordSuccess": "Master password has been reset. Please sign in with the new password.",
+    "resetPasswordFailed": "Failed to reset master password",
+    "resetPasswordCritical": "Critical error during password reset. Contact support.",
+    "recoveryPhraseHint": "Enter your 12 or 24 words separated by spaces",
+    "recoveryInvalidMnemonic": "Recovery phrase must contain 12 or 24 words",
+    "recoveryInvalidKey": "Recovery phrase does not match this vault",
+    "recoveryNotEnoughShares": "Not enough shares collected",
+    "emergencyAccessSetup": "Emergency Access",
+    "emergencyInactivityPeriod": "Inactivity period (days)",
+    "emergencyDaysLabel": "{days} days",
+    "@emergencyDaysLabel": {
+        "placeholders": {
+            "days": {
+                "type": "int"
+            }
+        }
+    },
+    "emergencyNumberOfShares": "Number of shares",
+    "emergencyThreshold": "Threshold (shares required to recover)",
+    "emergencySharesExplanation": "Collect {threshold} of {total} shares to recover access.",
+    "@emergencySharesExplanation": {
+        "placeholders": {
+            "threshold": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "emergencyGenerateAction": "Configure and Generate",
+    "emergencyGenerateFailed": "Failed to generate emergency shares",
+    "sharesWarning": "Collect {threshold} of {total} shares to recover.",
+    "@sharesWarning": {
+        "placeholders": {
+            "threshold": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "sharesShareAll": "Share All",
+    "sharesShareAllText": "SafeBox emergency shares ({count} total, {threshold} required). Store each in a separate secure location.",
+    "@sharesShareAllText": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            },
+            "threshold": {
+                "type": "int"
+            }
+        }
+    },
+    "emergencyRecoveryTitle": "Emergency Recovery",
+    "emergencyConfigLoadFailed": "Failed to load emergency configuration",
+    "emergencyNotConfigured": "Emergency access is not configured",
+    "emergencyShareIndex": "Share #{index}",
+    "@emergencyShareIndex": {
+        "placeholders": {
+            "index": {
+                "type": "int"
+            }
+        }
+    },
+    "emergencyShareHint": "Paste or scan share",
+    "emergencyAddShare": "Add Share",
+    "emergencyRestoreAction": "Restore Access",
+    "qrScannerNotImplemented": "QR scanner not implemented yet",
+    "scanQrCode": "Scan QR Code",
+    "settingsRecoverySection": "Recovery",
+    "settingsBackup": "Backup Recovery Phrase",
+    "settingsBackupHint": "Generate and save a 12-word backup phrase",
+    "settingsEmergencyAccess": "Digital Emergency Access",
+    "settingsEmergencyAccessHint": "Configure Shamir shares for trusted contacts",
+    "settingsResetPassword": "Reset Master Password",
+    "settingsResetPasswordHint": "Restore access using recovery phrase",
+    "createMasterTitle": "Create a vault",
+    "createMasterDescription": "Come up with a master password. It will encrypt your vault.",
+    "createMasterAction": "Create the vault",
+    "createMasterFailed": "Failed to create the vault",
+    "changingMasterPassword": "Updating key protection…"
 }

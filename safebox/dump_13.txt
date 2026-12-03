@@ -1,0 +1,2497 @@
+// === FILE: .\lib\domain\usecases\change_master_password.dart ===
+import 'package:safebox/core/crypto/master_key_service.dart';
+import 'package:safebox/core/crypto/vault_key.dart';
+import 'package:safebox/core/error/auth_exception.dart';
+import 'package:safebox/core/logging/app_logger.dart';
+import 'package:safebox/domain/repositories/vault_repository.dart';
+
+enum ChangeMasterPasswordStatus { success, wrongCurrent, failed, inconsistent }
+
+final class ChangeMasterPasswordResult {
+  const ChangeMasterPasswordResult(this.status, {this.key});
+  final ChangeMasterPasswordStatus status;
+  final VaultKey? key;
+}
+
+final class ChangeMasterPassword {
+  const ChangeMasterPassword({
+    required MasterKeyService masterKey,
+    required VaultRepository vault,
+  }) : _masterKey = masterKey,
+       _vault = vault;
+
+  final MasterKeyService _masterKey;
+  final VaultRepository _vault;
+
+  Future<ChangeMasterPasswordResult> call({
+    required VaultKey oldKey,
+    required String current,
+    required String next,
+  }) async {
+    VaultKey? newKey;
+    var filesCommitted = false;
+    try {
+      newKey = await _masterKey.changeMasterPassword(
+        current: current,
+        next: next,
+      );
+      await _vault.reencryptAll(oldKey: oldKey, newKey: newKey);
+      filesCommitted = true;
+      await _masterKey.commitPasswordChange();
+
+      // Старые .bak расшифровываются старым паролем — уничтожаем.
+      try {
+        await _vault.purgeBackups();
+      } catch (_) {}
+
+      return ChangeMasterPasswordResult(
+        ChangeMasterPasswordStatus.success,
+        key: newKey,
+      );
+    } on AuthException {
+      // Валидацию (пусто/длина/next==current) делает контроллер заранее,
+      // vault существует (сессия открыта) ⇒ остаётся только неверный current.
+      await _discardMeta();
+      newKey?.zeroize();
+      return const ChangeMasterPasswordResult(
+        ChangeMasterPasswordStatus.wrongCurrent,
+      );
+    } catch (e) {
+      AppLogger.error('master change failed (${e.runtimeType})');
+      if (!filesCommitted) {
+        await _discardMeta();
+        newKey?.zeroize();
+        return const ChangeMasterPasswordResult(
+          ChangeMasterPasswordStatus.failed,
+        );
+      }
+      // Файлы под newKey, meta под oldKey → откатываем файлы.
+      try {
+        await _vault.rollbackReencryption(oldKey: oldKey);
+        await _discardMeta();
+        newKey?.zeroize();
+        return const ChangeMasterPasswordResult(
+          ChangeMasterPasswordStatus.failed,
+        );
+      } catch (e2) {
+        AppLogger.error('master change rollback failed (${e2.runtimeType})');
+        newKey?.zeroize();
+        return const ChangeMasterPasswordResult(
+          ChangeMasterPasswordStatus.inconsistent,
+        );
+      }
+    }
+  }
+
+  Future<void> _discardMeta() async {
+    try {
+      await _masterKey.discardPasswordChange();
+    } catch (_) {}
+  }
+}
+
+// === END: .\lib\domain\usecases\change_master_password.dart ===
+
+// === FILE: .\lib\domain\usecases\generate_recovery_kit.dart ===
+import 'package:safebox/core/crypto/recovery_crypto.dart';
+import 'package:safebox/core/crypto/vault_key.dart';
+import 'package:safebox/core/error/vault_exception.dart';
+import 'package:safebox/domain/entities/recovery_kit.dart';
+
+final class GenerateRecoveryKit {
+  final RecoveryCrypto _recoveryCrypto;
+
+  const GenerateRecoveryKit(this._recoveryCrypto);
+
+  Future<RecoveryKit> call({
+    required VaultKey key,
+    required int total,
+    required int threshold,
+  }) async {
+    if (threshold < 2 || total < threshold) {
+      throw VaultException('recovery_invalid_shamir_params');
+    }
+
+    final mnemonic = await _recoveryCrypto.generateMnemonic();
+
+    final shares = await _recoveryCrypto.splitKey(
+      key,
+      total: total,
+      threshold: threshold,
+    );
+
+    return RecoveryKit(
+      mnemonic: mnemonic,
+      shares: shares,
+      threshold: threshold,
+      total: total,
+    );
+  }
+}
+
+// === END: .\lib\domain\usecases\generate_recovery_kit.dart ===
+
+// === FILE: .\lib\domain\usecases\import_passwords.dart ===
+import 'dart:convert';
+import 'dart:isolate';
+
+import 'package:csv/csv.dart';
+import 'package:riverpod/riverpod.dart';
+import 'package:safebox/core/utils/sensitive.dart';
+import 'package:safebox/domain/entities/password_item.dart';
+import 'package:safebox/domain/repositories/passwords_repository.dart';
+import 'package:uuid/uuid.dart';
+
+final importPasswordsUseCaseProvider = Provider<ImportPasswords>(
+  (ref) => ImportPasswords(ref.watch(passwordsRepositoryProvider)),
+);
+
+/// Итог импорта. [errors] — технические построчные строки, не l10n.
+final class ImportResult {
+  const ImportResult({
+    required this.total,
+    required this.imported,
+    required this.skipped,
+    required this.errors,
+  });
+
+  final int total;
+  final int imported;
+  final int skipped;
+  final List<String> errors;
+}
+
+final class ImportPasswords {
+  const ImportPasswords(this._repository);
+
+  final PasswordsRepository _repository;
+
+  static const _isolateRowThreshold = 500;
+
+  Future<ImportResult> call(List<int> fileBytes) async {
+    final parsed = _lineCount(fileBytes) > _isolateRowThreshold
+        ? await Isolate.run(() => _parseCsv(fileBytes))
+        : await _parseCsv(fileBytes);
+
+    if (parsed.headerError != null) {
+      return ImportResult(
+        total: parsed.dataRowCount,
+        imported: 0,
+        skipped: parsed.dataRowCount,
+        errors: [parsed.headerError!],
+      );
+    }
+
+    final now = DateTime.now().toUtc();
+    const uuid = Uuid();
+    final items = <PasswordItem>[];
+    final errors = <String>[];
+
+    for (int i = 0; i < parsed.rows.length; i++) {
+      final row = parsed.rows[i];
+      final rowNumber = i + 2; // строка 1 — заголовок
+      final login = row['login'] ?? '';
+      final password = row['password'] ?? '';
+      if (login.isEmpty) {
+        errors.add('Row $rowNumber: empty login');
+        continue;
+      }
+      if (password.isEmpty) {
+        errors.add('Row $rowNumber: empty password');
+        continue;
+      }
+      items.add(
+        PasswordItem(
+          id: uuid.v4(),
+          title: row['title'] ?? '',
+          login: login,
+          password: Sensitive(password),
+          url: row['url'] ?? '',
+          notes: Sensitive(row['notes'] ?? ''),
+          tags: _parseTags(row['tags'] ?? ''),
+          favorite: false,
+          strengthScore: 0,
+          createdAt: now,
+          updatedAt: now,
+          deletedAt: null,
+        ),
+      );
+    }
+
+    if (items.isNotEmpty) {
+      await _repository.addAll(items);
+    }
+
+    return ImportResult(
+      total: parsed.dataRowCount,
+      imported: items.length,
+      skipped: parsed.dataRowCount - items.length,
+      errors: errors,
+    );
+  }
+}
+
+/// Дешёвая оценка числа строк до полного парсинга.
+int _lineCount(List<int> bytes) {
+  int count = 0;
+  for (final byte in bytes) {
+    if (byte == 0x0A) count++;
+  }
+  return count;
+}
+
+final class _ParsedCsv {
+  const _ParsedCsv({
+    required this.rows,
+    required this.dataRowCount,
+    this.headerError,
+  });
+
+  final List<Map<String, String>> rows;
+  final int dataRowCount;
+  final String? headerError;
+}
+
+Future<_ParsedCsv> _parseCsv(List<int> bytes) async {
+  final table =
+      (await Stream.value(bytes)
+              .transform(const Utf8Decoder(allowMalformed: true))
+              .transform(
+                Csv(
+                  fieldDelimiter: ',',
+                  quoteCharacter: '"',
+                  dynamicTyping: false,
+                ).decoder,
+              )
+              .toList())
+          .map((row) => row.map((cell) => cell.toString().trim()).toList())
+          .where((row) => row.any((cell) => cell.isNotEmpty))
+          .toList();
+  if (table.isEmpty) return const _ParsedCsv(rows: [], dataRowCount: 0);
+
+  final columns = _mapColumns(table.first);
+  final dataRowCount = table.length - 1;
+  if (!columns.containsKey('password')) {
+    return _ParsedCsv(
+      rows: const [],
+      dataRowCount: dataRowCount,
+      headerError: 'Header: password column not found',
+    );
+  }
+
+  final rows = <Map<String, String>>[
+    for (var i = 1; i < table.length; i++)
+      {
+        for (final entry in columns.entries)
+          entry.key: entry.value < table[i].length ? table[i][entry.value] : '',
+      },
+  ];
+  return _ParsedCsv(rows: rows, dataRowCount: dataRowCount);
+}
+
+// Порядок категорий важен: password/login раньше title ('name' ⊂ 'username').
+// Ключевые слова внутри категории — по приоритету ('username' раньше 'login',
+// чтобы bitwarden-овский 'login_uri' не ушёл в login).
+const _columnKeywords = <String, List<String>>{
+  'password': ['password', 'pass', 'pwd', 'пароль'],
+  'login': ['username', 'login', 'user', 'email', 'логин'],
+  'url': ['url', 'website', 'site', 'uri', 'link', 'сайт'],
+  'notes': ['note', 'comment', 'description', 'extra', 'заметк', 'коммент'],
+  'tags': [
+    'tag',
+    'group',
+    'folder',
+    'category',
+    'тег',
+    'групп',
+    'категор',
+    'папк',
+  ],
+  'title': ['title', 'name', 'account', 'имя', 'назван'],
+};
+
+Map<String, int> _mapColumns(List<String> header) {
+  final normalized = header
+      .map(
+        (h) => h.toLowerCase().replaceAll(
+          RegExp(r'[^\p{L}\p{N}]', unicode: true),
+          '',
+        ),
+      )
+      .toList();
+  final used = <int>{};
+  final columns = <String, int>{};
+  for (final entry in _columnKeywords.entries) {
+    int? found;
+    for (final keyword in entry.value) {
+      for (int i = 0; i < normalized.length; i++) {
+        if (!used.contains(i) && normalized[i].contains(keyword)) {
+          found = i;
+          break;
+        }
+      }
+      if (found != null) break;
+    }
+    if (found != null) {
+      columns[entry.key] = found;
+      used.add(found);
+    }
+  }
+  return columns;
+}
+
+List<String> _parseTags(String raw) => raw
+    .split(RegExp(r'[;,]'))
+    .map((t) => t.trim())
+    .where((t) => t.isNotEmpty)
+    .toSet()
+    .toList();
+
+// === END: .\lib\domain\usecases\import_passwords.dart ===
+
+// === FILE: .\lib\domain\usecases\process_passwords.dart ===
+import 'package:safebox/domain/entities/password_item.dart';
+import 'package:safebox/models/passwords_filtering.dart';
+import 'package:safebox/services/passwords/passwords_sorting.dart';
+import 'package:safebox/core/utils/uri_helper.dart';
+
+/// Параметры для обработки паролей в Isolate
+class PasswordsProcessParams {
+  final String searchQuery;
+  final PasswordsFilterMode filterMode;
+  final PasswordsSortType sortType;
+  final bool sortAscending;
+  final Map<String, bool> filters;
+  final bool showAll;
+  final String othersCategory;
+
+  const PasswordsProcessParams({
+    required this.searchQuery,
+    required this.filterMode,
+    required this.sortType,
+    required this.sortAscending,
+    required this.filters,
+    required this.showAll,
+    required this.othersCategory,
+  });
+}
+
+/// Обработка паролей (фильтрация + сортировка) для Isolate
+List<PasswordItem> processPasswordsInIsolate(
+  List<PasswordItem> items,
+  PasswordsProcessParams params,
+) {
+  // 1. Фильтрация по поисковому запросу
+  var filtered = items;
+  if (params.searchQuery.isNotEmpty) {
+    filtered = filtered
+        .where(
+          (item) =>
+              item.url.contains(params.searchQuery) ||
+              item.login.contains(params.searchQuery),
+        )
+        .toList();
+  }
+
+  // 2. Фильтрация по режиму
+  filtered = PasswordsFilterService.filter(
+    filtered,
+    params.searchQuery,
+    params.filterMode,
+  );
+
+  // 3. Фильтрация по доменам
+  if (!params.showAll) {
+    filtered = filtered.where((item) {
+      final domain = UriHelper.extractDomain(item.url) ?? params.othersCategory;
+      return params.filters[domain] ?? false;
+    }).toList();
+  }
+
+  // 4. Сортировка
+  var sorted = PasswordsSortService.sort(
+    filtered,
+    params.sortType,
+    ascending: params.sortAscending,
+  );
+
+  // 5. Группировка по домену (если нужно)
+  if (params.sortType == PasswordsSortType.groupByDomain) {
+    sorted = PasswordsSortService.sort(sorted, PasswordsSortType.groupByDomain);
+  }
+
+  // 6. Сортировка закреплённых
+  sorted.sort((a, b) {
+    final domainA = UriHelper.extractDomain(a.url) ?? '';
+    final domainB = UriHelper.extractDomain(b.url) ?? '';
+    final domainComparison = domainA.compareTo(domainB);
+    if (domainComparison != 0) return domainComparison;
+    if (a.favorite != b.favorite) return a.favorite ? -1 : 1;
+    return 0;
+  });
+
+  return sorted;
+}
+
+// === END: .\lib\domain\usecases\process_passwords.dart ===
+
+// === FILE: .\lib\domain\usecases\restore_from_mnemonic.dart ===
+import 'package:safebox/core/crypto/master_key_service.dart';
+import 'package:safebox/core/crypto/recovery_crypto.dart';
+import 'package:safebox/core/crypto/vault_key.dart';
+import 'package:safebox/core/error/auth_exception.dart';
+import 'package:safebox/core/utils/sensitive.dart';
+
+final class RestoreFromMnemonic {
+  final RecoveryCrypto _recoveryCrypto;
+  final MasterKeyService _masterKeyService;
+
+  const RestoreFromMnemonic(this._recoveryCrypto, this._masterKeyService);
+
+  Future<VaultKey> call(Sensitive<String> mnemonic) async {
+    final key = await _recoveryCrypto.deriveKeyFromMnemonic(mnemonic);
+
+    bool verified;
+
+    try {
+      verified = await _masterKeyService.verifyKey(key);
+    } catch (_) {
+      key.zeroize();
+      rethrow;
+    }
+
+    if (!verified) {
+      key.zeroize();
+      throw AuthException('recovery_invalid_key');
+    }
+
+    return key;
+  }
+}
+
+// === END: .\lib\domain\usecases\restore_from_mnemonic.dart ===
+
+// === FILE: .\lib\domain\usecases\restore_from_shares.dart ===
+import 'package:safebox/core/crypto/master_key_service.dart';
+import 'package:safebox/core/crypto/recovery_crypto.dart';
+import 'package:safebox/core/crypto/vault_key.dart';
+import 'package:safebox/core/error/auth_exception.dart';
+import 'package:safebox/core/utils/sensitive.dart';
+
+final class RestoreFromShares {
+  final RecoveryCrypto _recoveryCrypto;
+  final MasterKeyService _masterKeyService;
+
+  const RestoreFromShares(this._recoveryCrypto, this._masterKeyService);
+
+  Future<VaultKey> call(List<Sensitive<String>> shares) async {
+    final key = await _recoveryCrypto.combineShares(shares);
+
+    bool verified;
+
+    try {
+      verified = await _masterKeyService.verifyKey(key);
+    } catch (_) {
+      key.zeroize();
+      rethrow;
+    }
+
+    if (!verified) {
+      key.zeroize();
+      throw AuthException('recovery_invalid_key');
+    }
+
+    return key;
+  }
+}
+
+// === END: .\lib\domain\usecases\restore_from_shares.dart ===
+
+// === FILE: .\lib\features\settings\application\change_master_password_controller.dart ===
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/domain/session/session_providers.dart';
+import 'package:safebox/domain/session/session_state.dart';
+import 'package:safebox/domain/session/vault_busy.dart';
+import 'package:safebox/domain/repositories/vault_repository.dart';
+import 'package:safebox/domain/usecases/change_master_password.dart';
+import 'package:safebox/domain/vault/vault_revision.dart';
+import 'package:safebox/shared/undo/undo_controller.dart';
+
+/// Состояние — isBusy (модальный прогресс в диалоге).
+final changeMasterPasswordControllerProvider =
+    NotifierProvider<ChangeMasterPasswordController, bool>(
+      ChangeMasterPasswordController.new,
+    );
+
+final class ChangeMasterPasswordController extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  /// Возвращает l10n-ключ ошибки или null.
+  String? validate({
+    required String current,
+    required String next,
+    required String repeat,
+  }) {
+    if (current.isEmpty || next.isEmpty) return 'fieldRequired';
+    if (next.length < 8) return 'passwordTooShort';
+    if (next == current) return 'passwordSameAsCurrent';
+    if (next != repeat) return 'passwordsDoNotMatch';
+    return null;
+  }
+
+  /// null = успех, иначе l10n-ключ ошибки.
+  Future<String?> submit({
+    required String current,
+    required String next,
+  }) async {
+    if (state) return null;
+    state = true;
+    final busy = ref.read(vaultBusyProvider.notifier)..begin();
+    try {
+      await _flushUndo(); // отложенные записи — до потери старого ключа
+
+      final session = ref.read(sessionControllerProvider);
+      if (session is! SessionUnlocked) return 'changeMasterPasswordFailed';
+
+      final useCase = ChangeMasterPassword(
+        masterKey: ref.read(sessionMasterKeyProvider),
+        vault: ref.read(vaultRepositoryProvider),
+      );
+      final result = await useCase(
+        oldKey: session.key,
+        current: current,
+        next: next,
+      );
+
+      switch (result.status) {
+        case ChangeMasterPasswordStatus.success:
+          // Репозитории пересоберутся на новом ключе; старый zeroize внутри.
+          await ref
+              .read(sessionControllerProvider.notifier)
+              .unlock(result.key!);
+          ref.read(vaultRevisionProvider.notifier).touchAll();
+          return null;
+        case ChangeMasterPasswordStatus.wrongCurrent:
+          return 'changeMasterPasswordWrongCurrent';
+        case ChangeMasterPasswordStatus.failed:
+          return 'changeMasterPasswordFailed';
+        case ChangeMasterPasswordStatus.inconsistent:
+          return 'changeMasterPasswordCritical';
+      }
+    } finally {
+      busy.end();
+      state = false;
+    }
+  }
+
+  Future<void> _flushUndo() async {
+    final undo = ref.read(undoControllerProvider.notifier);
+    try {
+      await undo.flushAll();
+    } on UndoFlushException {
+      while (ref.read(undoControllerProvider).operations.isNotEmpty) {
+        undo.dismissTop();
+      }
+    }
+  }
+}
+
+// === END: .\lib\features\settings\application\change_master_password_controller.dart ===
+
+// === FILE: .\lib\features\settings\application\passwords_export_controller.dart ===
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/core/logging/app_logger.dart';
+import 'package:safebox/core/services/file_save_service.dart';
+import 'package:safebox/core/utils/csv_writer.dart';
+import 'package:safebox/domain/repositories/passwords_repository.dart';
+import 'package:safebox/domain/session/vault_busy.dart';
+
+typedef PasswordsExportOutcome = ({
+  int exported,
+  bool cancelled,
+  String? errorKey,
+});
+
+/// Состояние — isExporting.
+final passwordsExportControllerProvider =
+    NotifierProvider<PasswordsExportController, bool>(
+      PasswordsExportController.new,
+    );
+
+final class PasswordsExportController extends Notifier<bool> {
+  static const _header = ['title', 'login', 'password', 'url', 'notes', 'tags'];
+
+  @override
+  bool build() => false;
+
+  Future<PasswordsExportOutcome> exportCsv({
+    required String tagSeparator,
+    required bool withBom,
+  }) async {
+    if (state) return (exported: 0, cancelled: true, errorKey: null);
+    state = true;
+    // Системный диалог уводит приложение в фон — авто-lock не должен стрелять.
+    final busy = ref.read(vaultBusyProvider.notifier)..begin();
+    Uint8List? bytes;
+    try {
+      final items = (await ref.read(passwordsRepositoryProvider).getAll())
+          .where((item) => item.deletedAt == null)
+          .toList(growable: false);
+      if (items.isEmpty) {
+        return (exported: 0, cancelled: false, errorKey: 'exportEmpty');
+      }
+
+      final csv = CsvWriter.encode(
+        header: _header,
+        rows: [
+          for (final item in items)
+            [
+              item.title,
+              item.login,
+              item.password.value,
+              item.url,
+              item.notes?.value ?? '',
+              item.tags.join(tagSeparator),
+            ],
+        ],
+        withBom: withBom,
+      );
+      bytes = Uint8List.fromList(utf8.encode(csv));
+
+      final saved = await ref
+          .read(fileSaveServiceProvider)
+          .saveFile(suggestedName: _fileName(), extension: 'csv', bytes: bytes);
+      if (!saved) return (exported: 0, cancelled: true, errorKey: null);
+      return (exported: items.length, cancelled: false, errorKey: null);
+    } catch (e) {
+      AppLogger.error('CSV export failed (${e.runtimeType})');
+      return (exported: 0, cancelled: false, errorKey: 'exportFailed');
+    } finally {
+      bytes?.fillRange(0, bytes.length, 0); // plaintext-буфер не оставляем
+      busy.end();
+      state = false;
+    }
+  }
+
+  String _fileName() {
+    final now = DateTime.now();
+    String two(int v) => v.toString().padLeft(2, '0');
+    return 'safebox-passwords-${now.year}${two(now.month)}${two(now.day)}'
+        '-${two(now.hour)}${two(now.minute)}.csv';
+  }
+}
+
+// === END: .\lib\features\settings\application\passwords_export_controller.dart ===
+
+// === FILE: .\lib\features\settings\application\settings_controller.dart ===
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/core/logging/app_logger.dart';
+import 'package:safebox/domain/entities/app_settings.dart';
+import 'package:safebox/domain/repositories/settings_repository.dart';
+
+/// Session-scoped: пересоздаётся при смене сессии/ключа (repo watch'ит session).
+final settingsControllerProvider =
+    AsyncNotifierProvider<SettingsController, AppSettings>(
+      SettingsController.new,
+    );
+
+final class SettingsController extends AsyncNotifier<AppSettings> {
+  @override
+  Future<AppSettings> build() => ref.watch(settingsRepositoryProvider).get();
+
+  Future<bool> setAutoLockTimeout(Duration? timeout) =>
+      _save((s) => s.copyWith(autoLockTimeout: timeout));
+
+  Future<bool> setLockOnBackground(bool enabled) =>
+      _save((s) => s.copyWith(lockOnBackground: enabled));
+
+  Future<bool> _save(AppSettings Function(AppSettings) mutate) async {
+    final current =
+        state.value ?? await ref.read(settingsRepositoryProvider).get();
+    final next = mutate(current);
+    try {
+      await ref.read(settingsRepositoryProvider).save(next);
+      state = AsyncData(next);
+      return true;
+    } catch (e) {
+      AppLogger.error('Settings save failed (${e.runtimeType})');
+      state = AsyncData(current);
+      return false;
+    }
+  }
+}
+
+// === END: .\lib\features\settings\application\settings_controller.dart ===
+
+// === FILE: .\lib\features\settings\presentation\widgets\auto_lock_file.dart ===
+import 'package:flutter/material.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+
+enum AutoLockOption { never, oneMinute, fiveMinutes, fifteenMinutes, oneHour }
+
+extension AutoLockOptionX on AutoLockOption {
+  Duration? get timeout => switch (this) {
+    AutoLockOption.never => null,
+    AutoLockOption.oneMinute => const Duration(minutes: 1),
+    AutoLockOption.fiveMinutes => const Duration(minutes: 5),
+    AutoLockOption.fifteenMinutes => const Duration(minutes: 15),
+    AutoLockOption.oneHour => const Duration(hours: 1),
+  };
+
+  static AutoLockOption fromTimeout(Duration? timeout) {
+    if (timeout == null) return AutoLockOption.never;
+    for (final option in AutoLockOption.values) {
+      if (option.timeout == timeout) return option;
+    }
+    return AutoLockOption.never;
+  }
+
+  String label(AppLocalizations s) => switch (this) {
+    AutoLockOption.never => s.autoLockNever,
+    AutoLockOption.oneMinute => s.autoLock1Min,
+    AutoLockOption.fiveMinutes => s.autoLock5Min,
+    AutoLockOption.fifteenMinutes => s.autoLock15Min,
+    AutoLockOption.oneHour => s.autoLock1Hour,
+  };
+}
+
+class AutoLockTile extends StatelessWidget {
+  const AutoLockTile({
+    super.key,
+    required this.timeout,
+    required this.onChanged,
+  });
+
+  final Duration? timeout;
+  final ValueChanged<Duration?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppLocalizations.of(context);
+    final selected = AutoLockOptionX.fromTimeout(timeout);
+    return ListTile(
+      leading: const Icon(Icons.timer_outlined),
+      title: Text(s.settingsAutoLock),
+      trailing: DropdownButton<AutoLockOption>(
+        value: selected,
+        underline: const SizedBox.shrink(),
+        onChanged: (value) {
+          if (value != null) onChanged(value.timeout);
+        },
+        items: [
+          for (final option in AutoLockOption.values)
+            DropdownMenuItem(value: option, child: Text(option.label(s))),
+        ],
+      ),
+    );
+  }
+}
+
+// === END: .\lib\features\settings\presentation\widgets\auto_lock_file.dart ===
+
+// === FILE: .\lib\features\settings\presentation\widgets\change_master_passwords_dialog.dart ===
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/features/settings/application/change_master_password_controller.dart';
+import 'package:safebox/shared/widgets/app_password_field.dart';
+
+/// Модальный диалог: пока идёт ротация — не закрывается и не принимает ввод.
+class ChangeMasterPasswordDialog extends ConsumerStatefulWidget {
+  const ChangeMasterPasswordDialog({super.key});
+
+  @override
+  ConsumerState<ChangeMasterPasswordDialog> createState() =>
+      _ChangeMasterPasswordDialogState();
+}
+
+class _ChangeMasterPasswordDialogState
+    extends ConsumerState<ChangeMasterPasswordDialog> {
+  final _current = TextEditingController();
+  final _next = TextEditingController();
+  final _repeat = TextEditingController();
+  String? _errorKey;
+
+  @override
+  void dispose() {
+    _current.dispose();
+    _next.dispose();
+    _repeat.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final controller = ref.read(
+      changeMasterPasswordControllerProvider.notifier,
+    );
+    final invalid = controller.validate(
+      current: _current.text,
+      next: _next.text,
+      repeat: _repeat.text,
+    );
+    if (invalid != null) {
+      setState(() => _errorKey = invalid);
+      return;
+    }
+    setState(() => _errorKey = null);
+
+    final error = await controller.submit(
+      current: _current.text,
+      next: _next.text,
+    );
+    if (!mounted) return;
+    if (error == null) {
+      _current.clear();
+      _next.clear();
+      _repeat.clear();
+      Navigator.of(context).pop(true);
+      return;
+    }
+    setState(() => _errorKey = error);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final busy = ref.watch(changeMasterPasswordControllerProvider);
+    final errorText = _errorKey == null ? null : _message(l10n, _errorKey!);
+
+    return PopScope(
+      canPop: !busy,
+      child: AlertDialog(
+        scrollable: true,
+        title: Text(l10n.changeMasterPasswordTitle),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: AbsorbPointer(
+            absorbing: busy,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppPasswordField(
+                  controller: _current,
+                  label: l10n.currentPassword,
+                  onChanged: (_) {},
+                  textInputAction: TextInputAction.next,
+                ),
+                const SizedBox(height: 12),
+                AppPasswordField(
+                  controller: _next,
+                  label: l10n.newPassword,
+                  onChanged: (_) {},
+                  textInputAction: TextInputAction.next,
+                ),
+                const SizedBox(height: 12),
+                AppPasswordField(
+                  controller: _repeat,
+                  label: l10n.repeatNewPassword,
+                  onChanged: (_) {},
+                  textInputAction: TextInputAction.done,
+                ),
+                if (errorText != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Text(
+                      errorText,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ),
+                if (busy)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 16),
+                    child: Row(
+                      children: [
+                        const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(child: Text(l10n.reencryptingVault)),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: busy ? null : () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: busy ? null : _submit,
+            child: Text(l10n.changeMasterPasswordAction),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _message(AppLocalizations s, String key) => switch (key) {
+    'fieldRequired' => s.fieldRequired,
+    'passwordTooShort' => s.passwordTooShort,
+    'passwordSameAsCurrent' => s.passwordSameAsCurrent,
+    'passwordsDoNotMatch' => s.passwordsDoNotMatch,
+    'changeMasterPasswordWrongCurrent' => s.changeMasterPasswordWrongCurrent,
+    'changeMasterPasswordCritical' => s.changeMasterPasswordCritical,
+    _ => s.changeMasterPasswordFailed,
+  };
+}
+
+// === END: .\lib\features\settings\presentation\widgets\change_master_passwords_dialog.dart ===
+
+// === FILE: .\lib\features\settings\presentation\widgets\export_csv_dialog.dart ===
+import 'package:flutter/material.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+
+final class ExportCsvOptions {
+  const ExportCsvOptions({required this.tagSeparator, required this.withBom});
+  final String tagSeparator;
+  final bool withBom;
+}
+
+enum _Separator { comma, semicolon, pipe, tab, custom }
+
+class ExportCsvDialog extends StatefulWidget {
+  const ExportCsvDialog({super.key});
+
+  @override
+  State<ExportCsvDialog> createState() => _ExportCsvDialogState();
+}
+
+class _ExportCsvDialogState extends State<ExportCsvDialog> {
+  _Separator _separator = _Separator.semicolon;
+  final _custom = TextEditingController();
+  bool _withBom = true;
+
+  @override
+  void dispose() {
+    _custom.dispose();
+    super.dispose();
+  }
+
+  String get _value => switch (_separator) {
+    _Separator.comma => ',',
+    _Separator.semicolon => ';',
+    _Separator.pipe => '|',
+    _Separator.tab => '\t',
+    _Separator.custom => _custom.text,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final value = _value;
+    return AlertDialog(
+      scrollable: true,
+      title: Text(l10n.exportCsvTitle),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.warning_amber_rounded, color: scheme.error),
+                const SizedBox(width: 12),
+                Expanded(child: Text(l10n.exportCsvWarning)),
+              ],
+            ),
+            const SizedBox(height: 16),
+            DropdownButtonFormField<_Separator>(
+              initialValue: _separator,
+              decoration: InputDecoration(labelText: l10n.exportTagSeparator),
+              onChanged: (v) => setState(() => _separator = v ?? _separator),
+              items: [
+                DropdownMenuItem(
+                  value: _Separator.comma,
+                  child: Text(l10n.exportSeparatorComma),
+                ),
+                DropdownMenuItem(
+                  value: _Separator.semicolon,
+                  child: Text(l10n.exportSeparatorSemicolon),
+                ),
+                DropdownMenuItem(
+                  value: _Separator.pipe,
+                  child: Text(l10n.exportSeparatorPipe),
+                ),
+                DropdownMenuItem(
+                  value: _Separator.tab,
+                  child: Text(l10n.exportSeparatorTab),
+                ),
+                DropdownMenuItem(
+                  value: _Separator.custom,
+                  child: Text(l10n.exportSeparatorCustom),
+                ),
+              ],
+            ),
+            if (_separator == _Separator.custom)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: TextField(
+                  controller: _custom,
+                  maxLength: 3,
+                  decoration: InputDecoration(
+                    labelText: l10n.exportSeparatorCustomLabel,
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+              ),
+            const SizedBox(height: 8),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.exportUtf8Bom),
+              subtitle: Text(l10n.exportUtf8BomHint),
+              value: _withBom,
+              onChanged: (v) => setState(() => _withBom = v),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: value.isEmpty
+              ? null
+              : () => Navigator.of(
+                  context,
+                ).pop(ExportCsvOptions(tagSeparator: value, withBom: _withBom)),
+          child: Text(l10n.exportConfirm),
+        ),
+      ],
+    );
+  }
+}
+
+// === END: .\lib\features\settings\presentation\widgets\export_csv_dialog.dart ===
+
+// === FILE: .\lib\features\settings\presentation\settings_screen.dart ===
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/core/utils/app_version.dart';
+import 'package:safebox/core/utils/platform_extensions.dart';
+import 'package:safebox/features/auth/application/lock_controller.dart';
+import 'package:safebox/features/settings/application/passwords_export_controller.dart';
+import 'package:safebox/features/settings/application/settings_controller.dart';
+import 'package:safebox/features/settings/presentation/widgets/auto_lock_file.dart';
+import 'package:safebox/features/settings/presentation/widgets/change_master_passwords_dialog.dart';
+import 'package:safebox/features/settings/presentation/widgets/export_csv_dialog.dart';
+import 'package:safebox/shared/widgets/app_error_retry.dart';
+import 'package:safebox/shared/widgets/app_skeleton_list.dart';
+
+class SettingsScreen extends ConsumerWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final async = ref.watch(settingsControllerProvider);
+    final isLocking = ref.watch(lockControllerProvider);
+    final isExporting = ref.watch(passwordsExportControllerProvider);
+
+    return Scaffold(
+      body: async.when(
+        loading: () => const AppSkeletonList(
+          itemCount: 4,
+          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        ),
+        error: (_, _) => AppErrorRetry(
+          message: l10n.settingsLoadError,
+          retryLabel: l10n.commonRetry,
+          onRetry: () => ref.invalidate(settingsControllerProvider),
+        ),
+        data: (settings) => ListView(
+          padding: const EdgeInsets.only(bottom: 24),
+          children: [
+            _SectionHeader(l10n.settingsSecuritySection),
+            AutoLockTile(
+              timeout: settings.autoLockTimeout,
+              onChanged: (value) => _save(
+                context,
+                () => ref
+                    .read(settingsControllerProvider.notifier)
+                    .setAutoLockTimeout(value),
+              ),
+            ),
+            if (PlatformExtensions.isMobile)
+              SwitchListTile(
+                secondary: const Icon(Icons.phonelink_lock_outlined),
+                title: Text(l10n.settingsLockOnBackground),
+                subtitle: Text(l10n.settingsLockOnBackgroundHint),
+                value: settings.lockOnBackground,
+                onChanged: (value) => _save(
+                  context,
+                  () => ref
+                      .read(settingsControllerProvider.notifier)
+                      .setLockOnBackground(value),
+                ),
+              ),
+            ListTile(
+              leading: const Icon(Icons.password_outlined),
+              title: Text(l10n.settingsChangeMasterPassword),
+              subtitle: Text(l10n.settingsChangeMasterPasswordHint),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _changeMasterPassword(context),
+            ),
+            _SectionHeader(l10n.settingsDataSection),
+            ListTile(
+              leading: const Icon(Icons.file_upload_outlined),
+              title: Text(l10n.settingsExportPasswords),
+              subtitle: Text(l10n.settingsExportPasswordsHint),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: isExporting ? null : () => _exportPasswords(context, ref),
+            ),
+            _SectionHeader(l10n.settingsAboutSection),
+            ListTile(
+              leading: const Icon(Icons.info_outline),
+              title: Text(l10n.appName),
+              subtitle: Text(l10n.settingsVersion(AppVersion.value)),
+            ),
+            const Divider(height: 32),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: FilledButton.icon(
+                onPressed: isLocking
+                    ? null
+                    : () => ref.read(lockControllerProvider.notifier).lock(),
+                icon: isLocking
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.lock_outline),
+                label: Text(l10n.lockVault),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _save(
+    BuildContext context,
+    Future<bool> Function() action,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await action();
+    if (!context.mounted || ok) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l10n.settingsSaveFailed)));
+  }
+
+  Future<void> _changeMasterPassword(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const ChangeMasterPasswordDialog(),
+    );
+    if (!context.mounted || ok != true) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l10n.masterPasswordChanged)));
+  }
+
+  Future<void> _exportPasswords(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final options = await showDialog<ExportCsvOptions>(
+      context: context,
+      builder: (_) => const ExportCsvDialog(),
+    );
+    if (options == null || !context.mounted) return;
+
+    final outcome = await ref
+        .read(passwordsExportControllerProvider.notifier)
+        .exportCsv(
+          tagSeparator: options.tagSeparator,
+          withBom: options.withBom,
+        );
+    if (!context.mounted) return;
+
+    String? message;
+    if (outcome.errorKey == 'exportEmpty') {
+      message = l10n.exportEmpty;
+    } else if (outcome.errorKey != null) {
+      message = l10n.exportFailed;
+    } else if (!outcome.cancelled) {
+      message = l10n.exportDone(outcome.exported);
+    }
+    if (message == null) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader(this.title);
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      child: Text(
+        title,
+        style: theme.textTheme.labelLarge?.copyWith(
+          color: theme.colorScheme.primary,
+        ),
+      ),
+    );
+  }
+}
+
+// === END: .\lib\features\settings\presentation\settings_screen.dart ===
+
+// === FILE: .\lib\domain\session\session_controller.dart ===
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/core/crypto/vault_key.dart';
+import 'session_providers.dart';
+import 'session_state.dart';
+
+class SessionController extends Notifier<SessionState> {
+  @override
+  SessionState build() {
+    ref.onDispose(() {
+      final s = state;
+      if (s is SessionUnlocked) s.key.zeroize();
+    });
+    return SessionLocked(reason: LockReason.initial);
+  }
+
+  Future<void> unlock(VaultKey key) async {
+    final previous = state;
+    state = SessionUnlocked(key: key);
+    if (previous is SessionUnlocked && !identical(previous.key, key)) {
+      previous.key.zeroize();
+    }
+  }
+
+  Future<void> lock({LockReason reason = LockReason.manual}) async {
+    final previous = state;
+    ref.read(sessionMasterKeyProvider).lock();
+    state = SessionLocked(reason: reason);
+    if (previous is SessionUnlocked) previous.key.zeroize();
+  }
+
+  bool get isUnlocked => state is SessionUnlocked;
+}
+
+// === END: .\lib\domain\session\session_controller.dart ===
+
+// === FILE: .\lib\domain\session\session_providers.dart ===
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/core/crypto/master_key_service.dart';
+import 'session_state.dart';
+import 'session_controller.dart';
+
+final sessionMasterKeyProvider = Provider<MasterKeyService>(
+  (ref) => throw UnimplementedError(
+    'MasterKeyService: нужен override в app/providers',
+  ),
+);
+
+final sessionControllerProvider =
+    NotifierProvider<SessionController, SessionState>(SessionController.new);
+
+// === END: .\lib\domain\session\session_providers.dart ===
+
+// === FILE: .\lib\domain\session\session_state.dart ===
+import 'package:safebox/core/crypto/vault_key.dart';
+
+enum LockReason { initial, manual, timeout, exit }
+
+sealed class SessionState {}
+
+class SessionLocked extends SessionState {
+  final LockReason reason;
+  SessionLocked({required this.reason});
+}
+
+class SessionUnlocked extends SessionState {
+  final VaultKey key;
+  SessionUnlocked({required this.key});
+}
+
+// === END: .\lib\domain\session\session_state.dart ===
+
+// === FILE: .\lib\domain\session\vault_busy.dart ===
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Критическая секция vault (смена мастера, экспорт).
+/// Auto-lock и manual lock обязаны пропускать такт, пока флаг поднят.
+final vaultBusyProvider = NotifierProvider<VaultBusyController, bool>(
+  VaultBusyController.new,
+);
+
+final class VaultBusyController extends Notifier<bool> {
+  @override
+  bool build() => false;
+  void begin() => state = true;
+  void end() => state = false;
+}
+
+// === END: .\lib\domain\session\vault_busy.dart ===
+
+// === FILE: .\lib\data\repositories\vault_repository_impl.dart ===
+import 'package:safebox/core/crypto/vault_cipher.dart';
+import 'package:safebox/core/crypto/vault_key.dart';
+import 'package:safebox/core/error/storage_exception.dart';
+import 'package:safebox/core/error/vault_exception.dart';
+import 'package:safebox/core/logging/app_logger.dart';
+import 'package:safebox/data/repositories/vault_participant.dart';
+import 'package:safebox/domain/repositories/vault_repository.dart';
+
+/// Оркестрация всех purpose: прогрев, rekey, lock/reset.
+final class VaultRepositoryImpl implements VaultRepository {
+  VaultRepositoryImpl({
+    required VaultCipher cipher,
+    required List<VaultParticipant> participants,
+  }) : _cipher = cipher,
+       _participants = List.unmodifiable(participants);
+
+  final VaultCipher _cipher;
+  final List<VaultParticipant> _participants;
+
+  @override
+  Future<void> loadAllPurposes() async {
+    try {
+      for (final p in _participants) {
+        await p.storage.cleanupTemp(); // crash-хвосты .tmp/.new
+      }
+      for (final p in _participants) {
+        await p.warmUp();
+      }
+    } on VaultException {
+      await clearAll(); // all-or-nothing
+      rethrow;
+    } on StorageException {
+      await clearAll();
+      rethrow;
+    } catch (e) {
+      await clearAll();
+      AppLogger.error('Vault load failed (${e.runtimeType})');
+      throw const VaultException('vault load failed');
+    }
+  }
+
+  @override
+  Future<void> reencryptAll({
+    required VaultKey oldKey,
+    required VaultKey newKey,
+  }) async {
+    final staged = <VaultParticipant>[];
+    final committed = <VaultParticipant>[];
+    try {
+      // Crash-хвосты прошлой ротации не должны попасть в commit.
+      for (final p in _participants) {
+        await p.storage.cleanupTemp();
+      }
+
+      // decrypt(old) → encrypt(new) → .new. current и .bak не тронуты.
+      for (final p in _participants) {
+        final s = p.storage;
+        final raw = await s.readRaw();
+        if (raw == null || raw.isEmpty) continue;
+        final plaintext = await _cipher.decrypt(
+          raw,
+          key: oldKey,
+          purpose: s.purpose,
+        );
+        final next = await _cipher.encrypt(
+          plaintext,
+          key: newKey,
+          purpose: s.purpose,
+        );
+        await s.stage(next);
+        staged.add(p);
+      }
+
+      // commit только если ВСЕ файлы staged.
+      for (final p in staged) {
+        await p.storage.commitStaged();
+        committed.add(p);
+      }
+
+      // Кэши прогреем заново уже под новым ключом.
+      await clearAll();
+    } catch (e) {
+      for (final p in committed.reversed) {
+        await p.storage.rollbackCommitted();
+      }
+      for (final p in _participants) {
+        await p.storage.discardStaged();
+      }
+      await clearAll();
+      if (e is VaultException || e is StorageException) rethrow;
+      AppLogger.error('Vault rekey failed (${e.runtimeType})');
+      throw const VaultException('reencryption failed');
+    }
+  }
+
+  @override
+  Future<void> clearAll() async {
+    for (final p in _participants) {
+      p.clearCache();
+    }
+  }
+
+  @override
+  Future<void> destroyAll() async {
+    await clearAll();
+    for (final p in _participants) {
+      await p.storage.destroy();
+    }
+  }
+
+  @override
+  Future<void> rollbackReencryption({required VaultKey oldKey}) async {
+    for (final p in _participants.reversed) {
+      await p.storage.rollbackCommitted(); // best effort внутри
+      await p.storage.discardStaged();
+    }
+    await clearAll();
+    // Верификация: каждый current обязан читаться СТАРЫМ ключом.
+    for (final p in _participants) {
+      final raw = await p.storage.readRaw();
+      if (raw == null || raw.isEmpty) continue;
+      await _cipher.decrypt(raw, key: oldKey, purpose: p.storage.purpose);
+    }
+  }
+
+  @override
+  Future<void> purgeBackups() async {
+    for (final p in _participants) {
+      await p.storage.discardBackup();
+    }
+  }
+}
+
+// === END: .\lib\data\repositories\vault_repository_impl.dart ===
+
+// === FILE: .\lib\app\router\app_router.dart ===
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:safebox/app/router/app_shell.dart';
+import 'package:safebox/domain/session/session_providers.dart';
+import 'package:safebox/domain/session/session_state.dart';
+import 'package:safebox/features/auth/presentation/create_master_password_screen.dart';
+import 'package:safebox/features/auth/presentation/login_screen.dart';
+import 'package:safebox/features/cards/presentation/edit/cards_edit_screen.dart';
+import 'package:safebox/features/cards/presentation/list/cards_list_screen.dart';
+import 'package:safebox/features/generator/presentation/generator_screen.dart';
+import 'package:safebox/features/history/presentation/history_list_screen.dart';
+import 'package:safebox/features/identities/presentation/edit/identities_edit_screen.dart';
+import 'package:safebox/features/identities/presentation/list/identities_list_screen.dart';
+import 'package:safebox/features/import_export/presentation/import_screen.dart';
+import 'package:safebox/features/notes/presentation/edit/notes_edit_screen.dart';
+import 'package:safebox/features/notes/presentation/list/notes_list_screen.dart';
+import 'package:safebox/features/otp/presentation/edit/otp_edit_screen.dart';
+import 'package:safebox/features/otp/presentation/list/otp_list_screen.dart';
+import 'package:safebox/features/passwords/presentation/edit/password_edit_screen.dart';
+import 'package:safebox/features/passwords/presentation/list/passwords_list_screen.dart';
+import 'package:safebox/features/settings/presentation/settings_screen.dart';
+import 'package:safebox/features/splash_screen.dart';
+import 'package:safebox/features/sync/presentation/sync_screen.dart';
+
+final appRouterProvider = Provider<GoRouter>((ref) {
+  final sessionNotifier = ValueNotifier<SessionState>(
+    ref.read(sessionControllerProvider),
+  );
+
+  ref.listen<SessionState>(sessionControllerProvider, (_, next) {
+    sessionNotifier.value = next;
+  });
+
+  ref.onDispose(sessionNotifier.dispose);
+
+  return GoRouter(
+    initialLocation: '/',
+    refreshListenable: sessionNotifier,
+    redirect: (context, state) {
+      final path = state.uri.path;
+      final session = ref.read(sessionControllerProvider);
+      final isLocked = session is SessionLocked;
+      if (path == '/') return null;
+
+      final isAuthRoute = path == '/login' || path == '/create-master';
+
+      if (isLocked && !isAuthRoute) {
+        return '/login';
+      }
+      if (!isLocked && isAuthRoute) {
+        return '/vault/passwords';
+      }
+      return null;
+    },
+    routes: [
+      GoRoute(path: '/', builder: (context, state) => const SplashScreen()),
+      GoRoute(
+        path: '/login',
+        pageBuilder: (context, state) => CustomTransitionPage(
+          child: const LoginScreen(),
+          transitionsBuilder: (context, animation, _, child) =>
+              FadeTransition(opacity: animation, child: child),
+          transitionDuration: const Duration(milliseconds: 400),
+        ),
+      ),
+      GoRoute(
+        path: '/create-master',
+        pageBuilder: (context, state) => CustomTransitionPage(
+          child: const CreateMasterPasswordScreen(),
+          transitionsBuilder: (context, animation, _, child) =>
+              FadeTransition(opacity: animation, child: child),
+          transitionDuration: const Duration(milliseconds: 400),
+        ),
+      ),
+      GoRoute(
+        path: '/generator',
+        builder: (context, state) => const GeneratorScreen(),
+      ),
+      GoRoute(
+        path: '/vault/import',
+        builder: (context, state) => const ImportScreen(),
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) {
+          return AppShell(navigationShell: navigationShell);
+        },
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/vault/passwords',
+                builder: (context, state) => const PasswordsListScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    builder: (context, state) {
+                      final id = state.uri.queryParameters['id'];
+                      return PasswordsEditScreen(id: id);
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/vault/otp',
+                builder: (context, state) => const OtpListScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    builder: (context, state) {
+                      final id = state.uri.queryParameters['id'];
+                      return OtpEditScreen(id: id);
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/vault/cards',
+                builder: (context, state) => const CardsListScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    builder: (context, state) {
+                      final id = state.uri.queryParameters['id'];
+                      return CardsEditScreen(id: id);
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/vault/notes',
+                builder: (context, state) => const NotesListScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    builder: (context, state) {
+                      final id = state.uri.queryParameters['id'];
+                      return NotesEditScreen(id: id);
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/vault/identities',
+                builder: (context, state) => const IdentitiesListScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    builder: (context, state) {
+                      final id = state.uri.queryParameters['id'];
+                      return IdentitiesEditScreen(id: id);
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/vault/history',
+                builder: (context, state) => const HistoryListScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/vault/settings',
+                builder: (context, state) => const SettingsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/vault/sync',
+                builder: (context, state) => const SyncScreen(),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+    errorBuilder: (context, state) =>
+        Scaffold(body: Center(child: Text('Route not found: ${state.uri}'))),
+  );
+});
+
+// === END: .\lib\app\router\app_router.dart ===
+
+// === FILE: .\lib\app\router\app_shell.dart ===
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/features/auth/application/lock_controller.dart';
+import 'package:safebox/shared/undo/undo_banner.dart';
+
+/// 0 - passwords, 1 - otp, 2 - cards, 3 - notes, 5 - history, 6 - settings.
+/// 4 - identity, 7 - sync
+const List<int> _compactBranches = [0, 1, 2, 3, 5, 6];
+
+class AppShell extends ConsumerWidget {
+  final StatefulNavigationShell navigationShell;
+  const AppShell({super.key, required this.navigationShell});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final strings = AppLocalizations.of(context);
+    final currentIndex = navigationShell.currentIndex;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+
+        // Адаптивная навигация по ширине окна
+        if (width < 600) {
+          // Компактный режим: NavigationBar (5 основных + Sync в AppBar)
+          return _CompactShell(
+            navigationShell: navigationShell,
+            currentIndex: currentIndex,
+            strings: strings,
+            ref: ref,
+          );
+        } else if (width < 840) {
+          // Средний режим: NavigationRail (иконки + tooltip)
+          return _RailShell(
+            navigationShell: navigationShell,
+            currentIndex: currentIndex,
+            strings: strings,
+            ref: ref,
+            extended: false,
+          );
+        } else {
+          // Широкий режим: NavigationRail extended (иконки + текст)
+          return _RailShell(
+            navigationShell: navigationShell,
+            currentIndex: currentIndex,
+            strings: strings,
+            ref: ref,
+            extended: true,
+          );
+        }
+      },
+    );
+  }
+}
+
+/// Компактный режим: NavigationBar внизу + Sync в AppBar
+class _CompactShell extends StatelessWidget {
+  final StatefulNavigationShell navigationShell;
+  final int currentIndex;
+  final AppLocalizations strings;
+  final WidgetRef ref;
+
+  const _CompactShell({
+    required this.navigationShell,
+    required this.currentIndex,
+    required this.strings,
+    required this.ref,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final mapped = _compactBranches.indexOf(currentIndex);
+    final navIndex = mapped < 0 ? 0 : mapped;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(_getTitle(currentIndex, strings)),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.sync),
+            tooltip: strings.syncTab,
+            onPressed: () => navigationShell.goBranch(7),
+          ),
+          IconButton(
+            icon: const Icon(Icons.person_outline),
+            tooltip: strings.identitiesTab,
+            onPressed: () => navigationShell.goBranch(4),
+          ),
+          IconButton(
+            icon: const Icon(Icons.lock_outline),
+            tooltip: strings.lock,
+            onPressed: () => ref.read(lockControllerProvider.notifier).lock(),
+          ),
+        ],
+      ),
+      body: Stack(
+        children: [
+          navigationShell,
+          const Positioned(left: 0, right: 0, bottom: 0, child: UndoBanner()),
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: navIndex,
+        onDestinationSelected: (index) {
+          final branchIndex = _compactBranches[index];
+          navigationShell.goBranch(branchIndex);
+        },
+        destinations: [
+          NavigationDestination(
+            icon: const Icon(Icons.key),
+            label: strings.passwordsTab,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.security),
+            label: strings.otpTab,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.credit_card),
+            label: strings.cardsTab,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.description),
+            label: strings.notesTab,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.history),
+            label: strings.historyTitle,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.settings),
+            label: strings.settingsTab,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Режим NavigationRail (средний и широкий)
+class _RailShell extends StatelessWidget {
+  final StatefulNavigationShell navigationShell;
+  final int currentIndex;
+  final AppLocalizations strings;
+  final WidgetRef ref;
+  final bool extended;
+
+  const _RailShell({
+    required this.navigationShell,
+    required this.currentIndex,
+    required this.strings,
+    required this.ref,
+    required this.extended,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Row(
+        children: [
+          NavigationRail(
+            extended: extended,
+            selectedIndex: currentIndex,
+            onDestinationSelected: (index) => navigationShell.goBranch(index),
+            labelType: extended
+                ? NavigationRailLabelType.none
+                : NavigationRailLabelType.selected,
+            leading: Column(
+              children: [
+                const SizedBox(height: 8),
+                IconButton(
+                  icon: const Icon(Icons.lock_outline),
+                  tooltip: strings.lock,
+                  onPressed: () =>
+                      ref.read(lockControllerProvider.notifier).lock(),
+                ),
+              ],
+            ),
+            destinations: [
+              NavigationRailDestination(
+                icon: const Icon(Icons.key),
+                label: Text(strings.passwordsTab),
+              ),
+              NavigationRailDestination(
+                icon: const Icon(Icons.security),
+                label: Text(strings.otpTab),
+              ),
+              NavigationRailDestination(
+                icon: const Icon(Icons.credit_card),
+                label: Text(strings.cardsTab),
+              ),
+              NavigationRailDestination(
+                icon: const Icon(Icons.description),
+                label: Text(strings.notesTab),
+              ),
+              NavigationRailDestination(
+                icon: const Icon(Icons.person_outline),
+                label: Text(strings.identitiesTab),
+              ),
+              NavigationRailDestination(
+                icon: const Icon(Icons.history),
+                label: Text(strings.historyTitle),
+              ),
+              NavigationRailDestination(
+                icon: const Icon(Icons.settings),
+                label: Text(strings.settingsTab),
+              ),
+              NavigationRailDestination(
+                icon: const Icon(Icons.sync),
+                label: Text(strings.syncTab),
+              ),
+            ],
+          ),
+          const VerticalDivider(thickness: 1, width: 1),
+          Expanded(
+            child: Scaffold(
+              appBar: AppBar(title: Text(_getTitle(currentIndex, strings))),
+              body: Stack(
+                children: [
+                  navigationShell,
+                  const Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: UndoBanner(),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _getTitle(int index, AppLocalizations strings) {
+  switch (index) {
+    case 0:
+      return strings.passwordsTab;
+    case 1:
+      return strings.otpTab;
+    case 2:
+      return strings.cardsTab;
+    case 3:
+      return strings.notesTab;
+    case 4:
+      return strings.identitiesTab;
+    case 5:
+      return strings.historyTitle;
+    case 6:
+      return strings.settingsTab;
+    case 7:
+      return strings.syncTab;
+    default:
+      return strings.appName;
+  }
+}
+
+// === END: .\lib\app\router\app_shell.dart ===
+
+// === FILE: .\lib\shared\widgets\app_empty_state.dart ===
+import 'package:flutter/material.dart';
+
+/// Dumb: иконка + заголовок + описание + опциональный CTA.
+class AppEmptyState extends StatelessWidget {
+  const AppEmptyState({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.description,
+    this.ctaLabel,
+    this.onCtaPressed,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? description;
+  final String? ctaLabel;
+  final VoidCallback? onCtaPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 64,
+              color: scheme.onSurfaceVariant.withOpacity(0.6),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              title,
+              style: theme.textTheme.titleMedium,
+              textAlign: TextAlign.center,
+            ),
+            if (description != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                description!,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+            if (ctaLabel != null && onCtaPressed != null) ...[
+              const SizedBox(height: 24),
+              FilledButton.tonal(
+                onPressed: onCtaPressed,
+                child: Text(ctaLabel!),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// === END: .\lib\shared\widgets\app_empty_state.dart ===
+
+// === FILE: .\lib\shared\widgets\app_error_retry.dart ===
+import 'package:flutter/material.dart';
+
+/// Dumb: иконка ошибки + сообщение + retry-кнопка.
+class AppErrorRetry extends StatelessWidget {
+  const AppErrorRetry({
+    super.key,
+    required this.message,
+    required this.retryLabel,
+    required this.onRetry,
+  });
+
+  final String message;
+  final String retryLabel;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.error_outline, size: 64, color: scheme.error),
+            const SizedBox(height: 16),
+            Text(
+              message,
+              style: theme.textTheme.bodyLarge,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+            FilledButton(onPressed: onRetry, child: Text(retryLabel)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// === END: .\lib\shared\widgets\app_error_retry.dart ===
+
+// === FILE: .\lib\shared\widgets\app_password_field.dart ===
+import 'package:flutter/material.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+
+/// Поле секрета: toggle show/hide + copy + clear + generate.
+/// Dumb: принимает значение как String (раскрытие Sensitive — на границе UI).
+/// Не логирует значение, не пишет в debug-консоль.
+class AppPasswordField extends StatefulWidget {
+  const AppPasswordField({
+    super.key,
+    required this.controller,
+    required this.label,
+    required this.onChanged,
+    this.errorText,
+    this.onCopy,
+    this.onClear,
+    this.onGenerate,
+    this.readOnly = false,
+    this.autofocus = false,
+    this.textInputAction,
+  });
+
+  final TextEditingController controller;
+  final Function(String value) onChanged;
+  final String label;
+  final String? errorText;
+  final VoidCallback? onCopy;
+  final VoidCallback? onClear;
+  final VoidCallback? onGenerate;
+  final bool readOnly;
+  final bool autofocus;
+  final TextInputAction? textInputAction;
+
+  @override
+  State<AppPasswordField> createState() => _AppPasswordFieldState();
+}
+
+class _AppPasswordFieldState extends State<AppPasswordField> {
+  bool _obscure = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final s = AppLocalizations.of(context);
+
+    return TextFormField(
+      controller: widget.controller,
+      decoration: InputDecoration(
+        labelText: widget.label,
+        errorText: widget.errorText,
+        suffixIcon: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (widget.onGenerate != null)
+              IconButton(
+                tooltip: s.fieldGenerate,
+                icon: const Icon(Icons.casino_outlined),
+                onPressed: widget.readOnly ? null : widget.onGenerate,
+              ),
+            IconButton(
+              tooltip: _obscure ? s.fieldShow : s.fieldHide,
+              icon: Icon(_obscure ? Icons.visibility_off : Icons.visibility),
+              onPressed: () => setState(() => _obscure = !_obscure),
+            ),
+            if (widget.onCopy != null)
+              IconButton(
+                tooltip: s.fieldCopy,
+                icon: const Icon(Icons.copy_outlined),
+                onPressed: widget.onCopy,
+              ),
+            if (!widget.readOnly && widget.onClear != null)
+              IconButton(
+                tooltip: s.fieldClear,
+                icon: const Icon(Icons.close),
+                color: scheme.onSurfaceVariant,
+                onPressed: widget.onClear,
+              ),
+          ],
+        ),
+      ),
+      onChanged: widget.onChanged,
+      obscureText: _obscure,
+      readOnly: widget.readOnly,
+      autofocus: widget.autofocus,
+      textInputAction: widget.textInputAction,
+      maxLines: 1,
+    );
+  }
+}
+// === END: .\lib\shared\widgets\app_password_field.dart ===
+
+// === FILE: .\lib\shared\widgets\app_skeleton_list.dart ===
+import 'package:flutter/material.dart';
+
+/// Dumb-скелетон списка. Shimmer через LinearGradient + SlideTransition.
+class AppSkeletonList extends StatefulWidget {
+  const AppSkeletonList({
+    super.key,
+    this.itemCount = 5,
+    this.itemHeight = 72.0,
+    this.padding = EdgeInsets.zero,
+  });
+
+  final int itemCount;
+  final double itemHeight;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  State<AppSkeletonList> createState() => _AppSkeletonListState();
+}
+
+class _AppSkeletonListState extends State<AppSkeletonList>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _shimmerCtl;
+  late final Animation<double> _shimmerAnim;
+
+  @override
+  void initState() {
+    super.initState();
+    _shimmerCtl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat();
+    _shimmerAnim = Tween<double>(begin: -1, end: 2).animate(
+      CurvedAnimation(parent: _shimmerCtl, curve: Curves.easeInOutSine),
+    );
+  }
+
+  @override
+  void dispose() {
+    _shimmerCtl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final base = scheme.surfaceContainerHighest;
+    final highlight = scheme.surfaceContainerHighest.withOpacity(0.4);
+
+    return ListView.separated(
+      padding: widget.padding,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: widget.itemCount,
+      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      itemBuilder: (context, index) => RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: _shimmerAnim,
+          builder: (context, child) {
+            return Container(
+              height: widget.itemHeight,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                gradient: LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: [base, highlight, base],
+                  stops: [
+                    (_shimmerAnim.value - 0.3).clamp(0.0, 1.0),
+                    _shimmerAnim.value.clamp(0.0, 1.0),
+                    (_shimmerAnim.value + 0.3).clamp(0.0, 1.0),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// Обёртка для одного AnimatedBuilder (избежать лишних rebuild).
+class AnimatedBuilder extends StatelessWidget {
+  const AnimatedBuilder({
+    super.key,
+    required this.animation,
+    required this.builder,
+  });
+
+  final Animation<double> animation;
+  final Widget Function(BuildContext, Widget?) builder;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder2(animation: animation, builder: builder);
+  }
+}
+
+class AnimatedBuilder2 extends AnimatedWidget {
+  const AnimatedBuilder2({
+    super.key,
+    required Animation<double> animation,
+    required this.builder,
+  }) : super(listenable: animation);
+
+  final Widget Function(BuildContext, Widget?) builder;
+
+  @override
+  Widget build(BuildContext context) => builder(context, null);
+}
+
+// === END: .\lib\shared\widgets\app_skeleton_list.dart ===
+
+// === FILE: .\lib\shared\widgets\app_strength_indicator.dart ===
+import 'package:flutter/material.dart';
+
+/// Визуализация strength-score (0..1). Dumb: принимает double.
+class AppStrengthIndicator extends StatelessWidget {
+  const AppStrengthIndicator({
+    super.key,
+    required this.score,
+    this.width = 32,
+    this.height = 4,
+  }) : assert(score >= 0 && score <= 1);
+
+  final double score;
+  final double width;
+  final double height;
+
+  static const double _thresholdWeak = 0.4;
+  static const double _thresholdMedium = 0.7;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final color = _pickColor(scheme);
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(height / 2),
+      ),
+    );
+  }
+
+  Color _pickColor(ColorScheme scheme) {
+    if (score < _thresholdWeak) return scheme.error;
+    if (score < _thresholdMedium) return scheme.tertiary;
+    return scheme.primary;
+  }
+}
+
+// === END: .\lib\shared\widgets\app_strength_indicator.dart ===
+
+// === FILE: .\lib\shared\widgets\app_text_field.dart ===
+import 'package:flutter/material.dart';
+
+/// Обёртка над TextFormField: label + errorText + опциональный suffixIcon.
+/// Dumb: примитивы + callbacks.
+class AppTextField extends StatelessWidget {
+  const AppTextField({
+    super.key,
+    required this.controller,
+    required this.label,
+    required this.onChanged,
+    this.hint,
+    this.errorText,
+    this.suffixIcon,
+    this.obscureText = false,
+    this.maxLines = 1,
+    this.minLines,
+    this.keyboardType,
+    this.textInputAction,
+    this.onSubmitted,
+    this.autofocus = false,
+    this.readOnly = false,
+  });
+
+  final TextEditingController controller;
+  final Function(String value) onChanged;
+  final String label;
+  final String? hint;
+  final String? errorText;
+  final Widget? suffixIcon;
+  final bool obscureText;
+  final int maxLines;
+  final int? minLines;
+  final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
+  final ValueChanged<String>? onSubmitted;
+  final bool autofocus;
+  final bool readOnly;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      controller: controller,
+      decoration: InputDecoration(
+        labelText: label,
+        hintText: hint,
+        errorText: errorText,
+        suffixIcon: suffixIcon,
+      ),
+      onChanged: onChanged,
+      obscureText: obscureText,
+      maxLines: maxLines,
+      minLines: minLines,
+      keyboardType: keyboardType,
+      textInputAction: textInputAction,
+      onFieldSubmitted: onSubmitted,
+      autofocus: autofocus,
+      readOnly: readOnly,
+    );
+  }
+}
+
+// === END: .\lib\shared\widgets\app_text_field.dart ===
+
+// === FILE: .\lib\shared\widgets\tags_field.dart ===
+import 'package:flutter/material.dart';
+
+/// Поле тегов: чипы + кнопка добавления. Dumb.
+class TagsField extends StatefulWidget {
+  const TagsField({
+    super.key,
+    required this.tags,
+    required this.onAdd,
+    required this.onRemove,
+    required this.addLabel,
+  });
+
+  final List<String> tags;
+  final ValueChanged<String> onAdd;
+  final ValueChanged<String> onRemove;
+  final String addLabel;
+
+  @override
+  State<TagsField> createState() => _TagsFieldState();
+}
+
+class _TagsFieldState extends State<TagsField> {
+  final _ctl = TextEditingController();
+
+  @override
+  void dispose() {
+    _ctl.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final v = _ctl.text.trim();
+    if (v.isEmpty) return;
+    widget.onAdd(v);
+    _ctl.clear();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            for (final t in widget.tags)
+              Chip(label: Text(t), onDeleted: () => widget.onRemove(t)),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _ctl,
+                decoration: InputDecoration(
+                  labelText: widget.addLabel,
+                  isDense: true,
+                ),
+                onSubmitted: (_) => _submit(),
+              ),
+            ),
+            const SizedBox(width: 8),
+            IconButton(icon: const Icon(Icons.add), onPressed: _submit),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+// === END: .\lib\shared\widgets\tags_field.dart ===
+
+// === FILE: .\lib\shared\widgets\unsaved_changes_dialog.dart ===
+import 'package:flutter/material.dart';
+
+/// Возвращает выбор пользователя: save / discard / cancel.
+enum UnsavedChoice { save, discard, cancel }
+
+Future<UnsavedChoice?> showUnsavedChangesDialog(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required String saveLabel,
+  required String discardLabel,
+  required String cancelLabel,
+}) {
+  return showDialog<UnsavedChoice>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(title),
+      content: Text(message),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(ctx).pop(UnsavedChoice.cancel),
+          child: Text(cancelLabel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(ctx).pop(UnsavedChoice.discard),
+          child: Text(discardLabel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(ctx).pop(UnsavedChoice.save),
+          child: Text(saveLabel),
+        ),
+      ],
+    ),
+  );
+}
+
+// === END: .\lib\shared\widgets\unsaved_changes_dialog.dart ===
+

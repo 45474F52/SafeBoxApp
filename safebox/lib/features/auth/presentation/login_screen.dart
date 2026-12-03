@@ -122,6 +122,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           )
                         : Text(l10n.login),
                   ),
+                  const SizedBox(height: 12),
+                  Align(
+                    alignment: Alignment.center,
+                    child: TextButton(
+                      onPressed: () => context.push('/recovery/reset'),
+                      child: Text(l10n.forgotPasswordBtnQuestion),
+                    ),
+                  ),
                 ],
               ),
             ),

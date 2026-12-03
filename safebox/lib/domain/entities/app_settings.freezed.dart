@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AppSettings {
 
- Duration? get autoLockTimeout; bool get biometricsEnabled; AppThemeMode get theme; String? get locale; GeneratorDefaults get generatorDefaults; int get clipboardClearSeconds;
+ Duration? get autoLockTimeout; bool get biometricsEnabled; AppThemeMode get theme; String? get locale; GeneratorDefaults get generatorDefaults; int get clipboardClearSeconds; bool get lockOnBackground; bool get isBackupCompleted;
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $AppSettingsCopyWith<AppSettings> get copyWith => _$AppSettingsCopyWithImpl<AppS
 @override
 bool operator ==(Object other) {
   final _this = this as AppSettings;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.autoLockTimeout, _this.autoLockTimeout) || other.autoLockTimeout == _this.autoLockTimeout)&&(identical(other.biometricsEnabled, _this.biometricsEnabled) || other.biometricsEnabled == _this.biometricsEnabled)&&(identical(other.theme, _this.theme) || other.theme == _this.theme)&&(identical(other.locale, _this.locale) || other.locale == _this.locale)&&(identical(other.generatorDefaults, _this.generatorDefaults) || other.generatorDefaults == _this.generatorDefaults)&&(identical(other.clipboardClearSeconds, _this.clipboardClearSeconds) || other.clipboardClearSeconds == _this.clipboardClearSeconds));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.autoLockTimeout, _this.autoLockTimeout) || other.autoLockTimeout == _this.autoLockTimeout)&&(identical(other.biometricsEnabled, _this.biometricsEnabled) || other.biometricsEnabled == _this.biometricsEnabled)&&(identical(other.theme, _this.theme) || other.theme == _this.theme)&&(identical(other.locale, _this.locale) || other.locale == _this.locale)&&(identical(other.generatorDefaults, _this.generatorDefaults) || other.generatorDefaults == _this.generatorDefaults)&&(identical(other.clipboardClearSeconds, _this.clipboardClearSeconds) || other.clipboardClearSeconds == _this.clipboardClearSeconds)&&(identical(other.lockOnBackground, _this.lockOnBackground) || other.lockOnBackground == _this.lockOnBackground)&&(identical(other.isBackupCompleted, _this.isBackupCompleted) || other.isBackupCompleted == _this.isBackupCompleted));
 }
 
 
 @override
 int get hashCode {
   final _this = this as AppSettings;
-  return Object.hash(runtimeType,_this.autoLockTimeout,_this.biometricsEnabled,_this.theme,_this.locale,_this.generatorDefaults,_this.clipboardClearSeconds);
+  return Object.hash(runtimeType,_this.autoLockTimeout,_this.biometricsEnabled,_this.theme,_this.locale,_this.generatorDefaults,_this.clipboardClearSeconds,_this.lockOnBackground,_this.isBackupCompleted);
 }
 
 @override
 String toString() {
   final _this = this as AppSettings;
-  return 'AppSettings(autoLockTimeout: ${_this.autoLockTimeout}, biometricsEnabled: ${_this.biometricsEnabled}, theme: ${_this.theme}, locale: ${_this.locale}, generatorDefaults: ${_this.generatorDefaults}, clipboardClearSeconds: ${_this.clipboardClearSeconds})';
+  return 'AppSettings(autoLockTimeout: ${_this.autoLockTimeout}, biometricsEnabled: ${_this.biometricsEnabled}, theme: ${_this.theme}, locale: ${_this.locale}, generatorDefaults: ${_this.generatorDefaults}, clipboardClearSeconds: ${_this.clipboardClearSeconds}, lockOnBackground: ${_this.lockOnBackground}, isBackupCompleted: ${_this.isBackupCompleted})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $AppSettingsCopyWith<$Res>  {
   factory $AppSettingsCopyWith(AppSettings value, $Res Function(AppSettings) _then) = _$AppSettingsCopyWithImpl;
 @useResult
 $Res call({
- Duration? autoLockTimeout, bool biometricsEnabled, AppThemeMode theme, String? locale, GeneratorDefaults generatorDefaults, int clipboardClearSeconds
+ Duration? autoLockTimeout, bool biometricsEnabled, AppThemeMode theme, String? locale, GeneratorDefaults generatorDefaults, int clipboardClearSeconds, bool lockOnBackground, bool isBackupCompleted
 });
 
 
@@ -68,7 +68,7 @@ class _$AppSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? autoLockTimeout = freezed,Object? biometricsEnabled = null,Object? theme = null,Object? locale = freezed,Object? generatorDefaults = null,Object? clipboardClearSeconds = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? autoLockTimeout = freezed,Object? biometricsEnabled = null,Object? theme = null,Object? locale = freezed,Object? generatorDefaults = null,Object? clipboardClearSeconds = null,Object? lockOnBackground = null,Object? isBackupCompleted = null,}) {
   return _then(AppSettings(
 autoLockTimeout: freezed == autoLockTimeout ? _self.autoLockTimeout : autoLockTimeout // ignore: cast_nullable_to_non_nullable
 as Duration?,biometricsEnabled: null == biometricsEnabled ? _self.biometricsEnabled : biometricsEnabled // ignore: cast_nullable_to_non_nullable
@@ -76,7 +76,9 @@ as bool,theme: null == theme ? _self.theme : theme // ignore: cast_nullable_to_n
 as AppThemeMode,locale: freezed == locale ? _self.locale : locale // ignore: cast_nullable_to_non_nullable
 as String?,generatorDefaults: null == generatorDefaults ? _self.generatorDefaults : generatorDefaults // ignore: cast_nullable_to_non_nullable
 as GeneratorDefaults,clipboardClearSeconds: null == clipboardClearSeconds ? _self.clipboardClearSeconds : clipboardClearSeconds // ignore: cast_nullable_to_non_nullable
-as int,
+as int,lockOnBackground: null == lockOnBackground ? _self.lockOnBackground : lockOnBackground // ignore: cast_nullable_to_non_nullable
+as bool,isBackupCompleted: null == isBackupCompleted ? _self.isBackupCompleted : isBackupCompleted // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 /// Create a copy of AppSettings
@@ -170,10 +172,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Duration? autoLockTimeout,  bool biometricsEnabled,  AppThemeMode theme,  String? locale,  GeneratorDefaults generatorDefaults,  int clipboardClearSeconds)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Duration? autoLockTimeout,  bool biometricsEnabled,  AppThemeMode theme,  String? locale,  GeneratorDefaults generatorDefaults,  int clipboardClearSeconds,  bool lockOnBackground,  bool isBackupCompleted)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AppSettings() when $default != null:
-return $default(_that.autoLockTimeout,_that.biometricsEnabled,_that.theme,_that.locale,_that.generatorDefaults,_that.clipboardClearSeconds);case _:
+return $default(_that.autoLockTimeout,_that.biometricsEnabled,_that.theme,_that.locale,_that.generatorDefaults,_that.clipboardClearSeconds,_that.lockOnBackground,_that.isBackupCompleted);case _:
   return orElse();
 
 }
@@ -191,10 +193,10 @@ return $default(_that.autoLockTimeout,_that.biometricsEnabled,_that.theme,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Duration? autoLockTimeout,  bool biometricsEnabled,  AppThemeMode theme,  String? locale,  GeneratorDefaults generatorDefaults,  int clipboardClearSeconds)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Duration? autoLockTimeout,  bool biometricsEnabled,  AppThemeMode theme,  String? locale,  GeneratorDefaults generatorDefaults,  int clipboardClearSeconds,  bool lockOnBackground,  bool isBackupCompleted)  $default,) {final _that = this;
 switch (_that) {
 case _AppSettings():
-return $default(_that.autoLockTimeout,_that.biometricsEnabled,_that.theme,_that.locale,_that.generatorDefaults,_that.clipboardClearSeconds);case _:
+return $default(_that.autoLockTimeout,_that.biometricsEnabled,_that.theme,_that.locale,_that.generatorDefaults,_that.clipboardClearSeconds,_that.lockOnBackground,_that.isBackupCompleted);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -211,10 +213,10 @@ return $default(_that.autoLockTimeout,_that.biometricsEnabled,_that.theme,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Duration? autoLockTimeout,  bool biometricsEnabled,  AppThemeMode theme,  String? locale,  GeneratorDefaults generatorDefaults,  int clipboardClearSeconds)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Duration? autoLockTimeout,  bool biometricsEnabled,  AppThemeMode theme,  String? locale,  GeneratorDefaults generatorDefaults,  int clipboardClearSeconds,  bool lockOnBackground,  bool isBackupCompleted)?  $default,) {final _that = this;
 switch (_that) {
 case _AppSettings() when $default != null:
-return $default(_that.autoLockTimeout,_that.biometricsEnabled,_that.theme,_that.locale,_that.generatorDefaults,_that.clipboardClearSeconds);case _:
+return $default(_that.autoLockTimeout,_that.biometricsEnabled,_that.theme,_that.locale,_that.generatorDefaults,_that.clipboardClearSeconds,_that.lockOnBackground,_that.isBackupCompleted);case _:
   return null;
 
 }
@@ -226,7 +228,7 @@ return $default(_that.autoLockTimeout,_that.biometricsEnabled,_that.theme,_that.
 
 
 class _AppSettings implements AppSettings {
-  const _AppSettings({this.autoLockTimeout, this.biometricsEnabled = false, this.theme = AppThemeMode.system, this.locale, this.generatorDefaults = const GeneratorDefaults(), this.clipboardClearSeconds = 30}): assert(clipboardClearSeconds >= 0);
+  const _AppSettings({this.autoLockTimeout, this.biometricsEnabled = false, this.theme = AppThemeMode.system, this.locale, this.generatorDefaults = const GeneratorDefaults(), this.clipboardClearSeconds = 30, this.lockOnBackground = true, this.isBackupCompleted = false}): assert(clipboardClearSeconds >= 0);
   
 
 @override final  Duration? autoLockTimeout;
@@ -235,6 +237,8 @@ class _AppSettings implements AppSettings {
 @override final  String? locale;
 @override@JsonKey() final  GeneratorDefaults generatorDefaults;
 @override@JsonKey() final  int clipboardClearSeconds;
+@override@JsonKey() final  bool lockOnBackground;
+@override@JsonKey() final  bool isBackupCompleted;
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
@@ -246,18 +250,18 @@ _$AppSettingsCopyWith<_AppSettings> get copyWith => __$AppSettingsCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.autoLockTimeout, autoLockTimeout) || other.autoLockTimeout == autoLockTimeout)&&(identical(other.biometricsEnabled, biometricsEnabled) || other.biometricsEnabled == biometricsEnabled)&&(identical(other.theme, theme) || other.theme == theme)&&(identical(other.locale, locale) || other.locale == locale)&&(identical(other.generatorDefaults, generatorDefaults) || other.generatorDefaults == generatorDefaults)&&(identical(other.clipboardClearSeconds, clipboardClearSeconds) || other.clipboardClearSeconds == clipboardClearSeconds));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.autoLockTimeout, autoLockTimeout) || other.autoLockTimeout == autoLockTimeout)&&(identical(other.biometricsEnabled, biometricsEnabled) || other.biometricsEnabled == biometricsEnabled)&&(identical(other.theme, theme) || other.theme == theme)&&(identical(other.locale, locale) || other.locale == locale)&&(identical(other.generatorDefaults, generatorDefaults) || other.generatorDefaults == generatorDefaults)&&(identical(other.clipboardClearSeconds, clipboardClearSeconds) || other.clipboardClearSeconds == clipboardClearSeconds)&&(identical(other.lockOnBackground, lockOnBackground) || other.lockOnBackground == lockOnBackground)&&(identical(other.isBackupCompleted, isBackupCompleted) || other.isBackupCompleted == isBackupCompleted));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,autoLockTimeout,biometricsEnabled,theme,locale,generatorDefaults,clipboardClearSeconds);
+    return Object.hash(runtimeType,autoLockTimeout,biometricsEnabled,theme,locale,generatorDefaults,clipboardClearSeconds,lockOnBackground,isBackupCompleted);
 }
 
 @override
 String toString() {
-    return 'AppSettings(autoLockTimeout: $autoLockTimeout, biometricsEnabled: $biometricsEnabled, theme: $theme, locale: $locale, generatorDefaults: $generatorDefaults, clipboardClearSeconds: $clipboardClearSeconds)';
+    return 'AppSettings(autoLockTimeout: $autoLockTimeout, biometricsEnabled: $biometricsEnabled, theme: $theme, locale: $locale, generatorDefaults: $generatorDefaults, clipboardClearSeconds: $clipboardClearSeconds, lockOnBackground: $lockOnBackground, isBackupCompleted: $isBackupCompleted)';
 }
 
 
@@ -268,7 +272,7 @@ abstract mixin class _$AppSettingsCopyWith<$Res> implements $AppSettingsCopyWith
   factory _$AppSettingsCopyWith(_AppSettings value, $Res Function(_AppSettings) _then) = __$AppSettingsCopyWithImpl;
 @override @useResult
 $Res call({
- Duration? autoLockTimeout, bool biometricsEnabled, AppThemeMode theme, String? locale, GeneratorDefaults generatorDefaults, int clipboardClearSeconds
+ Duration? autoLockTimeout, bool biometricsEnabled, AppThemeMode theme, String? locale, GeneratorDefaults generatorDefaults, int clipboardClearSeconds, bool lockOnBackground, bool isBackupCompleted
 });
 
 
@@ -285,7 +289,7 @@ class __$AppSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? autoLockTimeout = freezed,Object? biometricsEnabled = null,Object? theme = null,Object? locale = freezed,Object? generatorDefaults = null,Object? clipboardClearSeconds = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? autoLockTimeout = freezed,Object? biometricsEnabled = null,Object? theme = null,Object? locale = freezed,Object? generatorDefaults = null,Object? clipboardClearSeconds = null,Object? lockOnBackground = null,Object? isBackupCompleted = null,}) {
   return _then(_AppSettings(
 autoLockTimeout: freezed == autoLockTimeout ? _self.autoLockTimeout : autoLockTimeout // ignore: cast_nullable_to_non_nullable
 as Duration?,biometricsEnabled: null == biometricsEnabled ? _self.biometricsEnabled : biometricsEnabled // ignore: cast_nullable_to_non_nullable
@@ -293,7 +297,9 @@ as bool,theme: null == theme ? _self.theme : theme // ignore: cast_nullable_to_n
 as AppThemeMode,locale: freezed == locale ? _self.locale : locale // ignore: cast_nullable_to_non_nullable
 as String?,generatorDefaults: null == generatorDefaults ? _self.generatorDefaults : generatorDefaults // ignore: cast_nullable_to_non_nullable
 as GeneratorDefaults,clipboardClearSeconds: null == clipboardClearSeconds ? _self.clipboardClearSeconds : clipboardClearSeconds // ignore: cast_nullable_to_non_nullable
-as int,
+as int,lockOnBackground: null == lockOnBackground ? _self.lockOnBackground : lockOnBackground // ignore: cast_nullable_to_non_nullable
+as bool,isBackupCompleted: null == isBackupCompleted ? _self.isBackupCompleted : isBackupCompleted // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
-import 'package:safebox/app/providers/crypto_providers.dart';
-import 'package:safebox/domain/session/session_providers.dart';
+import 'package:safebox/core/services/clipboard_service.dart';
+import 'package:safebox/core/utils/clipboard_policy.dart';
+import 'package:safebox/features/auth/application/create_master_controller.dart';
+import 'package:safebox/shared/widgets/app_card.dart';
+import 'package:safebox/shared/widgets/app_password_field.dart';
 
 class CreateMasterPasswordScreen extends ConsumerStatefulWidget {
   const CreateMasterPasswordScreen({super.key});
-
   @override
   ConsumerState<CreateMasterPasswordScreen> createState() =>
       _CreateMasterPasswordScreenState();
@@ -15,118 +17,252 @@ class CreateMasterPasswordScreen extends ConsumerStatefulWidget {
 
 class _CreateMasterPasswordScreenState
     extends ConsumerState<CreateMasterPasswordScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _passwordController = TextEditingController();
-  final _confirmController = TextEditingController();
-  bool _obscure = true;
-  bool _isLoading = false;
-  String? _errorMessage;
-
-  Future<void> _onSubmit() async {
-    if (!_formKey.currentState!.validate()) return;
-
-    setState(() {
-      _isLoading = true;
-      _errorMessage = null;
-    });
-
-    try {
-      await ref
-          .read(masterKeyServiceProvider)
-          .createMasterPassword(_passwordController.text);
-      final vaultKey = await ref
-          .read(masterKeyServiceProvider)
-          .unlockWithPassword(_passwordController.text);
-      await ref.read(sessionControllerProvider.notifier).unlock(vaultKey);
-
-      if (mounted) {
-        context.go('/vault/passwords');
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-          _errorMessage = AppLocalizations.of(context).createMasterError;
-        });
-      }
-    }
-  }
+  final _next = TextEditingController();
+  final _repeat = TextEditingController();
+  String? _password;
+  bool _confirmed = false;
+  bool _isCopied = false;
 
   @override
   void dispose() {
-    _passwordController.dispose();
-    _confirmController.dispose();
+    _next.dispose();
+    _repeat.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final state = ref.watch(createMasterControllerProvider);
+
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.createMasterPassword)),
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24.0),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+      appBar: AppBar(title: Text(l10n.createMasterTitle)),
+      body: state.step == 0
+          ? _PasswordStep(
+              next: _next,
+              repeat: _repeat,
+              state: state,
+              onSubmit: () => _create(l10n),
+            )
+          : _MnemonicStep(
+              mnemonic: state.mnemonic!.value,
+              isSubmitting: state.isSubmitting,
+              confirmed: _confirmed,
+              onConfirmed: (v) => setState(() => _confirmed = v),
+              onContinue: () => _confirm(l10n),
+              onCopy: _copyMnemonic,
+              isCopied: _isCopied,
+            ),
+    );
+  }
+
+  Future<void> _create(AppLocalizations l10n) async {
+    final controller = ref.read(createMasterControllerProvider.notifier);
+    final err = controller.validate(_next.text, _repeat.text);
+    if (err != null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_msg(l10n, err))));
+      return;
+    }
+    _password = _next.text;
+    final errorKey = await controller.create(_next.text);
+    if (!mounted) return;
+    if (errorKey != null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_msg(l10n, errorKey))));
+    }
+  }
+
+  Future<void> _confirm(AppLocalizations l10n) async {
+    if (_password == null) return;
+    final controller = ref.read(createMasterControllerProvider.notifier);
+    final errorKey = await controller.confirmMnemonic(_password!);
+    if (!mounted) return;
+    if (errorKey == null) {
+      context.go('/vault/passwords');
+    } else {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_msg(l10n, errorKey))));
+    }
+  }
+
+  Future<void> _copyMnemonic() async {
+    final mnemonic = ref.read(createMasterControllerProvider).mnemonic;
+    if (mnemonic == null) return;
+    await ref
+        .read(clipboardServiceProvider)
+        .copy(mnemonic.value, autoClear: ClipboardPolicy.secretTtl);
+    setState(() => _isCopied = true);
+    Future.delayed(const Duration(seconds: 2), () {
+      if (mounted) setState(() => _isCopied = false);
+    });
+  }
+
+  String _msg(AppLocalizations s, String key) => switch (key) {
+    'fieldRequired' => s.fieldRequired,
+    'passwordTooShort' => s.passwordTooShort,
+    'passwordsDoNotMatch' => s.passwordsDoNotMatch,
+    _ => s.createMasterFailed,
+  };
+}
+
+class _PasswordStep extends StatelessWidget {
+  const _PasswordStep({
+    required this.next,
+    required this.repeat,
+    required this.state,
+    required this.onSubmit,
+  });
+  final TextEditingController next;
+  final TextEditingController repeat;
+  final CreateMasterState state;
+  final VoidCallback onSubmit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AbsorbPointer(
+      absorbing: state.isSubmitting,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: 32),
+            Icon(
+              Icons.lock_outline,
+              size: 64,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            const SizedBox(height: 24),
+            Text(
+              l10n.createMasterDescription,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyLarge,
+            ),
+            const SizedBox(height: 32),
+            AppPasswordField(
+              controller: next,
+              label: l10n.newPassword,
+              onChanged: (_) {},
+              textInputAction: TextInputAction.next,
+            ),
+            const SizedBox(height: 16),
+            AppPasswordField(
+              controller: repeat,
+              label: l10n.repeatNewPassword,
+              onChanged: (_) {},
+              textInputAction: TextInputAction.done,
+            ),
+            const SizedBox(height: 32),
+            FilledButton(
+              onPressed: state.isSubmitting ? null : onSubmit,
+              child: state.isSubmitting
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Text(l10n.createMasterAction),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MnemonicStep extends StatelessWidget {
+  const _MnemonicStep({
+    required this.mnemonic,
+    required this.isSubmitting,
+    required this.confirmed,
+    required this.onConfirmed,
+    required this.onContinue,
+    required this.onCopy, // ← НОВОЕ
+    required this.isCopied, // ← НОВОЕ
+  });
+  final String mnemonic;
+  final bool isSubmitting;
+  final bool confirmed;
+  final ValueChanged<bool> onConfirmed;
+  final VoidCallback onContinue;
+  final VoidCallback onCopy; // ← НОВОЕ
+  final bool isCopied; // ← НОВОЕ
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final words = mnemonic.split(' ');
+
+    return AbsorbPointer(
+      absorbing: isSubmitting,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AppCard(
+              child: Row(
                 children: [
-                  TextFormField(
-                    controller: _passwordController,
-                    obscureText: _obscure,
-                    enabled: !_isLoading,
-                    decoration: InputDecoration(
-                      labelText: l10n.masterPassword,
-                      suffixIcon: IconButton(
-                        icon: Icon(
-                          _obscure ? Icons.visibility_off : Icons.visibility,
-                        ),
-                        onPressed: () => setState(() => _obscure = !_obscure),
-                      ),
-                    ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return l10n.fieldRequired;
-                      }
-                      if (value.length < 8) return l10n.passwordTooShort;
-                      return null;
-                    },
+                  Icon(
+                    Icons.warning_amber_rounded,
+                    color: Theme.of(context).colorScheme.error,
                   ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _confirmController,
-                    obscureText: _obscure,
-                    enabled: !_isLoading,
-                    decoration: InputDecoration(
-                      labelText: l10n.confirmPassword,
-                      errorText: _errorMessage,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      l10n.backupWarningWriteDown,
+                      style: Theme.of(context).textTheme.bodyMedium,
                     ),
-                    validator: (value) {
-                      if (value != _passwordController.text) {
-                        return l10n.passwordsDoNotMatch;
-                      }
-                      return null;
-                    },
-                    onFieldSubmitted: (_) => _onSubmit(),
-                  ),
-                  const SizedBox(height: 24),
-                  FilledButton(
-                    onPressed: _isLoading ? null : _onSubmit,
-                    child: _isLoading
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(l10n.create),
                   ),
                 ],
               ),
             ),
-          ),
+            const SizedBox(height: 16),
+            AppCard(
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (var i = 0; i < words.length; i++)
+                    Chip(
+                      label: Text(
+                        '${i + 1}. ${words[i]}',
+                        style: const TextStyle(fontFamily: 'monospace'),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              onPressed: onCopy,
+              icon: Icon(isCopied ? Icons.check : Icons.copy),
+              label: Text(isCopied ? l10n.copied : l10n.copy),
+            ),
+            const SizedBox(height: 24),
+            CheckboxListTile(
+              value: confirmed,
+              onChanged: (v) => onConfirmed(v ?? false),
+              title: Text(l10n.backupConfirmSaved),
+              controlAffinity: ListTileControlAffinity.leading,
+            ),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: confirmed && !isSubmitting ? onContinue : null,
+              child: isSubmitting
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Text(l10n.commonContinue),
+            ),
+          ],
         ),
       ),
     );

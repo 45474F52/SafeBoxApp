@@ -272,6 +272,18 @@ abstract class AppLocalizations {
   /// **'Confirm'**
   String get confirm;
 
+  /// No description provided for @commonContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get commonContinue;
+
+  /// No description provided for @commonDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get commonDone;
+
   /// Enter selected length
   ///
   /// In en, this message translates to:
@@ -2041,12 +2053,6 @@ abstract class AppLocalizations {
   /// **'Backup phrase is saved! Write it down!'**
   String get backupSavedInfo;
 
-  /// No description provided for @backupTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'SafeBox Backup'**
-  String get backupTitle;
-
   /// No description provided for @writeDownDescription.
   ///
   /// In en, this message translates to:
@@ -2136,12 +2142,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Generating emergency shares...'**
   String get generatingEmergencyShares;
-
-  /// No description provided for @emergencyAccessSetup.
-  ///
-  /// In en, this message translates to:
-  /// **'Emergency access setup'**
-  String get emergencyAccessSetup;
 
   /// No description provided for @emergencyAccessFirstInfo.
   ///
@@ -2304,12 +2304,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recovery phrase'**
   String get recoveryPhrase;
-
-  /// No description provided for @recoveryPhraseHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter 12 words separated by spaces...'**
-  String get recoveryPhraseHint;
 
   /// No description provided for @newMasterPassword.
   ///
@@ -4548,6 +4542,600 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Generate'**
   String get fieldGenerate;
+
+  /// No description provided for @settingsSecuritySection.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get settingsSecuritySection;
+
+  /// No description provided for @settingsDataSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Data'**
+  String get settingsDataSection;
+
+  /// No description provided for @settingsAboutSection.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settingsAboutSection;
+
+  /// No description provided for @settingsAutoLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-lock'**
+  String get settingsAutoLock;
+
+  /// No description provided for @autoLockNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get autoLockNever;
+
+  /// No description provided for @autoLock1Min.
+  ///
+  /// In en, this message translates to:
+  /// **'1 minute'**
+  String get autoLock1Min;
+
+  /// No description provided for @autoLock5Min.
+  ///
+  /// In en, this message translates to:
+  /// **'5 minutes'**
+  String get autoLock5Min;
+
+  /// No description provided for @autoLock15Min.
+  ///
+  /// In en, this message translates to:
+  /// **'15 minutes'**
+  String get autoLock15Min;
+
+  /// No description provided for @autoLock1Hour.
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour'**
+  String get autoLock1Hour;
+
+  /// No description provided for @settingsLockOnBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock on background'**
+  String get settingsLockOnBackground;
+
+  /// No description provided for @settingsLockOnBackgroundHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock immediately when the app goes to background'**
+  String get settingsLockOnBackgroundHint;
+
+  /// No description provided for @settingsChangeMasterPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change master password'**
+  String get settingsChangeMasterPassword;
+
+  /// No description provided for @settingsChangeMasterPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'All data will be re-encrypted with a new key'**
+  String get settingsChangeMasterPasswordHint;
+
+  /// No description provided for @settingsExportPasswords.
+  ///
+  /// In en, this message translates to:
+  /// **'Export passwords'**
+  String get settingsExportPasswords;
+
+  /// No description provided for @settingsExportPasswordsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Unencrypted CSV file'**
+  String get settingsExportPasswordsHint;
+
+  /// No description provided for @settingsVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String settingsVersion(String version);
+
+  /// No description provided for @settingsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load settings'**
+  String get settingsLoadError;
+
+  /// No description provided for @settingsSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to save the setting'**
+  String get settingsSaveFailed;
+
+  /// No description provided for @changeMasterPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change master password'**
+  String get changeMasterPasswordTitle;
+
+  /// No description provided for @changeMasterPasswordAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get changeMasterPasswordAction;
+
+  /// No description provided for @currentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get currentPassword;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPassword;
+
+  /// No description provided for @repeatNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat new password'**
+  String get repeatNewPassword;
+
+  /// No description provided for @passwordSameAsCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'New password matches the current one'**
+  String get passwordSameAsCurrent;
+
+  /// No description provided for @changeMasterPasswordWrongCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong current password'**
+  String get changeMasterPasswordWrongCurrent;
+
+  /// No description provided for @changeMasterPasswordFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Password change failed. Data is unchanged'**
+  String get changeMasterPasswordFailed;
+
+  /// No description provided for @changeMasterPasswordCritical.
+  ///
+  /// In en, this message translates to:
+  /// **'Password change was interrupted while writing. Keep the app open and retry'**
+  String get changeMasterPasswordCritical;
+
+  /// No description provided for @reencryptingVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-encrypting vault…'**
+  String get reencryptingVault;
+
+  /// No description provided for @masterPasswordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed'**
+  String get masterPasswordChanged;
+
+  /// No description provided for @exportCsvTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export passwords to CSV'**
+  String get exportCsvTitle;
+
+  /// No description provided for @exportCsvWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'The file will be saved unencrypted: passwords and notes will be readable in plain text'**
+  String get exportCsvWarning;
+
+  /// No description provided for @exportTagSeparator.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag separator'**
+  String get exportTagSeparator;
+
+  /// No description provided for @exportSeparatorComma.
+  ///
+  /// In en, this message translates to:
+  /// **'Comma (,)'**
+  String get exportSeparatorComma;
+
+  /// No description provided for @exportSeparatorSemicolon.
+  ///
+  /// In en, this message translates to:
+  /// **'Semicolon (;)'**
+  String get exportSeparatorSemicolon;
+
+  /// No description provided for @exportSeparatorPipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Pipe (|)'**
+  String get exportSeparatorPipe;
+
+  /// No description provided for @exportSeparatorTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Tab'**
+  String get exportSeparatorTab;
+
+  /// No description provided for @exportSeparatorCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get exportSeparatorCustom;
+
+  /// No description provided for @exportSeparatorCustomLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom separator'**
+  String get exportSeparatorCustomLabel;
+
+  /// No description provided for @exportUtf8Bom.
+  ///
+  /// In en, this message translates to:
+  /// **'UTF-8 BOM'**
+  String get exportUtf8Bom;
+
+  /// No description provided for @exportUtf8BomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For correct opening in Excel'**
+  String get exportUtf8BomHint;
+
+  /// No description provided for @exportConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get exportConfirm;
+
+  /// No description provided for @exportDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Exported 0 records} one{Exported {count} record} other{Exported {count} records}}'**
+  String exportDone(int count);
+
+  /// No description provided for @exportEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to export'**
+  String get exportEmpty;
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed'**
+  String get exportFailed;
+
+  /// No description provided for @recovery_invalid_mnemonic.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid recovery phrase.'**
+  String get recovery_invalid_mnemonic;
+
+  /// No description provided for @recovery_invalid_shamir_params.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid recovery share parameters.'**
+  String get recovery_invalid_shamir_params;
+
+  /// No description provided for @recovery_split_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to create recovery shares.'**
+  String get recovery_split_failed;
+
+  /// No description provided for @recovery_insufficient_shares.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough recovery shares provided.'**
+  String get recovery_insufficient_shares;
+
+  /// No description provided for @recovery_corrupt_shares.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery shares are corrupted or incompatible.'**
+  String get recovery_corrupt_shares;
+
+  /// No description provided for @recovery_invalid_key.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery key does not match the vault.'**
+  String get recovery_invalid_key;
+
+  /// No description provided for @emergency_access_config_io.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot read or write emergency access settings.'**
+  String get emergency_access_config_io;
+
+  /// No description provided for @emergency_access_config_corrupt.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency access settings are corrupted.'**
+  String get emergency_access_config_corrupt;
+
+  /// No description provided for @emergency_access_invalid_config.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency access settings contain invalid values.'**
+  String get emergency_access_invalid_config;
+
+  /// No description provided for @backupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup Recovery Phrase'**
+  String get backupTitle;
+
+  /// No description provided for @backupWarningWriteDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Write down these 12 words in order. Store them in a safe place. They are the only way to recover your vault if you forget your master password.'**
+  String get backupWarningWriteDown;
+
+  /// No description provided for @backupConfirmSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'I have safely stored the recovery phrase'**
+  String get backupConfirmSaved;
+
+  /// No description provided for @backupSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to save backup status'**
+  String get backupSaveFailed;
+
+  /// No description provided for @backupLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to generate recovery phrase'**
+  String get backupLoadError;
+
+  /// No description provided for @resetPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Master Password'**
+  String get resetPasswordTitle;
+
+  /// No description provided for @resetPasswordAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Password'**
+  String get resetPasswordAction;
+
+  /// No description provided for @resetPasswordSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Master password has been reset. Please sign in with the new password.'**
+  String get resetPasswordSuccess;
+
+  /// No description provided for @resetPasswordFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to reset master password'**
+  String get resetPasswordFailed;
+
+  /// No description provided for @resetPasswordCritical.
+  ///
+  /// In en, this message translates to:
+  /// **'Critical error during password reset. Contact support.'**
+  String get resetPasswordCritical;
+
+  /// No description provided for @recoveryPhraseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your 12 or 24 words separated by spaces'**
+  String get recoveryPhraseHint;
+
+  /// No description provided for @recoveryInvalidMnemonic.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery phrase must contain 12 or 24 words'**
+  String get recoveryInvalidMnemonic;
+
+  /// No description provided for @recoveryInvalidKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery phrase does not match this vault'**
+  String get recoveryInvalidKey;
+
+  /// No description provided for @recoveryNotEnoughShares.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough shares collected'**
+  String get recoveryNotEnoughShares;
+
+  /// No description provided for @emergencyAccessSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency Access'**
+  String get emergencyAccessSetup;
+
+  /// No description provided for @emergencyInactivityPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactivity period (days)'**
+  String get emergencyInactivityPeriod;
+
+  /// No description provided for @emergencyDaysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days'**
+  String emergencyDaysLabel(int days);
+
+  /// No description provided for @emergencyNumberOfShares.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of shares'**
+  String get emergencyNumberOfShares;
+
+  /// No description provided for @emergencyThreshold.
+  ///
+  /// In en, this message translates to:
+  /// **'Threshold (shares required to recover)'**
+  String get emergencyThreshold;
+
+  /// No description provided for @emergencySharesExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect {threshold} of {total} shares to recover access.'**
+  String emergencySharesExplanation(int threshold, int total);
+
+  /// No description provided for @emergencyGenerateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure and Generate'**
+  String get emergencyGenerateAction;
+
+  /// No description provided for @emergencyGenerateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to generate emergency shares'**
+  String get emergencyGenerateFailed;
+
+  /// No description provided for @sharesWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect {threshold} of {total} shares to recover.'**
+  String sharesWarning(int threshold, int total);
+
+  /// No description provided for @sharesShareAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Share All'**
+  String get sharesShareAll;
+
+  /// No description provided for @sharesShareAllText.
+  ///
+  /// In en, this message translates to:
+  /// **'SafeBox emergency shares ({count} total, {threshold} required). Store each in a separate secure location.'**
+  String sharesShareAllText(int count, int threshold);
+
+  /// No description provided for @emergencyRecoveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency Recovery'**
+  String get emergencyRecoveryTitle;
+
+  /// No description provided for @emergencyConfigLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load emergency configuration'**
+  String get emergencyConfigLoadFailed;
+
+  /// No description provided for @emergencyNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency access is not configured'**
+  String get emergencyNotConfigured;
+
+  /// No description provided for @emergencyShareIndex.
+  ///
+  /// In en, this message translates to:
+  /// **'Share #{index}'**
+  String emergencyShareIndex(int index);
+
+  /// No description provided for @emergencyShareHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste or scan share'**
+  String get emergencyShareHint;
+
+  /// No description provided for @emergencyAddShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Share'**
+  String get emergencyAddShare;
+
+  /// No description provided for @emergencyRestoreAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Access'**
+  String get emergencyRestoreAction;
+
+  /// No description provided for @qrScannerNotImplemented.
+  ///
+  /// In en, this message translates to:
+  /// **'QR scanner not implemented yet'**
+  String get qrScannerNotImplemented;
+
+  /// No description provided for @scanQrCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR Code'**
+  String get scanQrCode;
+
+  /// No description provided for @settingsRecoverySection.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery'**
+  String get settingsRecoverySection;
+
+  /// No description provided for @settingsBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup Recovery Phrase'**
+  String get settingsBackup;
+
+  /// No description provided for @settingsBackupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate and save a 12-word backup phrase'**
+  String get settingsBackupHint;
+
+  /// No description provided for @settingsEmergencyAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital Emergency Access'**
+  String get settingsEmergencyAccess;
+
+  /// No description provided for @settingsEmergencyAccessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure Shamir shares for trusted contacts'**
+  String get settingsEmergencyAccessHint;
+
+  /// No description provided for @settingsResetPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Master Password'**
+  String get settingsResetPassword;
+
+  /// No description provided for @settingsResetPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore access using recovery phrase'**
+  String get settingsResetPasswordHint;
+
+  /// No description provided for @createMasterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a vault'**
+  String get createMasterTitle;
+
+  /// No description provided for @createMasterDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Come up with a master password. It will encrypt your vault.'**
+  String get createMasterDescription;
+
+  /// No description provided for @createMasterAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create the vault'**
+  String get createMasterAction;
+
+  /// No description provided for @createMasterFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to create the vault'**
+  String get createMasterFailed;
+
+  /// No description provided for @changingMasterPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating key protection…'**
+  String get changingMasterPassword;
 }
 
 class _AppLocalizationsDelegate
