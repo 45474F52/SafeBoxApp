@@ -12,11 +12,11 @@ import 'package:safebox/features/generator/presentation/generator_screen.dart';
 import 'package:safebox/features/history/presentation/history_list_screen.dart';
 import 'package:safebox/features/identities/presentation/edit/identities_edit_screen.dart';
 import 'package:safebox/features/identities/presentation/list/identities_list_screen.dart';
-import 'package:safebox/features/import_export/presentation/import_screen.dart';
 import 'package:safebox/features/notes/presentation/edit/notes_edit_screen.dart';
 import 'package:safebox/features/notes/presentation/list/notes_list_screen.dart';
 import 'package:safebox/features/otp/presentation/edit/otp_edit_screen.dart';
 import 'package:safebox/features/otp/presentation/list/otp_list_screen.dart';
+import 'package:safebox/features/otp/presentation/scan/otp_scan_screen.dart';
 import 'package:safebox/features/passwords/presentation/edit/password_edit_screen.dart';
 import 'package:safebox/features/passwords/presentation/list/passwords_list_screen.dart';
 import 'package:safebox/features/recovery/presentation/backup_screen.dart';
@@ -113,9 +113,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const GeneratorScreen(),
       ),
       GoRoute(
-        path: '/vault/import',
-        builder: (context, state) => const ImportScreen(),
+        path: '/vault/otp/scan',
+        builder: (context, state) => const OtpScanScreen(),
       ),
+
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return AppShell(navigationShell: navigationShell);

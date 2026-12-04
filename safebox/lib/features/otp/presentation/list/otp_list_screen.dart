@@ -2,8 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/features/otp/application/otp_list_controller.dart';
 import 'package:safebox/features/otp/application/otp_list_state.dart';
+import 'package:safebox/features/otp/application/otp_scan_controller.dart';
+import 'package:safebox/features/otp/presentation/scan/otp_scan_flow.dart';
+import 'package:safebox/features/otp/presentation/scan/otp_scan_messages.dart';
+import 'package:safebox/features/otp/presentation/scan/widgets/otp_qr_confirm_dialog.dart';
 import 'package:safebox/shared/widgets/app_empty_state.dart';
 import 'package:safebox/shared/widgets/app_error_retry.dart';
 import 'package:safebox/shared/widgets/app_skeleton_list.dart';
@@ -57,11 +62,12 @@ class OtpListScreen extends ConsumerWidget {
                 ),
               ]
             : [
-                IconButton(
-                  icon: const Icon(Icons.qr_code_scanner),
-                  tooltip: strings.otpScanQr,
-                  onPressed: () => _scanQrStub(context),
-                ),
+                if (PlatformExtensions.isMobile)
+                  IconButton(
+                    icon: const Icon(Icons.qr_code_scanner),
+                    tooltip: strings.otpScanQr,
+                    onPressed: () => _scanQr(context, ref),
+                  ),
                 PopupMenuButton<_OtpMenu>(
                   onSelected: (action) {
                     switch (action) {
@@ -115,10 +121,35 @@ class OtpListScreen extends ConsumerWidget {
     );
   }
 
-  /// TODO: mobile_scanner — отдельная задача.
-  void _scanQrStub(BuildContext context) {
+  Future<void> _scanQr(BuildContext context, WidgetRef ref) async {
+    final strings = AppLocalizations.of(context);
+    final params = await scanOtpQr(context, ref);
+    if (!context.mounted || params == null) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => OtpQrConfirmDialog(
+        issuer: params.issuer,
+        account: params.account,
+        algorithmLabel: otpAlgorithmLabel(strings, params.algorithm),
+        digits: params.digits,
+        periodSeconds: params.periodSeconds,
+      ),
+    );
+    if (!context.mounted || confirmed != true) return;
+
+    final errorKey = await ref
+        .read(otpScanControllerProvider.notifier)
+        .save(params);
+    if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppLocalizations.of(context).otpScanQrSoon)),
+      SnackBar(
+        content: Text(
+          errorKey == null
+              ? strings.otpQrAdded
+              : otpScanErrorMessage(strings, errorKey),
+        ),
+      ),
     );
   }
 

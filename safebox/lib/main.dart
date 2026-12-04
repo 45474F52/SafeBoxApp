@@ -9,10 +9,8 @@ import 'package:safebox/app/app.dart';
 import 'package:safebox/app/providers/app_dirs_provider.dart';
 import 'package:safebox/app/providers/app_overrides.dart';
 import 'package:safebox/core/logging/app_logger.dart';
-import 'package:safebox/core/services/clipboard_service.dart';
 import 'package:safebox/core/utils/env.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
-import 'package:safebox/data/services/clipboard_service_impl.dart';
 import 'package:safebox/data/sync/pairing/device_info_service.dart';
 import 'package:safebox/services/desktop_api/bridge_launcher.dart';
 import 'package:safebox/services/screenshot_service.dart';
@@ -63,13 +61,18 @@ Future<void> main(List<String> args) async {
   }
 }
 
+/*
+Прогреть настроки до runApp, если spashScreen моргает цветом
+
+final container = ProviderContainer(overrides: [...]);
+await container.read(settingsRepositoryProvider).warmUp();
+await container.read(settingsControllerProvider.future);
+runApp(UncontrolledProviderScope(container: container, child: const SafeBoxApp()));
+*/
+
 Widget _buildProviderScope(Directory dir) {
   return ProviderScope(
-    overrides: [
-      appSupportDirProvider.overrideWithValue(dir),
-      ...appOverrides,
-      clipboardServiceProvider.overrideWithValue(ClipboardServiceImpl()),
-    ],
+    overrides: [appSupportDirProvider.overrideWithValue(dir), ...appOverrides],
     child: const SafeBoxApp(),
   );
 }

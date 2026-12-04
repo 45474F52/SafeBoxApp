@@ -5,8 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/providers/crypto_providers.dart';
-import 'package:safebox/app/settings/app_settings.dart';
 import 'package:safebox/app/theme/accent_color.dart';
+import 'package:safebox/app/theme/accent_color_provider.dart';
 import 'package:safebox/domain/repositories/emergency_access_repository.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
@@ -94,8 +94,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
-    final savedColorId = AppSettings.accentColor.cached;
-    final accent = AppAccentColor.fromId(savedColorId).color;
+    final accent = ref.watch(accentColorProvider).color;
 
     final hsl = HSLColor.fromColor(accent);
     final dark = hsl

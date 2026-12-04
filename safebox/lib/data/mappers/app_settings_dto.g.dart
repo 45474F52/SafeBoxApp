@@ -11,6 +11,7 @@ AppSettingsDto _$AppSettingsDtoFromJson(Map<String, dynamic> json) =>
       autoLockSeconds: (json['autoLockSeconds'] as num?)?.toInt(),
       biometricsEnabled: json['biometricsEnabled'] as bool?,
       theme: json['theme'] as String?,
+      accentColor: json['accentColor'] as String?,
       locale: json['locale'] as String?,
       generatorDefaults: json['generatorDefaults'] == null
           ? null
@@ -19,6 +20,7 @@ AppSettingsDto _$AppSettingsDtoFromJson(Map<String, dynamic> json) =>
             ),
       clipboardClearSeconds: (json['clipboardClearSeconds'] as num?)?.toInt(),
       lockOnBackground: json['lockOnBackground'] as bool?,
+      isBackupCompleted: json['isBackupCompleted'] as bool? ?? false,
     );
 
 Map<String, dynamic> _$AppSettingsDtoToJson(AppSettingsDto instance) =>
@@ -26,8 +28,10 @@ Map<String, dynamic> _$AppSettingsDtoToJson(AppSettingsDto instance) =>
       'autoLockSeconds': ?instance.autoLockSeconds,
       'biometricsEnabled': ?instance.biometricsEnabled,
       'theme': ?instance.theme,
+      'accentColor': ?instance.accentColor,
       'locale': ?instance.locale,
       'generatorDefaults': ?instance.generatorDefaults?.toJson(),
       'clipboardClearSeconds': ?instance.clipboardClearSeconds,
       'lockOnBackground': ?instance.lockOnBackground,
+      'isBackupCompleted': instance.isBackupCompleted,
     };

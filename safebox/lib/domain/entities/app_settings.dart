@@ -3,13 +3,10 @@ import 'package:safebox/domain/entities/generator_defaults.dart';
 
 part 'app_settings.freezed.dart';
 
-/// Собственный enum: Flutter ThemeMode в domain запрещён.
 enum AppThemeMode { system, light, dark }
 
-/// [autoLockTimeout] null = не блокировать автоматически.
-/// [locale] — language tag ('ru', 'en'), null = системный.
-/// [clipboardClearSeconds] 0 = не очищать.
-/// [biometricsEnabled] — UI-preference; source of truth = MasterKeyService.
+enum AppAccentColor { purple, indigo, blue, teal, green, orange, red, pink }
+
 @freezed
 abstract class AppSettings with _$AppSettings {
   @Assert('clipboardClearSeconds >= 0')
@@ -17,6 +14,7 @@ abstract class AppSettings with _$AppSettings {
     Duration? autoLockTimeout,
     @Default(false) bool biometricsEnabled,
     @Default(AppThemeMode.system) AppThemeMode theme,
+    @Default(AppAccentColor.purple) AppAccentColor accentColor,
     String? locale,
     @Default(GeneratorDefaults()) GeneratorDefaults generatorDefaults,
     @Default(30) int clipboardClearSeconds,

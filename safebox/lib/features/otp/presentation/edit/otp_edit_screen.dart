@@ -4,6 +4,7 @@ import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/features/otp/presentation/edit/otp_edit_controller.dart';
 import 'package:safebox/features/otp/presentation/edit/otp_edit_view_state.dart';
 import 'package:safebox/features/otp/presentation/edit/widgets/otp_form.dart';
+import 'package:safebox/features/otp/presentation/scan/otp_scan_flow.dart';
 import 'package:safebox/shared/widgets/unsaved_changes_dialog.dart';
 
 class OtpEditScreen extends ConsumerStatefulWidget {
@@ -78,10 +79,12 @@ class _OtpEditScreenState extends ConsumerState<OtpEditScreen> {
     }
   }
 
-  void _scanQrStub() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppLocalizations.of(context).otpScanQrSoon)),
-    );
+  Future<void> _scanQr() async {
+    final params = await scanOtpQr(context, ref);
+    if (!mounted || params == null) return;
+    ref
+        .read(otpEditControllerProvider(widget.id).notifier)
+        .applyScanned(params);
   }
 
   @override
@@ -118,7 +121,7 @@ class _OtpEditScreenState extends ConsumerState<OtpEditScreen> {
         ),
         body: state.isLoading
             ? const Center(child: CircularProgressIndicator())
-            : OtpForm(state: state, controller: ctl, onScanQr: _scanQrStub),
+            : OtpForm(state: state, controller: ctl, onScanQr: _scanQr),
         bottomNavigationBar: state.isLoading
             ? null
             : SafeArea(

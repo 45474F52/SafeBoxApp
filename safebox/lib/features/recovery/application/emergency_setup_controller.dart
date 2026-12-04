@@ -134,4 +134,24 @@ class EmergencySetupController extends Notifier<EmergencySetupState> {
       }
     }
   }
+
+  Future<String?> disable() async {
+    if (state.isGenerating || _disposed) return null;
+    state = state.copyWith(isGenerating: true);
+    final busy = ref.read(vaultBusyProvider.notifier)..begin();
+    try {
+      await ref.read(emergencyAccessRepositoryProvider).disable();
+      ref.invalidate(emergencyAccessConfigProvider);
+      if (!_disposed) {
+        state = state.copyWith(shares: const [], generatedThreshold: 0);
+      }
+      return null;
+    } catch (e) {
+      AppLogger.error('emergency disable failed (${e.runtimeType})');
+      return 'emergencyDisableFailed';
+    } finally {
+      busy.end();
+      if (!_disposed) state = state.copyWith(isGenerating: false);
+    }
+  }
 }

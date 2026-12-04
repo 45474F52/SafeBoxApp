@@ -1,22 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/domain/entities/app_settings.dart';
 
-enum AppAccentColor {
-  purple('app.colors.purple', Color(0xFF6750A4)),
-  blue('app.colors.blue', Color(0xFF1976D2)),
-  green('app.colors.green', Color(0xFF388E3C)),
-  red('app.colors.red', Color(0xFFD32F2F)),
-  orange('app.colors.orange', Color(0xFFF57C00)),
-  teal('app.colors.teal', Color(0xFF00796B));
+extension AppAccentColorPalette on AppAccentColor {
+  Color get color => switch (this) {
+    AppAccentColor.purple => const Color(0xFF6750A4),
+    AppAccentColor.indigo => const Color(0xFF303F9F),
+    AppAccentColor.blue => const Color(0xFF1976D2),
+    AppAccentColor.teal => const Color(0xFF00796B),
+    AppAccentColor.green => const Color(0xFF388E3C),
+    AppAccentColor.orange => const Color(0xFFF57C00),
+    AppAccentColor.red => const Color(0xFFD32F2F),
+    AppAccentColor.pink => const Color(0xFFC2185B),
+  };
 
-  final String localizationKey;
-  final Color color;
-
-  const AppAccentColor(this.localizationKey, this.color);
-
-  static AppAccentColor fromId(String id) {
-    return AppAccentColor.values.firstWhere(
-      (e) => e.name == id,
-      orElse: () => AppAccentColor.purple,
-    );
-  }
+  String label(AppLocalizations s) => switch (this) {
+    AppAccentColor.purple => s.accentPurple,
+    AppAccentColor.indigo => s.accentIndigo,
+    AppAccentColor.blue => s.accentBlue,
+    AppAccentColor.teal => s.accentTeal,
+    AppAccentColor.green => s.accentGreen,
+    AppAccentColor.orange => s.accentOrange,
+    AppAccentColor.red => s.accentRed,
+    AppAccentColor.pink => s.accentPink,
+  };
 }

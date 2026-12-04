@@ -1,0 +1,139 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:local_auth/local_auth.dart';
+import 'package:safebox/core/crypto/master_key_service.dart';
+import 'package:safebox/core/crypto/vault_key.dart';
+import 'package:safebox/core/error/biometrics_exception.dart';
+import 'package:safebox/core/logging/app_logger.dart';
+import 'package:safebox/core/utils/platform_extensions.dart';
+import 'package:safebox/domain/repositories/biometrics_repository.dart';
+
+final class BiometricsRepositoryImpl implements BiometricsRepository {
+  BiometricsRepositoryImpl({
+    required MasterKeyService masterKey,
+    LocalAuthentication? auth,
+    FlutterSecureStorage? storage,
+  }) : _masterKey = masterKey,
+       _auth = auth ?? LocalAuthentication(),
+       _storage = storage ?? FlutterSecureStorage();
+
+  static const _passwordKey = 'safebox.biometrics.masterPassword';
+
+  final MasterKeyService _masterKey;
+  final LocalAuthentication _auth;
+  final FlutterSecureStorage _storage;
+
+  @override
+  Future<bool> isDeviceSupported() async {
+    if (!PlatformExtensions.isMobile) return false;
+    try {
+      if (!await _auth.isDeviceSupported()) return false;
+      final enrolled = await _auth.getAvailableBiometrics();
+      return enrolled.isNotEmpty;
+    } catch (e) {
+      AppLogger.error('Biometrics availability failed (${e.runtimeType})');
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> isEnabled() async {
+    if (!PlatformExtensions.isMobile) return false;
+    try {
+      final stored = await _storage.read(key: _passwordKey);
+      return stored != null && stored.isNotEmpty;
+    } catch (e) {
+      AppLogger.error('Secure storage read failed (${e.runtimeType})');
+      return false;
+    }
+  }
+
+  @override
+  Future<void> enable({
+    required String masterPassword,
+    required String reason,
+  }) async {
+    if (masterPassword.isEmpty) throw const BiometricsFailedException();
+    if (!await isDeviceSupported()) {
+      throw const BiometricsUnavailableException();
+    }
+    await _authenticate(reason);
+    try {
+      await _storage.write(key: _passwordKey, value: masterPassword);
+    } catch (e) {
+      AppLogger.error('Secure storage write failed (${e.runtimeType})');
+      throw const BiometricsStorageException();
+    }
+  }
+
+  @override
+  Future<void> disable() async {
+    try {
+      await _storage.delete(key: _passwordKey);
+    } catch (e) {
+      AppLogger.error('Secure storage delete failed (${e.runtimeType})');
+      throw const BiometricsStorageException();
+    }
+  }
+
+  @override
+  Future<VaultKey> unlock({required String reason}) async {
+    final String? password;
+    try {
+      password = await _storage.read(key: _passwordKey);
+    } catch (e) {
+      AppLogger.error('Secure storage read failed (${e.runtimeType})');
+      throw const BiometricsStorageException();
+    }
+    if (password == null || password.isEmpty) {
+      throw const BiometricsNotEnabledException();
+    }
+    if (!await isDeviceSupported()) {
+      throw const BiometricsUnavailableException();
+    }
+
+    await _authenticate(reason);
+
+    try {
+      return await _masterKey.unlockWithPassword(password);
+    } catch (e) {
+      // Пароль сменили/ключ ротировали — чистим мёртвые креды.
+      try {
+        await disable();
+      } catch (_) {
+        // Не критично: следующая попытка снова упадёт и почистит.
+      }
+      throw const BiometricsStaleCredentialsException();
+    }
+  }
+
+  Future<void> _authenticate(String reason) async {
+    try {
+      final ok = await _auth.authenticate(
+        localizedReason: reason,
+        biometricOnly: true,
+        persistAcrossBackgrounding: true,
+      );
+      if (!ok) throw const BiometricsFailedException();
+    } on BiometricsException {
+      rethrow;
+    } on LocalAuthException catch (e) {
+      throw switch (e.code) {
+        LocalAuthExceptionCode.userCanceled ||
+        LocalAuthExceptionCode.systemCanceled ||
+        LocalAuthExceptionCode.userRequestedFallback =>
+          const BiometricsCancelledException(),
+        LocalAuthExceptionCode.noBiometricsEnrolled ||
+        LocalAuthExceptionCode.noCredentialsSet ||
+        LocalAuthExceptionCode.noBiometricHardware =>
+          const BiometricsUnavailableException(),
+        LocalAuthExceptionCode.temporaryLockout ||
+        LocalAuthExceptionCode.biometricLockout =>
+          const BiometricsLockedException(),
+        _ => const BiometricsFailedException(),
+      };
+    } catch (e) {
+      AppLogger.error('Biometric auth failed (${e.runtimeType})');
+      throw const BiometricsFailedException();
+    }
+  }
+}

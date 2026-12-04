@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:safebox/app/providers/app_dirs_provider.dart';
 import 'package:safebox/app/providers/crypto_providers.dart';
 import 'package:safebox/core/crypto/crypto_purpose.dart';
-import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/core/services/file_save_service.dart';
 import 'package:safebox/data/repositories/cards_repository_impl.dart';
 import 'package:safebox/data/repositories/history_repository_impl.dart';
@@ -12,7 +11,6 @@ import 'package:safebox/data/repositories/identities_repository_impl.dart';
 import 'package:safebox/data/repositories/notes_repository_impl.dart';
 import 'package:safebox/data/repositories/otp_repository_impl.dart';
 import 'package:safebox/data/repositories/passwords_repository_impl.dart';
-import 'package:safebox/data/repositories/settings_repository_impl.dart';
 import 'package:safebox/data/repositories/vault_repository_impl.dart';
 import 'package:safebox/data/services/file_save_service_impl.dart';
 import 'package:safebox/data/storage/encrypted_file_storage.dart';
@@ -24,7 +22,6 @@ import 'package:safebox/domain/repositories/identities_repository.dart';
 import 'package:safebox/domain/repositories/notes_repository.dart';
 import 'package:safebox/domain/repositories/otp_repository.dart';
 import 'package:safebox/domain/repositories/passwords_repository.dart';
-import 'package:safebox/domain/repositories/settings_repository.dart';
 import 'package:safebox/domain/repositories/sync_repository.dart';
 import 'package:safebox/domain/repositories/vault_repository.dart';
 import 'package:safebox/domain/session/session_providers.dart';
@@ -33,7 +30,7 @@ import 'package:safebox/domain/vault/vault_revision.dart';
 
 EncryptedFileStorage _createStorage(Ref ref, String fileName, String purpose) {
   ref.watch(sessionControllerProvider);
-  AppLogger.info('storage recreated: $purpose');
+
   return EncryptedFileStorage(
     fileName: fileName,
     purpose: purpose,
@@ -99,16 +96,6 @@ OtpRepository _otpFactory(Ref ref) {
   );
 }
 
-SettingsRepository _settingsFactory(Ref ref) {
-  return SettingsRepositoryImpl(
-    storage: _createStorage(
-      ref,
-      VaultFiles.settings,
-      CryptoPurpose.vaultSettings,
-    ),
-  );
-}
-
 VaultRepository _vaultFactory(Ref ref) {
   return VaultRepositoryImpl(
     cipher: ref.watch(vaultCipherProvider),
@@ -119,7 +106,6 @@ VaultRepository _vaultFactory(Ref ref) {
       ref.watch(identitiesRepositoryProvider),
       ref.watch(otpRepositoryProvider),
       ref.watch(historyRepositoryProvider),
-      ref.watch(settingsRepositoryProvider),
     ],
   );
 }
@@ -141,7 +127,6 @@ final List<Override> dataProviderOverrides = [
   notesRepositoryProvider.overrideWith(_notesFactory),
   identitiesRepositoryProvider.overrideWith(_identitiesFactory),
   otpRepositoryProvider.overrideWith(_otpFactory),
-  settingsRepositoryProvider.overrideWith(_settingsFactory),
   vaultRepositoryProvider.overrideWith(_vaultFactory),
   syncRepositoryProvider.overrideWith(_syncFactory),
 ];
@@ -153,7 +138,6 @@ void invalidateAllDataProviders(WidgetRef ref) {
   ref.invalidate(notesRepositoryProvider);
   ref.invalidate(identitiesRepositoryProvider);
   ref.invalidate(otpRepositoryProvider);
-  ref.invalidate(settingsRepositoryProvider);
   ref.invalidate(vaultRepositoryProvider);
   ref.invalidate(syncRepositoryProvider);
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/core/services/clipboard_service.dart';
+import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/domain/entities/otp_account.dart';
 import 'package:safebox/features/otp/presentation/edit/otp_edit_controller.dart';
@@ -103,16 +104,18 @@ class _OtpFormState extends ConsumerState<OtpForm> {
             widget.controller.clearError(OtpEditField.secret);
           },
         ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            onPressed: widget.onScanQr,
-            icon: const Icon(Icons.qr_code_scanner),
-            label: Text(s.otpScanQr),
+        if (PlatformExtensions.isMobile)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: widget.onScanQr,
+              icon: const Icon(Icons.qr_code_scanner),
+              label: Text(s.otpScanQr),
+            ),
           ),
-        ),
         const SizedBox(height: 8),
         DropdownButtonFormField<OtpAlgorithm>(
+          key: ValueKey(d.algorithm),
           initialValue: d.algorithm,
           decoration: InputDecoration(
             labelText: s.otpFieldAlgorithm,

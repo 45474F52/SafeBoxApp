@@ -5,6 +5,7 @@ import 'package:safebox/core/crypto/vault_key.dart';
 import 'package:safebox/core/error/auth_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/core/utils/sensitive.dart';
+import 'package:safebox/domain/repositories/biometrics_repository.dart';
 import 'package:safebox/domain/repositories/emergency_access_repository.dart';
 import 'package:safebox/domain/repositories/vault_repository.dart';
 import 'package:safebox/domain/session/session_providers.dart';
@@ -160,6 +161,7 @@ class ResetPasswordController extends Notifier<ResetPasswordState> {
         recoveryCrypto: ref.read(recoveryCryptoProvider),
         cipher: ref.read(vaultCipherProvider),
         emergencyAccess: ref.read(emergencyAccessRepositoryProvider),
+        biometrics: ref.read(biometricsRepositoryProvider),
       );
 
       final result = await useCase(oldKey: oldKey, newPassword: newPassword);

@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/providers/data_providers.dart';
 import 'package:safebox/app/router/app_router.dart';
-import 'package:safebox/app/theme/accent_color_notifier.dart';
+import 'package:safebox/app/settings/locale_provider.dart';
+import 'package:safebox/app/theme/accent_color_provider.dart';
 import 'package:safebox/app/theme/app_theme.dart';
-import 'package:safebox/app/theme/theme_notifier.dart';
-import 'package:safebox/app/settings/locale_notifier.dart';
+import 'package:safebox/app/theme/theme_mode_provider.dart';
 import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/domain/session/session_state.dart';
 import 'package:safebox/features/auth/presentation/inactivity_shell.dart';
@@ -17,9 +17,9 @@ final class SafeBoxApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
-    final locale = ref.watch(localeNotifierProvider);
-    final themeMode = ref.watch(themeNotifierProvider);
-    final accentColor = ref.watch(accentColorNotifierProvider);
+    final locale = ref.watch(appLocaleProvider);
+    final themeMode = ref.watch(themeModeProvider);
+    final accentColor = ref.watch(accentColorProvider);
 
     ref.listen<SessionState>(sessionControllerProvider, (previous, next) {
       if (previous is SessionUnlocked && next is SessionLocked) {

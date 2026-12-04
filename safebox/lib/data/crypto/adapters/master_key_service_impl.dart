@@ -13,7 +13,6 @@ import 'package:safebox/core/crypto/vault_key.dart';
 import 'package:safebox/core/crypto/vault_metadata.dart';
 import 'package:safebox/core/error/auth_exception.dart';
 import 'package:safebox/core/error/storage_exception.dart';
-import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 
 typedef _KdfArgs = ({Uint8List password, Uint8List salt, int iterations});
@@ -115,7 +114,6 @@ final class MasterKeyServiceImpl implements MasterKeyService {
     await _atomicWrite(await _metaFile, jsonEncode(metadata.toJson()));
 
     vaultKey.zeroize();
-    AppLogger.info('vault created');
     return mnemonic;
   }
 
@@ -174,7 +172,6 @@ final class MasterKeyServiceImpl implements MasterKeyService {
     final key = VaultKey(vaultKeyBytes);
     vaultKeyBytes.fillRange(0, vaultKeyBytes.length, 0);
 
-    AppLogger.info('vault unlocked');
     return key;
   }
 
@@ -285,7 +282,6 @@ final class MasterKeyServiceImpl implements MasterKeyService {
     final resultKey = VaultKey(vaultKeyBytes);
     vaultKeyBytes.fillRange(0, vaultKeyBytes.length, 0);
 
-    AppLogger.info('master key rotation staged');
     return resultKey;
   }
 
@@ -334,7 +330,6 @@ final class MasterKeyServiceImpl implements MasterKeyService {
     }
 
     _pendingMetadata = pending;
-    AppLogger.info('master key rotation staged (recovery)');
   }
 
   @override
@@ -368,7 +363,6 @@ final class MasterKeyServiceImpl implements MasterKeyService {
 
     _cachedMetadata = pending;
     _pendingMetadata = null;
-    AppLogger.info('master key committed');
   }
 
   @override

@@ -1,9 +1,8 @@
 import 'package:riverpod/riverpod.dart';
-import 'package:safebox/data/repositories/vault_participant.dart';
 import 'package:safebox/domain/entities/app_settings.dart';
 
 /// Настройки не шифруются vault-ключом и живут отдельно от vault-данных.
-abstract interface class SettingsRepository implements VaultParticipant {
+abstract interface class SettingsRepository {
   /// Текущие настройки; при отсутствии — дефолты AppSettings.
   Future<AppSettings> get();
 

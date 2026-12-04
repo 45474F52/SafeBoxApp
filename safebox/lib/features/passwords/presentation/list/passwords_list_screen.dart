@@ -56,11 +56,6 @@ class PasswordsListScreen extends ConsumerWidget {
                 ),
               ]
             : [
-                IconButton(
-                  icon: const Icon(Icons.file_download_outlined),
-                  tooltip: strings.importPasswords,
-                  onPressed: () => context.push('/vault/import'),
-                ),
                 PopupMenuButton<_PasswordsMenu>(
                   onSelected: (action) {
                     switch (action) {
@@ -161,9 +156,9 @@ class _PasswordsBody extends ConsumerWidget {
       ),
       (_, next) {
         if (next == null) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(strings.passwordsRefreshFailed)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(strings.passwordsRefreshFailed)));
       },
     );
 
@@ -236,9 +231,7 @@ class _PasswordsListView extends ConsumerWidget {
                   isSelected: data.selectedIds.contains(item.id),
                   onTap: () => data.isSelectionMode
                       ? controller.toggleSelection(item.id)
-                      : context.push(
-                          '/vault/passwords/edit?id=${item.id}',
-                        ),
+                      : context.push('/vault/passwords/edit?id=${item.id}'),
                   onLongPress: () => controller.toggleSelection(item.id),
                   onDelete: () => controller.delete(item),
                 ),

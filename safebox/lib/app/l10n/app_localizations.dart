@@ -5304,6 +5304,444 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter your recovery phrase (12 or 24 words) and a new master password. Access will be restored and the old phrase replaced with a new one.'**
   String get resetPasswordHelp;
+
+  /// No description provided for @settingsAppearanceSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get settingsAppearanceSection;
+
+  /// No description provided for @settingsTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get settingsTheme;
+
+  /// No description provided for @settingsLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguage;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get languageSystem;
+
+  /// No description provided for @languageRussian.
+  ///
+  /// In en, this message translates to:
+  /// **'Русский'**
+  String get languageRussian;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @settingsBiometrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric unlock'**
+  String get settingsBiometrics;
+
+  /// No description provided for @settingsBiometricsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Face ID or fingerprint instead of the master password'**
+  String get settingsBiometricsHint;
+
+  /// No description provided for @biometricsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available on this device'**
+  String get biometricsUnavailable;
+
+  /// No description provided for @biometricsConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm master password'**
+  String get biometricsConfirmTitle;
+
+  /// No description provided for @biometricsConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The master password will be kept in the device secure storage and protected by biometrics.'**
+  String get biometricsConfirmMessage;
+
+  /// No description provided for @biometricsPromptEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticate to enable biometric unlock'**
+  String get biometricsPromptEnable;
+
+  /// No description provided for @biometricsPromptUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticate to unlock your vault'**
+  String get biometricsPromptUnlock;
+
+  /// No description provided for @biometricsEnabledMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric unlock enabled'**
+  String get biometricsEnabledMsg;
+
+  /// No description provided for @biometricsDisabledMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric unlock disabled'**
+  String get biometricsDisabledMsg;
+
+  /// No description provided for @biometricsWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong master password'**
+  String get biometricsWrongPassword;
+
+  /// No description provided for @biometricsCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication cancelled'**
+  String get biometricsCancelled;
+
+  /// No description provided for @biometricsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication failed'**
+  String get biometricsFailed;
+
+  /// No description provided for @biometricsLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again later'**
+  String get biometricsLocked;
+
+  /// No description provided for @biometricsNotEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric unlock is not set up'**
+  String get biometricsNotEnabled;
+
+  /// No description provided for @biometricsStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored password no longer matches. Biometrics disabled — sign in with the master password'**
+  String get biometricsStale;
+
+  /// No description provided for @biometricsStorageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure storage error'**
+  String get biometricsStorageFailed;
+
+  /// No description provided for @masterPasswordChangedBiometricsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Master password changed. Enable biometrics again'**
+  String get masterPasswordChangedBiometricsOff;
+
+  /// No description provided for @loginWithBiometrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with Face ID / fingerprint'**
+  String get loginWithBiometrics;
+
+  /// No description provided for @settingsSecureKeyboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure keyboard'**
+  String get settingsSecureKeyboard;
+
+  /// No description provided for @settingsImportPasswords.
+  ///
+  /// In en, this message translates to:
+  /// **'Import CSV'**
+  String get settingsImportPasswords;
+
+  /// No description provided for @settingsImportPasswordsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add entries from a CSV file'**
+  String get settingsImportPasswordsHint;
+
+  /// No description provided for @settingsClearData.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all data'**
+  String get settingsClearData;
+
+  /// No description provided for @featureComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get featureComingSoon;
+
+  /// No description provided for @commonConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get commonConfirm;
+
+  /// No description provided for @settingsDeveloper.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer'**
+  String get settingsDeveloper;
+
+  /// No description provided for @settingsDeveloperValue.
+  ///
+  /// In en, this message translates to:
+  /// **'AES'**
+  String get settingsDeveloperValue;
+
+  /// No description provided for @settingsLicense.
+  ///
+  /// In en, this message translates to:
+  /// **'License'**
+  String get settingsLicense;
+
+  /// No description provided for @settingsLicenseValue.
+  ///
+  /// In en, this message translates to:
+  /// **'MIT 2026'**
+  String get settingsLicenseValue;
+
+  /// No description provided for @emergencyDisableAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable emergency access'**
+  String get emergencyDisableAction;
+
+  /// No description provided for @emergencyDisableConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable emergency access?'**
+  String get emergencyDisableConfirmTitle;
+
+  /// No description provided for @emergencyDisableConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency unlock will be turned off even if the inactivity period has already passed. Shares you already handed out stay with their holders — to make them useless, reset the master password with a new recovery phrase.'**
+  String get emergencyDisableConfirmMessage;
+
+  /// No description provided for @emergencyDisabledMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency access disabled'**
+  String get emergencyDisabledMsg;
+
+  /// No description provided for @emergencyDisableFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to disable emergency access'**
+  String get emergencyDisableFailed;
+
+  /// No description provided for @import_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get import_done;
+
+  /// No description provided for @import_more.
+  ///
+  /// In en, this message translates to:
+  /// **'Import another file'**
+  String get import_more;
+
+  /// No description provided for @import_pick_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a CSV file. Columns are detected automatically: title, login, password, url, notes, tags.'**
+  String get import_pick_hint;
+
+  /// No description provided for @settingsClipboardClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear clipboard'**
+  String get settingsClipboardClear;
+
+  /// No description provided for @clipboardClearNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get clipboardClearNever;
+
+  /// No description provided for @clipboardClear10Sec.
+  ///
+  /// In en, this message translates to:
+  /// **'After 10 seconds'**
+  String get clipboardClear10Sec;
+
+  /// No description provided for @clipboardClear30Sec.
+  ///
+  /// In en, this message translates to:
+  /// **'After 30 seconds'**
+  String get clipboardClear30Sec;
+
+  /// No description provided for @clipboardClear1Min.
+  ///
+  /// In en, this message translates to:
+  /// **'After 1 minute'**
+  String get clipboardClear1Min;
+
+  /// No description provided for @clipboardClear2Min.
+  ///
+  /// In en, this message translates to:
+  /// **'After 2 minutes'**
+  String get clipboardClear2Min;
+
+  /// No description provided for @otpScanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR code'**
+  String get otpScanTitle;
+
+  /// No description provided for @otpScanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at the account QR code'**
+  String get otpScanHint;
+
+  /// No description provided for @otpScanTorch.
+  ///
+  /// In en, this message translates to:
+  /// **'Flashlight'**
+  String get otpScanTorch;
+
+  /// No description provided for @otpScanTorchUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Flashlight is not available'**
+  String get otpScanTorchUnavailable;
+
+  /// No description provided for @otpScanSwitchCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch camera'**
+  String get otpScanSwitchCamera;
+
+  /// No description provided for @otpScanPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access denied. Allow it in system settings and try again.'**
+  String get otpScanPermissionDenied;
+
+  /// No description provided for @otpScanCameraError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not start the camera'**
+  String get otpScanCameraError;
+
+  /// No description provided for @otpScanUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning is not supported on this device'**
+  String get otpScanUnsupported;
+
+  /// No description provided for @otpScanDesktopUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning is available only on mobile'**
+  String get otpScanDesktopUnavailable;
+
+  /// No description provided for @otpQrConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add this account?'**
+  String get otpQrConfirmTitle;
+
+  /// No description provided for @otpQrInvalidUri.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not an otpauth QR code'**
+  String get otpQrInvalidUri;
+
+  /// No description provided for @otpQrUnsupportedType.
+  ///
+  /// In en, this message translates to:
+  /// **'Only TOTP is supported (HOTP is not)'**
+  String get otpQrUnsupportedType;
+
+  /// No description provided for @otpQrNoSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'The QR code has no secret'**
+  String get otpQrNoSecret;
+
+  /// No description provided for @otpQrInvalidSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'The secret in the QR code is invalid'**
+  String get otpQrInvalidSecret;
+
+  /// No description provided for @otpQrInvalidParams.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid parameters in the QR code'**
+  String get otpQrInvalidParams;
+
+  /// No description provided for @otpQrAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Account added'**
+  String get otpQrAdded;
+
+  /// No description provided for @settingsAccentColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent color'**
+  String get settingsAccentColor;
+
+  /// No description provided for @accentPurple.
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get accentPurple;
+
+  /// No description provided for @accentIndigo.
+  ///
+  /// In en, this message translates to:
+  /// **'Indigo'**
+  String get accentIndigo;
+
+  /// No description provided for @accentBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get accentBlue;
+
+  /// No description provided for @accentTeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get accentTeal;
+
+  /// No description provided for @accentGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get accentGreen;
+
+  /// No description provided for @accentOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get accentOrange;
+
+  /// No description provided for @accentRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get accentRed;
+
+  /// No description provided for @accentPink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get accentPink;
 }
 
 class _AppLocalizationsDelegate

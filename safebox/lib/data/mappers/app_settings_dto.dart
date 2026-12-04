@@ -13,6 +13,7 @@ final class AppSettingsDto {
     this.autoLockSeconds,
     this.biometricsEnabled,
     this.theme,
+    this.accentColor,
     this.locale,
     this.generatorDefaults,
     this.clipboardClearSeconds,
@@ -26,6 +27,7 @@ final class AppSettingsDto {
   final int? autoLockSeconds;
   final bool? biometricsEnabled;
   final String? theme;
+  final String? accentColor;
   final String? locale;
   final GeneratorDefaultsDto? generatorDefaults;
   final int? clipboardClearSeconds;
@@ -42,6 +44,11 @@ abstract final class AppSettingsMapper {
         : Duration(seconds: dto.autoLockSeconds!),
     biometricsEnabled: dto.biometricsEnabled ?? false,
     theme: DtoUtils.enumOr(AppThemeMode.values, dto.theme, AppThemeMode.system),
+    accentColor: DtoUtils.enumOr(
+      AppAccentColor.values,
+      dto.accentColor,
+      AppAccentColor.purple,
+    ),
     locale: dto.locale,
     generatorDefaults: dto.generatorDefaults == null
         ? const GeneratorDefaults()
@@ -55,6 +62,7 @@ abstract final class AppSettingsMapper {
     autoLockSeconds: settings.autoLockTimeout?.inSeconds,
     biometricsEnabled: settings.biometricsEnabled,
     theme: settings.theme.name,
+    accentColor: settings.accentColor.name,
     locale: settings.locale,
     generatorDefaults: GeneratorDefaultsMapper.fromEntity(
       settings.generatorDefaults,

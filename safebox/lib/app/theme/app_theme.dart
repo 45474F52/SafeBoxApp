@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:safebox/app/theme/accent_color.dart';
+import 'package:safebox/domain/entities/app_settings.dart';
 
 /// Конфигурация темы приложения.
 ///

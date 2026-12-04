@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/core/logging/app_logger.dart';
+import 'package:safebox/domain/repositories/biometrics_repository.dart';
 import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/domain/session/session_state.dart';
 import 'package:safebox/domain/session/vault_busy.dart';
 import 'package:safebox/domain/usecases/change_master_password.dart';
+import 'package:safebox/features/settings/application/settings_controller.dart';
 
 final changeMasterPasswordControllerProvider =
     NotifierProvider<ChangeMasterPasswordController, bool>(
@@ -41,6 +44,9 @@ final class ChangeMasterPasswordController extends Notifier<bool> {
         masterKey: ref.read(sessionMasterKeyProvider),
       );
       final result = await useCase(current: current, next: next);
+      if (result.status == ChangeMasterPasswordStatus.success) {
+        await _invalidateBiometrics();
+      }
 
       return switch (result.status) {
         ChangeMasterPasswordStatus.success => null,
@@ -52,5 +58,16 @@ final class ChangeMasterPasswordController extends Notifier<bool> {
       busy.end();
       state = false;
     }
+  }
+
+  Future<void> _invalidateBiometrics() async {
+    try {
+      await ref.read(biometricsRepositoryProvider).disable();
+    } catch (e) {
+      AppLogger.error('Biometrics disable failed (${e.runtimeType})');
+    }
+    await ref
+        .read(settingsControllerProvider.notifier)
+        .setBiometricsEnabled(false);
   }
 }

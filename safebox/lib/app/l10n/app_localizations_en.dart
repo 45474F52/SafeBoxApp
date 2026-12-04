@@ -3036,4 +3036,232 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get resetPasswordHelp =>
       'Enter your recovery phrase (12 or 24 words) and a new master password. Access will be restored and the old phrase replaced with a new one.';
+
+  @override
+  String get settingsAppearanceSection => 'Appearance';
+
+  @override
+  String get settingsTheme => 'Theme';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get languageSystem => 'System';
+
+  @override
+  String get languageRussian => 'Русский';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get settingsBiometrics => 'Biometric unlock';
+
+  @override
+  String get settingsBiometricsHint =>
+      'Face ID or fingerprint instead of the master password';
+
+  @override
+  String get biometricsUnavailable => 'Not available on this device';
+
+  @override
+  String get biometricsConfirmTitle => 'Confirm master password';
+
+  @override
+  String get biometricsConfirmMessage =>
+      'The master password will be kept in the device secure storage and protected by biometrics.';
+
+  @override
+  String get biometricsPromptEnable =>
+      'Authenticate to enable biometric unlock';
+
+  @override
+  String get biometricsPromptUnlock => 'Authenticate to unlock your vault';
+
+  @override
+  String get biometricsEnabledMsg => 'Biometric unlock enabled';
+
+  @override
+  String get biometricsDisabledMsg => 'Biometric unlock disabled';
+
+  @override
+  String get biometricsWrongPassword => 'Wrong master password';
+
+  @override
+  String get biometricsCancelled => 'Authentication cancelled';
+
+  @override
+  String get biometricsFailed => 'Authentication failed';
+
+  @override
+  String get biometricsLocked => 'Too many attempts. Try again later';
+
+  @override
+  String get biometricsNotEnabled => 'Biometric unlock is not set up';
+
+  @override
+  String get biometricsStale =>
+      'Stored password no longer matches. Biometrics disabled — sign in with the master password';
+
+  @override
+  String get biometricsStorageFailed => 'Secure storage error';
+
+  @override
+  String get masterPasswordChangedBiometricsOff =>
+      'Master password changed. Enable biometrics again';
+
+  @override
+  String get loginWithBiometrics => 'Unlock with Face ID / fingerprint';
+
+  @override
+  String get settingsSecureKeyboard => 'Secure keyboard';
+
+  @override
+  String get settingsImportPasswords => 'Import CSV';
+
+  @override
+  String get settingsImportPasswordsHint => 'Add entries from a CSV file';
+
+  @override
+  String get settingsClearData => 'Clear all data';
+
+  @override
+  String get featureComingSoon => 'Coming soon';
+
+  @override
+  String get commonConfirm => 'Confirm';
+
+  @override
+  String get settingsDeveloper => 'Developer';
+
+  @override
+  String get settingsDeveloperValue => 'AES';
+
+  @override
+  String get settingsLicense => 'License';
+
+  @override
+  String get settingsLicenseValue => 'MIT 2026';
+
+  @override
+  String get emergencyDisableAction => 'Disable emergency access';
+
+  @override
+  String get emergencyDisableConfirmTitle => 'Disable emergency access?';
+
+  @override
+  String get emergencyDisableConfirmMessage =>
+      'Emergency unlock will be turned off even if the inactivity period has already passed. Shares you already handed out stay with their holders — to make them useless, reset the master password with a new recovery phrase.';
+
+  @override
+  String get emergencyDisabledMsg => 'Emergency access disabled';
+
+  @override
+  String get emergencyDisableFailed => 'Failed to disable emergency access';
+
+  @override
+  String get import_done => 'Done';
+
+  @override
+  String get import_more => 'Import another file';
+
+  @override
+  String get import_pick_hint =>
+      'Pick a CSV file. Columns are detected automatically: title, login, password, url, notes, tags.';
+
+  @override
+  String get settingsClipboardClear => 'Clear clipboard';
+
+  @override
+  String get clipboardClearNever => 'Never';
+
+  @override
+  String get clipboardClear10Sec => 'After 10 seconds';
+
+  @override
+  String get clipboardClear30Sec => 'After 30 seconds';
+
+  @override
+  String get clipboardClear1Min => 'After 1 minute';
+
+  @override
+  String get clipboardClear2Min => 'After 2 minutes';
+
+  @override
+  String get otpScanTitle => 'Scan QR code';
+
+  @override
+  String get otpScanHint => 'Point the camera at the account QR code';
+
+  @override
+  String get otpScanTorch => 'Flashlight';
+
+  @override
+  String get otpScanTorchUnavailable => 'Flashlight is not available';
+
+  @override
+  String get otpScanSwitchCamera => 'Switch camera';
+
+  @override
+  String get otpScanPermissionDenied =>
+      'Camera access denied. Allow it in system settings and try again.';
+
+  @override
+  String get otpScanCameraError => 'Could not start the camera';
+
+  @override
+  String get otpScanUnsupported => 'Scanning is not supported on this device';
+
+  @override
+  String get otpScanDesktopUnavailable =>
+      'Scanning is available only on mobile';
+
+  @override
+  String get otpQrConfirmTitle => 'Add this account?';
+
+  @override
+  String get otpQrInvalidUri => 'This is not an otpauth QR code';
+
+  @override
+  String get otpQrUnsupportedType => 'Only TOTP is supported (HOTP is not)';
+
+  @override
+  String get otpQrNoSecret => 'The QR code has no secret';
+
+  @override
+  String get otpQrInvalidSecret => 'The secret in the QR code is invalid';
+
+  @override
+  String get otpQrInvalidParams => 'Invalid parameters in the QR code';
+
+  @override
+  String get otpQrAdded => 'Account added';
+
+  @override
+  String get settingsAccentColor => 'Accent color';
+
+  @override
+  String get accentPurple => 'Purple';
+
+  @override
+  String get accentIndigo => 'Indigo';
+
+  @override
+  String get accentBlue => 'Blue';
+
+  @override
+  String get accentTeal => 'Teal';
+
+  @override
+  String get accentGreen => 'Green';
+
+  @override
+  String get accentOrange => 'Orange';
+
+  @override
+  String get accentRed => 'Red';
+
+  @override
+  String get accentPink => 'Pink';
 }

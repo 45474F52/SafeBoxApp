@@ -5,6 +5,7 @@ import 'package:safebox/core/crypto/vault_cipher.dart';
 import 'package:safebox/core/crypto/vault_key.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/core/utils/sensitive.dart';
+import 'package:safebox/domain/repositories/biometrics_repository.dart';
 import 'package:safebox/domain/repositories/emergency_access_repository.dart';
 import 'package:safebox/domain/repositories/vault_repository.dart';
 
@@ -25,17 +26,20 @@ final class ResetMasterPassword {
     required RecoveryCrypto recoveryCrypto,
     required VaultCipher cipher,
     required EmergencyAccessRepository emergencyAccess,
+    required BiometricsRepository biometrics,
   }) : _masterKey = masterKey,
        _vault = vault,
        _recoveryCrypto = recoveryCrypto,
        _cipher = cipher,
-       _emergencyAccess = emergencyAccess;
+       _emergencyAccess = emergencyAccess,
+       _biometrics = biometrics;
 
   final MasterKeyService _masterKey;
   final VaultRepository _vault;
   final RecoveryCrypto _recoveryCrypto;
   final VaultCipher _cipher;
   final EmergencyAccessRepository _emergencyAccess;
+  final BiometricsRepository _biometrics;
 
   Future<ResetMasterPasswordResult> call({
     required VaultKey oldKey,
@@ -64,6 +68,14 @@ final class ResetMasterPassword {
         encryptedMnemonic: encryptedMnemonic,
       );
       await _masterKey.commitPasswordChange();
+
+      try {
+        await _biometrics.disable();
+      } catch (e) {
+        AppLogger.warning(
+          'biometrics disable after reset failed (${e.runtimeType})',
+        );
+      }
 
       try {
         await _vault.purgeBackups();

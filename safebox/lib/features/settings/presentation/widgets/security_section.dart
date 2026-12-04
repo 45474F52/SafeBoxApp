@@ -1,0 +1,149 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/biometrics_messages.dart';
+import 'package:safebox/core/utils/platform_extensions.dart';
+import 'package:safebox/domain/entities/app_settings.dart';
+import 'package:safebox/domain/session/vault_busy.dart';
+import 'package:safebox/features/settings/application/settings_controller.dart';
+import 'package:safebox/features/settings/presentation/widgets/auto_lock_file.dart';
+import 'package:safebox/features/settings/presentation/widgets/biometrics_password_dialog.dart';
+import 'package:safebox/features/settings/presentation/widgets/change_master_passwords_dialog.dart';
+import 'package:safebox/features/settings/presentation/widgets/clipboard_clear_tile.dart';
+import 'package:safebox/features/settings/presentation/widgets/settings_feedback.dart';
+import 'package:safebox/features/settings/presentation/widgets/settings_section.dart';
+
+class SecuritySection extends ConsumerWidget {
+  const SecuritySection({super.key, required this.settings});
+
+  final AppSettings settings;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final availability = ref.watch(biometricsAvailabilityProvider);
+    final supported = availability.value ?? false;
+    final busy = ref.watch(vaultBusyProvider);
+
+    return SettingsSection(
+      title: l10n.settingsSecuritySection,
+      children: [
+        SwitchListTile(
+          secondary: const Icon(Icons.fingerprint),
+          title: Text(l10n.settingsBiometrics),
+          subtitle: Text(
+            supported || availability.isLoading
+                ? l10n.settingsBiometricsHint
+                : l10n.biometricsUnavailable,
+          ),
+          value: settings.biometricsEnabled && supported,
+          onChanged: !supported || busy || availability.isLoading
+              ? null
+              : (value) => _toggleBiometrics(context, ref, value),
+        ),
+        ListTile(
+          leading: const Icon(Icons.password_outlined),
+          title: Text(l10n.settingsChangeMasterPassword),
+          subtitle: Text(l10n.settingsChangeMasterPasswordHint),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: busy ? null : () => _changeMasterPassword(context),
+        ),
+        AutoLockTile(
+          timeout: settings.autoLockTimeout,
+          onChanged: (value) => saveSetting(
+            context,
+            () => ref
+                .read(settingsControllerProvider.notifier)
+                .setAutoLockTimeout(value),
+          ),
+        ),
+        if (PlatformExtensions.isMobile)
+          SwitchListTile(
+            secondary: const Icon(Icons.phonelink_lock_outlined),
+            title: Text(l10n.settingsLockOnBackground),
+            subtitle: Text(l10n.settingsLockOnBackgroundHint),
+            value: settings.lockOnBackground,
+            onChanged: (value) => saveSetting(
+              context,
+              () => ref
+                  .read(settingsControllerProvider.notifier)
+                  .setLockOnBackground(value),
+            ),
+          ),
+        SwitchListTile(
+          secondary: const Icon(Icons.keyboard_outlined),
+          title: Text(l10n.settingsSecureKeyboard),
+          subtitle: Text(l10n.featureComingSoon),
+          value: false,
+          onChanged: null, // TODO: Заглушка: отдельная сессия по secure-input.
+        ),
+        ClipboardClearTile(
+          seconds: settings.clipboardClearSeconds,
+          onChanged: (value) => saveSetting(
+            context,
+            () => ref
+                .read(settingsControllerProvider.notifier)
+                .setClipboardClearSeconds(value),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _toggleBiometrics(
+    BuildContext context,
+    WidgetRef ref,
+    bool enable,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final controller = ref.read(settingsControllerProvider.notifier);
+
+    if (!enable) {
+      final error = await controller.disableBiometrics();
+      if (!context.mounted) return;
+      showSettingsMessage(
+        context,
+        error == null
+            ? l10n.biometricsDisabledMsg
+            : biometricsMessage(l10n, error),
+      );
+      return;
+    }
+
+    final password = await showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const BiometricsPasswordDialog(),
+    );
+    if (password == null || password.isEmpty || !context.mounted) return;
+
+    final error = await controller.enableBiometrics(
+      password,
+      reason: l10n.biometricsPromptEnable,
+    );
+    if (!context.mounted || error == 'biometricsCancelled') return;
+    showSettingsMessage(
+      context,
+      error == null
+          ? l10n.biometricsEnabledMsg
+          : biometricsMessage(l10n, error),
+    );
+  }
+
+  Future<void> _changeMasterPassword(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final hadBiometrics = settings.biometricsEnabled;
+    final ok = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const ChangeMasterPasswordDialog(),
+    );
+    if (!context.mounted || ok != true) return;
+    showSettingsMessage(
+      context,
+      hadBiometrics
+          ? l10n.masterPasswordChangedBiometricsOff
+          : l10n.masterPasswordChanged,
+    );
+  }
+}

@@ -13,3 +13,8 @@ final emergencyAccessRepositoryProvider = Provider<EmergencyAccessRepository>(
   (ref) =>
       throw UnimplementedError('EmergencyAccessRepository binding is missing'),
 );
+
+final emergencyAccessConfigProvider =
+    FutureProvider.autoDispose<EmergencyAccessConfig?>(
+      (ref) => ref.watch(emergencyAccessRepositoryProvider).getConfig(),
+    );

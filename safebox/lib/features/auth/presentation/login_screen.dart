@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/biometrics_messages.dart';
 import 'package:safebox/app/providers/crypto_providers.dart';
 import 'package:safebox/domain/session/session_providers.dart';
+import 'package:safebox/features/auth/application/biometrics_login_controller.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -17,21 +19,55 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _passwordController = TextEditingController();
   bool _obscure = true;
   bool _isLoading = false;
+  bool _biometricsAttempted = false;
   String? _errorMessage;
 
   @override
   void initState() {
     super.initState();
-    _checkFirstRun();
+    _bootstrap();
   }
 
-  Future<void> _checkFirstRun() async {
+  Future<void> _bootstrap() async {
     final hasMaster = await ref
         .read(masterKeyServiceProvider)
         .hasMasterPassword();
-    if (mounted && !hasMaster) {
+    if (!mounted) return;
+    if (!hasMaster) {
       context.go('/create-master');
+      return;
     }
+    final available = await ref.read(biometricsLoginAvailableProvider.future);
+    if (!mounted || !available || _biometricsAttempted) return;
+    await _unlockWithBiometrics(); // автовызов один раз при входе на экран
+  }
+
+  Future<void> _unlockWithBiometrics() async {
+    if (_isLoading || ref.read(biometricsLoginControllerProvider)) return;
+    _biometricsAttempted = true;
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    final errorKey = await ref
+        .read(biometricsLoginControllerProvider.notifier)
+        .unlock(reason: AppLocalizations.of(context).biometricsPromptUnlock);
+    if (!mounted) return;
+
+    if (errorKey == null) {
+      context.go('/vault/passwords');
+      return;
+    }
+    setState(() => _isLoading = false);
+    if (errorKey == 'biometricsCancelled') return; // отмена — молча
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          biometricsMessage(AppLocalizations.of(context), errorKey),
+        ),
+      ),
+    );
   }
 
   Future<void> _onSubmit() async {
@@ -47,10 +83,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           .read(masterKeyServiceProvider)
           .unlockWithPassword(_passwordController.text);
       await ref.read(sessionControllerProvider.notifier).unlock(vaultKey);
-
-      if (mounted) {
-        context.go('/vault/passwords');
-      }
+      if (mounted) context.go('/vault/passwords');
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -72,6 +105,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final biometricsAvailable =
+        ref.watch(biometricsLoginAvailableProvider).value ?? false;
+    final biometricsBusy = ref.watch(biometricsLoginControllerProvider);
+
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -114,7 +151,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   const SizedBox(height: 24),
                   FilledButton(
                     onPressed: _isLoading ? null : _onSubmit,
-                    child: _isLoading
+                    child: _isLoading && !biometricsBusy
                         ? const SizedBox(
                             height: 20,
                             width: 20,
@@ -122,6 +159,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           )
                         : Text(l10n.login),
                   ),
+                  if (biometricsAvailable) ...[
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: _isLoading || biometricsBusy
+                          ? null
+                          : _unlockWithBiometrics,
+                      icon: biometricsBusy
+                          ? const SizedBox(
+                              height: 18,
+                              width: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.fingerprint),
+                      label: Text(l10n.loginWithBiometrics),
+                    ),
+                  ],
                   const SizedBox(height: 12),
                   Align(
                     alignment: Alignment.center,

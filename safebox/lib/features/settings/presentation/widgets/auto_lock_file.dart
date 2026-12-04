@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/shared/widgets/app_dropdown.dart';
 
 enum AutoLockOption { never, oneMinute, fiveMinutes, fifteenMinutes, oneHour }
 
@@ -42,20 +43,16 @@ class AutoLockTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppLocalizations.of(context);
-    final selected = AutoLockOptionX.fromTimeout(timeout);
     return ListTile(
       leading: const Icon(Icons.timer_outlined),
       title: Text(s.settingsAutoLock),
-      trailing: DropdownButton<AutoLockOption>(
-        value: selected,
-        underline: const SizedBox.shrink(),
-        onChanged: (value) {
-          if (value != null) onChanged(value.timeout);
-        },
-        items: [
+      trailing: AppDropdown<AutoLockOption>(
+        value: AutoLockOptionX.fromTimeout(timeout),
+        options: [
           for (final option in AutoLockOption.values)
-            DropdownMenuItem(value: option, child: Text(option.label(s))),
+            AppDropdownOption(value: option, label: option.label(s)),
         ],
+        onChanged: (value) => onChanged(value.timeout),
       ),
     );
   }

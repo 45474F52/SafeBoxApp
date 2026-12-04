@@ -3095,4 +3095,233 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get resetPasswordHelp =>
       'Введите резервную фразу (12 или 24 слова) и новый мастер-пароль. Доступ будет восстановлен, а старая фраза заменена новой.';
+
+  @override
+  String get settingsAppearanceSection => 'Внешний вид';
+
+  @override
+  String get settingsTheme => 'Тема';
+
+  @override
+  String get settingsLanguage => 'Язык';
+
+  @override
+  String get languageSystem => 'Системный';
+
+  @override
+  String get languageRussian => 'Русский';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get settingsBiometrics => 'Вход по биометрии';
+
+  @override
+  String get settingsBiometricsHint =>
+      'Face ID или отпечаток вместо мастер-пароля';
+
+  @override
+  String get biometricsUnavailable => 'Недоступно на этом устройстве';
+
+  @override
+  String get biometricsConfirmTitle => 'Подтвердите мастер-пароль';
+
+  @override
+  String get biometricsConfirmMessage =>
+      'Мастер-пароль будет сохранён в защищённом хранилище устройства и закрыт биометрией.';
+
+  @override
+  String get biometricsPromptEnable =>
+      'Подтвердите личность, чтобы включить вход по биометрии';
+
+  @override
+  String get biometricsPromptUnlock =>
+      'Подтвердите личность, чтобы открыть хранилище';
+
+  @override
+  String get biometricsEnabledMsg => 'Вход по биометрии включён';
+
+  @override
+  String get biometricsDisabledMsg => 'Вход по биометрии выключен';
+
+  @override
+  String get biometricsWrongPassword => 'Неверный мастер-пароль';
+
+  @override
+  String get biometricsCancelled => 'Проверка отменена';
+
+  @override
+  String get biometricsFailed => 'Не удалось подтвердить личность';
+
+  @override
+  String get biometricsLocked => 'Слишком много попыток. Попробуйте позже';
+
+  @override
+  String get biometricsNotEnabled => 'Вход по биометрии не настроен';
+
+  @override
+  String get biometricsStale =>
+      'Сохранённый пароль больше не подходит. Биометрия отключена — войдите по мастер-паролю';
+
+  @override
+  String get biometricsStorageFailed => 'Ошибка защищённого хранилища';
+
+  @override
+  String get masterPasswordChangedBiometricsOff =>
+      'Мастер-пароль изменён. Включите биометрию заново';
+
+  @override
+  String get loginWithBiometrics => 'Войти по Face ID / отпечатку';
+
+  @override
+  String get settingsSecureKeyboard => 'Защищённая клавиатура';
+
+  @override
+  String get settingsImportPasswords => 'Импорт CSV';
+
+  @override
+  String get settingsImportPasswordsHint => 'Добавить записи из CSV-файла';
+
+  @override
+  String get settingsClearData => 'Очистить данные';
+
+  @override
+  String get featureComingSoon => 'Скоро';
+
+  @override
+  String get commonConfirm => 'Подтвердить';
+
+  @override
+  String get settingsDeveloper => 'Разработчик';
+
+  @override
+  String get settingsDeveloperValue => 'AES';
+
+  @override
+  String get settingsLicense => 'Лицензия';
+
+  @override
+  String get settingsLicenseValue => 'MIT';
+
+  @override
+  String get emergencyDisableAction => 'Отключить аварийный доступ';
+
+  @override
+  String get emergencyDisableConfirmTitle => 'Отключить аварийный доступ?';
+
+  @override
+  String get emergencyDisableConfirmMessage =>
+      'Аварийный вход будет выключен, даже если срок неактивности уже истёк. Выданные доли останутся у владельцев — чтобы они перестали открывать хранилище, сбросьте мастер-пароль с новой мнемоникой.';
+
+  @override
+  String get emergencyDisabledMsg => 'Аварийный доступ отключён';
+
+  @override
+  String get emergencyDisableFailed => 'Не удалось отключить аварийный доступ';
+
+  @override
+  String get import_done => 'Готово';
+
+  @override
+  String get import_more => 'Импортировать ещё';
+
+  @override
+  String get import_pick_hint =>
+      'Выберите CSV-файл. Колонки определяются автоматически: title, login, password, url, notes, tags.';
+
+  @override
+  String get settingsClipboardClear => 'Очистка буфера обмена';
+
+  @override
+  String get clipboardClearNever => 'Никогда';
+
+  @override
+  String get clipboardClear10Sec => 'Через 10 секунд';
+
+  @override
+  String get clipboardClear30Sec => 'Через 30 секунд';
+
+  @override
+  String get clipboardClear1Min => 'Через 1 минуту';
+
+  @override
+  String get clipboardClear2Min => 'Через 2 минуты';
+
+  @override
+  String get otpScanTitle => 'Сканировать QR';
+
+  @override
+  String get otpScanHint => 'Наведите камеру на QR-код аккаунта';
+
+  @override
+  String get otpScanTorch => 'Фонарик';
+
+  @override
+  String get otpScanTorchUnavailable => 'Фонарик недоступен';
+
+  @override
+  String get otpScanSwitchCamera => 'Сменить камеру';
+
+  @override
+  String get otpScanPermissionDenied =>
+      'Нет доступа к камере. Разрешите его в настройках системы и повторите.';
+
+  @override
+  String get otpScanCameraError => 'Не удалось запустить камеру';
+
+  @override
+  String get otpScanUnsupported => 'Устройство не поддерживает сканирование';
+
+  @override
+  String get otpScanDesktopUnavailable =>
+      'Сканирование доступно только на телефоне';
+
+  @override
+  String get otpQrConfirmTitle => 'Добавить аккаунт?';
+
+  @override
+  String get otpQrInvalidUri => 'Это не QR-код otpauth';
+
+  @override
+  String get otpQrUnsupportedType => 'Поддерживается только TOTP (не HOTP)';
+
+  @override
+  String get otpQrNoSecret => 'В QR-коде нет секрета';
+
+  @override
+  String get otpQrInvalidSecret => 'Секрет в QR-коде некорректен';
+
+  @override
+  String get otpQrInvalidParams => 'Некорректные параметры в QR-коде';
+
+  @override
+  String get otpQrAdded => 'Аккаунт добавлен';
+
+  @override
+  String get settingsAccentColor => 'Акцентный цвет';
+
+  @override
+  String get accentPurple => 'Фиолетовый';
+
+  @override
+  String get accentIndigo => 'Индиго';
+
+  @override
+  String get accentBlue => 'Синий';
+
+  @override
+  String get accentTeal => 'Бирюзовый';
+
+  @override
+  String get accentGreen => 'Зелёный';
+
+  @override
+  String get accentOrange => 'Оранжевый';
+
+  @override
+  String get accentRed => 'Красный';
+
+  @override
+  String get accentPink => 'Розовый';
 }

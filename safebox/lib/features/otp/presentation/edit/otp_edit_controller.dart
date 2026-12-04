@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/domain/entities/otp_account.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
+import 'package:safebox/domain/otp/otp_auth_uri.dart';
 import 'package:safebox/domain/repositories/otp_repository.dart';
 import 'package:safebox/domain/vault/vault_revision.dart';
 import 'package:safebox/features/otp/application/otp_code_generator.dart';
@@ -11,7 +12,9 @@ import 'package:safebox/features/otp/presentation/edit/otp_edit_view_state.dart'
 
 /// Family по id: null = create, non-null = edit.
 final otpEditControllerProvider = NotifierProvider.autoDispose
-    .family<OtpEditController, OtpEditViewState, String?>(OtpEditController.new);
+    .family<OtpEditController, OtpEditViewState, String?>(
+      OtpEditController.new,
+    );
 
 final class OtpEditController extends Notifier<OtpEditViewState> {
   OtpEditController(this._id);
@@ -38,17 +41,17 @@ final class OtpEditController extends Notifier<OtpEditViewState> {
         draft: _emptyDraft,
       );
     }
-    return const OtpEditViewState(
-      mode: OtpEditMode.create,
-      draft: _emptyDraft,
-    );
+    return const OtpEditViewState(mode: OtpEditMode.create, draft: _emptyDraft);
   }
 
   Future<void> _load(String id) async {
     try {
       final item = await ref.read(otpRepositoryProvider).getById(id);
       if (item == null) {
-        state = state.copyWith(isLoading: false, errorMessageKey: 'otpNotFound');
+        state = state.copyWith(
+          isLoading: false,
+          errorMessageKey: 'otpNotFound',
+        );
         return;
       }
       _loaded = item;
@@ -65,7 +68,10 @@ final class OtpEditController extends Notifier<OtpEditViewState> {
       );
       state = state.copyWith(isLoading: false, draft: draft, original: draft);
     } catch (_) {
-      state = state.copyWith(isLoading: false, errorMessageKey: 'otpLoadFailed');
+      state = state.copyWith(
+        isLoading: false,
+        errorMessageKey: 'otpLoadFailed',
+      );
     }
   }
 
@@ -87,13 +93,29 @@ final class OtpEditController extends Notifier<OtpEditViewState> {
 
   void removeTag(String tag) {
     _updateDraft(
-      (d) =>
-          d.copyWith(tags: d.tags.where((x) => x != tag).toList(growable: false)),
+      (d) => d.copyWith(
+        tags: d.tags.where((x) => x != tag).toList(growable: false),
+      ),
     );
   }
 
   void toggleFavorite() =>
       _updateDraft((d) => d.copyWith(favorite: !d.favorite));
+
+  void applyScanned(OtpAuthParams params) {
+    final d = state.draft;
+    state = state.copyWith(
+      draft: d.copyWith(
+        issuer: params.issuer.isNotEmpty ? params.issuer : d.issuer,
+        account: params.account.isNotEmpty ? params.account : d.account,
+        secret: params.secret,
+        algorithm: params.algorithm,
+        digits: params.digits,
+        periodSeconds: params.periodSeconds,
+      ),
+      errors: const {},
+    );
+  }
 
   void clearError(OtpEditField field) {
     final errors = Map<OtpEditField, String>.from(state.errors);
