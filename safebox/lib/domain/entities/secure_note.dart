@@ -18,6 +18,7 @@ abstract class SecureNote with _$SecureNote implements VaultItem {
     required DateTime createdAt,
     required DateTime updatedAt,
     DateTime? deletedAt,
+    @Default(<String, int>{}) Map<String, int> vectorClock,
   }) = _SecureNote;
 
   factory SecureNote.create({

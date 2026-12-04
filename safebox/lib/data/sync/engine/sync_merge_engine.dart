@@ -1,0 +1,286 @@
+import 'package:safebox/core/error/sync_exception.dart';
+import 'package:safebox/core/utils/sensitive.dart';
+import 'package:safebox/data/sync/engine/sync_item_adapter.dart';
+import 'package:safebox/data/sync/repositories/sync_aware_history_repository.dart';
+import 'package:safebox/domain/entities/history_entry.dart';
+import 'package:safebox/domain/entities/sync_change.dart';
+import 'package:safebox/domain/entities/sync_conflict.dart';
+import 'package:safebox/domain/entities/sync_report.dart';
+import 'package:safebox/domain/entities/sync_tombstone.dart';
+import 'package:safebox/domain/entities/vault_entity_type.dart';
+import 'package:safebox/domain/repositories/sync_state_repository.dart';
+import 'package:safebox/domain/sync/sync_keys.dart';
+import 'package:safebox/domain/sync/vector_clock.dart';
+import 'package:uuid/uuid.dart';
+
+/// VC-сравнение → LWW по updatedAt при concurrent.
+/// Проигравшая версия уходит в History(conflict) со ссылкой на победителя.
+final class SyncMergeEngine {
+  const SyncMergeEngine({
+    required Map<VaultEntityType, SyncItemAdapter> adapters,
+    required SyncAwareHistoryRepository history,
+    required SyncStateRepository state,
+    required Future<String> Function() nodeId,
+    required void Function(VaultEntityType type, {bool withHistory}) notify,
+    required void Function() notifyHistory,
+  }) : _adapters = adapters,
+       _history = history,
+       _state = state,
+       _nodeId = nodeId,
+       _notify = notify,
+       _notifyHistory = notifyHistory;
+
+  final Map<VaultEntityType, SyncItemAdapter> _adapters;
+  final SyncAwareHistoryRepository _history;
+  final SyncStateRepository _state;
+  final Future<String> Function() _nodeId;
+  final void Function(VaultEntityType, {bool withHistory}) _notify;
+  final void Function() _notifyHistory;
+
+  Future<SyncReport> apply(
+    List<SyncChange> changes, {
+    required String remoteNodeId,
+  }) async {
+    if (changes.isEmpty) return const SyncReport();
+    final localNode = await _nodeId();
+    final touched = <String>{};
+    final types = <VaultEntityType>{};
+    final conflicts = <SyncConflict>[];
+    var applied = 0;
+    var skipped = 0;
+    var purged = 0;
+    var historyTouched = false;
+
+    for (final change in changes) {
+      switch (change.kind) {
+        case SyncChangeKind.tombstone:
+          final done = await _applyTombstone(change, localNode, remoteNodeId);
+          if (done) {
+            purged++;
+            touched.add(
+              SyncKeys.of(change.kind, change.entityType, change.entityId),
+            );
+            types.add(change.entityType);
+            if (change.entityId.isNotEmpty) historyTouched = true;
+          } else {
+            skipped++;
+          }
+        case SyncChangeKind.history:
+          final done = await _applyHistory(change);
+          if (done) {
+            applied++;
+            touched.add(SyncKeys.history(change.entityId));
+            historyTouched = true;
+          } else {
+            skipped++;
+          }
+        case SyncChangeKind.item:
+          final outcome = await _applyItem(change, localNode, remoteNodeId);
+          applied += outcome.applied;
+          skipped += outcome.skipped;
+          if (outcome.applied > 0) {
+            touched.add(SyncKeys.item(change.entityType, change.entityId));
+            types.add(change.entityType);
+          }
+          if (outcome.conflict != null) conflicts.add(outcome.conflict!);
+      }
+    }
+
+    if (touched.isNotEmpty) await _state.markChanged(touched.toList());
+    for (final type in types) {
+      _notify(type, withHistory: true);
+    }
+    if (historyTouched) _notifyHistory();
+
+    return SyncReport(
+      applied: applied,
+      skipped: skipped,
+      purged: purged,
+      pulled: changes.length,
+      conflicts: conflicts,
+    );
+  }
+
+  Future<_ItemOutcome> _applyItem(
+    SyncChange change,
+    String localNode,
+    String remoteNodeId,
+  ) async {
+    final adapter = _adapters[change.entityType];
+    final remote = change.item;
+    if (adapter == null || remote == null) {
+      return const _ItemOutcome(skipped: 1);
+    }
+    if (remote.id != change.entityId) throw const SyncProtocolException();
+
+    final remoteClock = change.vectorClock;
+    final local = await adapter.byId(change.entityId);
+
+    if (local == null) {
+      await adapter.write([adapter.withClock(remote, remoteClock)]);
+      return const _ItemOutcome(applied: 1);
+    }
+
+    switch (VectorClock.compare(local.vectorClock, remoteClock)) {
+      case VectorClockOrder.equal:
+      case VectorClockOrder.after:
+        // Наша версия не старше — чужую не применяем (идемпотентность).
+        return const _ItemOutcome(skipped: 1);
+
+      case VectorClockOrder.before:
+        // Чужая строго новее: берём как есть, self НЕ bump'аем (без пинг-понга).
+        await adapter.write([
+          adapter.withClock(
+            remote,
+            VectorClock.merged(local.vectorClock, remoteClock),
+          ),
+        ]);
+        return const _ItemOutcome(applied: 1);
+
+      case VectorClockOrder.concurrent:
+        final remoteWins = _lww(
+          remote.updatedAt,
+          local.updatedAt,
+          remoteNodeId,
+          localNode,
+        );
+        // Победа = новая версия: merge + self bump, чтобы разойтись по пирам.
+        final merged = VectorClock.incremented(
+          VectorClock.merged(local.vectorClock, remoteClock),
+          localNode,
+        );
+        final winner = remoteWins ? remote : local;
+        final loser = remoteWins ? local : remote;
+        final winnerNode = remoteWins ? remoteNodeId : localNode;
+        final loserNode = remoteWins ? localNode : remoteNodeId;
+
+        await adapter.write([adapter.withClock(winner, merged)]);
+        await _history.put(
+          HistoryEntry(
+            id: const Uuid().v4(),
+            entityType: change.entityType,
+            entityId: change.entityId,
+            action: HistoryAction.conflict,
+            title: adapter.titleOf(loser),
+            snapshot: Sensitive(adapter.snapshotOf(loser)),
+            previous: Sensitive(adapter.snapshotOf(winner)),
+            createdAt: DateTime.now().toUtc(),
+            vectorClock: merged,
+            conflictWinnerNodeId: winnerNode,
+          ),
+        );
+
+        return _ItemOutcome(
+          applied: 1,
+          conflict: SyncConflict(
+            entityId: change.entityId,
+            entityType: change.entityType,
+            title: adapter.titleOf(winner),
+            winnerNodeId: winnerNode,
+            loserNodeId: loserNode,
+            resolvedAt: DateTime.now().toUtc(),
+          ),
+        );
+    }
+  }
+
+  Future<bool> _applyHistory(SyncChange change) async {
+    final remote = change.history;
+    if (remote == null) return false;
+    final existing = await _history.listByEntity(change.entityId);
+    if (existing.isEmpty) {
+      await _history.applyRemote([remote]);
+      return true;
+    }
+    final local = existing.first;
+    switch (VectorClock.compare(local.vectorClock, remote.vectorClock)) {
+      case VectorClockOrder.equal:
+      case VectorClockOrder.after:
+        return false;
+      case VectorClockOrder.before:
+        await _history.applyRemote([
+          remote.copyWith(
+            vectorClock: VectorClock.merged(
+              local.vectorClock,
+              remote.vectorClock,
+            ),
+          ),
+        ]);
+        return true;
+      case VectorClockOrder.concurrent:
+        // Журнал: LWW по createdAt, мета-историю не плодим.
+        if (local.createdAt.isAfter(remote.createdAt)) return false;
+        await _history.applyRemote([
+          remote.copyWith(
+            vectorClock: VectorClock.merged(
+              local.vectorClock,
+              remote.vectorClock,
+            ),
+          ),
+        ]);
+        return true;
+    }
+  }
+
+  Future<bool> _applyTombstone(
+    SyncChange change,
+    String localNode,
+    String remoteNodeId,
+  ) async {
+    final tomb = SyncTombstone(
+      entityId: change.entityId,
+      entityType: change.entityType,
+      vectorClock: change.vectorClock,
+      deletedAt: change.updatedAt,
+      kind: change.kind == SyncChangeKind.history
+          ? SyncChangeKind.history
+          : SyncChangeKind.item,
+    );
+
+    if (change.kind == SyncChangeKind.history) {
+      final existing = await _history.listByEntity(change.entityId);
+      if (existing.isNotEmpty &&
+          VectorClock.compare(existing.first.vectorClock, change.vectorClock) ==
+              VectorClockOrder.after) {
+        return false;
+      }
+      await _history.forgetRemote([change.entityId]);
+      await _state.putTombstones([tomb]);
+      return true;
+    }
+
+    final adapter = _adapters[change.entityType];
+    if (adapter == null) return false;
+    final local = await adapter.byId(change.entityId);
+    if (local != null &&
+        VectorClock.compare(local.vectorClock, change.vectorClock) ==
+            VectorClockOrder.after) {
+      // Локальная версия новее удаления — воскрешение побеждает.
+      return false;
+    }
+    await adapter.purge([change.entityId]);
+    await _history.forgetRemote([change.entityId]);
+    await _state.putTombstones([tomb]);
+    return true;
+  }
+
+  /// LWW: новее по updatedAt; при равных метках — узел с бо́льшим fingerprint
+  /// (одно и то же правило на обеих сторонах → один победитель).
+  bool _lww(
+    DateTime remoteAt,
+    DateTime localAt,
+    String remoteNode,
+    String localNode,
+  ) {
+    if (remoteAt.isAfter(localAt)) return true;
+    if (localAt.isAfter(remoteAt)) return false;
+    return remoteNode.compareTo(localNode) > 0;
+  }
+}
+
+final class _ItemOutcome {
+  const _ItemOutcome({this.applied = 0, this.skipped = 0, this.conflict});
+  final int applied;
+  final int skipped;
+  final SyncConflict? conflict;
+}

@@ -8,6 +8,8 @@ import 'package:path_provider/path_provider.dart';
 final class PlainJsonStorage {
   PlainJsonStorage({required this.fileName});
 
+  static final _instance = Platform.environment['SAFEBOX_INSTANCE'] ?? '';
+
   final String fileName;
   File? _cached;
 
@@ -16,9 +18,9 @@ final class PlainJsonStorage {
     if (cached != null) return cached;
     final dir = await getApplicationSupportDirectory();
     final file = File('${dir.path}${Platform.pathSeparator}$fileName');
+
     if (!await file.parent.exists()) {
       await file.parent.create(recursive: true);
-    }
     return _cached = file;
   }
 

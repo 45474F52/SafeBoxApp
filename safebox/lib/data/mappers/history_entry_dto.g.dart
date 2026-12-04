@@ -16,6 +16,10 @@ HistoryEntryDto _$HistoryEntryDtoFromJson(Map<String, dynamic> json) =>
       snapshot: json['snapshot'] as Map<String, dynamic>,
       createdAt: json['createdAt'] as String,
       previous: json['previous'] as Map<String, dynamic>?,
+      vectorClock: (json['vectorClock'] as Map<String, dynamic>?)?.map(
+        (k, e) => MapEntry(k, (e as num).toInt()),
+      ),
+      conflictWinnerNodeId: json['conflictWinnerNodeId'] as String?,
     );
 
 Map<String, dynamic> _$HistoryEntryDtoToJson(HistoryEntryDto instance) =>
@@ -28,4 +32,6 @@ Map<String, dynamic> _$HistoryEntryDtoToJson(HistoryEntryDto instance) =>
       'snapshot': instance.snapshot,
       'createdAt': instance.createdAt,
       'previous': ?instance.previous,
+      'vectorClock': ?instance.vectorClock,
+      'conflictWinnerNodeId': ?instance.conflictWinnerNodeId,
     };

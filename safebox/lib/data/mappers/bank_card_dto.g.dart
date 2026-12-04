@@ -20,6 +20,9 @@ BankCardDto _$BankCardDtoFromJson(Map<String, dynamic> json) => BankCardDto(
   createdAt: json['createdAt'] as String,
   updatedAt: json['updatedAt'] as String,
   deletedAt: json['deletedAt'] as String?,
+  vectorClock: (json['vectorClock'] as Map<String, dynamic>?)?.map(
+    (k, e) => MapEntry(k, (e as num).toInt()),
+  ),
 );
 
 Map<String, dynamic> _$BankCardDtoToJson(BankCardDto instance) =>
@@ -37,4 +40,5 @@ Map<String, dynamic> _$BankCardDtoToJson(BankCardDto instance) =>
       'createdAt': instance.createdAt,
       'updatedAt': instance.updatedAt,
       'deletedAt': ?instance.deletedAt,
+      'vectorClock': ?instance.vectorClock,
     };

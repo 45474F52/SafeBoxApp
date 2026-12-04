@@ -3324,4 +3324,182 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get accentPink => 'Розовый';
+
+  @override
+  String get syncErrorNetwork =>
+      'Устройство недоступно. Проверьте, что оба устройства в одной сети.';
+
+  @override
+  String get syncErrorTimeout =>
+      'Устройство не ответило вовремя. Попробуйте снова.';
+
+  @override
+  String get syncErrorProtocol =>
+      'Устройство прислало некорректный ответ. Обновите SafeBox на обоих устройствах.';
+
+  @override
+  String get syncErrorCrypto =>
+      'Не удалось установить защищённый канал. Выполните сопряжение заново.';
+
+  @override
+  String get syncErrorStorage =>
+      'Не удалось сохранить список сопряжённых устройств.';
+
+  @override
+  String get syncErrorNotRunning =>
+      'Синхронизация недоступна, пока хранилище заблокировано.';
+
+  @override
+  String get syncErrorNotTrusted =>
+      'Устройство ещё не сопряжено. Сначала сравните коды безопасности.';
+
+  @override
+  String get syncErrorPairingExpired =>
+      'Время сопряжения истекло. Начните заново.';
+
+  @override
+  String get syncErrorPairingRejected =>
+      'Сопряжение отклонено на другом устройстве.';
+
+  @override
+  String get syncErrorPairingBusy =>
+      'Слишком много незавершённых запросов сопряжения. Подождите минуту.';
+
+  @override
+  String get syncErrorSasMismatch =>
+      'Коды безопасности не совпали. Сопряжение отменено для защиты от атаки.';
+
+  @override
+  String get syncErrorNoSession =>
+      'Защищённая сессия закрыта на другом устройстве. Переподключение.';
+
+  @override
+  String get syncErrorUnknown => 'Синхронизация не удалась. Попробуйте снова.';
+
+  @override
+  String get syncResultStubOk =>
+      'Защищённое соединение установлено. Обмен данными — в следующем обновлении.';
+
+  @override
+  String get syncResultCancelled => 'Синхронизация отменена.';
+
+  @override
+  String get syncResultNoPairedDevices =>
+      'В этой сети нет сопряжённых устройств.';
+
+  @override
+  String get syncResultOk => 'Синхронизация завершена.';
+
+  @override
+  String get syncResultConflicts =>
+      'Синхронизация завершена. Часть записей изменялась на обоих устройствах — оставлена более новая версия, вторая сохранена в истории.';
+
+  @override
+  String get syncErrorBusy =>
+      'Синхронизация уже выполняется. Дождитесь завершения.';
+
+  @override
+  String get syncErrorTooLarge =>
+      'Пакет данных слишком большой. Попробуйте синхронизировать снова.';
+
+  @override
+  String get syncErrorInterrupted =>
+      'Соединение прервано во время синхронизации. Изменения сохранены — повторите позже.';
+
+  @override
+  String get historyActionConflict => 'Конфликт синхронизации';
+
+  @override
+  String syncConflictWinner(String device) {
+    return 'Оставлена версия с устройства $device';
+  }
+
+  @override
+  String get historyActionUpdated => 'Изменено';
+
+  @override
+  String get historyActionDeleted => 'Удалено';
+
+  @override
+  String get syncPeersEmpty =>
+      'Устройства не найдены. Оба должны быть разблокированы и в одной сети.';
+
+  @override
+  String get syncPair => 'Сопрячь';
+
+  @override
+  String get syncSync => 'Синхр.';
+
+  @override
+  String get syncSendOnly => 'Только отправить';
+
+  @override
+  String get syncForget => 'Забыть устройство';
+
+  @override
+  String get syncPaired => 'сопряжено';
+
+  @override
+  String get syncNotPaired => 'не сопряжено';
+
+  @override
+  String get syncPairingTitle => 'Сопряжение';
+
+  @override
+  String get syncPairingIncoming => 'Входящий запрос сопряжения';
+
+  @override
+  String get syncPairingOutgoing => 'Ожидание второго устройства';
+
+  @override
+  String get syncPairingCode => 'Код безопасности';
+
+  @override
+  String get syncPairingCompare =>
+      'Подтверждайте, только если на обоих устройствах одинаковый код.';
+
+  @override
+  String get syncPairingApprove => 'Коды совпали';
+
+  @override
+  String get syncPairingReject => 'Отмена';
+
+  @override
+  String get syncPairedOk => 'Устройство сопряжено.';
+
+  @override
+  String get syncDeviceForgotten => 'Устройство удалено из доверенных.';
+
+  @override
+  String get syncRestarted => 'Служба синхронизации перезапущена.';
+
+  @override
+  String get syncReportTitle => 'Последняя синхронизация';
+
+  @override
+  String get syncReportApplied => 'Применено';
+
+  @override
+  String get syncReportSkipped => 'Пропущено';
+
+  @override
+  String get syncReportPurged => 'Удалено';
+
+  @override
+  String get syncReportConflicts => 'Конфликты';
+
+  @override
+  String get syncRestart => 'Перезапуск';
+
+  @override
+  String get syncLogs => 'Логи';
+
+  @override
+  String get debugLogsTitle => 'Логи';
+
+  @override
+  String get debugLogsClear => 'Очистить';
+
+  @override
+  String get debugLogsEmpty => 'Записей нет';
 }

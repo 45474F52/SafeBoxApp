@@ -5,6 +5,7 @@ import 'package:safebox/data/mappers/dto_utils.dart';
 import 'package:safebox/data/mappers/identity_document_dto.dart';
 import 'package:safebox/domain/entities/address.dart';
 import 'package:safebox/domain/entities/identity.dart';
+import 'package:safebox/domain/sync/vector_clock.dart';
 
 part 'identity_dto.g.dart';
 
@@ -25,6 +26,7 @@ final class IdentityDto {
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
+    this.vectorClock,
   });
 
   factory IdentityDto.fromJson(Map<String, dynamic> json) =>
@@ -44,6 +46,7 @@ final class IdentityDto {
   final String createdAt;
   final String updatedAt;
   final String? deletedAt;
+  final Map<String, int>? vectorClock;
 
   Map<String, dynamic> toJson() => _$IdentityDtoToJson(this);
 }
@@ -68,6 +71,7 @@ abstract final class IdentityMapper {
     createdAt: DtoUtils.requiredDate(dto.createdAt),
     updatedAt: DtoUtils.requiredDate(dto.updatedAt),
     deletedAt: DtoUtils.dateOrNull(dto.deletedAt),
+    vectorClock: VectorClock.sanitize(dto.vectorClock),
   );
 
   static IdentityDto fromEntity(Identity item) => IdentityDto(
@@ -85,5 +89,6 @@ abstract final class IdentityMapper {
     createdAt: DtoUtils.encodeDate(item.createdAt),
     updatedAt: DtoUtils.encodeDate(item.updatedAt),
     deletedAt: DtoUtils.encodeDateOrNull(item.deletedAt),
+    vectorClock: item.vectorClock,
   );
 }

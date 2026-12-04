@@ -19,6 +19,8 @@ final class AppSettingsDto {
     this.clipboardClearSeconds,
     this.lockOnBackground,
     this.isBackupCompleted = false,
+    this.lastSyncedRevision,
+    this.peerSyncCursors,
   });
 
   factory AppSettingsDto.fromJson(Map<String, dynamic> json) =>
@@ -33,6 +35,8 @@ final class AppSettingsDto {
   final int? clipboardClearSeconds;
   final bool? lockOnBackground;
   final bool isBackupCompleted;
+  final int? lastSyncedRevision;
+  final Map<String, int>? peerSyncCursors;
 
   Map<String, dynamic> toJson() => _$AppSettingsDtoToJson(this);
 }
@@ -56,6 +60,8 @@ abstract final class AppSettingsMapper {
     clipboardClearSeconds: dto.clipboardClearSeconds ?? 30,
     lockOnBackground: dto.lockOnBackground ?? PlatformExtensions.isMobile,
     isBackupCompleted: dto.isBackupCompleted,
+    lastSyncedRevision: dto.lastSyncedRevision ?? 0,
+    peerSyncCursors: dto.peerSyncCursors ?? const {},
   );
 
   static AppSettingsDto fromEntity(AppSettings settings) => AppSettingsDto(
@@ -70,5 +76,7 @@ abstract final class AppSettingsMapper {
     clipboardClearSeconds: settings.clipboardClearSeconds,
     lockOnBackground: settings.lockOnBackground,
     isBackupCompleted: settings.isBackupCompleted,
+    lastSyncedRevision: settings.lastSyncedRevision,
+    peerSyncCursors: settings.peerSyncCursors,
   );
 }

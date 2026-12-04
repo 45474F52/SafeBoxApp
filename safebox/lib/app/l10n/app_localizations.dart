@@ -5742,6 +5742,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pink'**
   String get accentPink;
+
+  /// No description provided for @syncErrorNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Device is unreachable. Check that both devices are on the same network.'**
+  String get syncErrorNetwork;
+
+  /// No description provided for @syncErrorTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The device did not respond in time. Try again.'**
+  String get syncErrorTimeout;
+
+  /// No description provided for @syncErrorProtocol.
+  ///
+  /// In en, this message translates to:
+  /// **'The device sent an invalid response. Update SafeBox on both devices.'**
+  String get syncErrorProtocol;
+
+  /// No description provided for @syncErrorCrypto.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not establish a secure channel. Pair the devices again.'**
+  String get syncErrorCrypto;
+
+  /// No description provided for @syncErrorStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the paired device list.'**
+  String get syncErrorStorage;
+
+  /// No description provided for @syncErrorNotRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync is unavailable while the vault is locked.'**
+  String get syncErrorNotRunning;
+
+  /// No description provided for @syncErrorNotTrusted.
+  ///
+  /// In en, this message translates to:
+  /// **'This device is not paired yet. Compare the security codes first.'**
+  String get syncErrorNotTrusted;
+
+  /// No description provided for @syncErrorPairingExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing timed out. Start pairing again.'**
+  String get syncErrorPairingExpired;
+
+  /// No description provided for @syncErrorPairingRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing was declined on the other device.'**
+  String get syncErrorPairingRejected;
+
+  /// No description provided for @syncErrorPairingBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many pending pairing requests. Wait a minute and try again.'**
+  String get syncErrorPairingBusy;
+
+  /// No description provided for @syncErrorSasMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Security codes do not match. Pairing was cancelled to prevent an attack.'**
+  String get syncErrorSasMismatch;
+
+  /// No description provided for @syncErrorNoSession.
+  ///
+  /// In en, this message translates to:
+  /// **'The secure session was closed on the other device. Reconnecting.'**
+  String get syncErrorNoSession;
+
+  /// No description provided for @syncErrorUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed. Try again.'**
+  String get syncErrorUnknown;
+
+  /// No description provided for @syncResultStubOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure connection established. Data exchange comes in the next update.'**
+  String get syncResultStubOk;
+
+  /// No description provided for @syncResultCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync cancelled.'**
+  String get syncResultCancelled;
+
+  /// No description provided for @syncResultNoPairedDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'No paired devices found on this network.'**
+  String get syncResultNoPairedDevices;
+
+  /// No description provided for @syncResultOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync completed.'**
+  String get syncResultOk;
+
+  /// No description provided for @syncResultConflicts.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync completed. Some items were edited on both devices — the newer version won, the other one is saved in History.'**
+  String get syncResultConflicts;
+
+  /// No description provided for @syncErrorBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Another sync is already running. Wait for it to finish.'**
+  String get syncErrorBusy;
+
+  /// No description provided for @syncErrorTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The data batch is too large. Try syncing again.'**
+  String get syncErrorTooLarge;
+
+  /// No description provided for @syncErrorInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection lost during sync. Your changes are saved — sync again later.'**
+  String get syncErrorInterrupted;
+
+  /// No description provided for @historyActionConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync conflict'**
+  String get historyActionConflict;
+
+  /// No description provided for @syncConflictWinner.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept the version from {device}'**
+  String syncConflictWinner(String device);
+
+  /// No description provided for @historyActionUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated'**
+  String get historyActionUpdated;
+
+  /// No description provided for @historyActionDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get historyActionDeleted;
+
+  /// No description provided for @syncPeersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No devices found. Both devices must be unlocked and on the same network.'**
+  String get syncPeersEmpty;
+
+  /// No description provided for @syncPair.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair'**
+  String get syncPair;
+
+  /// No description provided for @syncSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get syncSync;
+
+  /// No description provided for @syncSendOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Send only'**
+  String get syncSendOnly;
+
+  /// No description provided for @syncForget.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget device'**
+  String get syncForget;
+
+  /// No description provided for @syncPaired.
+  ///
+  /// In en, this message translates to:
+  /// **'paired'**
+  String get syncPaired;
+
+  /// No description provided for @syncNotPaired.
+  ///
+  /// In en, this message translates to:
+  /// **'not paired'**
+  String get syncNotPaired;
+
+  /// No description provided for @syncPairingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing'**
+  String get syncPairingTitle;
+
+  /// No description provided for @syncPairingIncoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming pairing request'**
+  String get syncPairingIncoming;
+
+  /// No description provided for @syncPairingOutgoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the other device'**
+  String get syncPairingOutgoing;
+
+  /// No description provided for @syncPairingCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Security code'**
+  String get syncPairingCode;
+
+  /// No description provided for @syncPairingCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm only if the same code is shown on both devices.'**
+  String get syncPairingCompare;
+
+  /// No description provided for @syncPairingApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Codes match'**
+  String get syncPairingApprove;
+
+  /// No description provided for @syncPairingReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get syncPairingReject;
+
+  /// No description provided for @syncPairedOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Device paired.'**
+  String get syncPairedOk;
+
+  /// No description provided for @syncDeviceForgotten.
+  ///
+  /// In en, this message translates to:
+  /// **'Device removed from trusted list.'**
+  String get syncDeviceForgotten;
+
+  /// No description provided for @syncRestarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync service restarted.'**
+  String get syncRestarted;
+
+  /// No description provided for @syncReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Last sync'**
+  String get syncReportTitle;
+
+  /// No description provided for @syncReportApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied'**
+  String get syncReportApplied;
+
+  /// No description provided for @syncReportSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get syncReportSkipped;
+
+  /// No description provided for @syncReportPurged.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get syncReportPurged;
+
+  /// No description provided for @syncReportConflicts.
+  ///
+  /// In en, this message translates to:
+  /// **'Conflicts'**
+  String get syncReportConflicts;
+
+  /// No description provided for @syncRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get syncRestart;
+
+  /// No description provided for @syncLogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Logs'**
+  String get syncLogs;
+
+  /// No description provided for @debugLogsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Logs'**
+  String get debugLogsTitle;
+
+  /// No description provided for @debugLogsClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get debugLogsClear;
+
+  /// No description provided for @debugLogsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No log entries'**
+  String get debugLogsEmpty;
 }
 
 class _AppLocalizationsDelegate

@@ -5,7 +5,7 @@ import 'package:safebox/domain/entities/vault_entity_type.dart';
 
 part 'history_entry.freezed.dart';
 
-enum HistoryAction { updated, deleted }
+enum HistoryAction { updated, deleted, conflict }
 
 @Freezed(toStringOverride: false)
 abstract class HistoryEntry with _$HistoryEntry {
@@ -20,6 +20,8 @@ abstract class HistoryEntry with _$HistoryEntry {
     required Sensitive<HistorySnapshot> snapshot,
     required DateTime createdAt,
     Sensitive<HistorySnapshot>? previous,
+    @Default(<String, int>{}) Map<String, int> vectorClock,
+    String? conflictWinnerNodeId,
   }) = _HistoryEntry;
 
   @override

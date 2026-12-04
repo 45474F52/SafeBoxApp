@@ -2,6 +2,7 @@ import 'package:json_annotation/json_annotation.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/data/mappers/dto_utils.dart';
 import 'package:safebox/domain/entities/secure_note.dart';
+import 'package:safebox/domain/sync/vector_clock.dart';
 
 part 'secure_note_dto.g.dart';
 
@@ -16,6 +17,7 @@ final class SecureNoteDto {
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
+    this.vectorClock,
   });
 
   factory SecureNoteDto.fromJson(Map<String, dynamic> json) =>
@@ -29,6 +31,7 @@ final class SecureNoteDto {
   final String createdAt;
   final String updatedAt;
   final String? deletedAt;
+  final Map<String, int>? vectorClock;
 
   Map<String, dynamic> toJson() => _$SecureNoteDtoToJson(this);
 }
@@ -43,6 +46,7 @@ abstract final class SecureNoteMapper {
     createdAt: DtoUtils.requiredDate(dto.createdAt),
     updatedAt: DtoUtils.requiredDate(dto.updatedAt),
     deletedAt: DtoUtils.dateOrNull(dto.deletedAt),
+    vectorClock: VectorClock.sanitize(dto.vectorClock),
   );
 
   static SecureNoteDto fromEntity(SecureNote item) => SecureNoteDto(
@@ -54,5 +58,6 @@ abstract final class SecureNoteMapper {
     createdAt: DtoUtils.encodeDate(item.createdAt),
     updatedAt: DtoUtils.encodeDate(item.updatedAt),
     deletedAt: DtoUtils.encodeDateOrNull(item.deletedAt),
+    vectorClock: item.vectorClock,
   );
 }

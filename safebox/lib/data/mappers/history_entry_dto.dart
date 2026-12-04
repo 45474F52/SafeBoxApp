@@ -10,6 +10,7 @@ import 'package:safebox/data/mappers/secure_note_dto.dart';
 import 'package:safebox/domain/entities/history_entry.dart';
 import 'package:safebox/domain/entities/history_snapshot.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
+import 'package:safebox/domain/sync/vector_clock.dart';
 
 part 'history_entry_dto.g.dart';
 
@@ -24,6 +25,8 @@ final class HistoryEntryDto {
     required this.snapshot,
     required this.createdAt,
     this.previous,
+    this.vectorClock,
+    this.conflictWinnerNodeId,
   });
 
   factory HistoryEntryDto.fromJson(Map<String, dynamic> json) =>
@@ -37,6 +40,8 @@ final class HistoryEntryDto {
   final Map<String, dynamic> snapshot;
   final String createdAt;
   final Map<String, dynamic>? previous;
+  final Map<String, int>? vectorClock;
+  final String? conflictWinnerNodeId;
 
   Map<String, dynamic> toJson() => _$HistoryEntryDtoToJson(this);
 }
@@ -59,6 +64,8 @@ abstract final class HistoryEntryMapper {
       previous: dto.previous == null
           ? null
           : Sensitive(_snapshotFrom(type, dto.previous!)),
+      vectorClock: VectorClock.sanitize(dto.vectorClock),
+      conflictWinnerNodeId: dto.conflictWinnerNodeId,
     );
   }
 
@@ -73,6 +80,8 @@ abstract final class HistoryEntryMapper {
     previous: entry.previous == null
         ? null
         : _snapshotTo(entry.previous!.value),
+    vectorClock: entry.vectorClock,
+    conflictWinnerNodeId: entry.conflictWinnerNodeId,
   );
 
   static VaultEntityType _type(String name) {

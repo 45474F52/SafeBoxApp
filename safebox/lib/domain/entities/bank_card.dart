@@ -26,6 +26,7 @@ abstract class BankCard with _$BankCard implements VaultItem {
     required DateTime createdAt,
     required DateTime updatedAt,
     DateTime? deletedAt,
+    @Default(<String, int>{}) Map<String, int> vectorClock,
   }) = _BankCard;
 
   factory BankCard.create({

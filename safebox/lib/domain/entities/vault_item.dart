@@ -7,6 +7,7 @@ abstract interface class VaultItem {
   DateTime get createdAt;
   DateTime get updatedAt;
   DateTime? get deletedAt;
+  Map<String, int> get vectorClock;
 }
 
 extension VaultItemStatus on VaultItem {
