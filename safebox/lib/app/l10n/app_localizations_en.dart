@@ -3264,4 +3264,181 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accentPink => 'Pink';
+
+  @override
+  String get syncErrorNetwork =>
+      'Device is unreachable. Check that both devices are on the same network.';
+
+  @override
+  String get syncErrorTimeout =>
+      'The device did not respond in time. Try again.';
+
+  @override
+  String get syncErrorProtocol =>
+      'The device sent an invalid response. Update SafeBox on both devices.';
+
+  @override
+  String get syncErrorCrypto =>
+      'Could not establish a secure channel. Pair the devices again.';
+
+  @override
+  String get syncErrorStorage => 'Could not save the paired device list.';
+
+  @override
+  String get syncErrorNotRunning =>
+      'Sync is unavailable while the vault is locked.';
+
+  @override
+  String get syncErrorNotTrusted =>
+      'This device is not paired yet. Compare the security codes first.';
+
+  @override
+  String get syncErrorPairingExpired =>
+      'Pairing timed out. Start pairing again.';
+
+  @override
+  String get syncErrorPairingRejected =>
+      'Pairing was declined on the other device.';
+
+  @override
+  String get syncErrorPairingBusy =>
+      'Too many pending pairing requests. Wait a minute and try again.';
+
+  @override
+  String get syncErrorSasMismatch =>
+      'Security codes do not match. Pairing was cancelled to prevent an attack.';
+
+  @override
+  String get syncErrorNoSession =>
+      'The secure session was closed on the other device. Reconnecting.';
+
+  @override
+  String get syncErrorUnknown => 'Sync failed. Try again.';
+
+  @override
+  String get syncResultStubOk =>
+      'Secure connection established. Data exchange comes in the next update.';
+
+  @override
+  String get syncResultCancelled => 'Sync cancelled.';
+
+  @override
+  String get syncResultNoPairedDevices =>
+      'No paired devices found on this network.';
+
+  @override
+  String get syncResultOk => 'Sync completed.';
+
+  @override
+  String get syncResultConflicts =>
+      'Sync completed. Some items were edited on both devices — the newer version won, the other one is saved in History.';
+
+  @override
+  String get syncErrorBusy =>
+      'Another sync is already running. Wait for it to finish.';
+
+  @override
+  String get syncErrorTooLarge =>
+      'The data batch is too large. Try syncing again.';
+
+  @override
+  String get syncErrorInterrupted =>
+      'Connection lost during sync. Your changes are saved — sync again later.';
+
+  @override
+  String get historyActionConflict => 'Sync conflict';
+
+  @override
+  String syncConflictWinner(String device) {
+    return 'Kept the version from $device';
+  }
+
+  @override
+  String get historyActionUpdated => 'Updated';
+
+  @override
+  String get historyActionDeleted => 'Deleted';
+
+  @override
+  String get syncPeersEmpty =>
+      'No devices found. Both devices must be unlocked and on the same network.';
+
+  @override
+  String get syncPair => 'Pair';
+
+  @override
+  String get syncSync => 'Sync';
+
+  @override
+  String get syncSendOnly => 'Send only';
+
+  @override
+  String get syncForget => 'Forget device';
+
+  @override
+  String get syncPaired => 'paired';
+
+  @override
+  String get syncNotPaired => 'not paired';
+
+  @override
+  String get syncPairingTitle => 'Pairing';
+
+  @override
+  String get syncPairingIncoming => 'Incoming pairing request';
+
+  @override
+  String get syncPairingOutgoing => 'Waiting for the other device';
+
+  @override
+  String get syncPairingCode => 'Security code';
+
+  @override
+  String get syncPairingCompare =>
+      'Confirm only if the same code is shown on both devices.';
+
+  @override
+  String get syncPairingApprove => 'Codes match';
+
+  @override
+  String get syncPairingReject => 'Cancel';
+
+  @override
+  String get syncPairedOk => 'Device paired.';
+
+  @override
+  String get syncDeviceForgotten => 'Device removed from trusted list.';
+
+  @override
+  String get syncRestarted => 'Sync service restarted.';
+
+  @override
+  String get syncReportTitle => 'Last sync';
+
+  @override
+  String get syncReportApplied => 'Applied';
+
+  @override
+  String get syncReportSkipped => 'Skipped';
+
+  @override
+  String get syncReportPurged => 'Deleted';
+
+  @override
+  String get syncReportConflicts => 'Conflicts';
+
+  @override
+  String get syncRestart => 'Restart';
+
+  @override
+  String get syncLogs => 'Logs';
+
+  @override
+  String get debugLogsTitle => 'Logs';
+
+  @override
+  String get debugLogsClear => 'Clear';
+
+  @override
+  String get debugLogsEmpty => 'No log entries';
 }

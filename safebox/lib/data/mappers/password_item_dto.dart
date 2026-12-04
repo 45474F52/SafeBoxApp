@@ -2,6 +2,7 @@ import 'package:json_annotation/json_annotation.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/data/mappers/dto_utils.dart';
 import 'package:safebox/domain/entities/password_item.dart';
+import 'package:safebox/domain/sync/vector_clock.dart';
 
 part 'password_item_dto.g.dart';
 
@@ -20,6 +21,7 @@ final class PasswordItemDto {
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
+    this.vectorClock,
   });
 
   factory PasswordItemDto.fromJson(Map<String, dynamic> json) =>
@@ -37,6 +39,7 @@ final class PasswordItemDto {
   final String createdAt;
   final String updatedAt;
   final String? deletedAt;
+  final Map<String, int>? vectorClock;
 
   Map<String, dynamic> toJson() => _$PasswordItemDtoToJson(this);
 }
@@ -55,6 +58,7 @@ abstract final class PasswordItemMapper {
     createdAt: DtoUtils.requiredDate(dto.createdAt),
     updatedAt: DtoUtils.requiredDate(dto.updatedAt),
     deletedAt: DtoUtils.dateOrNull(dto.deletedAt),
+    vectorClock: VectorClock.sanitize(dto.vectorClock),
   );
 
   static PasswordItemDto fromEntity(PasswordItem item) => PasswordItemDto(
@@ -70,5 +74,6 @@ abstract final class PasswordItemMapper {
     createdAt: DtoUtils.encodeDate(item.createdAt),
     updatedAt: DtoUtils.encodeDate(item.updatedAt),
     deletedAt: DtoUtils.encodeDateOrNull(item.deletedAt),
+    vectorClock: item.vectorClock,
   );
 }

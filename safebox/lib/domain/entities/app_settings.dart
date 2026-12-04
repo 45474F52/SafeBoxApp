@@ -20,5 +20,7 @@ abstract class AppSettings with _$AppSettings {
     @Default(30) int clipboardClearSeconds,
     @Default(true) bool lockOnBackground,
     @Default(false) bool isBackupCompleted,
+    @Default(0) int lastSyncedRevision,
+    @Default(<String, int>{}) Map<String, int> peerSyncCursors,
   }) = _AppSettings;
 }

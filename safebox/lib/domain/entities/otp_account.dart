@@ -27,6 +27,7 @@ abstract class OtpAccount with _$OtpAccount implements VaultItem {
     required DateTime createdAt,
     required DateTime updatedAt,
     DateTime? deletedAt,
+    @Default(<String, int>{}) Map<String, int> vectorClock,
   }) = _OtpAccount;
 
   factory OtpAccount.create({

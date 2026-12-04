@@ -1,15 +1,18 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/core/error/vault_exception.dart';
 import 'package:safebox/domain/entities/history_entry.dart';
 import 'package:safebox/domain/entities/history_snapshot.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
+import 'package:safebox/domain/entities/vault_item.dart';
 import 'package:safebox/domain/repositories/cards_repository.dart';
 import 'package:safebox/domain/repositories/history_repository.dart';
 import 'package:safebox/domain/repositories/identities_repository.dart';
 import 'package:safebox/domain/repositories/notes_repository.dart';
 import 'package:safebox/domain/repositories/otp_repository.dart';
 import 'package:safebox/domain/repositories/passwords_repository.dart';
+import 'package:safebox/domain/repositories/vault_item_repository.dart';
 import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/domain/session/session_state.dart';
 import 'package:safebox/domain/vault/vault_revision.dart';
@@ -64,7 +67,7 @@ class HistoryListController extends AsyncNotifier<HistoryListViewState> {
     return _reload(isInitial: true);
   }
 
-    Future<void> refresh() async {
+  Future<void> refresh() async {
     if (_disposed) return;
 
     if (ref.read(sessionControllerProvider) is! SessionUnlocked) return;
@@ -247,13 +250,18 @@ class HistoryListController extends AsyncNotifier<HistoryListViewState> {
       case HistoryAction.updated:
         final previous = entry.previous?.value;
         if (previous == null) {
-          // Нечего восстанавливать — просто гасим запись журнала.
           await _history.deleteByEntity(entry.entityId);
         } else {
           await _restorePrevious(previous, entry);
         }
       case HistoryAction.deleted:
         await _restoreDeleted(entry.entityId, entry.entityType);
+      case HistoryAction.conflict:
+        await _restorePrevious(
+          entry.snapshot.value,
+          entry,
+          recordHistory: true,
+        );
     }
 
     // Списки фич и лента обновятся сами через ревизию.
@@ -262,33 +270,65 @@ class HistoryListController extends AsyncNotifier<HistoryListViewState> {
 
   Future<void> _restorePrevious(
     HistorySnapshot snapshot,
-    HistoryEntry entry,
-  ) async {
-    switch (entry.entityType) {
-      case VaultEntityType.password:
-        if (snapshot is PasswordSnapshot) {
-          await _passwords.update(snapshot.item, recordHistory: false);
-        }
-      case VaultEntityType.card:
-        if (snapshot is CardSnapshot) {
-          await _cards.update(snapshot.item, recordHistory: false);
-        }
-      case VaultEntityType.otp:
-        if (snapshot is OtpSnapshot) {
-          await _otp.update(snapshot.item, recordHistory: false);
-        }
-      case VaultEntityType.note:
-        if (snapshot is NoteSnapshot) {
-          await _notes.update(snapshot.item, recordHistory: false);
-        }
-      case VaultEntityType.identity:
-        if (snapshot is IdentitySnapshot) {
-          await _identities.update(snapshot.item, recordHistory: false);
-        }
+    HistoryEntry entry, {
+    bool recordHistory = false,
+  }) async {
+    switch (snapshot) {
+      case PasswordSnapshot(:final item):
+        await _restore(
+          _passwords,
+          item.copyWith(deletedAt: null),
+          entry,
+          recordHistory: recordHistory,
+        );
+      case CardSnapshot(:final item):
+        await _restore(
+          _cards,
+          item.copyWith(deletedAt: null),
+          entry,
+          recordHistory: recordHistory,
+        );
+      case OtpSnapshot(:final item):
+        await _restore(
+          _otp,
+          item.copyWith(deletedAt: null),
+          entry,
+          recordHistory: recordHistory,
+        );
+      case NoteSnapshot(:final item):
+        await _restore(
+          _notes,
+          item.copyWith(deletedAt: null),
+          entry,
+          recordHistory: recordHistory,
+        );
+      case IdentitySnapshot(:final item):
+        await _restore(
+          _identities,
+          item.copyWith(deletedAt: null),
+          entry,
+          recordHistory: recordHistory,
+        );
     }
 
-    // update(recordHistory: false) журнал не трогает — гасим запись сами.
-    await _history.deleteByEntity(entry.entityId);
+    if (!recordHistory) await _history.deleteByEntity(entry.entityId);
+  }
+
+  Future<void> _restore<T extends VaultItem>(
+    VaultItemRepository<T> repo,
+    T item,
+    HistoryEntry entry, {
+    required bool recordHistory,
+  }) async {
+    if (item.id != entry.entityId) {
+      throw const VaultException('history: snapshot mismatch');
+    }
+    final current = await repo.getById(item.id);
+    if (current == null) {
+      await repo.saveAll([item]);
+    } else {
+      await repo.update(item, recordHistory: recordHistory);
+    }
   }
 
   Future<void> _restoreDeleted(String id, VaultEntityType type) async {

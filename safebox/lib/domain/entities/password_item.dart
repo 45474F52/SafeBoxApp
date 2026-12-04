@@ -26,6 +26,7 @@ abstract class PasswordItem with _$PasswordItem implements VaultItem {
     required DateTime createdAt,
     required DateTime updatedAt,
     DateTime? deletedAt,
+    @Default(<String, int>{}) Map<String, int> vectorClock,
   }) = _PasswordItem;
 
   /// Новая запись: uuid v4 + UTC-метки генерируются централизованно.

@@ -2,6 +2,7 @@ import 'package:json_annotation/json_annotation.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/data/mappers/dto_utils.dart';
 import 'package:safebox/domain/entities/bank_card.dart';
+import 'package:safebox/domain/sync/vector_clock.dart';
 
 part 'bank_card_dto.g.dart';
 
@@ -21,6 +22,7 @@ final class BankCardDto {
     required this.createdAt,
     required this.updatedAt,
     this.deletedAt,
+    this.vectorClock,
   });
 
   factory BankCardDto.fromJson(Map<String, dynamic> json) =>
@@ -39,6 +41,7 @@ final class BankCardDto {
   final String createdAt;
   final String updatedAt;
   final String? deletedAt;
+  final Map<String, int>? vectorClock;
 
   Map<String, dynamic> toJson() => _$BankCardDtoToJson(this);
 }
@@ -58,6 +61,7 @@ abstract final class BankCardMapper {
     createdAt: DtoUtils.requiredDate(dto.createdAt),
     updatedAt: DtoUtils.requiredDate(dto.updatedAt),
     deletedAt: DtoUtils.dateOrNull(dto.deletedAt),
+    vectorClock: VectorClock.sanitize(dto.vectorClock),
   );
 
   static BankCardDto fromEntity(BankCard item) => BankCardDto(
@@ -74,5 +78,6 @@ abstract final class BankCardMapper {
     createdAt: DtoUtils.encodeDate(item.createdAt),
     updatedAt: DtoUtils.encodeDate(item.updatedAt),
     deletedAt: DtoUtils.encodeDateOrNull(item.deletedAt),
+    vectorClock: item.vectorClock,
   );
 }

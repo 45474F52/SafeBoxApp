@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Identity {
 
- String get id; String get firstName; String get lastName; String get middleName; String get email; String get phone; Address get address; List<IdentityDocument> get documents; Sensitive<String>? get notes; List<String> get tags; bool get favorite; DateTime get createdAt; DateTime get updatedAt; DateTime? get deletedAt;
+ String get id; String get firstName; String get lastName; String get middleName; String get email; String get phone; Address get address; List<IdentityDocument> get documents; Sensitive<String>? get notes; List<String> get tags; bool get favorite; DateTime get createdAt; DateTime get updatedAt; DateTime? get deletedAt; Map<String, int> get vectorClock;
 /// Create a copy of Identity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,14 +27,14 @@ $IdentityCopyWith<Identity> get copyWith => _$IdentityCopyWithImpl<Identity>(thi
 @override
 bool operator ==(Object other) {
   final _this = this as Identity;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Identity&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.firstName, _this.firstName) || other.firstName == _this.firstName)&&(identical(other.lastName, _this.lastName) || other.lastName == _this.lastName)&&(identical(other.middleName, _this.middleName) || other.middleName == _this.middleName)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.phone, _this.phone) || other.phone == _this.phone)&&(identical(other.address, _this.address) || other.address == _this.address)&&const DeepCollectionEquality().equals(other.documents, _this.documents)&&(identical(other.notes, _this.notes) || other.notes == _this.notes)&&const DeepCollectionEquality().equals(other.tags, _this.tags)&&(identical(other.favorite, _this.favorite) || other.favorite == _this.favorite)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.deletedAt, _this.deletedAt) || other.deletedAt == _this.deletedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Identity&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.firstName, _this.firstName) || other.firstName == _this.firstName)&&(identical(other.lastName, _this.lastName) || other.lastName == _this.lastName)&&(identical(other.middleName, _this.middleName) || other.middleName == _this.middleName)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.phone, _this.phone) || other.phone == _this.phone)&&(identical(other.address, _this.address) || other.address == _this.address)&&const DeepCollectionEquality().equals(other.documents, _this.documents)&&(identical(other.notes, _this.notes) || other.notes == _this.notes)&&const DeepCollectionEquality().equals(other.tags, _this.tags)&&(identical(other.favorite, _this.favorite) || other.favorite == _this.favorite)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.deletedAt, _this.deletedAt) || other.deletedAt == _this.deletedAt)&&const DeepCollectionEquality().equals(other.vectorClock, _this.vectorClock));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Identity;
-  return Object.hash(runtimeType,_this.id,_this.firstName,_this.lastName,_this.middleName,_this.email,_this.phone,_this.address,const DeepCollectionEquality().hash(_this.documents),_this.notes,const DeepCollectionEquality().hash(_this.tags),_this.favorite,_this.createdAt,_this.updatedAt,_this.deletedAt);
+  return Object.hash(runtimeType,_this.id,_this.firstName,_this.lastName,_this.middleName,_this.email,_this.phone,_this.address,const DeepCollectionEquality().hash(_this.documents),_this.notes,const DeepCollectionEquality().hash(_this.tags),_this.favorite,_this.createdAt,_this.updatedAt,_this.deletedAt,const DeepCollectionEquality().hash(_this.vectorClock));
 }
 
 
@@ -46,7 +46,7 @@ abstract mixin class $IdentityCopyWith<$Res>  {
   factory $IdentityCopyWith(Identity value, $Res Function(Identity) _then) = _$IdentityCopyWithImpl;
 @useResult
 $Res call({
- String id, String firstName, String lastName, String middleName, String email, String phone, Address address, List<IdentityDocument> documents, Sensitive<String>? notes, List<String> tags, bool favorite, DateTime createdAt, DateTime updatedAt, DateTime? deletedAt
+ String id, String firstName, String lastName, String middleName, String email, String phone, Address address, List<IdentityDocument> documents, Sensitive<String>? notes, List<String> tags, bool favorite, DateTime createdAt, DateTime updatedAt, DateTime? deletedAt, Map<String, int> vectorClock
 });
 
 
@@ -63,7 +63,7 @@ class _$IdentityCopyWithImpl<$Res>
 
 /// Create a copy of Identity
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? firstName = null,Object? lastName = null,Object? middleName = null,Object? email = null,Object? phone = null,Object? address = null,Object? documents = null,Object? notes = freezed,Object? tags = null,Object? favorite = null,Object? createdAt = null,Object? updatedAt = null,Object? deletedAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? firstName = null,Object? lastName = null,Object? middleName = null,Object? email = null,Object? phone = null,Object? address = null,Object? documents = null,Object? notes = freezed,Object? tags = null,Object? favorite = null,Object? createdAt = null,Object? updatedAt = null,Object? deletedAt = freezed,Object? vectorClock = null,}) {
   return _then(Identity(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,firstName: null == firstName ? _self.firstName : firstName // ignore: cast_nullable_to_non_nullable
@@ -79,7 +79,8 @@ as List<String>,favorite: null == favorite ? _self.favorite : favorite // ignore
 as bool,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,deletedAt: freezed == deletedAt ? _self.deletedAt : deletedAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,vectorClock: null == vectorClock ? _self.vectorClock : vectorClock // ignore: cast_nullable_to_non_nullable
+as Map<String, int>,
   ));
 }
 /// Create a copy of Identity
@@ -173,10 +174,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String firstName,  String lastName,  String middleName,  String email,  String phone,  Address address,  List<IdentityDocument> documents,  Sensitive<String>? notes,  List<String> tags,  bool favorite,  DateTime createdAt,  DateTime updatedAt,  DateTime? deletedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String firstName,  String lastName,  String middleName,  String email,  String phone,  Address address,  List<IdentityDocument> documents,  Sensitive<String>? notes,  List<String> tags,  bool favorite,  DateTime createdAt,  DateTime updatedAt,  DateTime? deletedAt,  Map<String, int> vectorClock)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Identity() when $default != null:
-return $default(_that.id,_that.firstName,_that.lastName,_that.middleName,_that.email,_that.phone,_that.address,_that.documents,_that.notes,_that.tags,_that.favorite,_that.createdAt,_that.updatedAt,_that.deletedAt);case _:
+return $default(_that.id,_that.firstName,_that.lastName,_that.middleName,_that.email,_that.phone,_that.address,_that.documents,_that.notes,_that.tags,_that.favorite,_that.createdAt,_that.updatedAt,_that.deletedAt,_that.vectorClock);case _:
   return orElse();
 
 }
@@ -194,10 +195,10 @@ return $default(_that.id,_that.firstName,_that.lastName,_that.middleName,_that.e
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String firstName,  String lastName,  String middleName,  String email,  String phone,  Address address,  List<IdentityDocument> documents,  Sensitive<String>? notes,  List<String> tags,  bool favorite,  DateTime createdAt,  DateTime updatedAt,  DateTime? deletedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String firstName,  String lastName,  String middleName,  String email,  String phone,  Address address,  List<IdentityDocument> documents,  Sensitive<String>? notes,  List<String> tags,  bool favorite,  DateTime createdAt,  DateTime updatedAt,  DateTime? deletedAt,  Map<String, int> vectorClock)  $default,) {final _that = this;
 switch (_that) {
 case _Identity():
-return $default(_that.id,_that.firstName,_that.lastName,_that.middleName,_that.email,_that.phone,_that.address,_that.documents,_that.notes,_that.tags,_that.favorite,_that.createdAt,_that.updatedAt,_that.deletedAt);case _:
+return $default(_that.id,_that.firstName,_that.lastName,_that.middleName,_that.email,_that.phone,_that.address,_that.documents,_that.notes,_that.tags,_that.favorite,_that.createdAt,_that.updatedAt,_that.deletedAt,_that.vectorClock);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -214,10 +215,10 @@ return $default(_that.id,_that.firstName,_that.lastName,_that.middleName,_that.e
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String firstName,  String lastName,  String middleName,  String email,  String phone,  Address address,  List<IdentityDocument> documents,  Sensitive<String>? notes,  List<String> tags,  bool favorite,  DateTime createdAt,  DateTime updatedAt,  DateTime? deletedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String firstName,  String lastName,  String middleName,  String email,  String phone,  Address address,  List<IdentityDocument> documents,  Sensitive<String>? notes,  List<String> tags,  bool favorite,  DateTime createdAt,  DateTime updatedAt,  DateTime? deletedAt,  Map<String, int> vectorClock)?  $default,) {final _that = this;
 switch (_that) {
 case _Identity() when $default != null:
-return $default(_that.id,_that.firstName,_that.lastName,_that.middleName,_that.email,_that.phone,_that.address,_that.documents,_that.notes,_that.tags,_that.favorite,_that.createdAt,_that.updatedAt,_that.deletedAt);case _:
+return $default(_that.id,_that.firstName,_that.lastName,_that.middleName,_that.email,_that.phone,_that.address,_that.documents,_that.notes,_that.tags,_that.favorite,_that.createdAt,_that.updatedAt,_that.deletedAt,_that.vectorClock);case _:
   return null;
 
 }
@@ -229,7 +230,7 @@ return $default(_that.id,_that.firstName,_that.lastName,_that.middleName,_that.e
 
 
 class _Identity extends Identity {
-  const _Identity({required this.id, this.firstName = '', this.lastName = '', this.middleName = '', this.email = '', this.phone = '', this.address = const Address(),  List<IdentityDocument> documents = const <IdentityDocument>[], this.notes,  List<String> tags = const <String>[], this.favorite = false, required this.createdAt, required this.updatedAt, this.deletedAt}): _documents = documents,_tags = tags,super._();
+  const _Identity({required this.id, this.firstName = '', this.lastName = '', this.middleName = '', this.email = '', this.phone = '', this.address = const Address(),  List<IdentityDocument> documents = const <IdentityDocument>[], this.notes,  List<String> tags = const <String>[], this.favorite = false, required this.createdAt, required this.updatedAt, this.deletedAt,  Map<String, int> vectorClock = const <String, int>{}}): _documents = documents,_tags = tags,_vectorClock = vectorClock,super._();
   
 
 @override final  String id;
@@ -258,6 +259,13 @@ class _Identity extends Identity {
 @override final  DateTime createdAt;
 @override final  DateTime updatedAt;
 @override final  DateTime? deletedAt;
+ final  Map<String, int> _vectorClock;
+@override@JsonKey() Map<String, int> get vectorClock {
+  if (_vectorClock is EqualUnmodifiableMapView) return _vectorClock;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_vectorClock);
+}
+
 
 /// Create a copy of Identity
 /// with the given fields replaced by the non-null parameter values.
@@ -269,13 +277,13 @@ _$IdentityCopyWith<_Identity> get copyWith => __$IdentityCopyWithImpl<_Identity>
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Identity&&(identical(other.id, id) || other.id == id)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.middleName, middleName) || other.middleName == middleName)&&(identical(other.email, email) || other.email == email)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.address, address) || other.address == address)&&const DeepCollectionEquality().equals(other.documents, _documents)&&(identical(other.notes, notes) || other.notes == notes)&&const DeepCollectionEquality().equals(other.tags, _tags)&&(identical(other.favorite, favorite) || other.favorite == favorite)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Identity&&(identical(other.id, id) || other.id == id)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.middleName, middleName) || other.middleName == middleName)&&(identical(other.email, email) || other.email == email)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.address, address) || other.address == address)&&const DeepCollectionEquality().equals(other.documents, _documents)&&(identical(other.notes, notes) || other.notes == notes)&&const DeepCollectionEquality().equals(other.tags, _tags)&&(identical(other.favorite, favorite) || other.favorite == favorite)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&const DeepCollectionEquality().equals(other.vectorClock, _vectorClock));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,firstName,lastName,middleName,email,phone,address,const DeepCollectionEquality().hash(_documents),notes,const DeepCollectionEquality().hash(_tags),favorite,createdAt,updatedAt,deletedAt);
+    return Object.hash(runtimeType,id,firstName,lastName,middleName,email,phone,address,const DeepCollectionEquality().hash(_documents),notes,const DeepCollectionEquality().hash(_tags),favorite,createdAt,updatedAt,deletedAt,const DeepCollectionEquality().hash(_vectorClock));
 }
 
 
@@ -287,7 +295,7 @@ abstract mixin class _$IdentityCopyWith<$Res> implements $IdentityCopyWith<$Res>
   factory _$IdentityCopyWith(_Identity value, $Res Function(_Identity) _then) = __$IdentityCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String firstName, String lastName, String middleName, String email, String phone, Address address, List<IdentityDocument> documents, Sensitive<String>? notes, List<String> tags, bool favorite, DateTime createdAt, DateTime updatedAt, DateTime? deletedAt
+ String id, String firstName, String lastName, String middleName, String email, String phone, Address address, List<IdentityDocument> documents, Sensitive<String>? notes, List<String> tags, bool favorite, DateTime createdAt, DateTime updatedAt, DateTime? deletedAt, Map<String, int> vectorClock
 });
 
 
@@ -304,7 +312,7 @@ class __$IdentityCopyWithImpl<$Res>
 
 /// Create a copy of Identity
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? firstName = null,Object? lastName = null,Object? middleName = null,Object? email = null,Object? phone = null,Object? address = null,Object? documents = null,Object? notes = freezed,Object? tags = null,Object? favorite = null,Object? createdAt = null,Object? updatedAt = null,Object? deletedAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? firstName = null,Object? lastName = null,Object? middleName = null,Object? email = null,Object? phone = null,Object? address = null,Object? documents = null,Object? notes = freezed,Object? tags = null,Object? favorite = null,Object? createdAt = null,Object? updatedAt = null,Object? deletedAt = freezed,Object? vectorClock = null,}) {
   return _then(_Identity(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,firstName: null == firstName ? _self.firstName : firstName // ignore: cast_nullable_to_non_nullable
@@ -320,7 +328,8 @@ as List<String>,favorite: null == favorite ? _self.favorite : favorite // ignore
 as bool,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,deletedAt: freezed == deletedAt ? _self.deletedAt : deletedAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,vectorClock: null == vectorClock ? _self._vectorClock : vectorClock // ignore: cast_nullable_to_non_nullable
+as Map<String, int>,
   ));
 }
 

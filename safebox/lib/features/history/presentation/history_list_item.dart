@@ -82,6 +82,8 @@ class HistoryListItem extends StatelessWidget {
         return Icons.edit_outlined;
       case HistoryAction.deleted:
         return Icons.delete_outline;
+      case HistoryAction.conflict:
+        return Icons.warning_amber;
     }
   }
 
@@ -90,6 +92,8 @@ class HistoryListItem extends StatelessWidget {
       case HistoryAction.updated:
         return scheme.secondary;
       case HistoryAction.deleted:
+        return scheme.tertiary;
+      case HistoryAction.conflict:
         return scheme.error;
     }
   }
