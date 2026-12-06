@@ -3474,9 +3474,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get syncRestarted => 'Служба синхронизации перезапущена.';
 
   @override
-  String get syncReportTitle => 'Последняя синхронизация';
-
-  @override
   String get syncReportApplied => 'Применено';
 
   @override
@@ -3484,9 +3481,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get syncReportPurged => 'Удалено';
-
-  @override
-  String get syncReportConflicts => 'Конфликты';
 
   @override
   String get syncRestart => 'Перезапуск';
@@ -3527,4 +3521,35 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get historyActionDeletedBySync => 'Удалено синхронизацией';
+
+  @override
+  String syncReportImported(int count) {
+    return 'Добавлено: $count';
+  }
+
+  @override
+  String syncReportUpdated(int count) {
+    return 'Обновлено: $count';
+  }
+
+  @override
+  String syncReportDeleted(int count) {
+    return 'Удалено: $count';
+  }
+
+  @override
+  String syncReportSkippedSelf(int count) {
+    return 'Свои (эхо): $count';
+  }
+
+  @override
+  String syncReportSkippedDuplicate(int count) {
+    return 'Дубликаты: $count';
+  }
+
+  @override
+  String get syncReportTitle => 'Отчёт синхронизации';
+
+  @override
+  String get syncReportConflicts => 'Конфликты';
 }

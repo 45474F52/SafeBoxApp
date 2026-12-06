@@ -5995,12 +5995,6 @@ abstract class AppLocalizations {
   /// **'Sync service restarted.'**
   String get syncRestarted;
 
-  /// No description provided for @syncReportTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Last sync'**
-  String get syncReportTitle;
-
   /// No description provided for @syncReportApplied.
   ///
   /// In en, this message translates to:
@@ -6018,12 +6012,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Deleted'**
   String get syncReportPurged;
-
-  /// No description provided for @syncReportConflicts.
-  ///
-  /// In en, this message translates to:
-  /// **'Conflicts'**
-  String get syncReportConflicts;
 
   /// No description provided for @syncRestart.
   ///
@@ -6096,6 +6084,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Deleted by sync'**
   String get historyActionDeletedBySync;
+
+  /// No description provided for @syncReportImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Добавлено: {count}'**
+  String syncReportImported(int count);
+
+  /// No description provided for @syncReportUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Обновлено: {count}'**
+  String syncReportUpdated(int count);
+
+  /// No description provided for @syncReportDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Удалено: {count}'**
+  String syncReportDeleted(int count);
+
+  /// No description provided for @syncReportSkippedSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Свои (эхо): {count}'**
+  String syncReportSkippedSelf(int count);
+
+  /// No description provided for @syncReportSkippedDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Дубликаты: {count}'**
+  String syncReportSkippedDuplicate(int count);
+
+  /// No description provided for @syncReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Отчёт синхронизации'**
+  String get syncReportTitle;
+
+  /// No description provided for @syncReportConflicts.
+  ///
+  /// In en, this message translates to:
+  /// **'Конфликты'**
+  String get syncReportConflicts;
 }
 
 class _AppLocalizationsDelegate

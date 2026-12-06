@@ -84,7 +84,6 @@ final class SyncServer {
       ..post(SyncProtocol.routePairReject, _pairReject)
       ..post(SyncProtocol.routeSync, _sync)
       ..post(SyncProtocol.routeSyncAck, _syncAck);
-
     return const Pipeline().addMiddleware(_guard).addHandler(router.call);
   }
 
@@ -167,11 +166,18 @@ final class SyncServer {
     return _sealed(record.record, result.toJson(), SyncProtocol.aadAckResponse);
   }
 
-  /// Конверт → проверка доверенной сессии → расшифровка.
+  /// Конверт → своя identity → проверка доверенной сессии → расшифровка.
   Future<_Inbound> _session(Request request, String route) async {
     final envelope = SyncEnvelopeDto.fromJson(
       await _body(request, SyncProtocol.maxSyncBodyBytes),
     );
+    final identity = await _crypto.identity();
+    if (envelope.fingerprint == identity.fingerprint) {
+      // Заголовок X-Device-Fingerprint протоколом не предусмотрен:
+      // автор запроса лежит в конверте. Свои запросы не обслуживаем.
+      AppLogger.warning('self-request ignored');
+      throw const SyncProtocolException();
+    }
     final record = _registry.byId(envelope.sessionId);
     if (record == null ||
         record.state != SyncSessionState.paired ||
@@ -266,6 +272,7 @@ final class SyncServer {
 
 final class _Inbound {
   const _Inbound(this.record, this.plain);
+
   final SyncSessionRecord record;
   final Map<String, dynamic> plain;
 }

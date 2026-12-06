@@ -35,19 +35,32 @@ class SyncReportCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            Text('${l10n.syncReportApplied}: ${report.applied}'),
-            Text('${l10n.syncReportSkipped}: ${report.skipped}'),
-            Text('${l10n.syncReportPurged}: ${report.purged}'),
-            Text('${l10n.syncReportConflicts}: ${report.conflicts.length}'),
-            for (final conflict in report.conflicts)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  '• ${conflict.title} → '
-                  '${conflict.winnerNodeId.substring(0, 8)}',
-                  style: const TextStyle(fontSize: 12),
-                ),
+            if (report.imported > 0)
+              Text('${l10n.syncReportImported}: ${report.imported}'),
+            if (report.updated > 0)
+              Text('${l10n.syncReportUpdated}: ${report.updated}'),
+            if (report.deleted > 0)
+              Text('${l10n.syncReportDeleted}: ${report.deleted}'),
+            if (report.skippedSelf > 0)
+              Text('${l10n.syncReportSkippedSelf}: ${report.skippedSelf}'),
+            if (report.skippedDuplicate > 0)
+              Text(
+                '${l10n.syncReportSkippedDuplicate}: '
+                '${report.skippedDuplicate}',
               ),
+            if (report.conflicts.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text('${l10n.syncReportConflicts}: ${report.conflicts.length}'),
+              for (final conflict in report.conflicts)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    '• ${conflict.title} → '
+                    '${conflict.winnerNodeId.substring(0, 8)}',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ),
+            ],
           ],
         ),
       ),

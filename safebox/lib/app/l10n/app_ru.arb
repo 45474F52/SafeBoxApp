@@ -1155,11 +1155,9 @@
     "syncPairedOk": "Устройство сопряжено.",
     "syncDeviceForgotten": "Устройство удалено из доверенных.",
     "syncRestarted": "Служба синхронизации перезапущена.",
-    "syncReportTitle": "Последняя синхронизация",
     "syncReportApplied": "Применено",
     "syncReportSkipped": "Пропущено",
     "syncReportPurged": "Удалено",
-    "syncReportConflicts": "Конфликты",
     "syncRestart": "Перезапуск",
     "syncLogs": "Логи",
     "debugLogsTitle": "Логи",
@@ -1171,5 +1169,12 @@
     "syncPairingAutoEstablished": "Устройство уже нам доверяет — сопряжение установлено сразу.",
     "historyActionAddedBySync": "Добавлено синхронизацией",
     "historyActionUpdatedBySync": "Изменено синхронизацией",
-    "historyActionDeletedBySync": "Удалено синхронизацией"
+    "historyActionDeletedBySync": "Удалено синхронизацией",
+    "syncReportImported": "Добавлено: {count}",
+    "syncReportUpdated": "Обновлено: {count}",
+    "syncReportDeleted": "Удалено: {count}",
+    "syncReportSkippedSelf": "Свои (эхо): {count}",
+    "syncReportSkippedDuplicate": "Дубликаты: {count}",
+    "syncReportTitle": "Отчёт синхронизации",
+    "syncReportConflicts": "Конфликты"
 }

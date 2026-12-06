@@ -85,6 +85,9 @@ final class SyncServiceImpl implements SyncService {
   SyncReport? get lastIncomingReport => _exchangeHandler.lastIncomingReport;
 
   @override
+  Stream<SyncReport?> get incomingReports => _exchangeHandler.incomingReports;
+
+  @override
   Future<void> start() async {
     if (_running) return;
     try {
@@ -136,6 +139,9 @@ final class SyncServiceImpl implements SyncService {
     }
   }
 
+  @override
+  void dismissIncomingReport() => _exchangeHandler.resetIncomingReport();
+
   Future<SyncExchangeResult> _run(Peer peer, SyncDecision decision) async {
     final identity = await _crypto.identity();
     final startRevision = await _state.currentRevision();
@@ -146,7 +152,6 @@ final class SyncServiceImpl implements SyncService {
     final mode = decision == SyncDecision.sendOnly
         ? SyncProtocol.modeSendOnly
         : SyncProtocol.modeFull;
-
     final outgoing = await _collector.collect(
       localNodeId: identity.fingerprint,
       cursor: delta ? ackCursor : 0,
@@ -156,10 +161,8 @@ final class SyncServiceImpl implements SyncService {
       outgoing,
       (c) => _mapper.toDto(c).toJson(),
     );
-
     var report = SyncReport(pushed: outgoing.length);
     int? remoteStartRevision;
-
     _exchangeHandler.resetIncomingReport();
 
     // ── PUSH ──
@@ -244,7 +247,6 @@ final class SyncServiceImpl implements SyncService {
       revision: startRevision,
       peerRevision: remoteRevision,
     );
-
     await _state.setAckCursor(peer.fingerprint, startRevision);
     final fresh = await _settings.get();
     await _settings.save(
@@ -255,11 +257,10 @@ final class SyncServiceImpl implements SyncService {
             : fresh.peerSyncCursors,
       ),
     );
-
     _lastReport = report;
     AppLogger.info(
-      'Sync done: applied=${report.applied} skipped=${report.skipped} '
-      'conflicts=${report.conflicts.length}',
+      'Sync done: imported=${report.imported} updated=${report.updated} '
+      'deleted=${report.deleted} conflicts=${report.conflicts.length}',
     );
     return SyncExchangeResult(
       status: 'ok',
@@ -275,7 +276,6 @@ final class SyncServiceImpl implements SyncService {
     final record = _registry.confirmedByFingerprint(peer.fingerprint);
     if (record == null) throw const SyncNoSessionException();
     final identity = await _crypto.identity();
-
     final sealed = record.channel.seal(
       utf8.encode(jsonEncode(body.toJson())),
       route: SyncProtocol.aadSyncRequest,
@@ -321,7 +321,6 @@ final class SyncServiceImpl implements SyncService {
     final record = _registry.confirmedByFingerprint(peer.fingerprint);
     if (record == null) throw const SyncNoSessionException();
     final identity = await _crypto.identity();
-
     final sealed = record.channel.seal(
       utf8.encode(
         jsonEncode(

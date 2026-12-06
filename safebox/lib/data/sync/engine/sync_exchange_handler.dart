@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:safebox/core/error/sync_exception.dart';
 import 'package:safebox/data/mappers/sync_change_dto.dart';
 import 'package:safebox/data/mappers/sync_payload_mapper.dart';
@@ -34,8 +36,14 @@ final class SyncExchangeHandler {
   final SettingsRepository _settings;
   final Future<String> Function() _nodeId;
 
+  final _incomingController = StreamController<SyncReport?>.broadcast();
+
   SyncReport? _lastIncomingReport;
+
   SyncReport? get lastIncomingReport => _lastIncomingReport;
+
+  /// Реактивный канал для UI принимающей стороны.
+  Stream<SyncReport?> get incomingReports => _incomingController.stream;
 
   Future<SyncBatchResponseDto> handleBatch(
     SyncBatchRequestDto request, {
@@ -49,7 +57,6 @@ final class SyncExchangeHandler {
         request.peerCursor < 0) {
       throw const SyncProtocolException();
     }
-
     final revision = await _state.currentRevision();
 
     if (request.phase == SyncProtocol.phasePush) {
@@ -59,6 +66,7 @@ final class SyncExchangeHandler {
         remoteNodeId: remoteFingerprint,
       );
       _lastIncomingReport = (_lastIncomingReport?.plus(report)) ?? report;
+      _incomingController.add(_lastIncomingReport);
       return SyncBatchResponseDto(
         status: 'ok',
         revision: revision,
@@ -82,7 +90,6 @@ final class SyncExchangeHandler {
       );
     }
 
-    // pull: отдаём свою дельту относительно курсора инициатора.
     final delta = request.peerCursor > 0 && request.peerCursor <= revision;
     final all = await _collector.collect(
       localNodeId: await _nodeId(),
@@ -94,7 +101,6 @@ final class SyncExchangeHandler {
     final batch = index < batches.length
         ? batches[index]
         : const <SyncChange>[];
-
     return SyncBatchResponseDto(
       status: 'ok',
       revision: revision,
@@ -115,9 +121,7 @@ final class SyncExchangeHandler {
         request.peerRevision < 0) {
       throw const SyncProtocolException();
     }
-
     if (request.commit) {
-      // Курсоры двигаются только на финальном ack: обрыв → переотправка.
       if (request.pulled) {
         await _state.setAckCursor(remoteFingerprint, request.peerRevision);
       }
@@ -131,7 +135,6 @@ final class SyncExchangeHandler {
         ),
       );
     }
-
     return SyncAckResponseDto(
       status: 'ok',
       revision: await _state.currentRevision(),
@@ -142,5 +145,10 @@ final class SyncExchangeHandler {
   /// Сброс перед новым обменом.
   void resetIncomingReport() {
     _lastIncomingReport = null;
+    _incomingController.add(null);
+  }
+
+  void dispose() {
+    _incomingController.close();
   }
 }

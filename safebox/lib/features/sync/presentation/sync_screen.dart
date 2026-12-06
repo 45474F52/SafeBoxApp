@@ -4,8 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/domain/entities/pairing_request.dart';
 import 'package:safebox/domain/entities/sync_decision.dart';
-import 'package:safebox/domain/entities/sync_report.dart';
-import 'package:safebox/domain/sync/sync_service.dart';
 import 'package:safebox/features/debug/presentation/log_screen.dart';
 import 'package:safebox/features/sync/application/sync_controller.dart';
 import 'package:safebox/features/sync/application/sync_error_messages.dart';
@@ -30,7 +28,6 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
     final state = ref.watch(syncControllerProvider);
     final peers = ref.watch(syncPeersProvider);
 
-    // Снекбары: ошибки / информационные сообщения
     ref.listen(syncControllerProvider, (previous, next) {
       final key = next.messageKey;
       if (key == null || !mounted) return;
@@ -45,7 +42,6 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
       ref.read(syncControllerProvider.notifier).clearMessage();
     });
 
-    // SAS-диалог при появлении нового pending-запроса
     ref.listen(syncPendingPairingsProvider, (_, next) {
       final requests = next.value;
       if (requests != null && requests.isNotEmpty) {
@@ -106,22 +102,17 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
                     ),
             ),
           ),
-          // Отчёт инициатора (только если есть принятые изменения)
-          if (_shouldShowReport(state.report))
+          if (state.report != null && state.report!.hasVisibleChanges)
             SyncReportCard(
               report: state.report!,
               onDismiss: () =>
                   ref.read(syncControllerProvider.notifier).dismissReport(),
             ),
-          // Отчёт принимающей стороны (пришёл через handleBatch)
-          _IncomingReportSection(),
+          const _IncomingReportSection(),
         ],
       ),
     );
   }
-
-  bool _shouldShowReport(SyncReport? r) =>
-      r != null && (r.applied > 0 || r.purged > 0 || r.conflicts.isNotEmpty);
 
   void _showPairing(PairingRequest request) {
     if (_dialogSession != null) return;
@@ -139,34 +130,22 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
       } else if (approved == false) {
         await controller.reject(request.sessionId);
       }
-      // approved == null → таймаут/смахивание, ничего не делаем
     });
   }
 }
 
-/// Отдельный виджет для отчёта принимающей стороны.
-/// Читает lastIncomingReport из SyncService.
 class _IncomingReportSection extends ConsumerWidget {
+  const _IncomingReportSection();
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // syncServiceProvider экспонирует lastIncomingReport
-    // (добавлено в предыдущем фиксе Корня 1)
-    final incomingReport = ref.watch(
-      syncServiceProvider.select((s) => s.lastIncomingReport),
-    );
-
-    if (!_shouldShow(incomingReport)) return const SizedBox.shrink();
-
+    final incomingReport = ref.watch(syncIncomingReportProvider);
+    if (incomingReport == null || !incomingReport.hasVisibleChanges) {
+      return const SizedBox.shrink();
+    }
     return SyncReportCard(
-      report: incomingReport!,
-      onDismiss: () {
-        // Сброс incoming report на сервисе
-        // (resetIncomingReport вызывается автоматически
-        //  перед следующим обменом в _run)
-      },
+      report: incomingReport,
+      onDismiss: () => ref.read(syncIncomingReportProvider.notifier).dismiss(),
     );
   }
-
-  bool _shouldShow(SyncReport? r) =>
-      r != null && (r.applied > 0 || r.purged > 0 || r.conflicts.isNotEmpty);
 }

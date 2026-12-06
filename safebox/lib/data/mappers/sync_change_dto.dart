@@ -54,21 +54,31 @@ final class SyncConflictDto {
   Map<String, dynamic> toJson() => _$SyncConflictDtoToJson(this);
 }
 
+/// Отчёт об обработке батча (push-фаза) или суммарный за сессию (report в ответе
+/// на push).
 @JsonSerializable(explicitToJson: true, includeIfNull: false)
 final class SyncApplyReportDto {
   const SyncApplyReportDto({
-    this.applied,
-    this.skipped,
-    this.purged,
+    this.imported,
+    this.updated,
+    this.deleted,
+    this.skippedSelf,
+    this.skippedDuplicate,
+    this.pulled,
+    this.pushed,
     this.conflicts,
   });
 
   factory SyncApplyReportDto.fromJson(Map<String, dynamic> json) =>
       _$SyncApplyReportDtoFromJson(json);
 
-  final int? applied;
-  final int? skipped;
-  final int? purged;
+  final int? imported;
+  final int? updated;
+  final int? deleted;
+  final int? skippedSelf;
+  final int? skippedDuplicate;
+  final int? pulled;
+  final int? pushed;
   final List<SyncConflictDto>? conflicts;
 
   Map<String, dynamic> toJson() => _$SyncApplyReportDtoToJson(this);

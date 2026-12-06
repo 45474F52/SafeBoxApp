@@ -8,22 +8,29 @@ abstract class SyncReport with _$SyncReport {
   const SyncReport._();
 
   const factory SyncReport({
-    @Default(0) int applied,
-    @Default(0) int skipped,
-    @Default(0) int purged,
-    @Default(0) int pushed,
+    @Default(0) int imported,
+    @Default(0) int updated,
+    @Default(0) int deleted,
+    @Default(0) int skippedSelf,
+    @Default(0) int skippedDuplicate,
     @Default(0) int pulled,
+    @Default(0) int pushed,
     @Default(<SyncConflict>[]) List<SyncConflict> conflicts,
   }) = _SyncReport;
 
   bool get hasConflicts => conflicts.isNotEmpty;
 
+  bool get hasVisibleChanges =>
+      imported > 0 || updated > 0 || deleted > 0 || conflicts.isNotEmpty;
+
   SyncReport plus(SyncReport other) => SyncReport(
-    applied: applied + other.applied,
-    skipped: skipped + other.skipped,
-    purged: purged + other.purged,
-    pushed: pushed + other.pushed,
+    imported: imported + other.imported,
+    updated: updated + other.updated,
+    deleted: deleted + other.deleted,
+    skippedSelf: skippedSelf + other.skippedSelf,
+    skippedDuplicate: skippedDuplicate + other.skippedDuplicate,
     pulled: pulled + other.pulled,
+    pushed: pushed + other.pushed,
     conflicts: [...conflicts, ...other.conflicts],
   );
 }

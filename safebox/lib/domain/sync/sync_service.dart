@@ -6,18 +6,20 @@ import 'package:safebox/domain/entities/sync_report.dart';
 
 abstract interface class SyncService {
   bool get isRunning;
-
   SyncReport? get lastReport;
   SyncReport? get lastIncomingReport;
 
-  Future<void> start();
+  Stream<SyncReport?> get incomingReports;
 
+  Future<void> start();
   Future<void> stop();
 
   Future<SyncExchangeResult> sync(
     Peer peer, {
     SyncDecision decision = SyncDecision.fullSync,
   });
+
+  void dismissIncomingReport();
 }
 
 final syncServiceProvider = Provider<SyncService>(

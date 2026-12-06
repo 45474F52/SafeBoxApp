@@ -1,6 +1,4 @@
-import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/data/storage/encrypted_file_storage.dart';
-import 'package:safebox/domain/entities/history_entry.dart';
 import 'package:safebox/domain/entities/history_snapshot.dart';
 import 'package:safebox/domain/entities/sync_tombstone.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
@@ -10,10 +8,9 @@ import 'package:safebox/domain/repositories/sync_state_repository.dart';
 import 'package:safebox/domain/repositories/vault_item_repository.dart';
 import 'package:safebox/domain/sync/sync_keys.dart';
 import 'package:safebox/domain/sync/vector_clock.dart';
-import 'package:uuid/uuid.dart';
 
 /// Декоратор над существующим репозиторием: VC-штамп + журнал доставки +
-/// tombstone на purge. Существующие *Impl не изменены.
+/// tombstone на purge.
 base class SyncAwareVaultRepository<T extends VaultItem>
     implements VaultItemRepository<T> {
   SyncAwareVaultRepository({
@@ -38,12 +35,16 @@ base class SyncAwareVaultRepository<T extends VaultItem>
 
   final VaultItemRepository<T> _inner;
   final SyncStateRepository _state;
+  // Журнал применения удалённых версий ведёт SyncMergeEngine.
+  // ignore: unused_field
   final HistoryRepository _history;
   final VaultEntityType _type;
   final Future<String> Function() _nodeId;
   final T Function(T, Map<String, int>) _withClock;
   final void Function(VaultEntityType, {bool withHistory}) _notify;
+  // ignore: unused_field
   final HistorySnapshot Function(T) _snapshotOf;
+  // ignore: unused_field
   final String Function(T) _titleOf;
 
   VaultEntityType get entityType => _type;
@@ -160,79 +161,23 @@ base class SyncAwareVaultRepository<T extends VaultItem>
     _notify(_type, withHistory: true);
   }
 
+  /// Применение удалённой версии — только данные.
+  /// Журнал пишет SyncMergeEngine (addedBySync/updatedBySync/conflict);
+  /// дубль здесь с action.updated перетирал корректную запись.
   Future<void> applyRemote(List<VaultItem> items) async {
     if (items.isEmpty) return;
-
-    final changes = <T>[];
-    final historyEntries = <HistoryEntry>[];
-    final now = DateTime.now().toUtc();
-
-    for (final item in items.cast<T>()) {
-      final existing = await _inner.getById(item.id);
-
-      if (existing != null) {
-        // Запись существовала — сохраняем предыдущую версию в историю
-        historyEntries.add(
-          HistoryEntry(
-            id: const Uuid().v4(),
-            entityType: _type,
-            entityId: item.id,
-            action: HistoryAction.updated,
-            title: _titleOf(existing),
-            snapshot: Sensitive(_snapshotOf(existing)),
-            createdAt: now,
-            previous: null, // предыдущая версия — в snapshot
-          ),
-        );
-      }
-
-      changes.add(item);
-    }
-
-    // Применяем изменения
+    final changes = items.cast<T>().toList();
     await _inner.saveAll(changes);
-
-    // Сохраняем историю
-    if (historyEntries.isNotEmpty) {
-      await _history.putAll(historyEntries);
-    }
-
     await _touch(changes.map((i) => i.id).toList());
-    _notify(_type, withHistory: historyEntries.isNotEmpty);
+    _notify(_type, withHistory: false);
   }
 
+  /// Удалённый purge — только данные. Журнал: SyncMergeEngine.deletedBySync.
   Future<void> applyRemotePurge(List<String> ids) async {
     if (ids.isEmpty) return;
-
-    final historyEntries = <HistoryEntry>[];
-    final now = DateTime.now().toUtc();
-
-    // Сохраняем удаляемые записи в историю
-    for (final id in ids) {
-      final existing = await _inner.getById(id);
-      if (existing != null) {
-        historyEntries.add(
-          HistoryEntry(
-            id: const Uuid().v4(),
-            entityType: _type,
-            entityId: id,
-            action: HistoryAction.deleted,
-            title: _titleOf(existing),
-            snapshot: Sensitive(_snapshotOf(existing)),
-            createdAt: now,
-          ),
-        );
-      }
-    }
-
     await _inner.purgeMany(ids);
-
-    if (historyEntries.isNotEmpty) {
-      await _history.putAll(historyEntries);
-    }
-
     await _touch(ids);
-    _notify(_type, withHistory: historyEntries.isNotEmpty);
+    _notify(_type, withHistory: false);
   }
 
   /// Локальная мутация обязана причинно следовать за хранимой версией,

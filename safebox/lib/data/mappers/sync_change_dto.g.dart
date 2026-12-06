@@ -52,9 +52,13 @@ Map<String, dynamic> _$SyncConflictDtoToJson(SyncConflictDto instance) =>
 
 SyncApplyReportDto _$SyncApplyReportDtoFromJson(Map<String, dynamic> json) =>
     SyncApplyReportDto(
-      applied: (json['applied'] as num?)?.toInt(),
-      skipped: (json['skipped'] as num?)?.toInt(),
-      purged: (json['purged'] as num?)?.toInt(),
+      imported: (json['imported'] as num?)?.toInt(),
+      updated: (json['updated'] as num?)?.toInt(),
+      deleted: (json['deleted'] as num?)?.toInt(),
+      skippedSelf: (json['skippedSelf'] as num?)?.toInt(),
+      skippedDuplicate: (json['skippedDuplicate'] as num?)?.toInt(),
+      pulled: (json['pulled'] as num?)?.toInt(),
+      pushed: (json['pushed'] as num?)?.toInt(),
       conflicts: (json['conflicts'] as List<dynamic>?)
           ?.map((e) => SyncConflictDto.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -62,9 +66,13 @@ SyncApplyReportDto _$SyncApplyReportDtoFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$SyncApplyReportDtoToJson(SyncApplyReportDto instance) =>
     <String, dynamic>{
-      'applied': ?instance.applied,
-      'skipped': ?instance.skipped,
-      'purged': ?instance.purged,
+      'imported': ?instance.imported,
+      'updated': ?instance.updated,
+      'deleted': ?instance.deleted,
+      'skippedSelf': ?instance.skippedSelf,
+      'skippedDuplicate': ?instance.skippedDuplicate,
+      'pulled': ?instance.pulled,
+      'pushed': ?instance.pushed,
       'conflicts': ?instance.conflicts?.map((e) => e.toJson()).toList(),
     };
 
