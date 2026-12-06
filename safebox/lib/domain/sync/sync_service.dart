@@ -8,6 +8,7 @@ abstract interface class SyncService {
   bool get isRunning;
 
   SyncReport? get lastReport;
+  SyncReport? get lastIncomingReport;
 
   Future<void> start();
 

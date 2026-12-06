@@ -39,4 +39,5 @@ Map<String, dynamic> _$AppSettingsDtoToJson(AppSettingsDto instance) =>
       'lockOnBackground': ?instance.lockOnBackground,
       'isBackupCompleted': instance.isBackupCompleted,
       'lastSyncedRevision': ?instance.lastSyncedRevision,
+      'peerSyncCursors': ?instance.peerSyncCursors,
     };

@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/providers/crypto_providers.dart';
 import 'package:safebox/app/theme/accent_color.dart';
-import 'package:safebox/app/theme/accent_color_provider.dart';
+import 'package:safebox/app/providers/accent_color_provider.dart';
 import 'package:safebox/domain/repositories/emergency_access_repository.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {

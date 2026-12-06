@@ -27,7 +27,7 @@ final class DiscoveryServiceImpl implements DiscoveryService {
        _alias = alias,
        _port = port,
        _multicastLock = multicastLock ?? MulticastLock() {
-    _controller.onListen = _emit;
+    _controller.onListen = _emitForce;
   }
 
   final SyncCrypto _crypto;
@@ -45,7 +45,7 @@ final class DiscoveryServiceImpl implements DiscoveryService {
   Timer? _sweepTimer;
   SyncIdentity? _identity;
   bool _running = false;
-  List<Peer> _last = const [];
+  List<Peer>? _last;
   Future<void> _emitChain = Future<void>.value();
 
   @override
@@ -159,7 +159,7 @@ final class DiscoveryServiceImpl implements DiscoveryService {
       if (!SyncProtocol.isValidFingerprint(dto.fingerprint)) return;
       if (!SyncProtocol.isValidPort(dto.port)) return;
       if (!dto.version.startsWith('1.')) return;
-
+      // AppLogger.debug('Discovery rx: ${datagram.address.address}:${dto.port}');
       _upsert(dto, datagram.address.address);
     } catch (_) {
       // Мусор в multicast-группе — молча игнорируем, не логируем содержимое.
@@ -246,18 +246,25 @@ final class DiscoveryServiceImpl implements DiscoveryService {
     });
   }
 
-  Future<void> _publish() async {
+  void _emitForce() {
+    _emitChain = _emitChain
+        .then((_) => _publish(force: true))
+        .catchError(
+          (Object e) =>
+              AppLogger.warning('Discovery publish failed (${e.runtimeType})'),
+        );
+  }
+
+  Future<void> _publish({bool force = false}) async {
     if (_controller.isClosed) return;
     var trusted = const <String>{};
     try {
       trusted = (await _paired.getAll()).map((d) => d.fingerprint).toSet();
     } on SyncException catch (e) {
       AppLogger.warning(
-        'Discovery: trusted list unavailable '
-        '(${e.runtimeType})',
+        'Discovery: trusted list unavailable (${e.runtimeType})',
       );
     }
-
     final list =
         _entries.values
             .map(
@@ -271,13 +278,13 @@ final class DiscoveryServiceImpl implements DiscoveryService {
             )
             .toList()
           ..sort((a, b) => a.alias.compareTo(b.alias));
-
-    if (_samePeers(list, _last)) return;
+    if (!force && _samePeers(list, _last)) return;
     _last = list;
     _controller.add(list);
   }
 
-  bool _samePeers(List<Peer> a, List<Peer> b) {
+  bool _samePeers(List<Peer>? a, List<Peer>? b) {
+    if (a == null || b == null) return false;
     if (a.length != b.length) return false;
     for (var i = 0; i < a.length; i++) {
       if (a[i] != b[i]) return false;

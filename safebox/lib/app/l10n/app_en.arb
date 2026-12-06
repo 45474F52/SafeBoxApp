@@ -1751,5 +1751,19 @@
     "syncLogs": "Logs",
     "debugLogsTitle": "Logs",
     "debugLogsClear": "Clear",
-    "debugLogsEmpty": "No log entries"
+    "debugLogsEmpty": "No log entries",
+    "syncPairingTimeLeft": "{seconds}s left",
+    "@syncPairingTimeLeft": {
+        "placeholders": {
+            "seconds": {
+                "type": "int"
+            }
+        }
+    },
+    "syncErrorTrustRevoked": "The other device cancelled the pairing. Pair the devices again to sync.",
+    "syncPairingCancelled": "Pairing cancelled.",
+    "syncPairingAutoEstablished": "The device already trusts us — pairing established immediately.",
+    "historyActionAddedBySync": "Added by sync",
+    "historyActionUpdatedBySync": "Updated by sync",
+    "historyActionDeletedBySync": "Deleted by sync"
 }

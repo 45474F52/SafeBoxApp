@@ -31,7 +31,7 @@ class AppEmptyState extends StatelessWidget {
             Icon(
               icon,
               size: 64,
-              color: scheme.onSurfaceVariant.withOpacity(0.6),
+              color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
             ),
             const SizedBox(height: 16),
             Text(

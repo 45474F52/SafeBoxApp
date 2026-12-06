@@ -6054,6 +6054,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No log entries'**
   String get debugLogsEmpty;
+
+  /// No description provided for @syncPairingTimeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s left'**
+  String syncPairingTimeLeft(int seconds);
+
+  /// No description provided for @syncErrorTrustRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'The other device cancelled the pairing. Pair the devices again to sync.'**
+  String get syncErrorTrustRevoked;
+
+  /// No description provided for @syncPairingCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing cancelled.'**
+  String get syncPairingCancelled;
+
+  /// No description provided for @syncPairingAutoEstablished.
+  ///
+  /// In en, this message translates to:
+  /// **'The device already trusts us — pairing established immediately.'**
+  String get syncPairingAutoEstablished;
+
+  /// No description provided for @historyActionAddedBySync.
+  ///
+  /// In en, this message translates to:
+  /// **'Added by sync'**
+  String get historyActionAddedBySync;
+
+  /// No description provided for @historyActionUpdatedBySync.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated by sync'**
+  String get historyActionUpdatedBySync;
+
+  /// No description provided for @historyActionDeletedBySync.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted by sync'**
+  String get historyActionDeletedBySync;
 }
 
 class _AppLocalizationsDelegate

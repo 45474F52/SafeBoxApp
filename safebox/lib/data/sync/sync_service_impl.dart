@@ -8,6 +8,7 @@ import 'package:safebox/data/mappers/sync_payload_mapper.dart';
 import 'package:safebox/data/mappers/sync_protocol_dto.dart';
 import 'package:safebox/data/sync/engine/sync_batching.dart';
 import 'package:safebox/data/sync/engine/sync_change_collector.dart';
+import 'package:safebox/data/sync/engine/sync_exchange_handler.dart';
 import 'package:safebox/data/sync/engine/sync_merge_engine.dart';
 import 'package:safebox/data/sync/transport/sync_http_client.dart';
 import 'package:safebox/data/sync/transport/sync_protocol.dart';
@@ -22,6 +23,7 @@ import 'package:safebox/domain/repositories/settings_repository.dart';
 import 'package:safebox/domain/repositories/sync_state_repository.dart';
 import 'package:safebox/domain/sync/discovery_service.dart';
 import 'package:safebox/domain/sync/pairing_service.dart';
+import 'package:safebox/domain/sync/server_port_provider.dart';
 import 'package:safebox/domain/sync/sync_service.dart';
 
 /// Обмен: push (батчи) → pull (батчи) → commit-ack.
@@ -30,6 +32,7 @@ final class SyncServiceImpl implements SyncService {
   SyncServiceImpl({
     required SyncCrypto crypto,
     required SyncServer server,
+    required SyncServerPort serverPort,
     required DiscoveryService discovery,
     required PairingService pairing,
     required SyncSessionRegistry registry,
@@ -39,8 +42,10 @@ final class SyncServiceImpl implements SyncService {
     required SyncChangeCollector collector,
     required SyncMergeEngine engine,
     required SyncPayloadMapper mapper,
+    required SyncExchangeHandler exchangeHandler,
   }) : _crypto = crypto,
        _server = server,
+       _serverPort = serverPort,
        _discovery = discovery,
        _pairing = pairing,
        _registry = registry,
@@ -49,10 +54,12 @@ final class SyncServiceImpl implements SyncService {
        _settings = settings,
        _collector = collector,
        _engine = engine,
-       _mapper = mapper;
+       _mapper = mapper,
+       _exchangeHandler = exchangeHandler;
 
   final SyncCrypto _crypto;
   final SyncServer _server;
+  final SyncServerPort _serverPort;
   final DiscoveryService _discovery;
   final PairingService _pairing;
   final SyncSessionRegistry _registry;
@@ -62,6 +69,7 @@ final class SyncServiceImpl implements SyncService {
   final SyncChangeCollector _collector;
   final SyncMergeEngine _engine;
   final SyncPayloadMapper _mapper;
+  final SyncExchangeHandler _exchangeHandler;
 
   bool _running = false;
   bool _busy = false;
@@ -74,12 +82,16 @@ final class SyncServiceImpl implements SyncService {
   SyncReport? get lastReport => _lastReport;
 
   @override
+  SyncReport? get lastIncomingReport => _exchangeHandler.lastIncomingReport;
+
+  @override
   Future<void> start() async {
     if (_running) return;
     try {
       await _crypto.identity();
       await _state.pruneTombstones(SyncProtocol.tombstoneRetention);
       await _server.start();
+      _serverPort.value = _server.port;
       await _discovery.start();
       _running = true;
     } catch (e) {
@@ -93,6 +105,7 @@ final class SyncServiceImpl implements SyncService {
   @override
   Future<void> stop() async {
     _running = false;
+    _serverPort.value = 0;
     await _discovery.stop();
     await _server.stop();
     await _pairing.cancelAll();
@@ -147,6 +160,8 @@ final class SyncServiceImpl implements SyncService {
     var report = SyncReport(pushed: outgoing.length);
     int? remoteStartRevision;
 
+    _exchangeHandler.resetIncomingReport();
+
     // ── PUSH ──
     final pushCount = batches.isEmpty ? 1 : batches.length;
     for (var i = 0; i < pushCount; i++) {
@@ -165,6 +180,8 @@ final class SyncServiceImpl implements SyncService {
         ),
       );
       remoteStartRevision ??= response.revision;
+      final pushReport = _mapper.reportFromDto(response.report);
+      report = report.plus(pushReport);
       await _ack(
         peer,
         SyncProtocol.phasePush,

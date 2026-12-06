@@ -3441,4 +3441,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get debugLogsEmpty => 'No log entries';
+
+  @override
+  String syncPairingTimeLeft(int seconds) {
+    return '${seconds}s left';
+  }
+
+  @override
+  String get syncErrorTrustRevoked =>
+      'The other device cancelled the pairing. Pair the devices again to sync.';
+
+  @override
+  String get syncPairingCancelled => 'Pairing cancelled.';
+
+  @override
+  String get syncPairingAutoEstablished =>
+      'The device already trusts us — pairing established immediately.';
+
+  @override
+  String get historyActionAddedBySync => 'Added by sync';
+
+  @override
+  String get historyActionUpdatedBySync => 'Updated by sync';
+
+  @override
+  String get historyActionDeletedBySync => 'Deleted by sync';
 }

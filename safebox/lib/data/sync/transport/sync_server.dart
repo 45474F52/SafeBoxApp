@@ -232,14 +232,25 @@ final class SyncServer {
     status: status ?? syncErrorHttpStatus(e),
   );
 
+  HttpConnectionInfo? _connectionInfo(Request request) {
+    final info =
+        request.context['shelf.io.connection_info'] ??
+        request.context['shelf.io/connection_info'];
+    return info is HttpConnectionInfo ? info : null;
+  }
+
   String _remoteIp(Request request) {
-    final info = request.context['shelf.io/connection_info'];
-    return info is HttpConnectionInfo ? info.remoteAddress.address : '';
+    final info = _connectionInfo(request);
+    if (info == null) {
+      AppLogger.warning('SyncServer: no connection info in request context');
+      return '';
+    }
+    return info.remoteAddress.address;
   }
 
   bool _isPrivateSource(Request request) {
-    final info = request.context['shelf.io/connection_info'];
-    if (info is! HttpConnectionInfo) return true;
+    final info = _connectionInfo(request);
+    if (info == null) return true;
     final address = info.remoteAddress;
     if (address.isLoopback) return true;
     if (address.type != InternetAddressType.IPv4) return false;

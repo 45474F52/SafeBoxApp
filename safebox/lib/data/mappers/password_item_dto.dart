@@ -13,6 +13,7 @@ final class PasswordItemDto {
     this.login,
     required this.password,
     this.url,
+    this.title,
     this.notes,
     this.totpSeed,
     this.tags,
@@ -31,6 +32,7 @@ final class PasswordItemDto {
   final String? login;
   final String password;
   final String? url;
+  final String? title;
   final String? notes;
   final String? totpSeed;
   final List<String>? tags;
@@ -50,6 +52,7 @@ abstract final class PasswordItemMapper {
     login: dto.login ?? '',
     password: Sensitive(dto.password),
     url: dto.url ?? '',
+    title: dto.title ?? '',
     notes: dto.notes == null ? null : Sensitive(dto.notes!),
     totpSeed: dto.totpSeed == null ? null : Sensitive(dto.totpSeed!),
     tags: dto.tags ?? const [],
@@ -66,6 +69,7 @@ abstract final class PasswordItemMapper {
     login: item.login,
     password: item.password.value,
     url: item.url,
+    title: item.title,
     notes: item.notes?.value,
     totpSeed: item.totpSeed?.value,
     tags: item.tags,

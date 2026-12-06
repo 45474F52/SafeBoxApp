@@ -3502,4 +3502,29 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get debugLogsEmpty => 'Записей нет';
+
+  @override
+  String syncPairingTimeLeft(int seconds) {
+    return 'Осталось $seconds с';
+  }
+
+  @override
+  String get syncErrorTrustRevoked =>
+      'Другое устройство отменило сопряжение. Для синхронизации выполните сопряжение заново.';
+
+  @override
+  String get syncPairingCancelled => 'Сопряжение отменено.';
+
+  @override
+  String get syncPairingAutoEstablished =>
+      'Устройство уже нам доверяет — сопряжение установлено сразу.';
+
+  @override
+  String get historyActionAddedBySync => 'Добавлено синхронизацией';
+
+  @override
+  String get historyActionUpdatedBySync => 'Изменено синхронизацией';
+
+  @override
+  String get historyActionDeletedBySync => 'Удалено синхронизацией';
 }

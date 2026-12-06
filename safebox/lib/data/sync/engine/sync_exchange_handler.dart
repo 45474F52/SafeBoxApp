@@ -13,7 +13,7 @@ import 'package:safebox/domain/repositories/sync_state_repository.dart';
 /// Обработчик /api/sync и /api/sync/ack. Stateless: revision пира
 /// фиксируется инициатором в ack, промежуточное состояние не храним.
 final class SyncExchangeHandler {
-  const SyncExchangeHandler({
+  SyncExchangeHandler({
     required SyncMergeEngine engine,
     required SyncChangeCollector collector,
     required SyncPayloadMapper mapper,
@@ -33,6 +33,9 @@ final class SyncExchangeHandler {
   final SyncStateRepository _state;
   final SettingsRepository _settings;
   final Future<String> Function() _nodeId;
+
+  SyncReport? _lastIncomingReport;
+  SyncReport? get lastIncomingReport => _lastIncomingReport;
 
   Future<SyncBatchResponseDto> handleBatch(
     SyncBatchRequestDto request, {
@@ -55,6 +58,7 @@ final class SyncExchangeHandler {
         changes,
         remoteNodeId: remoteFingerprint,
       );
+      _lastIncomingReport = (_lastIncomingReport?.plus(report)) ?? report;
       return SyncBatchResponseDto(
         status: 'ok',
         revision: revision,
@@ -133,5 +137,10 @@ final class SyncExchangeHandler {
       revision: await _state.currentRevision(),
       committed: request.commit,
     );
+  }
+
+  /// Сброс перед новым обменом.
+  void resetIncomingReport() {
+    _lastIncomingReport = null;
   }
 }

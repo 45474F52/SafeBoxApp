@@ -1164,5 +1164,12 @@
     "syncLogs": "Логи",
     "debugLogsTitle": "Логи",
     "debugLogsClear": "Очистить",
-    "debugLogsEmpty": "Записей нет"
+    "debugLogsEmpty": "Записей нет",
+    "syncPairingTimeLeft": "Осталось {seconds} с",
+    "syncErrorTrustRevoked": "Другое устройство отменило сопряжение. Для синхронизации выполните сопряжение заново.",
+    "syncPairingCancelled": "Сопряжение отменено.",
+    "syncPairingAutoEstablished": "Устройство уже нам доверяет — сопряжение установлено сразу.",
+    "historyActionAddedBySync": "Добавлено синхронизацией",
+    "historyActionUpdatedBySync": "Изменено синхронизацией",
+    "historyActionDeletedBySync": "Удалено синхронизацией"
 }

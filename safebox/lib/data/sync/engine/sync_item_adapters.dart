@@ -1,3 +1,4 @@
+import 'package:safebox/core/utils/vault_item_titles.dart';
 import 'package:safebox/data/mappers/bank_card_dto.dart';
 import 'package:safebox/data/mappers/identity_dto.dart';
 import 'package:safebox/data/mappers/otp_account_dto.dart';
@@ -24,9 +25,7 @@ abstract final class SyncItemAdapters {
       encode: (item) => PasswordItemMapper.fromEntity(item).toJson(),
       withClock: (item, clock) => item.copyWith(vectorClock: clock),
       snapshotOf: HistorySnapshot.password,
-      titleOf: (item) => item.title.isNotEmpty
-          ? item.title
-          : (item.login.isNotEmpty ? item.login : item.id),
+      titleOf: VaultItemTitles.titleOf,
     ),
     VaultEntityType.card: SyncItemAdapter.of(
       type: VaultEntityType.card,
@@ -35,9 +34,7 @@ abstract final class SyncItemAdapters {
       encode: (item) => BankCardMapper.fromEntity(item).toJson(),
       withClock: (item, clock) => item.copyWith(vectorClock: clock),
       snapshotOf: HistorySnapshot.card,
-      titleOf: (item) => item.bank.isNotEmpty
-          ? item.bank
-          : (item.holderName.isNotEmpty ? item.holderName : item.id),
+      titleOf: VaultItemTitles.titleOf,
     ),
     VaultEntityType.note: SyncItemAdapter.of(
       type: VaultEntityType.note,
@@ -46,7 +43,7 @@ abstract final class SyncItemAdapters {
       encode: (item) => SecureNoteMapper.fromEntity(item).toJson(),
       withClock: (item, clock) => item.copyWith(vectorClock: clock),
       snapshotOf: HistorySnapshot.note,
-      titleOf: (item) => item.title.isNotEmpty ? item.title : item.id,
+      titleOf: VaultItemTitles.titleOf,
     ),
     VaultEntityType.identity: SyncItemAdapter.of(
       type: VaultEntityType.identity,
@@ -55,14 +52,7 @@ abstract final class SyncItemAdapters {
       encode: (item) => IdentityMapper.fromEntity(item).toJson(),
       withClock: (item, clock) => item.copyWith(vectorClock: clock),
       snapshotOf: HistorySnapshot.identity,
-      titleOf: (item) {
-        final name = [
-          item.lastName,
-          item.firstName,
-          item.middleName,
-        ].where((s) => s.isNotEmpty).join(' ');
-        return name.isNotEmpty ? name : item.id;
-      },
+      titleOf: VaultItemTitles.titleOf,
     ),
     VaultEntityType.otp: SyncItemAdapter.of(
       type: VaultEntityType.otp,
@@ -71,9 +61,7 @@ abstract final class SyncItemAdapters {
       encode: (item) => OtpAccountMapper.fromEntity(item).toJson(),
       withClock: (item, clock) => item.copyWith(vectorClock: clock),
       snapshotOf: HistorySnapshot.otp,
-      titleOf: (item) => item.issuer.isNotEmpty
-          ? item.issuer
-          : (item.account.isNotEmpty ? item.account : item.id),
+      titleOf: VaultItemTitles.titleOf,
     ),
   };
 }

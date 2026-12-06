@@ -118,6 +118,19 @@ final class SyncMergeEngine {
 
     if (local == null) {
       await adapter.write([adapter.withClock(remote, remoteClock)]);
+      await _history.put(
+        HistoryEntry(
+          id: const Uuid().v4(),
+          entityType: change.entityType,
+          entityId: change.entityId,
+          action: HistoryAction.addedBySync,
+          title: adapter.titleOf(remote),
+          snapshot: Sensitive(adapter.snapshotOf(remote)),
+          previous: null,
+          createdAt: DateTime.now().toUtc(),
+          vectorClock: remoteClock,
+        ),
+      );
       return const _ItemOutcome(applied: 1);
     }
 
@@ -128,13 +141,22 @@ final class SyncMergeEngine {
         return const _ItemOutcome(skipped: 1);
 
       case VectorClockOrder.before:
-        // Чужая строго новее: берём как есть, self НЕ bump'аем (без пинг-понга).
-        await adapter.write([
-          adapter.withClock(
-            remote,
-            VectorClock.merged(local.vectorClock, remoteClock),
+        // Чужая строго новее — сохраняем текущую в историю, применяем удалённую
+        final mergedClock = VectorClock.merged(local.vectorClock, remoteClock);
+        await _history.put(
+          HistoryEntry(
+            id: const Uuid().v4(),
+            entityType: change.entityType,
+            entityId: change.entityId,
+            action: HistoryAction.updatedBySync,
+            title: adapter.titleOf(local),
+            snapshot: Sensitive(adapter.snapshotOf(local)),
+            previous: null,
+            createdAt: DateTime.now().toUtc(),
+            vectorClock: mergedClock,
           ),
-        ]);
+        );
+        await adapter.write([adapter.withClock(remote, mergedClock)]);
         return const _ItemOutcome(applied: 1);
 
       case VectorClockOrder.concurrent:
@@ -258,6 +280,23 @@ final class SyncMergeEngine {
       // Локальная версия новее удаления — воскрешение побеждает.
       return false;
     }
+
+    if (local != null) {
+      await _history.put(
+        HistoryEntry(
+          id: const Uuid().v4(),
+          entityType: change.entityType,
+          entityId: change.entityId,
+          action: HistoryAction.deletedBySync,
+          title: adapter.titleOf(local),
+          snapshot: Sensitive(adapter.snapshotOf(local)),
+          previous: null,
+          createdAt: DateTime.now().toUtc(),
+          vectorClock: change.vectorClock,
+        ),
+      );
+    }
+
     await adapter.purge([change.entityId]);
     await _history.forgetRemote([change.entityId]);
     await _state.putTombstones([tomb]);

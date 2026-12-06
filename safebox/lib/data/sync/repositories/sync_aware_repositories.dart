@@ -1,5 +1,7 @@
+import 'package:safebox/core/utils/vault_item_titles.dart';
 import 'package:safebox/data/sync/repositories/sync_aware_vault_repository.dart';
 import 'package:safebox/domain/entities/bank_card.dart';
+import 'package:safebox/domain/entities/history_snapshot.dart';
 import 'package:safebox/domain/entities/identity.dart';
 import 'package:safebox/domain/entities/otp_account.dart';
 import 'package:safebox/domain/entities/password_item.dart';
@@ -17,11 +19,14 @@ final class SyncAwarePasswordsRepository
   SyncAwarePasswordsRepository({
     required super.inner,
     required super.state,
+    required super.history,
     required super.nodeId,
     required super.notify,
   }) : super(
          type: VaultEntityType.password,
          withClock: (item, clock) => item.copyWith(vectorClock: clock),
+         snapshotOf: HistorySnapshot.password,
+         titleOf: VaultItemTitles.titleOf,
        );
 }
 
@@ -30,11 +35,14 @@ final class SyncAwareCardsRepository extends SyncAwareVaultRepository<BankCard>
   SyncAwareCardsRepository({
     required super.inner,
     required super.state,
+    required super.history,
     required super.nodeId,
     required super.notify,
   }) : super(
          type: VaultEntityType.card,
          withClock: (item, clock) => item.copyWith(vectorClock: clock),
+         snapshotOf: HistorySnapshot.card,
+         titleOf: VaultItemTitles.titleOf,
        );
 }
 
@@ -44,11 +52,14 @@ final class SyncAwareNotesRepository
   SyncAwareNotesRepository({
     required super.inner,
     required super.state,
+    required super.history,
     required super.nodeId,
     required super.notify,
   }) : super(
          type: VaultEntityType.note,
          withClock: (item, clock) => item.copyWith(vectorClock: clock),
+         snapshotOf: HistorySnapshot.note,
+         titleOf: VaultItemTitles.titleOf,
        );
 }
 
@@ -58,11 +69,14 @@ final class SyncAwareIdentitiesRepository
   SyncAwareIdentitiesRepository({
     required super.inner,
     required super.state,
+    required super.history,
     required super.nodeId,
     required super.notify,
   }) : super(
          type: VaultEntityType.identity,
          withClock: (item, clock) => item.copyWith(vectorClock: clock),
+         snapshotOf: HistorySnapshot.identity,
+         titleOf: VaultItemTitles.titleOf,
        );
 }
 
@@ -71,10 +85,13 @@ final class SyncAwareOtpRepository extends SyncAwareVaultRepository<OtpAccount>
   SyncAwareOtpRepository({
     required super.inner,
     required super.state,
+    required super.history,
     required super.nodeId,
     required super.notify,
   }) : super(
          type: VaultEntityType.otp,
          withClock: (item, clock) => item.copyWith(vectorClock: clock),
+         snapshotOf: HistorySnapshot.otp,
+         titleOf: VaultItemTitles.titleOf,
        );
 }

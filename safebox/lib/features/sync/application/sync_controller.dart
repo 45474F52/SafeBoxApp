@@ -4,7 +4,6 @@ import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/domain/entities/peer.dart';
 import 'package:safebox/domain/entities/sync_decision.dart';
 import 'package:safebox/domain/entities/sync_report.dart';
-import 'package:safebox/domain/repositories/paired_devices_repository.dart';
 import 'package:safebox/domain/sync/pairing_service.dart';
 import 'package:safebox/domain/sync/sync_service.dart';
 import 'package:safebox/features/sync/application/sync_view_state.dart';
@@ -21,10 +20,9 @@ final class SyncController extends Notifier<SyncViewState> {
 
   void clearMessage() => state = state.copyWith(messageKey: null);
 
-  /// Фаза 1–4. SAS придёт через pendingRequests → диалог покажет экран.
   Future<void> pair(Peer peer) => _run(() async {
-    await ref.read(pairingServiceProvider).requestPairing(peer);
-    return null;
+    final request = await ref.read(pairingServiceProvider).requestPairing(peer);
+    return request.requiresApproval ? null : 'syncPairingAutoEstablished';
   });
 
   Future<void> approve(String sessionId) => _run(() async {
@@ -34,8 +32,13 @@ final class SyncController extends Notifier<SyncViewState> {
 
   Future<void> reject(String sessionId) => _run(() async {
     await ref.read(pairingServiceProvider).reject(sessionId);
-    return 'syncErrorPairingRejected';
+    return 'syncPairingCancelled';
   });
+
+  void dismissReport() {
+    _report = null;
+    state = state.copyWith(report: null);
+  }
 
   Future<void> syncWith(
     Peer peer, {
@@ -49,7 +52,7 @@ final class SyncController extends Notifier<SyncViewState> {
   });
 
   Future<void> forget(Peer peer) => _run(() async {
-    await ref.read(pairedDevicesRepositoryProvider).remove(peer.fingerprint);
+    await ref.read(pairingServiceProvider).forget(peer.fingerprint);
     return 'syncDeviceForgotten';
   });
 
@@ -72,8 +75,9 @@ final class SyncController extends Notifier<SyncViewState> {
         messageKey: syncErrorMessageKey(e),
         isError: true,
       );
-    } catch (e) {
-      AppLogger.error('Sync UI action failed (${e.runtimeType})');
+    } catch (e, stack) {
+      AppLogger.error('Sync UI action failed: $e');
+      AppLogger.debug(stack.toString());
       state = state.copyWith(
         busy: false,
         messageKey: 'syncErrorUnknown',

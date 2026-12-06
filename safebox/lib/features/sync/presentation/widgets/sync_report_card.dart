@@ -3,9 +3,10 @@ import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/domain/entities/sync_report.dart';
 
 class SyncReportCard extends StatelessWidget {
-  const SyncReportCard({super.key, required this.report});
+  const SyncReportCard({super.key, required this.report, this.onDismiss});
 
   final SyncReport report;
+  final VoidCallback? onDismiss;
 
   @override
   Widget build(BuildContext context) {
@@ -17,9 +18,21 @@ class SyncReportCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              l10n.syncReportTitle,
-              style: Theme.of(context).textTheme.titleMedium,
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.syncReportTitle,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                if (onDismiss != null)
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    visualDensity: VisualDensity.compact,
+                    onPressed: onDismiss,
+                  ),
+              ],
             ),
             const SizedBox(height: 8),
             Text('${l10n.syncReportApplied}: ${report.applied}'),

@@ -1,11 +1,16 @@
+import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/data/storage/encrypted_file_storage.dart';
+import 'package:safebox/domain/entities/history_entry.dart';
+import 'package:safebox/domain/entities/history_snapshot.dart';
 import 'package:safebox/domain/entities/sync_tombstone.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/domain/entities/vault_item.dart';
+import 'package:safebox/domain/repositories/history_repository.dart';
 import 'package:safebox/domain/repositories/sync_state_repository.dart';
 import 'package:safebox/domain/repositories/vault_item_repository.dart';
 import 'package:safebox/domain/sync/sync_keys.dart';
 import 'package:safebox/domain/sync/vector_clock.dart';
+import 'package:uuid/uuid.dart';
 
 /// Декоратор над существующим репозиторием: VC-штамп + журнал доставки +
 /// tombstone на purge. Существующие *Impl не изменены.
@@ -14,23 +19,32 @@ base class SyncAwareVaultRepository<T extends VaultItem>
   SyncAwareVaultRepository({
     required VaultItemRepository<T> inner,
     required SyncStateRepository state,
+    required HistoryRepository history,
     required VaultEntityType type,
     required Future<String> Function() nodeId,
     required T Function(T item, Map<String, int> clock) withClock,
     required void Function(VaultEntityType type, {bool withHistory}) notify,
+    required HistorySnapshot Function(T item) snapshotOf,
+    required String Function(T item) titleOf,
   }) : _inner = inner,
        _state = state,
+       _history = history,
        _type = type,
        _nodeId = nodeId,
        _withClock = withClock,
-       _notify = notify;
+       _notify = notify,
+       _snapshotOf = snapshotOf,
+       _titleOf = titleOf;
 
   final VaultItemRepository<T> _inner;
   final SyncStateRepository _state;
+  final HistoryRepository _history;
   final VaultEntityType _type;
   final Future<String> Function() _nodeId;
   final T Function(T, Map<String, int>) _withClock;
   final void Function(VaultEntityType, {bool withHistory}) _notify;
+  final HistorySnapshot Function(T) _snapshotOf;
+  final String Function(T) _titleOf;
 
   VaultEntityType get entityType => _type;
 
@@ -146,16 +160,79 @@ base class SyncAwareVaultRepository<T extends VaultItem>
     _notify(_type, withHistory: true);
   }
 
-  // ── sync-facing: применение чужих версий БЕЗ локального штампа ──
-
   Future<void> applyRemote(List<VaultItem> items) async {
     if (items.isEmpty) return;
-    await _inner.saveAll(items.cast<T>().toList());
+
+    final changes = <T>[];
+    final historyEntries = <HistoryEntry>[];
+    final now = DateTime.now().toUtc();
+
+    for (final item in items.cast<T>()) {
+      final existing = await _inner.getById(item.id);
+
+      if (existing != null) {
+        // Запись существовала — сохраняем предыдущую версию в историю
+        historyEntries.add(
+          HistoryEntry(
+            id: const Uuid().v4(),
+            entityType: _type,
+            entityId: item.id,
+            action: HistoryAction.updated,
+            title: _titleOf(existing),
+            snapshot: Sensitive(_snapshotOf(existing)),
+            createdAt: now,
+            previous: null, // предыдущая версия — в snapshot
+          ),
+        );
+      }
+
+      changes.add(item);
+    }
+
+    // Применяем изменения
+    await _inner.saveAll(changes);
+
+    // Сохраняем историю
+    if (historyEntries.isNotEmpty) {
+      await _history.putAll(historyEntries);
+    }
+
+    await _touch(changes.map((i) => i.id).toList());
+    _notify(_type, withHistory: historyEntries.isNotEmpty);
   }
 
   Future<void> applyRemotePurge(List<String> ids) async {
     if (ids.isEmpty) return;
+
+    final historyEntries = <HistoryEntry>[];
+    final now = DateTime.now().toUtc();
+
+    // Сохраняем удаляемые записи в историю
+    for (final id in ids) {
+      final existing = await _inner.getById(id);
+      if (existing != null) {
+        historyEntries.add(
+          HistoryEntry(
+            id: const Uuid().v4(),
+            entityType: _type,
+            entityId: id,
+            action: HistoryAction.deleted,
+            title: _titleOf(existing),
+            snapshot: Sensitive(_snapshotOf(existing)),
+            createdAt: now,
+          ),
+        );
+      }
+    }
+
     await _inner.purgeMany(ids);
+
+    if (historyEntries.isNotEmpty) {
+      await _history.putAll(historyEntries);
+    }
+
+    await _touch(ids);
+    _notify(_type, withHistory: historyEntries.isNotEmpty);
   }
 
   /// Локальная мутация обязана причинно следовать за хранимой версией,

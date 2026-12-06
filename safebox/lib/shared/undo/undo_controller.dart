@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'undo_state.dart';
 
-/// Контракт единой системы отложенных операций (ARCHITECTURE.md §8).
+/// Контракт единой системы отложенных операций.
 abstract class UndoController {
   void schedule({
     required String messageKey,
