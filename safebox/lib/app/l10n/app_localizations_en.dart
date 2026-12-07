@@ -3528,4 +3528,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncNotificationErrorTitle => 'Sync failed';
+
+  @override
+  String get settingsScreenshotProtection => 'Screenshot protection';
+
+  @override
+  String get settingsScreenshotProtectionHint =>
+      'Screenshots and screen recording are blocked; content is hidden in the recent apps view';
+
+  @override
+  String get securityAnalysisTitle => 'Security Analysis';
+
+  @override
+  String securityTotalItems(int count) {
+    return 'Checked $count items';
+  }
+
+  @override
+  String get securitySectionWeak => 'Weak passwords';
+
+  @override
+  String get securitySectionReused => 'Reused passwords';
+
+  @override
+  String get securitySectionCompromised => 'Found in known leaks';
+
+  @override
+  String get securitySectionOld => 'Older than 180 days';
+
+  @override
+  String get securityGoToEdit => 'Edit';
+
+  @override
+  String get securityRecommendationsTitle => 'Recommendations';
+
+  @override
+  String get securityRecWeak =>
+      'Use a longer password with mixed case, digits and symbols.';
+
+  @override
+  String get securityRecReused =>
+      'Never reuse the same password on different sites.';
+
+  @override
+  String get securityRecCompromised =>
+      'Change passwords that appear in public leak databases immediately.';
+
+  @override
+  String get securityRecOld =>
+      'Rotate passwords for critical accounts at least every 6 months.';
+
+  @override
+  String get settingsSecurityAnalysis => 'Security analysis';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String securityGoodPasswords(int good, int total) {
+    return '$good of $total secure';
+  }
 }

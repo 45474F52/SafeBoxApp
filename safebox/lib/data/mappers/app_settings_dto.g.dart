@@ -21,6 +21,7 @@ AppSettingsDto _$AppSettingsDtoFromJson(Map<String, dynamic> json) =>
       clipboardClearSeconds: (json['clipboardClearSeconds'] as num?)?.toInt(),
       lockOnBackground: json['lockOnBackground'] as bool?,
       closeToTray: json['closeToTray'] as bool?,
+      screenshotProtectionEnabled: json['screenshotProtectionEnabled'] as bool?,
       isBackupCompleted: json['isBackupCompleted'] as bool? ?? false,
       lastSyncedRevision: (json['lastSyncedRevision'] as num?)?.toInt(),
       peerSyncCursors: (json['peerSyncCursors'] as Map<String, dynamic>?)?.map(
@@ -39,6 +40,7 @@ Map<String, dynamic> _$AppSettingsDtoToJson(AppSettingsDto instance) =>
       'clipboardClearSeconds': ?instance.clipboardClearSeconds,
       'lockOnBackground': ?instance.lockOnBackground,
       'closeToTray': ?instance.closeToTray,
+      'screenshotProtectionEnabled': ?instance.screenshotProtectionEnabled,
       'isBackupCompleted': instance.isBackupCompleted,
       'lastSyncedRevision': ?instance.lastSyncedRevision,
       'peerSyncCursors': ?instance.peerSyncCursors,

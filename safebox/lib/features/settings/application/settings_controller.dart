@@ -68,6 +68,9 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
   Future<bool> setCloseToTray(bool value) =>
       _save((s) => s.copyWith(closeToTray: value));
 
+  Future<bool> setScreenshotProtection(bool value) =>
+      _save((s) => s.copyWith(screenshotProtectionEnabled: value));
+
   Future<bool> canUseBiometrics() =>
       ref.read(biometricsRepositoryProvider).isDeviceSupported();
 

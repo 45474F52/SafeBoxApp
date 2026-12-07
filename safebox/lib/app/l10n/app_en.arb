@@ -1842,5 +1842,39 @@
             }
         }
     },
-    "syncNotificationErrorTitle": "Sync failed"
+    "syncNotificationErrorTitle": "Sync failed",
+    "settingsScreenshotProtection": "Screenshot protection",
+    "settingsScreenshotProtectionHint": "Screenshots and screen recording are blocked; content is hidden in the recent apps view",
+    "securityAnalysisTitle": "Security Analysis",
+    "securityTotalItems": "Checked {count} items",
+    "@securityTotalItems": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "securitySectionWeak": "Weak passwords",
+    "securitySectionReused": "Reused passwords",
+    "securitySectionCompromised": "Found in known leaks",
+    "securitySectionOld": "Older than 180 days",
+    "securityGoToEdit": "Edit",
+    "securityRecommendationsTitle": "Recommendations",
+    "securityRecWeak": "Use a longer password with mixed case, digits and symbols.",
+    "securityRecReused": "Never reuse the same password on different sites.",
+    "securityRecCompromised": "Change passwords that appear in public leak databases immediately.",
+    "securityRecOld": "Rotate passwords for critical accounts at least every 6 months.",
+    "settingsSecurityAnalysis": "Security analysis",
+    "retry": "Retry",
+    "securityGoodPasswords": "{good} of {total} secure",
+    "@securityGoodPasswords": {
+        "placeholders": {
+            "good": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    }
 }

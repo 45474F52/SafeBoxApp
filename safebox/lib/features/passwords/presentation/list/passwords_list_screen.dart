@@ -12,7 +12,7 @@ import 'passwords_filter_bar.dart';
 import 'passwords_list_item.dart';
 import 'passwords_search_bar.dart';
 
-enum _PasswordsMenu { add, deleteAll }
+enum _PasswordsMenu { add, analysis, deleteAll }
 
 class PasswordsListScreen extends ConsumerWidget {
   const PasswordsListScreen({super.key});
@@ -61,6 +61,8 @@ class PasswordsListScreen extends ConsumerWidget {
                     switch (action) {
                       case _PasswordsMenu.add:
                         context.push('/vault/passwords/edit');
+                      case _PasswordsMenu.analysis:
+                        context.push('/vault/security');
                       case _PasswordsMenu.deleteAll:
                         _confirmDeleteAll(
                           context,
@@ -73,6 +75,11 @@ class PasswordsListScreen extends ConsumerWidget {
                     PopupMenuItem(
                       value: _PasswordsMenu.add,
                       child: Text(strings.passwordsAdd),
+                    ),
+                    PopupMenuItem(
+                      value: _PasswordsMenu.analysis,
+                      enabled: data?.items.isNotEmpty ?? false,
+                      child: Text(strings.securityAnalysisTitle),
                     ),
                     PopupMenuItem(
                       value: _PasswordsMenu.deleteAll,

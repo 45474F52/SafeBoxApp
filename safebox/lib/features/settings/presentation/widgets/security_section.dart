@@ -57,7 +57,7 @@ class SecuritySection extends ConsumerWidget {
                 .setAutoLockTimeout(value),
           ),
         ),
-        if (PlatformExtensions.isMobile)
+        if (PlatformExtensions.isMobile) ...[
           SwitchListTile(
             secondary: const Icon(Icons.phonelink_lock_outlined),
             title: Text(l10n.settingsLockOnBackground),
@@ -70,6 +70,16 @@ class SecuritySection extends ConsumerWidget {
                   .setLockOnBackground(value),
             ),
           ),
+          SwitchListTile(
+            secondary: const Icon(Icons.screenshot_monitor_outlined),
+            title: Text(l10n.settingsScreenshotProtection),
+            subtitle: Text(l10n.settingsScreenshotProtectionHint),
+            value: settings.screenshotProtectionEnabled,
+            onChanged: (value) => ref
+                .read(settingsControllerProvider.notifier)
+                .setScreenshotProtection(value),
+          ),
+        ],
         if (PlatformExtensions.isDesktop)
           SwitchListTile(
             secondary: const Icon(Icons.window_outlined),

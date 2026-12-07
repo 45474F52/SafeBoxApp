@@ -24,6 +24,7 @@ import 'package:safebox/features/recovery/presentation/emergency_recovery_screen
 import 'package:safebox/features/recovery/presentation/emergency_setup_screen.dart';
 import 'package:safebox/features/recovery/presentation/reset_password_screen.dart';
 import 'package:safebox/features/recovery/presentation/shares_screen.dart';
+import 'package:safebox/features/security_analysis/presentation/security_analysis_screen.dart';
 import 'package:safebox/features/settings/presentation/settings_screen.dart';
 import 'package:safebox/features/splash_screen.dart';
 import 'package:safebox/features/sync/presentation/sync_screen.dart';
@@ -115,6 +116,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/vault/otp/scan',
         builder: (context, state) => const OtpScanScreen(),
+      ),
+      GoRoute(
+        path: '/vault/security',
+        builder: (context, state) => const SecurityAnalysisScreen(),
       ),
 
       StatefulShellRoute.indexedStack(

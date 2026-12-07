@@ -13,20 +13,14 @@ import 'package:safebox/app/providers/tray_providers.dart';
 import 'package:safebox/app/router/app_router.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/core/platform/notification_l10n.dart';
+import 'package:safebox/core/platform/screenshot_protection.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/data/platform/notification_service.dart';
+import 'package:safebox/domain/repositories/settings_repository.dart';
 import 'package:safebox/features/settings/application/settings_controller.dart';
 
 Future<void> main(List<String> args) async {
   final binding = WidgetsFlutterBinding.ensureInitialized();
-
-  if (Platform.isAndroid) {
-    FlutterNativeSplash.preserve(widgetsBinding: binding);
-    await SystemChrome.setPreferredOrientations([
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-    ]);
-  }
 
   final instance = Platform.environment['SAFEBOX_INSTANCE'] ?? '';
   final base = await getApplicationSupportDirectory();
@@ -41,6 +35,28 @@ Future<void> main(List<String> args) async {
       ...appOverrides,
     ],
   );
+
+  if (PlatformExtensions.isMobile) {
+    FlutterNativeSplash.preserve(widgetsBinding: binding);
+
+    await SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
+
+    bool screenshotProtectionEnabled = true;
+
+    try {
+      final settings = await container.read(settingsRepositoryProvider).get();
+      screenshotProtectionEnabled = settings.screenshotProtectionEnabled;
+    } catch (e) {
+      AppLogger.error('Settings load at boot failed ($e)');
+    }
+
+    await container
+        .read(screenshotProtectionProvider)
+        .setEnabled(screenshotProtectionEnabled);
+  }
 
   if (PlatformExtensions.isDesktop) {
     container.listen(trayServiceProvider, (_, _) {});

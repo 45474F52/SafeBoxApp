@@ -1186,5 +1186,22 @@
     "syncNotificationCompleteTitle": "Синхронизация завершена",
     "syncNotificationCompleteTitlePeer": "Синхронизация с {peer} завершена",
     "syncNotificationCompleteBody": "Импортировано: {imported} · Обновлено: {updated} · Удалено: {deleted}",
-    "syncNotificationErrorTitle": "Ошибка синхронизации"
+    "syncNotificationErrorTitle": "Ошибка синхронизации",
+    "settingsScreenshotProtection": "Защита от скриншотов",
+    "settingsScreenshotProtectionHint": "Скриншоты и запись экрана блокируются, содержимое скрыто в недавних приложениях",
+    "securityAnalysisTitle": "Анализ безопасности",
+    "securityTotalItems": "Проверено записей: {count}",
+    "securitySectionWeak": "Слабые пароли",
+    "securitySectionReused": "Повторяющиеся пароли",
+    "securitySectionCompromised": "Найдены в известных утечках",
+    "securitySectionOld": "Старше 180 дней",
+    "securityGoToEdit": "Изменить",
+    "securityRecommendationsTitle": "Рекомендации",
+    "securityRecWeak": "Используйте длинные пароли с разным регистром, цифрами и символами.",
+    "securityRecReused": "Не используйте один и тот же пароль на разных сайтах.",
+    "securityRecCompromised": "Немедленно смените пароли, встречающиеся в публичных базах утечек.",
+    "securityRecOld": "Меняйте пароли критичных сервисов не реже раза в полгода.",
+    "settingsSecurityAnalysis": "Анализ безопасности",
+    "retry": "Повторить",
+    "securityGoodPasswords": "{good} из {total} в безопасности"
 }

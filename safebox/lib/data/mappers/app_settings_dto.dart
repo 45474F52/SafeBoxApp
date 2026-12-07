@@ -19,6 +19,7 @@ final class AppSettingsDto {
     this.clipboardClearSeconds,
     this.lockOnBackground,
     this.closeToTray,
+    this.screenshotProtectionEnabled,
     this.isBackupCompleted = false,
     this.lastSyncedRevision,
     this.peerSyncCursors,
@@ -36,6 +37,7 @@ final class AppSettingsDto {
   final int? clipboardClearSeconds;
   final bool? lockOnBackground;
   final bool? closeToTray;
+  final bool? screenshotProtectionEnabled;
   final bool isBackupCompleted;
   final int? lastSyncedRevision;
   final Map<String, int>? peerSyncCursors;
@@ -62,6 +64,8 @@ abstract final class AppSettingsMapper {
     clipboardClearSeconds: dto.clipboardClearSeconds ?? 30,
     lockOnBackground: dto.lockOnBackground ?? PlatformExtensions.isMobile,
     closeToTray: dto.closeToTray ?? PlatformExtensions.isDesktop,
+    screenshotProtectionEnabled:
+        dto.screenshotProtectionEnabled ?? PlatformExtensions.isMobile,
     isBackupCompleted: dto.isBackupCompleted,
     lastSyncedRevision: dto.lastSyncedRevision ?? 0,
     peerSyncCursors: dto.peerSyncCursors ?? const {},
@@ -79,6 +83,7 @@ abstract final class AppSettingsMapper {
     clipboardClearSeconds: settings.clipboardClearSeconds,
     lockOnBackground: settings.lockOnBackground,
     closeToTray: settings.closeToTray,
+    screenshotProtectionEnabled: settings.screenshotProtectionEnabled,
     isBackupCompleted: settings.isBackupCompleted,
     lastSyncedRevision: settings.lastSyncedRevision,
     peerSyncCursors: settings.peerSyncCursors,

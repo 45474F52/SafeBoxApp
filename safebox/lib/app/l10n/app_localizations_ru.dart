@@ -3589,4 +3589,64 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get syncNotificationErrorTitle => 'Ошибка синхронизации';
+
+  @override
+  String get settingsScreenshotProtection => 'Защита от скриншотов';
+
+  @override
+  String get settingsScreenshotProtectionHint =>
+      'Скриншоты и запись экрана блокируются, содержимое скрыто в недавних приложениях';
+
+  @override
+  String get securityAnalysisTitle => 'Анализ безопасности';
+
+  @override
+  String securityTotalItems(int count) {
+    return 'Проверено записей: $count';
+  }
+
+  @override
+  String get securitySectionWeak => 'Слабые пароли';
+
+  @override
+  String get securitySectionReused => 'Повторяющиеся пароли';
+
+  @override
+  String get securitySectionCompromised => 'Найдены в известных утечках';
+
+  @override
+  String get securitySectionOld => 'Старше 180 дней';
+
+  @override
+  String get securityGoToEdit => 'Изменить';
+
+  @override
+  String get securityRecommendationsTitle => 'Рекомендации';
+
+  @override
+  String get securityRecWeak =>
+      'Используйте длинные пароли с разным регистром, цифрами и символами.';
+
+  @override
+  String get securityRecReused =>
+      'Не используйте один и тот же пароль на разных сайтах.';
+
+  @override
+  String get securityRecCompromised =>
+      'Немедленно смените пароли, встречающиеся в публичных базах утечек.';
+
+  @override
+  String get securityRecOld =>
+      'Меняйте пароли критичных сервисов не реже раза в полгода.';
+
+  @override
+  String get settingsSecurityAnalysis => 'Анализ безопасности';
+
+  @override
+  String get retry => 'Повторить';
+
+  @override
+  String securityGoodPasswords(int good, int total) {
+    return '$good из $total в безопасности';
+  }
 }

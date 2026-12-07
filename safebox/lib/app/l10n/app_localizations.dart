@@ -6186,6 +6186,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sync failed'**
   String get syncNotificationErrorTitle;
+
+  /// No description provided for @settingsScreenshotProtection.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot protection'**
+  String get settingsScreenshotProtection;
+
+  /// No description provided for @settingsScreenshotProtectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshots and screen recording are blocked; content is hidden in the recent apps view'**
+  String get settingsScreenshotProtectionHint;
+
+  /// No description provided for @securityAnalysisTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Security Analysis'**
+  String get securityAnalysisTitle;
+
+  /// No description provided for @securityTotalItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked {count} items'**
+  String securityTotalItems(int count);
+
+  /// No description provided for @securitySectionWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak passwords'**
+  String get securitySectionWeak;
+
+  /// No description provided for @securitySectionReused.
+  ///
+  /// In en, this message translates to:
+  /// **'Reused passwords'**
+  String get securitySectionReused;
+
+  /// No description provided for @securitySectionCompromised.
+  ///
+  /// In en, this message translates to:
+  /// **'Found in known leaks'**
+  String get securitySectionCompromised;
+
+  /// No description provided for @securitySectionOld.
+  ///
+  /// In en, this message translates to:
+  /// **'Older than 180 days'**
+  String get securitySectionOld;
+
+  /// No description provided for @securityGoToEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get securityGoToEdit;
+
+  /// No description provided for @securityRecommendationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommendations'**
+  String get securityRecommendationsTitle;
+
+  /// No description provided for @securityRecWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a longer password with mixed case, digits and symbols.'**
+  String get securityRecWeak;
+
+  /// No description provided for @securityRecReused.
+  ///
+  /// In en, this message translates to:
+  /// **'Never reuse the same password on different sites.'**
+  String get securityRecReused;
+
+  /// No description provided for @securityRecCompromised.
+  ///
+  /// In en, this message translates to:
+  /// **'Change passwords that appear in public leak databases immediately.'**
+  String get securityRecCompromised;
+
+  /// No description provided for @securityRecOld.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate passwords for critical accounts at least every 6 months.'**
+  String get securityRecOld;
+
+  /// No description provided for @settingsSecurityAnalysis.
+  ///
+  /// In en, this message translates to:
+  /// **'Security analysis'**
+  String get settingsSecurityAnalysis;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @securityGoodPasswords.
+  ///
+  /// In en, this message translates to:
+  /// **'{good} of {total} secure'**
+  String securityGoodPasswords(int good, int total);
 }
 
 class _AppLocalizationsDelegate
