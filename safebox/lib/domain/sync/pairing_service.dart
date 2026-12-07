@@ -21,6 +21,9 @@ abstract interface class PairingService {
   /// Локальный отказ: ключи уничтожаются, пир уведомляется.
   Future<void> reject(String sessionId);
 
+  /// Отозвать доверие и уничтожить активный канал. Повторное сопряжение — через SAS.
+  Future<void> forget(String fingerprint);
+
   /// Lock: уничтожить все каналы и pending.
   Future<void> cancelAll();
 }

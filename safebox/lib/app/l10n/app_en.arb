@@ -1742,14 +1742,68 @@
     "syncPairedOk": "Device paired.",
     "syncDeviceForgotten": "Device removed from trusted list.",
     "syncRestarted": "Sync service restarted.",
-    "syncReportTitle": "Last sync",
     "syncReportApplied": "Applied",
     "syncReportSkipped": "Skipped",
     "syncReportPurged": "Deleted",
-    "syncReportConflicts": "Conflicts",
     "syncRestart": "Restart",
     "syncLogs": "Logs",
     "debugLogsTitle": "Logs",
     "debugLogsClear": "Clear",
-    "debugLogsEmpty": "No log entries"
+    "debugLogsEmpty": "No log entries",
+    "syncPairingTimeLeft": "{seconds}s left",
+    "@syncPairingTimeLeft": {
+        "placeholders": {
+            "seconds": {
+                "type": "int"
+            }
+        }
+    },
+    "syncErrorTrustRevoked": "The other device cancelled the pairing. Pair the devices again to sync.",
+    "syncPairingCancelled": "Pairing cancelled.",
+    "syncPairingAutoEstablished": "The device already trusts us — pairing established immediately.",
+    "historyActionAddedBySync": "Added by sync",
+    "historyActionUpdatedBySync": "Updated by sync",
+    "historyActionDeletedBySync": "Deleted by sync",
+    "syncReportImported": "Добавлено: {count}",
+    "@syncReportImported": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "syncReportUpdated": "Обновлено: {count}",
+    "@syncReportUpdated": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "syncReportDeleted": "Удалено: {count}",
+    "@syncReportDeleted": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "syncReportSkippedSelf": "Свои (эхо): {count}",
+    "@syncReportSkippedSelf": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "syncReportSkippedDuplicate": "Дубликаты: {count}",
+    "@syncReportSkippedDuplicate": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "syncReportTitle": "Отчёт синхронизации",
+    "syncReportConflicts": "Конфликты"
 }

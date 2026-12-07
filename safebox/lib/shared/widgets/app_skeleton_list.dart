@@ -44,7 +44,7 @@ class _AppSkeletonListState extends State<AppSkeletonList>
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final base = scheme.surfaceContainerHighest;
-    final highlight = scheme.surfaceContainerHighest.withOpacity(0.4);
+    final highlight = scheme.surfaceContainerHighest.withValues(alpha: 0.4);
 
     return ListView.separated(
       padding: widget.padding,

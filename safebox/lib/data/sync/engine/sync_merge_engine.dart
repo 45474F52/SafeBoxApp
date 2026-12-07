@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:safebox/core/error/sync_exception.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/data/sync/engine/sync_item_adapter.dart';
@@ -8,13 +10,15 @@ import 'package:safebox/domain/entities/sync_conflict.dart';
 import 'package:safebox/domain/entities/sync_report.dart';
 import 'package:safebox/domain/entities/sync_tombstone.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
+import 'package:safebox/domain/entities/vault_item.dart';
 import 'package:safebox/domain/repositories/sync_state_repository.dart';
 import 'package:safebox/domain/sync/sync_keys.dart';
 import 'package:safebox/domain/sync/vector_clock.dart';
 import 'package:uuid/uuid.dart';
 
-/// VC-сравнение → LWW по updatedAt при concurrent.
+/// VC-сравнение → ЛПП по updatedAt при concurrent.
 /// Проигравшая версия уходит в History(conflict) со ссылкой на победителя.
+/// Эхо с идентичным содержимым гасится без истории и отчёта.
 final class SyncMergeEngine {
   const SyncMergeEngine({
     required Map<VaultEntityType, SyncItemAdapter> adapters,
@@ -46,9 +50,11 @@ final class SyncMergeEngine {
     final touched = <String>{};
     final types = <VaultEntityType>{};
     final conflicts = <SyncConflict>[];
-    var applied = 0;
-    var skipped = 0;
-    var purged = 0;
+    var imported = 0;
+    var updated = 0;
+    var deleted = 0;
+    var skippedSelf = 0;
+    var skippedDuplicate = 0;
     var historyTouched = false;
 
     for (final change in changes) {
@@ -56,29 +62,31 @@ final class SyncMergeEngine {
         case SyncChangeKind.tombstone:
           final done = await _applyTombstone(change, localNode, remoteNodeId);
           if (done) {
-            purged++;
+            deleted++;
             touched.add(
               SyncKeys.of(change.kind, change.entityType, change.entityId),
             );
             types.add(change.entityType);
             if (change.entityId.isNotEmpty) historyTouched = true;
           } else {
-            skipped++;
+            skippedDuplicate++;
           }
         case SyncChangeKind.history:
           final done = await _applyHistory(change);
           if (done) {
-            applied++;
+            updated++;
             touched.add(SyncKeys.history(change.entityId));
             historyTouched = true;
           } else {
-            skipped++;
+            skippedDuplicate++;
           }
         case SyncChangeKind.item:
           final outcome = await _applyItem(change, localNode, remoteNodeId);
-          applied += outcome.applied;
-          skipped += outcome.skipped;
-          if (outcome.applied > 0) {
+          imported += outcome.imported;
+          updated += outcome.updated;
+          skippedSelf += outcome.skippedSelf;
+          skippedDuplicate += outcome.skippedDuplicate;
+          if (outcome.applied) {
             touched.add(SyncKeys.item(change.entityType, change.entityId));
             types.add(change.entityType);
           }
@@ -93,9 +101,11 @@ final class SyncMergeEngine {
     if (historyTouched) _notifyHistory();
 
     return SyncReport(
-      applied: applied,
-      skipped: skipped,
-      purged: purged,
+      imported: imported,
+      updated: updated,
+      deleted: deleted,
+      skippedSelf: skippedSelf,
+      skippedDuplicate: skippedDuplicate,
       pulled: changes.length,
       conflicts: conflicts,
     );
@@ -109,34 +119,61 @@ final class SyncMergeEngine {
     final adapter = _adapters[change.entityType];
     final remote = change.item;
     if (adapter == null || remote == null) {
-      return const _ItemOutcome(skipped: 1);
+      return const _ItemOutcome(skippedDuplicate: 1);
     }
     if (remote.id != change.entityId) throw const SyncProtocolException();
-
     final remoteClock = change.vectorClock;
     final local = await adapter.byId(change.entityId);
 
+    // Новая запись — применяем без проверок.
     if (local == null) {
       await adapter.write([adapter.withClock(remote, remoteClock)]);
-      return const _ItemOutcome(applied: 1);
+      await _history.put(
+        HistoryEntry(
+          id: const Uuid().v4(),
+          entityType: change.entityType,
+          entityId: change.entityId,
+          action: HistoryAction.addedBySync,
+          title: adapter.titleOf(remote),
+          snapshot: Sensitive(adapter.snapshotOf(remote)),
+          previous: null,
+          createdAt: DateTime.now().toUtc(),
+          vectorClock: remoteClock,
+        ),
+      );
+      return const _ItemOutcome(imported: 1);
+    }
+
+    // Вариант B: содержимое идентично → эхо. Домерживаем VC молча.
+    if (_sameContent(adapter, local, remote)) {
+      final mergedClock = VectorClock.merged(local.vectorClock, remoteClock);
+      if (mergedClock != local.vectorClock) {
+        await adapter.write([adapter.withClock(remote, mergedClock)]);
+      }
+      return const _ItemOutcome(skippedSelf: 1);
     }
 
     switch (VectorClock.compare(local.vectorClock, remoteClock)) {
       case VectorClockOrder.equal:
       case VectorClockOrder.after:
-        // Наша версия не старше — чужую не применяем (идемпотентность).
-        return const _ItemOutcome(skipped: 1);
-
+        return const _ItemOutcome(skippedDuplicate: 1);
       case VectorClockOrder.before:
-        // Чужая строго новее: берём как есть, self НЕ bump'аем (без пинг-понга).
-        await adapter.write([
-          adapter.withClock(
-            remote,
-            VectorClock.merged(local.vectorClock, remoteClock),
+        final mergedClock = VectorClock.merged(local.vectorClock, remoteClock);
+        await _history.put(
+          HistoryEntry(
+            id: const Uuid().v4(),
+            entityType: change.entityType,
+            entityId: change.entityId,
+            action: HistoryAction.updatedBySync,
+            title: adapter.titleOf(local),
+            snapshot: Sensitive(adapter.snapshotOf(local)),
+            previous: null,
+            createdAt: DateTime.now().toUtc(),
+            vectorClock: mergedClock,
           ),
-        ]);
-        return const _ItemOutcome(applied: 1);
-
+        );
+        await adapter.write([adapter.withClock(remote, mergedClock)]);
+        return const _ItemOutcome(updated: 1);
       case VectorClockOrder.concurrent:
         final remoteWins = _lww(
           remote.updatedAt,
@@ -144,7 +181,6 @@ final class SyncMergeEngine {
           remoteNodeId,
           localNode,
         );
-        // Победа = новая версия: merge + self bump, чтобы разойтись по пирам.
         final merged = VectorClock.incremented(
           VectorClock.merged(local.vectorClock, remoteClock),
           localNode,
@@ -153,7 +189,6 @@ final class SyncMergeEngine {
         final loser = remoteWins ? local : remote;
         final winnerNode = remoteWins ? remoteNodeId : localNode;
         final loserNode = remoteWins ? localNode : remoteNodeId;
-
         await adapter.write([adapter.withClock(winner, merged)]);
         await _history.put(
           HistoryEntry(
@@ -169,9 +204,8 @@ final class SyncMergeEngine {
             conflictWinnerNodeId: winnerNode,
           ),
         );
-
         return _ItemOutcome(
-          applied: 1,
+          updated: 1,
           conflict: SyncConflict(
             entityId: change.entityId,
             entityType: change.entityType,
@@ -182,6 +216,17 @@ final class SyncMergeEngine {
           ),
         );
     }
+  }
+
+  /// Содержимое без служебных полей (VC, updatedAt).
+  bool _sameContent(SyncItemAdapter adapter, VaultItem a, VaultItem b) {
+    final mapA = Map<String, dynamic>.from(adapter.encode(a))
+      ..remove('vectorClock')
+      ..remove('updatedAt');
+    final mapB = Map<String, dynamic>.from(adapter.encode(b))
+      ..remove('vectorClock')
+      ..remove('updatedAt');
+    return jsonEncode(mapA) == jsonEncode(mapB);
   }
 
   Future<bool> _applyHistory(SyncChange change) async {
@@ -208,7 +253,6 @@ final class SyncMergeEngine {
         ]);
         return true;
       case VectorClockOrder.concurrent:
-        // Журнал: LWW по createdAt, мета-историю не плодим.
         if (local.createdAt.isAfter(remote.createdAt)) return false;
         await _history.applyRemote([
           remote.copyWith(
@@ -255,17 +299,32 @@ final class SyncMergeEngine {
     if (local != null &&
         VectorClock.compare(local.vectorClock, change.vectorClock) ==
             VectorClockOrder.after) {
-      // Локальная версия новее удаления — воскрешение побеждает.
       return false;
     }
-    await adapter.purge([change.entityId]);
+
+    // Сначала чистим старый журнал, потом пишем deletedBySync.
+    // Раньше было наоборот — forgetRemote стирал только что созданную запись.
     await _history.forgetRemote([change.entityId]);
+    if (local != null) {
+      await _history.put(
+        HistoryEntry(
+          id: const Uuid().v4(),
+          entityType: change.entityType,
+          entityId: change.entityId,
+          action: HistoryAction.deletedBySync,
+          title: adapter.titleOf(local),
+          snapshot: Sensitive(adapter.snapshotOf(local)),
+          previous: null,
+          createdAt: DateTime.now().toUtc(),
+          vectorClock: change.vectorClock,
+        ),
+      );
+    }
+    await adapter.purge([change.entityId]);
     await _state.putTombstones([tomb]);
     return true;
   }
 
-  /// LWW: новее по updatedAt; при равных метках — узел с бо́льшим fingerprint
-  /// (одно и то же правило на обеих сторонах → один победитель).
   bool _lww(
     DateTime remoteAt,
     DateTime localAt,
@@ -279,8 +338,19 @@ final class SyncMergeEngine {
 }
 
 final class _ItemOutcome {
-  const _ItemOutcome({this.applied = 0, this.skipped = 0, this.conflict});
-  final int applied;
-  final int skipped;
+  const _ItemOutcome({
+    this.imported = 0,
+    this.updated = 0,
+    this.skippedSelf = 0,
+    this.skippedDuplicate = 0,
+    this.conflict,
+  });
+
+  final int imported;
+  final int updated;
+  final int skippedSelf;
+  final int skippedDuplicate;
   final SyncConflict? conflict;
+
+  bool get applied => imported > 0 || updated > 0;
 }

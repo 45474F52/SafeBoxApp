@@ -1,6 +1,7 @@
 import 'package:safebox/data/sync/engine/sync_batching.dart';
 import 'package:safebox/data/sync/engine/sync_item_adapter.dart';
 import 'package:safebox/data/sync/repositories/sync_aware_history_repository.dart';
+import 'package:safebox/domain/entities/history_entry.dart';
 import 'package:safebox/domain/entities/sync_change.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/domain/repositories/sync_state_repository.dart';
@@ -53,6 +54,10 @@ final class SyncChangeCollector {
     }
 
     for (final entry in await _history.getRecent(limit: 1 << 30)) {
+      // Журнал о применении чужих изменений — локальная реакция узла.
+      // Не репликуется: иначе запись вернётся автору как «от пира»
+      // и перезапишет его собственную запись журнала.
+      if (_isSyncGenerated(entry.action)) continue;
       final key = SyncKeys.history(entry.entityId);
       if (delta &&
           !_changed(revisions, key, entry.vectorClock, localNodeId, cursor)) {
@@ -91,6 +96,12 @@ final class SyncChangeCollector {
     SyncBatching.sortChanges(result);
     return result;
   }
+
+  /// `conflict` сюда не входит — это отдельный блок (журнал конфликтов).
+  bool _isSyncGenerated(HistoryAction action) =>
+      action == HistoryAction.addedBySync ||
+      action == HistoryAction.updatedBySync ||
+      action == HistoryAction.deletedBySync;
 
   /// OR по VC[self] закрывает crash между записью vault и записью журнала.
   bool _changed(

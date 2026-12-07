@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SyncReport {
 
- int get applied; int get skipped; int get purged; int get pushed; int get pulled; List<SyncConflict> get conflicts;
+ int get imported; int get updated; int get deleted; int get skippedSelf; int get skippedDuplicate; int get pulled; int get pushed; List<SyncConflict> get conflicts;
 /// Create a copy of SyncReport
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $SyncReportCopyWith<SyncReport> get copyWith => _$SyncReportCopyWithImpl<SyncRep
 @override
 bool operator ==(Object other) {
   final _this = this as SyncReport;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncReport&&(identical(other.applied, _this.applied) || other.applied == _this.applied)&&(identical(other.skipped, _this.skipped) || other.skipped == _this.skipped)&&(identical(other.purged, _this.purged) || other.purged == _this.purged)&&(identical(other.pushed, _this.pushed) || other.pushed == _this.pushed)&&(identical(other.pulled, _this.pulled) || other.pulled == _this.pulled)&&const DeepCollectionEquality().equals(other.conflicts, _this.conflicts));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncReport&&(identical(other.imported, _this.imported) || other.imported == _this.imported)&&(identical(other.updated, _this.updated) || other.updated == _this.updated)&&(identical(other.deleted, _this.deleted) || other.deleted == _this.deleted)&&(identical(other.skippedSelf, _this.skippedSelf) || other.skippedSelf == _this.skippedSelf)&&(identical(other.skippedDuplicate, _this.skippedDuplicate) || other.skippedDuplicate == _this.skippedDuplicate)&&(identical(other.pulled, _this.pulled) || other.pulled == _this.pulled)&&(identical(other.pushed, _this.pushed) || other.pushed == _this.pushed)&&const DeepCollectionEquality().equals(other.conflicts, _this.conflicts));
 }
 
 
 @override
 int get hashCode {
   final _this = this as SyncReport;
-  return Object.hash(runtimeType,_this.applied,_this.skipped,_this.purged,_this.pushed,_this.pulled,const DeepCollectionEquality().hash(_this.conflicts));
+  return Object.hash(runtimeType,_this.imported,_this.updated,_this.deleted,_this.skippedSelf,_this.skippedDuplicate,_this.pulled,_this.pushed,const DeepCollectionEquality().hash(_this.conflicts));
 }
 
 @override
 String toString() {
   final _this = this as SyncReport;
-  return 'SyncReport(applied: ${_this.applied}, skipped: ${_this.skipped}, purged: ${_this.purged}, pushed: ${_this.pushed}, pulled: ${_this.pulled}, conflicts: ${_this.conflicts})';
+  return 'SyncReport(imported: ${_this.imported}, updated: ${_this.updated}, deleted: ${_this.deleted}, skippedSelf: ${_this.skippedSelf}, skippedDuplicate: ${_this.skippedDuplicate}, pulled: ${_this.pulled}, pushed: ${_this.pushed}, conflicts: ${_this.conflicts})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $SyncReportCopyWith<$Res>  {
   factory $SyncReportCopyWith(SyncReport value, $Res Function(SyncReport) _then) = _$SyncReportCopyWithImpl;
 @useResult
 $Res call({
- int applied, int skipped, int purged, int pushed, int pulled, List<SyncConflict> conflicts
+ int imported, int updated, int deleted, int skippedSelf, int skippedDuplicate, int pulled, int pushed, List<SyncConflict> conflicts
 });
 
 
@@ -68,13 +68,15 @@ class _$SyncReportCopyWithImpl<$Res>
 
 /// Create a copy of SyncReport
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? applied = null,Object? skipped = null,Object? purged = null,Object? pushed = null,Object? pulled = null,Object? conflicts = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? imported = null,Object? updated = null,Object? deleted = null,Object? skippedSelf = null,Object? skippedDuplicate = null,Object? pulled = null,Object? pushed = null,Object? conflicts = null,}) {
   return _then(SyncReport(
-applied: null == applied ? _self.applied : applied // ignore: cast_nullable_to_non_nullable
-as int,skipped: null == skipped ? _self.skipped : skipped // ignore: cast_nullable_to_non_nullable
-as int,purged: null == purged ? _self.purged : purged // ignore: cast_nullable_to_non_nullable
-as int,pushed: null == pushed ? _self.pushed : pushed // ignore: cast_nullable_to_non_nullable
+imported: null == imported ? _self.imported : imported // ignore: cast_nullable_to_non_nullable
+as int,updated: null == updated ? _self.updated : updated // ignore: cast_nullable_to_non_nullable
+as int,deleted: null == deleted ? _self.deleted : deleted // ignore: cast_nullable_to_non_nullable
+as int,skippedSelf: null == skippedSelf ? _self.skippedSelf : skippedSelf // ignore: cast_nullable_to_non_nullable
+as int,skippedDuplicate: null == skippedDuplicate ? _self.skippedDuplicate : skippedDuplicate // ignore: cast_nullable_to_non_nullable
 as int,pulled: null == pulled ? _self.pulled : pulled // ignore: cast_nullable_to_non_nullable
+as int,pushed: null == pushed ? _self.pushed : pushed // ignore: cast_nullable_to_non_nullable
 as int,conflicts: null == conflicts ? _self.conflicts : conflicts // ignore: cast_nullable_to_non_nullable
 as List<SyncConflict>,
   ));
@@ -161,10 +163,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int applied,  int skipped,  int purged,  int pushed,  int pulled,  List<SyncConflict> conflicts)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int imported,  int updated,  int deleted,  int skippedSelf,  int skippedDuplicate,  int pulled,  int pushed,  List<SyncConflict> conflicts)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SyncReport() when $default != null:
-return $default(_that.applied,_that.skipped,_that.purged,_that.pushed,_that.pulled,_that.conflicts);case _:
+return $default(_that.imported,_that.updated,_that.deleted,_that.skippedSelf,_that.skippedDuplicate,_that.pulled,_that.pushed,_that.conflicts);case _:
   return orElse();
 
 }
@@ -182,10 +184,10 @@ return $default(_that.applied,_that.skipped,_that.purged,_that.pushed,_that.pull
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int applied,  int skipped,  int purged,  int pushed,  int pulled,  List<SyncConflict> conflicts)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int imported,  int updated,  int deleted,  int skippedSelf,  int skippedDuplicate,  int pulled,  int pushed,  List<SyncConflict> conflicts)  $default,) {final _that = this;
 switch (_that) {
 case _SyncReport():
-return $default(_that.applied,_that.skipped,_that.purged,_that.pushed,_that.pulled,_that.conflicts);case _:
+return $default(_that.imported,_that.updated,_that.deleted,_that.skippedSelf,_that.skippedDuplicate,_that.pulled,_that.pushed,_that.conflicts);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +204,10 @@ return $default(_that.applied,_that.skipped,_that.purged,_that.pushed,_that.pull
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int applied,  int skipped,  int purged,  int pushed,  int pulled,  List<SyncConflict> conflicts)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int imported,  int updated,  int deleted,  int skippedSelf,  int skippedDuplicate,  int pulled,  int pushed,  List<SyncConflict> conflicts)?  $default,) {final _that = this;
 switch (_that) {
 case _SyncReport() when $default != null:
-return $default(_that.applied,_that.skipped,_that.purged,_that.pushed,_that.pulled,_that.conflicts);case _:
+return $default(_that.imported,_that.updated,_that.deleted,_that.skippedSelf,_that.skippedDuplicate,_that.pulled,_that.pushed,_that.conflicts);case _:
   return null;
 
 }
@@ -217,14 +219,16 @@ return $default(_that.applied,_that.skipped,_that.purged,_that.pushed,_that.pull
 
 
 class _SyncReport extends SyncReport {
-  const _SyncReport({this.applied = 0, this.skipped = 0, this.purged = 0, this.pushed = 0, this.pulled = 0,  List<SyncConflict> conflicts = const <SyncConflict>[]}): _conflicts = conflicts,super._();
+  const _SyncReport({this.imported = 0, this.updated = 0, this.deleted = 0, this.skippedSelf = 0, this.skippedDuplicate = 0, this.pulled = 0, this.pushed = 0,  List<SyncConflict> conflicts = const <SyncConflict>[]}): _conflicts = conflicts,super._();
   
 
-@override@JsonKey() final  int applied;
-@override@JsonKey() final  int skipped;
-@override@JsonKey() final  int purged;
-@override@JsonKey() final  int pushed;
+@override@JsonKey() final  int imported;
+@override@JsonKey() final  int updated;
+@override@JsonKey() final  int deleted;
+@override@JsonKey() final  int skippedSelf;
+@override@JsonKey() final  int skippedDuplicate;
 @override@JsonKey() final  int pulled;
+@override@JsonKey() final  int pushed;
  final  List<SyncConflict> _conflicts;
 @override@JsonKey() List<SyncConflict> get conflicts {
   if (_conflicts is EqualUnmodifiableListView) return _conflicts;
@@ -243,18 +247,18 @@ _$SyncReportCopyWith<_SyncReport> get copyWith => __$SyncReportCopyWithImpl<_Syn
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SyncReport&&(identical(other.applied, applied) || other.applied == applied)&&(identical(other.skipped, skipped) || other.skipped == skipped)&&(identical(other.purged, purged) || other.purged == purged)&&(identical(other.pushed, pushed) || other.pushed == pushed)&&(identical(other.pulled, pulled) || other.pulled == pulled)&&const DeepCollectionEquality().equals(other.conflicts, _conflicts));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SyncReport&&(identical(other.imported, imported) || other.imported == imported)&&(identical(other.updated, updated) || other.updated == updated)&&(identical(other.deleted, deleted) || other.deleted == deleted)&&(identical(other.skippedSelf, skippedSelf) || other.skippedSelf == skippedSelf)&&(identical(other.skippedDuplicate, skippedDuplicate) || other.skippedDuplicate == skippedDuplicate)&&(identical(other.pulled, pulled) || other.pulled == pulled)&&(identical(other.pushed, pushed) || other.pushed == pushed)&&const DeepCollectionEquality().equals(other.conflicts, _conflicts));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,applied,skipped,purged,pushed,pulled,const DeepCollectionEquality().hash(_conflicts));
+    return Object.hash(runtimeType,imported,updated,deleted,skippedSelf,skippedDuplicate,pulled,pushed,const DeepCollectionEquality().hash(_conflicts));
 }
 
 @override
 String toString() {
-    return 'SyncReport(applied: $applied, skipped: $skipped, purged: $purged, pushed: $pushed, pulled: $pulled, conflicts: $conflicts)';
+    return 'SyncReport(imported: $imported, updated: $updated, deleted: $deleted, skippedSelf: $skippedSelf, skippedDuplicate: $skippedDuplicate, pulled: $pulled, pushed: $pushed, conflicts: $conflicts)';
 }
 
 
@@ -265,7 +269,7 @@ abstract mixin class _$SyncReportCopyWith<$Res> implements $SyncReportCopyWith<$
   factory _$SyncReportCopyWith(_SyncReport value, $Res Function(_SyncReport) _then) = __$SyncReportCopyWithImpl;
 @override @useResult
 $Res call({
- int applied, int skipped, int purged, int pushed, int pulled, List<SyncConflict> conflicts
+ int imported, int updated, int deleted, int skippedSelf, int skippedDuplicate, int pulled, int pushed, List<SyncConflict> conflicts
 });
 
 
@@ -282,13 +286,15 @@ class __$SyncReportCopyWithImpl<$Res>
 
 /// Create a copy of SyncReport
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? applied = null,Object? skipped = null,Object? purged = null,Object? pushed = null,Object? pulled = null,Object? conflicts = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? imported = null,Object? updated = null,Object? deleted = null,Object? skippedSelf = null,Object? skippedDuplicate = null,Object? pulled = null,Object? pushed = null,Object? conflicts = null,}) {
   return _then(_SyncReport(
-applied: null == applied ? _self.applied : applied // ignore: cast_nullable_to_non_nullable
-as int,skipped: null == skipped ? _self.skipped : skipped // ignore: cast_nullable_to_non_nullable
-as int,purged: null == purged ? _self.purged : purged // ignore: cast_nullable_to_non_nullable
-as int,pushed: null == pushed ? _self.pushed : pushed // ignore: cast_nullable_to_non_nullable
+imported: null == imported ? _self.imported : imported // ignore: cast_nullable_to_non_nullable
+as int,updated: null == updated ? _self.updated : updated // ignore: cast_nullable_to_non_nullable
+as int,deleted: null == deleted ? _self.deleted : deleted // ignore: cast_nullable_to_non_nullable
+as int,skippedSelf: null == skippedSelf ? _self.skippedSelf : skippedSelf // ignore: cast_nullable_to_non_nullable
+as int,skippedDuplicate: null == skippedDuplicate ? _self.skippedDuplicate : skippedDuplicate // ignore: cast_nullable_to_non_nullable
 as int,pulled: null == pulled ? _self.pulled : pulled // ignore: cast_nullable_to_non_nullable
+as int,pushed: null == pushed ? _self.pushed : pushed // ignore: cast_nullable_to_non_nullable
 as int,conflicts: null == conflicts ? _self._conflicts : conflicts // ignore: cast_nullable_to_non_nullable
 as List<SyncConflict>,
   ));

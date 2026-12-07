@@ -1,5 +1,4 @@
 /// Общий интерфейс хранимых vault-сущностей.
-/// Реализуется freezed-классами через `implements`.
 abstract interface class VaultItem {
   String get id;
   List<String> get tags;

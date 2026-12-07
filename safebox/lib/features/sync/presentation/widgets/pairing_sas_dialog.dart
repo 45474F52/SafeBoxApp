@@ -1,16 +1,49 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/domain/entities/pairing_request.dart';
 
 /// Чистый UI: возвращает true (совпало) / false (отклонить).
-class PairingSasDialog extends StatelessWidget {
+class PairingSasDialog extends StatefulWidget {
   const PairingSasDialog({super.key, required this.request});
 
   final PairingRequest request;
 
   @override
+  State<StatefulWidget> createState() => _PairingSasDialogState();
+}
+
+class _PairingSasDialogState extends State<PairingSasDialog> {
+  Timer? _timer;
+  late int _remaining = _secondsLeft();
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() => _remaining = _secondsLeft());
+      if (_remaining <= 0) {
+        _timer?.cancel();
+        Navigator.of(context).pop();
+      }
+    });
+  }
+
+  int _secondsLeft() =>
+      widget.request.expiresAt.difference(DateTime.now()).inSeconds;
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final request = widget.request;
     final incoming = request.role == PairingRole.responder;
     return AlertDialog(
       title: Text(l10n.syncPairingTitle),
@@ -33,6 +66,11 @@ class PairingSasDialog extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
+          Text(
+            l10n.syncPairingTimeLeft(_remaining),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 6),
           Text(l10n.syncPairingCompare),
         ],
       ),
@@ -42,7 +80,9 @@ class PairingSasDialog extends StatelessWidget {
           child: Text(l10n.syncPairingReject),
         ),
         FilledButton(
-          onPressed: () => Navigator.of(context).pop(true),
+          onPressed: _remaining > 0
+              ? () => Navigator.of(context).pop(true)
+              : null,
           child: Text(l10n.syncPairingApprove),
         ),
       ],

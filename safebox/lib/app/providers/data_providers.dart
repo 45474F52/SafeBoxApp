@@ -69,6 +69,7 @@ PasswordsRepository _passwordsFactory(Ref ref) => SyncAwarePasswordsRepository(
     history: ref.watch(historyRepositoryProvider),
   ),
   state: ref.watch(syncStateRepositoryProvider),
+  history: ref.watch(historyRepositoryProvider),
   nodeId: syncNodeId(ref),
   notify: syncNotify(ref),
 );
@@ -79,6 +80,7 @@ CardsRepository _cardsFactory(Ref ref) => SyncAwareCardsRepository(
     history: ref.watch(historyRepositoryProvider),
   ),
   state: ref.watch(syncStateRepositoryProvider),
+  history: ref.watch(historyRepositoryProvider),
   nodeId: syncNodeId(ref),
   notify: syncNotify(ref),
 );
@@ -89,6 +91,7 @@ NotesRepository _notesFactory(Ref ref) => SyncAwareNotesRepository(
     history: ref.watch(historyRepositoryProvider),
   ),
   state: ref.watch(syncStateRepositoryProvider),
+  history: ref.watch(historyRepositoryProvider),
   nodeId: syncNodeId(ref),
   notify: syncNotify(ref),
 );
@@ -104,6 +107,7 @@ IdentitiesRepository _identitiesFactory(Ref ref) =>
         history: ref.watch(historyRepositoryProvider),
       ),
       state: ref.watch(syncStateRepositoryProvider),
+      history: ref.watch(historyRepositoryProvider),
       nodeId: syncNodeId(ref),
       notify: syncNotify(ref),
     );
@@ -114,6 +118,7 @@ OtpRepository _otpFactory(Ref ref) => SyncAwareOtpRepository(
     history: ref.watch(historyRepositoryProvider),
   ),
   state: ref.watch(syncStateRepositoryProvider),
+  history: ref.watch(historyRepositoryProvider),
   nodeId: syncNodeId(ref),
   notify: syncNotify(ref),
 );

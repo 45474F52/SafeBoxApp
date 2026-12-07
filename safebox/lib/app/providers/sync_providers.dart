@@ -43,6 +43,7 @@ import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/domain/session/session_state.dart';
 import 'package:safebox/domain/sync/discovery_service.dart';
 import 'package:safebox/domain/sync/pairing_service.dart';
+import 'package:safebox/domain/sync/server_port_provider.dart';
 import 'package:safebox/domain/sync/sync_service.dart';
 import 'package:safebox/domain/vault/vault_revision.dart';
 
@@ -161,7 +162,7 @@ final List<Override> syncOverrides = [
       crypto: ref.watch(syncCryptoProvider),
       paired: ref.watch(pairedDevicesRepositoryProvider),
       alias: () => ref.read(syncDeviceAliasProvider),
-      port: () => ref.read(syncServerProvider).port,
+      port: () => ref.read(syncServerPortProvider).value,
     );
     ref.onDispose(service.dispose);
     return service;
@@ -173,7 +174,7 @@ final List<Override> syncOverrides = [
       client: ref.watch(syncHttpClientProvider),
       paired: ref.watch(pairedDevicesRepositoryProvider),
       alias: () => ref.read(syncDeviceAliasProvider),
-      port: () => ref.read(syncServerProvider).port,
+      port: () => ref.read(syncServerPortProvider).value,
     );
     ref.onDispose(service.dispose);
     return service;
@@ -191,6 +192,8 @@ final List<Override> syncOverrides = [
       collector: ref.watch(syncChangeCollectorProvider),
       engine: ref.watch(syncMergeEngineProvider),
       mapper: ref.watch(syncPayloadMapperProvider),
+      serverPort: ref.watch(syncServerPortProvider),
+      exchangeHandler: ref.watch(syncExchangeHandlerProvider),
     ),
   ),
   syncRepositoryProvider.overrideWith(

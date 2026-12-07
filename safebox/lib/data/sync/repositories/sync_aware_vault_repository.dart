@@ -1,36 +1,51 @@
 import 'package:safebox/data/storage/encrypted_file_storage.dart';
+import 'package:safebox/domain/entities/history_snapshot.dart';
 import 'package:safebox/domain/entities/sync_tombstone.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/domain/entities/vault_item.dart';
+import 'package:safebox/domain/repositories/history_repository.dart';
 import 'package:safebox/domain/repositories/sync_state_repository.dart';
 import 'package:safebox/domain/repositories/vault_item_repository.dart';
 import 'package:safebox/domain/sync/sync_keys.dart';
 import 'package:safebox/domain/sync/vector_clock.dart';
 
 /// Декоратор над существующим репозиторием: VC-штамп + журнал доставки +
-/// tombstone на purge. Существующие *Impl не изменены.
+/// tombstone на purge.
 base class SyncAwareVaultRepository<T extends VaultItem>
     implements VaultItemRepository<T> {
   SyncAwareVaultRepository({
     required VaultItemRepository<T> inner,
     required SyncStateRepository state,
+    required HistoryRepository history,
     required VaultEntityType type,
     required Future<String> Function() nodeId,
     required T Function(T item, Map<String, int> clock) withClock,
     required void Function(VaultEntityType type, {bool withHistory}) notify,
+    required HistorySnapshot Function(T item) snapshotOf,
+    required String Function(T item) titleOf,
   }) : _inner = inner,
        _state = state,
+       _history = history,
        _type = type,
        _nodeId = nodeId,
        _withClock = withClock,
-       _notify = notify;
+       _notify = notify,
+       _snapshotOf = snapshotOf,
+       _titleOf = titleOf;
 
   final VaultItemRepository<T> _inner;
   final SyncStateRepository _state;
+  // Журнал применения удалённых версий ведёт SyncMergeEngine.
+  // ignore: unused_field
+  final HistoryRepository _history;
   final VaultEntityType _type;
   final Future<String> Function() _nodeId;
   final T Function(T, Map<String, int>) _withClock;
   final void Function(VaultEntityType, {bool withHistory}) _notify;
+  // ignore: unused_field
+  final HistorySnapshot Function(T) _snapshotOf;
+  // ignore: unused_field
+  final String Function(T) _titleOf;
 
   VaultEntityType get entityType => _type;
 
@@ -146,16 +161,23 @@ base class SyncAwareVaultRepository<T extends VaultItem>
     _notify(_type, withHistory: true);
   }
 
-  // ── sync-facing: применение чужих версий БЕЗ локального штампа ──
-
+  /// Применение удалённой версии — только данные.
+  /// Журнал пишет SyncMergeEngine (addedBySync/updatedBySync/conflict);
+  /// дубль здесь с action.updated перетирал корректную запись.
   Future<void> applyRemote(List<VaultItem> items) async {
     if (items.isEmpty) return;
-    await _inner.saveAll(items.cast<T>().toList());
+    final changes = items.cast<T>().toList();
+    await _inner.saveAll(changes);
+    await _touch(changes.map((i) => i.id).toList());
+    _notify(_type, withHistory: false);
   }
 
+  /// Удалённый purge — только данные. Журнал: SyncMergeEngine.deletedBySync.
   Future<void> applyRemotePurge(List<String> ids) async {
     if (ids.isEmpty) return;
     await _inner.purgeMany(ids);
+    await _touch(ids);
+    _notify(_type, withHistory: false);
   }
 
   /// Локальная мутация обязана причинно следовать за хранимой версией,

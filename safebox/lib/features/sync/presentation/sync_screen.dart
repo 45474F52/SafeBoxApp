@@ -31,15 +31,22 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
     ref.listen(syncControllerProvider, (previous, next) {
       final key = next.messageKey;
       if (key == null || !mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(syncMessageByKey(l10n, key))));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(syncMessageByKey(l10n, key)),
+          backgroundColor: next.isError
+              ? Theme.of(context).colorScheme.errorContainer
+              : null,
+        ),
+      );
       ref.read(syncControllerProvider.notifier).clearMessage();
     });
 
     ref.listen(syncPendingPairingsProvider, (_, next) {
       final requests = next.value;
-      if (requests != null && requests.isNotEmpty) _showPairing(requests.first);
+      if (requests != null && requests.isNotEmpty) {
+        _showPairing(requests.first);
+      }
     });
 
     return Scaffold(
@@ -59,7 +66,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
             tooltip: l10n.syncRestart,
             onPressed: state.busy
                 ? null
-                : ref.read(syncControllerProvider.notifier).restart,
+                : () => ref.read(syncControllerProvider.notifier).restart(),
           ),
         ],
       ),
@@ -95,7 +102,13 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
                     ),
             ),
           ),
-          if (state.report != null) SyncReportCard(report: state.report!),
+          if (state.report != null && state.report!.hasVisibleChanges)
+            SyncReportCard(
+              report: state.report!,
+              onDismiss: () =>
+                  ref.read(syncControllerProvider.notifier).dismissReport(),
+            ),
+          const _IncomingReportSection(),
         ],
       ),
     );
@@ -114,9 +127,25 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
       final controller = ref.read(syncControllerProvider.notifier);
       if (approved == true) {
         await controller.approve(request.sessionId);
-      } else {
+      } else if (approved == false) {
         await controller.reject(request.sessionId);
       }
     });
+  }
+}
+
+class _IncomingReportSection extends ConsumerWidget {
+  const _IncomingReportSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final incomingReport = ref.watch(syncIncomingReportProvider);
+    if (incomingReport == null || !incomingReport.hasVisibleChanges) {
+      return const SizedBox.shrink();
+    }
+    return SyncReportCard(
+      report: incomingReport,
+      onDismiss: () => ref.read(syncIncomingReportProvider.notifier).dismiss(),
+    );
   }
 }

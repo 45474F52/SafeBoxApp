@@ -247,15 +247,23 @@ class HistoryListController extends AsyncNotifier<HistoryListViewState> {
 
   Future<void> _rollbackEntry(HistoryEntry entry) async {
     switch (entry.action) {
+      case HistoryAction.addedBySync:
+        await _deleteEntitySilently(entry.entityId, entry.entityType);
+        await _history.deleteByEntity(entry.entityId);
+
       case HistoryAction.updated:
+      case HistoryAction.updatedBySync:
         final previous = entry.previous?.value;
         if (previous == null) {
           await _history.deleteByEntity(entry.entityId);
         } else {
           await _restorePrevious(previous, entry);
         }
+
       case HistoryAction.deleted:
+      case HistoryAction.deletedBySync:
         await _restoreDeleted(entry.entityId, entry.entityType);
+
       case HistoryAction.conflict:
         await _restorePrevious(
           entry.snapshot.value,
@@ -368,5 +376,45 @@ class HistoryListController extends AsyncNotifier<HistoryListViewState> {
   Future<HistoryListLoaded> _reload({required bool isInitial}) async {
     final entries = await _history.getRecent(limit: 100);
     return HistoryListLoaded(entries: entries, isRefreshing: !isInitial);
+  }
+
+  Future<void> _deleteEntitySilently(String id, VaultEntityType type) async {
+    switch (type) {
+      case VaultEntityType.password:
+        final item = await _passwords.getById(id);
+        if (item != null) {
+          await _passwords.saveAll([
+            item.copyWith(deletedAt: DateTime.now().toUtc()),
+          ]);
+        }
+      case VaultEntityType.card:
+        final item = await _cards.getById(id);
+        if (item != null) {
+          await _cards.saveAll([
+            item.copyWith(deletedAt: DateTime.now().toUtc()),
+          ]);
+        }
+      case VaultEntityType.note:
+        final item = await _notes.getById(id);
+        if (item != null) {
+          await _notes.saveAll([
+            item.copyWith(deletedAt: DateTime.now().toUtc()),
+          ]);
+        }
+      case VaultEntityType.identity:
+        final item = await _identities.getById(id);
+        if (item != null) {
+          await _identities.saveAll([
+            item.copyWith(deletedAt: DateTime.now().toUtc()),
+          ]);
+        }
+      case VaultEntityType.otp:
+        final item = await _otp.getById(id);
+        if (item != null) {
+          await _otp.saveAll([
+            item.copyWith(deletedAt: DateTime.now().toUtc()),
+          ]);
+        }
+    }
   }
 }

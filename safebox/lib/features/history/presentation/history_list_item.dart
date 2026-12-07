@@ -45,7 +45,7 @@ class HistoryListItem extends StatelessWidget {
                 Checkbox(value: isSelected, onChanged: (_) => onTap?.call())
               else
                 CircleAvatar(
-                  backgroundColor: iconColor.withOpacity(0.15),
+                  backgroundColor: iconColor.withValues(alpha: 0.15),
                   child: Icon(iconData, color: iconColor, size: 20),
                 ),
               const SizedBox(width: 12),
@@ -79,11 +79,17 @@ class HistoryListItem extends StatelessWidget {
   IconData _getIcon(HistoryAction action) {
     switch (action) {
       case HistoryAction.updated:
-        return Icons.edit_outlined;
+        return Icons.edit_note_outlined;
       case HistoryAction.deleted:
         return Icons.delete_outline;
       case HistoryAction.conflict:
-        return Icons.warning_amber;
+        return Icons.warning_amber_rounded;
+      case HistoryAction.addedBySync:
+        return Icons.cloud_download_outlined;
+      case HistoryAction.updatedBySync:
+        return Icons.sync_outlined;
+      case HistoryAction.deletedBySync:
+        return Icons.cloud_off_outlined;
     }
   }
 
@@ -95,6 +101,12 @@ class HistoryListItem extends StatelessWidget {
         return scheme.tertiary;
       case HistoryAction.conflict:
         return scheme.error;
+      case HistoryAction.addedBySync:
+        return scheme.primary;
+      case HistoryAction.updatedBySync:
+        return scheme.secondary;
+      case HistoryAction.deletedBySync:
+        return scheme.tertiary;
     }
   }
 

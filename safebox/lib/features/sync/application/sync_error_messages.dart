@@ -41,4 +41,7 @@ String historyActionLabel(AppLocalizations l10n, HistoryAction action) =>
       HistoryAction.updated => l10n.historyActionUpdated,
       HistoryAction.deleted => l10n.historyActionDeleted,
       HistoryAction.conflict => l10n.historyActionConflict,
+      HistoryAction.addedBySync => l10n.historyActionAddedBySync,
+      HistoryAction.updatedBySync => l10n.historyActionUpdatedBySync,
+      HistoryAction.deletedBySync => l10n.historyActionDeletedBySync,
     };

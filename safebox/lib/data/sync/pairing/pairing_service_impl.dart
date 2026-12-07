@@ -112,7 +112,7 @@ final class PairingServiceImpl implements PairingService {
       _registry.dropByFingerprint(response.fingerprint);
       _registry.put(record);
 
-      if (record.localApproved && record.remoteApproved) {
+      if (record.remoteApproved) {
         await _finalize(record);
         record.requiresApproval = false;
       } else {
@@ -145,7 +145,8 @@ final class PairingServiceImpl implements PairingService {
     final request = await requestPairing(peer);
     if (request.requiresApproval) {
       await reject(request.sessionId);
-      throw const SyncNotTrustedException();
+      await forget(peer.fingerprint);
+      throw const SyncTrustRevokedException();
     }
     return approve(request.sessionId);
   }
@@ -210,6 +211,13 @@ final class PairingServiceImpl implements PairingService {
       }
     }
     _terminate(record, SyncSessionState.rejected);
+    _emitPending();
+  }
+
+  @override
+  Future<void> forget(String fingerprint) async {
+    _registry.dropByFingerprint(fingerprint);
+    await _paired.remove(fingerprint);
     _emitPending();
   }
 

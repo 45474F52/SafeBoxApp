@@ -5,7 +5,14 @@ import 'package:safebox/domain/entities/vault_entity_type.dart';
 
 part 'history_entry.freezed.dart';
 
-enum HistoryAction { updated, deleted, conflict }
+enum HistoryAction {
+  updated,
+  deleted,
+  conflict,
+  addedBySync,
+  updatedBySync,
+  deletedBySync,
+}
 
 @Freezed(toStringOverride: false)
 abstract class HistoryEntry with _$HistoryEntry {

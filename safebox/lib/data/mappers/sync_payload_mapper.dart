@@ -9,7 +9,6 @@ import 'package:safebox/domain/entities/sync_report.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/domain/sync/vector_clock.dart';
 
-/// SyncChange ↔ wire. Знает про JSON только здесь.
 final class SyncPayloadMapper {
   const SyncPayloadMapper(this._adapters);
 
@@ -70,16 +69,24 @@ final class SyncPayloadMapper {
   }
 
   SyncApplyReportDto reportToDto(SyncReport report) => SyncApplyReportDto(
-    applied: report.applied,
-    skipped: report.skipped,
-    purged: report.purged,
+    imported: report.imported,
+    updated: report.updated,
+    deleted: report.deleted,
+    skippedSelf: report.skippedSelf,
+    skippedDuplicate: report.skippedDuplicate,
+    pulled: report.pulled,
+    pushed: report.pushed,
     conflicts: report.conflicts.map(conflictToDto).toList(),
   );
 
   SyncReport reportFromDto(SyncApplyReportDto dto) => SyncReport(
-    applied: dto.applied ?? 0,
-    skipped: dto.skipped ?? 0,
-    purged: dto.purged ?? 0,
+    imported: dto.imported ?? 0,
+    updated: dto.updated ?? 0,
+    deleted: dto.deleted ?? 0,
+    skippedSelf: dto.skippedSelf ?? 0,
+    skippedDuplicate: dto.skippedDuplicate ?? 0,
+    pulled: dto.pulled ?? 0,
+    pushed: dto.pushed ?? 0,
     conflicts: (dto.conflicts ?? const []).map(conflictFromDto).toList(),
   );
 

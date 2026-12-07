@@ -2,8 +2,6 @@ import 'package:riverpod/riverpod.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
 
 /// Счётчики ревизий vault — единственный разрешённый канал «фича → фича»
-/// (ARCHITECTURE.md §4). Мутатор bump'ает, читатели слушают через select.
-/// keepAlive: живёт всю сессию.
 final vaultRevisionProvider =
     NotifierProvider<VaultRevisionController, VaultRevision>(
       VaultRevisionController.new,

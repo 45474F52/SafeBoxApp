@@ -84,7 +84,6 @@ final class SyncServer {
       ..post(SyncProtocol.routePairReject, _pairReject)
       ..post(SyncProtocol.routeSync, _sync)
       ..post(SyncProtocol.routeSyncAck, _syncAck);
-
     return const Pipeline().addMiddleware(_guard).addHandler(router.call);
   }
 
@@ -167,11 +166,18 @@ final class SyncServer {
     return _sealed(record.record, result.toJson(), SyncProtocol.aadAckResponse);
   }
 
-  /// Конверт → проверка доверенной сессии → расшифровка.
+  /// Конверт → своя identity → проверка доверенной сессии → расшифровка.
   Future<_Inbound> _session(Request request, String route) async {
     final envelope = SyncEnvelopeDto.fromJson(
       await _body(request, SyncProtocol.maxSyncBodyBytes),
     );
+    final identity = await _crypto.identity();
+    if (envelope.fingerprint == identity.fingerprint) {
+      // Заголовок X-Device-Fingerprint протоколом не предусмотрен:
+      // автор запроса лежит в конверте. Свои запросы не обслуживаем.
+      AppLogger.warning('self-request ignored');
+      throw const SyncProtocolException();
+    }
     final record = _registry.byId(envelope.sessionId);
     if (record == null ||
         record.state != SyncSessionState.paired ||
@@ -232,14 +238,25 @@ final class SyncServer {
     status: status ?? syncErrorHttpStatus(e),
   );
 
+  HttpConnectionInfo? _connectionInfo(Request request) {
+    final info =
+        request.context['shelf.io.connection_info'] ??
+        request.context['shelf.io/connection_info'];
+    return info is HttpConnectionInfo ? info : null;
+  }
+
   String _remoteIp(Request request) {
-    final info = request.context['shelf.io/connection_info'];
-    return info is HttpConnectionInfo ? info.remoteAddress.address : '';
+    final info = _connectionInfo(request);
+    if (info == null) {
+      AppLogger.warning('SyncServer: no connection info in request context');
+      return '';
+    }
+    return info.remoteAddress.address;
   }
 
   bool _isPrivateSource(Request request) {
-    final info = request.context['shelf.io/connection_info'];
-    if (info is! HttpConnectionInfo) return true;
+    final info = _connectionInfo(request);
+    if (info == null) return true;
     final address = info.remoteAddress;
     if (address.isLoopback) return true;
     if (address.type != InternetAddressType.IPv4) return false;
@@ -255,6 +272,7 @@ final class SyncServer {
 
 final class _Inbound {
   const _Inbound(this.record, this.plain);
+
   final SyncSessionRecord record;
   final Map<String, dynamic> plain;
 }

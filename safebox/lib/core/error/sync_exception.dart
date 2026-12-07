@@ -1,4 +1,3 @@
-/// Таксономия sync-ошибок (ARCHITECTURE.md §5). Без секретов и без l10n.
 sealed class SyncException implements Exception {
   const SyncException();
 
@@ -76,6 +75,10 @@ final class SyncInterruptException extends SyncException {
   const SyncInterruptException();
 }
 
+final class SyncTrustRevokedException extends SyncException {
+  const SyncTrustRevokedException();
+}
+
 /// Коды на проводе (HTTP-тело {"error": code}).
 abstract final class SyncErrorCode {
   static const protocol = 'protocol';
@@ -128,6 +131,8 @@ String syncErrorCode(SyncException e) => switch (e) {
   SyncBusyException() => SyncErrorCode.syncBusy,
   SyncPayloadTooLargeException() => SyncErrorCode.tooLarge,
   SyncInterruptException() => SyncErrorCode.interrupted,
+  // TODO: Handle this case.
+  SyncTrustRevokedException() => throw UnimplementedError(),
 };
 
 int syncErrorHttpStatus(SyncException e) => switch (e) {
@@ -145,6 +150,8 @@ int syncErrorHttpStatus(SyncException e) => switch (e) {
   SyncBusyException() => 429,
   SyncPayloadTooLargeException() => 413,
   SyncInterruptException() => 503,
+  // TODO: Handle this case.
+  SyncTrustRevokedException() => throw UnimplementedError(),
 };
 
 /// Ключ ARB-строки; локализованный текст живёт в features/sync/application.
@@ -165,4 +172,5 @@ String syncErrorMessageKey(SyncException e) => switch (e) {
   SyncBusyException() => 'syncErrorBusy',
   SyncPayloadTooLargeException() => 'syncErrorTooLarge',
   SyncInterruptException() => 'syncErrorInterrupted',
+  SyncTrustRevokedException() => 'syncErrorTrustRevoked',
 };

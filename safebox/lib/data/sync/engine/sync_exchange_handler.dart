@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:safebox/core/error/sync_exception.dart';
 import 'package:safebox/data/mappers/sync_change_dto.dart';
 import 'package:safebox/data/mappers/sync_payload_mapper.dart';
@@ -13,7 +15,7 @@ import 'package:safebox/domain/repositories/sync_state_repository.dart';
 /// Обработчик /api/sync и /api/sync/ack. Stateless: revision пира
 /// фиксируется инициатором в ack, промежуточное состояние не храним.
 final class SyncExchangeHandler {
-  const SyncExchangeHandler({
+  SyncExchangeHandler({
     required SyncMergeEngine engine,
     required SyncChangeCollector collector,
     required SyncPayloadMapper mapper,
@@ -34,6 +36,15 @@ final class SyncExchangeHandler {
   final SettingsRepository _settings;
   final Future<String> Function() _nodeId;
 
+  final _incomingController = StreamController<SyncReport?>.broadcast();
+
+  SyncReport? _lastIncomingReport;
+
+  SyncReport? get lastIncomingReport => _lastIncomingReport;
+
+  /// Реактивный канал для UI принимающей стороны.
+  Stream<SyncReport?> get incomingReports => _incomingController.stream;
+
   Future<SyncBatchResponseDto> handleBatch(
     SyncBatchRequestDto request, {
     required String remoteFingerprint,
@@ -46,7 +57,6 @@ final class SyncExchangeHandler {
         request.peerCursor < 0) {
       throw const SyncProtocolException();
     }
-
     final revision = await _state.currentRevision();
 
     if (request.phase == SyncProtocol.phasePush) {
@@ -55,6 +65,8 @@ final class SyncExchangeHandler {
         changes,
         remoteNodeId: remoteFingerprint,
       );
+      _lastIncomingReport = (_lastIncomingReport?.plus(report)) ?? report;
+      _incomingController.add(_lastIncomingReport);
       return SyncBatchResponseDto(
         status: 'ok',
         revision: revision,
@@ -78,7 +90,6 @@ final class SyncExchangeHandler {
       );
     }
 
-    // pull: отдаём свою дельту относительно курсора инициатора.
     final delta = request.peerCursor > 0 && request.peerCursor <= revision;
     final all = await _collector.collect(
       localNodeId: await _nodeId(),
@@ -90,7 +101,6 @@ final class SyncExchangeHandler {
     final batch = index < batches.length
         ? batches[index]
         : const <SyncChange>[];
-
     return SyncBatchResponseDto(
       status: 'ok',
       revision: revision,
@@ -111,9 +121,7 @@ final class SyncExchangeHandler {
         request.peerRevision < 0) {
       throw const SyncProtocolException();
     }
-
     if (request.commit) {
-      // Курсоры двигаются только на финальном ack: обрыв → переотправка.
       if (request.pulled) {
         await _state.setAckCursor(remoteFingerprint, request.peerRevision);
       }
@@ -127,11 +135,20 @@ final class SyncExchangeHandler {
         ),
       );
     }
-
     return SyncAckResponseDto(
       status: 'ok',
       revision: await _state.currentRevision(),
       committed: request.commit,
     );
+  }
+
+  /// Сброс перед новым обменом.
+  void resetIncomingReport() {
+    _lastIncomingReport = null;
+    _incomingController.add(null);
+  }
+
+  void dispose() {
+    _incomingController.close();
   }
 }
