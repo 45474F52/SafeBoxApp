@@ -1876,5 +1876,41 @@
                 "type": "int"
             }
         }
+    },
+    "loginWrongPassword": "Wrong password",
+    "loginLockedOut": "Too many attempts. Try again in {time}",
+    "@loginLockedOut": {
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "loginRetrySeconds": "{seconds, plural, one{{seconds} second} other{{seconds} seconds}}",
+    "@loginRetrySeconds": {
+        "placeholders": {
+            "seconds": {
+                "type": "int"
+            }
+        }
+    },
+    "loginRetryClock": "{minutes}:{seconds}",
+    "@loginRetryClock": {
+        "placeholders": {
+            "minutes": {
+                "type": "String"
+            },
+            "seconds": {
+                "type": "String"
+            }
+        }
+    },
+    "loginAttemptsLeft": "{count, plural, one{{count} attempt left before lockout} other{{count} attempts left before lockout}}",
+    "@loginAttemptsLeft": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
     }
 }

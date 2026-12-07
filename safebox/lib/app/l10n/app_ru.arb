@@ -1203,5 +1203,10 @@
     "securityRecOld": "Меняйте пароли критичных сервисов не реже раза в полгода.",
     "settingsSecurityAnalysis": "Анализ безопасности",
     "retry": "Повторить",
-    "securityGoodPasswords": "{good} из {total} в безопасности"
+    "securityGoodPasswords": "{good} из {total} в безопасности",
+    "loginWrongPassword": "Неверный пароль",
+    "loginLockedOut": "Слишком много попыток. Повторите через {time}",
+    "loginRetrySeconds": "{seconds, plural, one{{seconds} секунду} few{{seconds} секунды} many{{seconds} секунд} other{{seconds} секунды}}",
+    "loginRetryClock": "{minutes}:{seconds}",
+    "loginAttemptsLeft": "{count, plural, one{Осталась {count} попытка до блокировки} few{Осталось {count} попытки до блокировки} many{Осталось {count} попыток до блокировки} other{Осталось {count} попытки до блокировки}}"
 }

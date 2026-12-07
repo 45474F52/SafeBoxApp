@@ -14,6 +14,8 @@ import 'package:safebox/core/crypto/vault_metadata.dart';
 import 'package:safebox/core/error/auth_exception.dart';
 import 'package:safebox/core/error/storage_exception.dart';
 import 'package:safebox/core/utils/sensitive.dart';
+import 'package:safebox/data/crypto/brute_force_protector.dart';
+import 'package:safebox/domain/entities/brute_force_state.dart';
 
 typedef _KdfArgs = ({Uint8List password, Uint8List salt, int iterations});
 
@@ -34,9 +36,11 @@ final class MasterKeyServiceImpl implements MasterKeyService {
     required Directory appSupportDir,
     required RecoveryCrypto recoveryCrypto,
     required VaultCipher vaultCipher,
+    required BruteForceProtector bruteForce,
   }) : _appSupportDir = appSupportDir,
        _recoveryCrypto = recoveryCrypto,
-       _vaultCipher = vaultCipher;
+       _vaultCipher = vaultCipher,
+       _bruteForce = bruteForce;
 
   static const int _kdfIterations = 300_000;
   static const String _kdfName = 'pbkdf2-sha256';
@@ -44,6 +48,7 @@ final class MasterKeyServiceImpl implements MasterKeyService {
   final Directory _appSupportDir;
   final RecoveryCrypto _recoveryCrypto;
   final VaultCipher _vaultCipher;
+  final BruteForceProtector _bruteForce;
   VaultMetadata? _cachedMetadata;
   VaultMetadata? _pendingMetadata;
 
@@ -62,6 +67,7 @@ final class MasterKeyServiceImpl implements MasterKeyService {
 
   @override
   Future<Sensitive<String>> createMasterPassword(String password) async {
+    await _bruteForce.checkCanAttempt();
     if (await hasMasterPassword()) {
       throw const AuthException('vault already exists');
     }
@@ -112,7 +118,7 @@ final class MasterKeyServiceImpl implements MasterKeyService {
     );
 
     await _atomicWrite(await _metaFile, jsonEncode(metadata.toJson()));
-
+    await _bruteForce.recordSuccess();
     vaultKey.zeroize();
     return mnemonic;
   }
@@ -139,10 +145,9 @@ final class MasterKeyServiceImpl implements MasterKeyService {
     if (!await hasMasterPassword()) {
       throw const AuthException('no vault');
     }
+    await _bruteForce.checkCanAttempt();
 
     final meta = await _requireMetadata();
-
-    // Derive password key
     final passwordKeyBytes = await _deriveIsolated(
       password,
       meta.salt,
@@ -150,30 +155,38 @@ final class MasterKeyServiceImpl implements MasterKeyService {
     );
     final passwordKey = VaultKey(passwordKeyBytes);
 
-    // Расшифровываем VaultKey
-    final keyBase64 = await _vaultCipher.decrypt(
-      meta.encryptedVaultKey,
-      key: passwordKey,
-      purpose: CryptoPurpose.vaultMasterKey,
-    );
+    final String keyBase64;
+    try {
+      keyBase64 = await _vaultCipher.decrypt(
+        meta.encryptedVaultKey,
+        key: passwordKey,
+        purpose: CryptoPurpose.vaultMasterKey,
+      );
+    } catch (_) {
+      passwordKey.zeroize();
+      throw _wrongPassword(await _bruteForce.recordFailure());
+    }
     passwordKey.zeroize();
 
     final vaultKeyBytes = base64Decode(keyBase64);
-
-    // Проверяем verifier
     final computed = _computeVerifier(vaultKeyBytes);
     if (!_constantTimeEqual(computed, meta.verifier)) {
       vaultKeyBytes.fillRange(0, vaultKeyBytes.length, 0);
       computed.fillRange(0, computed.length, 0);
-      throw const AuthException('wrong password');
+      throw _wrongPassword(await _bruteForce.recordFailure());
     }
-
     computed.fillRange(0, computed.length, 0);
+
+    await _bruteForce.recordSuccess();
+
     final key = VaultKey(vaultKeyBytes);
     vaultKeyBytes.fillRange(0, vaultKeyBytes.length, 0);
-
     return key;
   }
+
+  @override
+  Future<Duration?> passwordLockoutRemaining() =>
+      _bruteForce.lockoutRemaining();
 
   @override
   Future<VaultKey> unlockWithBiometrics() async {
@@ -215,6 +228,8 @@ final class MasterKeyServiceImpl implements MasterKeyService {
     if (next.length < 8) throw const AuthException('weak password');
     if (current == next) throw const AuthException('password unchanged');
 
+    await _bruteForce.checkCanAttempt();
+
     // Расшифровываем VaultKey старым паролем
     final currentKeyBytes = await _deriveIsolated(
       current,
@@ -232,7 +247,7 @@ final class MasterKeyServiceImpl implements MasterKeyService {
       );
     } catch (_) {
       currentKey.zeroize();
-      throw const AuthException('wrong password');
+      throw _wrongPassword(await _bruteForce.recordFailure());
     }
     currentKey.zeroize();
 
@@ -243,9 +258,10 @@ final class MasterKeyServiceImpl implements MasterKeyService {
     if (!_constantTimeEqual(computed, meta.verifier)) {
       vaultKeyBytes.fillRange(0, vaultKeyBytes.length, 0);
       computed.fillRange(0, computed.length, 0);
-      throw const AuthException('wrong password');
+      throw _wrongPassword(await _bruteForce.recordFailure());
     }
     computed.fillRange(0, computed.length, 0);
+    await _bruteForce.recordSuccess();
 
     // Шифруем тот же ключ новым паролем
     final salt = _randomBytes(32);
@@ -436,6 +452,23 @@ final class MasterKeyServiceImpl implements MasterKeyService {
   Uint8List _computeVerifier(Uint8List keyBytes) {
     final mac = HMAC(sha256).sign(keyBytes, utf8.encode('verify:v1'));
     return mac.bytes;
+  }
+
+  AuthException _wrongPassword(BruteForceState state) {
+    final until = state.lockoutUntil;
+    final now = DateTime.now().toUtc();
+    if (until != null && now.isBefore(until)) {
+      return AuthException(
+        AuthErrorCode.wrongPassword,
+        retryAfter: until.difference(now),
+        remainingAttempts: 0,
+      );
+    }
+    final left = BruteForceProtector.freeAttempts - state.failedAttempts;
+    return AuthException(
+      AuthErrorCode.wrongPassword,
+      remainingAttempts: left < 0 ? 0 : left,
+    );
   }
 
   bool _constantTimeEqual(Uint8List a, Uint8List b) {

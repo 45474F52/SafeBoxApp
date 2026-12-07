@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/l10n/biometrics_messages.dart';
 import 'package:safebox/app/providers/crypto_providers.dart';
+import 'package:safebox/core/error/auth_exception.dart';
 import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/features/auth/application/biometrics_login_controller.dart';
 
@@ -21,6 +24,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _isLoading = false;
   bool _biometricsAttempted = false;
   String? _errorMessage;
+  DateTime? _lockoutEnd;
+  Timer? _lockTimer;
+  int? _remainingAttempts;
 
   @override
   void initState() {
@@ -28,18 +34,39 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     _bootstrap();
   }
 
+  @override
+  void dispose() {
+    _lockTimer?.cancel();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
   Future<void> _bootstrap() async {
-    final hasMaster = await ref
-        .read(masterKeyServiceProvider)
-        .hasMasterPassword();
+    final service = ref.read(masterKeyServiceProvider);
+    final hasMaster = await service.hasMasterPassword();
     if (!mounted) return;
     if (!hasMaster) {
       context.go('/create-master');
       return;
     }
+
+    final Duration? remaining;
+    try {
+      remaining = await service.passwordLockoutRemaining();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _errorMessage = AppLocalizations.of(context).loginError);
+      return;
+    }
+    if (!mounted) return;
+    if (remaining != null) {
+      _startLockout(remaining);
+      return;
+    }
+
     final available = await ref.read(biometricsLoginAvailableProvider.future);
     if (!mounted || !available || _biometricsAttempted) return;
-    await _unlockWithBiometrics(); // автовызов один раз при входе на экран
+    await _unlockWithBiometrics();
   }
 
   Future<void> _unlockWithBiometrics() async {
@@ -71,35 +98,73 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> _onSubmit() async {
+    if (_lockoutEnd != null) return;
     if (!_formKey.currentState!.validate()) return;
-
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
-
     try {
       final vaultKey = await ref
           .read(masterKeyServiceProvider)
           .unlockWithPassword(_passwordController.text);
       await ref.read(sessionControllerProvider.notifier).unlock(vaultKey);
       if (mounted) context.go('/vault/passwords');
-    } catch (e) {
-      if (mounted) {
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      _passwordController.clear();
+      final retryAfter = e.retryAfter;
+      if (retryAfter != null) {
+        _startLockout(retryAfter);
+      } else {
         setState(() {
           _isLoading = false;
-          _errorMessage = AppLocalizations.of(context).loginError;
+          _remainingAttempts = e.remainingAttempts;
+          _errorMessage = e.message == AuthErrorCode.wrongPassword
+              ? AppLocalizations.of(context).loginWrongPassword
+              : AppLocalizations.of(context).loginError;
         });
-        _passwordController.clear();
         FocusScope.of(context).requestFocus();
       }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _errorMessage = AppLocalizations.of(context).loginError;
+      });
+      _passwordController.clear();
+      FocusScope.of(context).requestFocus();
     }
   }
 
-  @override
-  void dispose() {
-    _passwordController.dispose();
-    super.dispose();
+  void _startLockout(Duration retryAfter) {
+    _lockTimer?.cancel();
+    setState(() {
+      _isLoading = false;
+      _lockoutEnd = DateTime.now().add(retryAfter);
+      _remainingAttempts = null;
+      _errorMessage = null;
+    });
+    _lockTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      final end = _lockoutEnd;
+      if (end == null || !DateTime.now().isBefore(end)) {
+        _lockTimer?.cancel();
+        _lockTimer = null;
+        setState(() => _lockoutEnd = null);
+      } else {
+        setState(() {});
+      }
+    });
+  }
+
+  String _formatRetry(AppLocalizations l10n, Duration left) {
+    final total = (left.inMilliseconds / 1000).ceil();
+    if (total < 60) return l10n.loginRetrySeconds(total);
+    return l10n.loginRetryClock(
+      (total ~/ 60).toString(),
+      (total % 60).toString().padLeft(2, '0'),
+    );
   }
 
   @override
@@ -107,6 +172,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final l10n = AppLocalizations.of(context);
     final biometricsAvailable =
         ref.watch(biometricsLoginAvailableProvider).value ?? false;
+    final lockEnd = _lockoutEnd;
+    final locked = lockEnd != null && DateTime.now().isBefore(lockEnd);
+    final attemptsLeft = _remainingAttempts;
+    String? errorText = _errorMessage;
+    if (locked) {
+      errorText = l10n.loginLockedOut(
+        _formatRetry(l10n, lockEnd.difference(DateTime.now())),
+      );
+    }
     final biometricsBusy = ref.watch(biometricsLoginControllerProvider);
 
     return Scaffold(
@@ -129,10 +203,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   TextFormField(
                     controller: _passwordController,
                     obscureText: _obscure,
-                    enabled: !_isLoading,
+                    enabled: !_isLoading && !locked,
                     decoration: InputDecoration(
                       labelText: l10n.masterPassword,
-                      errorText: _errorMessage,
+                      errorText: errorText,
+                      helperText:
+                          !locked && attemptsLeft != null && attemptsLeft > 0
+                          ? l10n.loginAttemptsLeft(attemptsLeft)
+                          : null,
                       suffixIcon: IconButton(
                         icon: Icon(
                           _obscure ? Icons.visibility_off : Icons.visibility,
@@ -150,7 +228,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                   const SizedBox(height: 24),
                   FilledButton(
-                    onPressed: _isLoading ? null : _onSubmit,
+                    onPressed: _isLoading || locked ? null : _onSubmit,
                     child: _isLoading && !biometricsBusy
                         ? const SizedBox(
                             height: 20,

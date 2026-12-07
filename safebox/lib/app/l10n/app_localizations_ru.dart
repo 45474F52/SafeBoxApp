@@ -3649,4 +3649,43 @@ class AppLocalizationsRu extends AppLocalizations {
   String securityGoodPasswords(int good, int total) {
     return '$good из $total в безопасности';
   }
+
+  @override
+  String get loginWrongPassword => 'Неверный пароль';
+
+  @override
+  String loginLockedOut(String time) {
+    return 'Слишком много попыток. Повторите через $time';
+  }
+
+  @override
+  String loginRetrySeconds(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds секунды',
+      many: '$seconds секунд',
+      few: '$seconds секунды',
+      one: '$seconds секунду',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String loginRetryClock(String minutes, String seconds) {
+    return '$minutes:$seconds';
+  }
+
+  @override
+  String loginAttemptsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Осталось $count попытки до блокировки',
+      many: 'Осталось $count попыток до блокировки',
+      few: 'Осталось $count попытки до блокировки',
+      one: 'Осталась $count попытка до блокировки',
+    );
+    return '$_temp0';
+  }
 }

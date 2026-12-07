@@ -9,6 +9,10 @@ abstract class MasterKeyService {
   Future<Sensitive<String>> createMasterPassword(String password);
 
   Future<VaultKey> unlockWithPassword(String password);
+
+  /// Оставшееся время блокировки подбора мастер-пароля; null — не заблокирован.
+  /// Read-only, для таймера на LoginScreen.
+  Future<Duration?> passwordLockoutRemaining();
   Future<VaultKey> unlockWithBiometrics();
   Future<bool> isBiometricsEnabled();
   Future<void> enableBiometrics(VaultKey key);

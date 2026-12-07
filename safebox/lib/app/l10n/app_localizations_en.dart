@@ -3588,4 +3588,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String securityGoodPasswords(int good, int total) {
     return '$good of $total secure';
   }
+
+  @override
+  String get loginWrongPassword => 'Wrong password';
+
+  @override
+  String loginLockedOut(String time) {
+    return 'Too many attempts. Try again in $time';
+  }
+
+  @override
+  String loginRetrySeconds(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds seconds',
+      one: '$seconds second',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String loginRetryClock(String minutes, String seconds) {
+    return '$minutes:$seconds';
+  }
+
+  @override
+  String loginAttemptsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count attempts left before lockout',
+      one: '$count attempt left before lockout',
+    );
+    return '$_temp0';
+  }
 }

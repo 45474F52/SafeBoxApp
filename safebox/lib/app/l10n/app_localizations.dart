@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -6288,6 +6285,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{good} of {total} secure'**
   String securityGoodPasswords(int good, int total);
+
+  /// No description provided for @loginWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong password'**
+  String get loginWrongPassword;
+
+  /// No description provided for @loginLockedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again in {time}'**
+  String loginLockedOut(String time);
+
+  /// No description provided for @loginRetrySeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds, plural, one{{seconds} second} other{{seconds} seconds}}'**
+  String loginRetrySeconds(int seconds);
+
+  /// No description provided for @loginRetryClock.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}:{seconds}'**
+  String loginRetryClock(String minutes, String seconds);
+
+  /// No description provided for @loginAttemptsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} attempt left before lockout} other{{count} attempts left before lockout}}'**
+  String loginAttemptsLeft(int count);
 }
 
 class _AppLocalizationsDelegate
