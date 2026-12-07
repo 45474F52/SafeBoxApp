@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
@@ -8,6 +9,13 @@ import 'package:path_provider/path_provider.dart';
 import 'package:safebox/app/app.dart';
 import 'package:safebox/app/providers/app_dirs_provider.dart';
 import 'package:safebox/app/providers/app_overrides.dart';
+import 'package:safebox/app/providers/tray_providers.dart';
+import 'package:safebox/app/router/app_router.dart';
+import 'package:safebox/core/logging/app_logger.dart';
+import 'package:safebox/core/platform/notification_l10n.dart';
+import 'package:safebox/core/utils/platform_extensions.dart';
+import 'package:safebox/data/platform/notification_service.dart';
+import 'package:safebox/features/settings/application/settings_controller.dart';
 
 Future<void> main(List<String> args) async {
   final binding = WidgetsFlutterBinding.ensureInitialized();
@@ -27,12 +35,36 @@ Future<void> main(List<String> args) async {
       : Directory('${base.path}${Platform.pathSeparator}$instance');
   if (!await supportDir.exists()) await supportDir.create(recursive: true);
 
-  runApp(_buildProviderScope(supportDir));
-}
+  final container = ProviderContainer(
+    overrides: [
+      appSupportDirProvider.overrideWithValue(supportDir),
+      ...appOverrides,
+    ],
+  );
 
-Widget _buildProviderScope(Directory dir) {
-  return ProviderScope(
-    overrides: [appSupportDirProvider.overrideWithValue(dir), ...appOverrides],
-    child: const SafeBoxApp(),
+  if (PlatformExtensions.isDesktop) {
+    container.listen(trayServiceProvider, (_, _) {});
+    try {
+      await container.read(trayServiceProvider).init();
+    } catch (e) {
+      AppLogger.error('Tray init failed ($e)');
+    }
+  }
+
+  final locale = container.read(settingsControllerProvider).value?.locale;
+
+  await container
+      .read(notificationServiceProvider)
+      .setup(
+        l10n: (key, args) => resolveNotificationL10n(
+          locale == null ? PlatformDispatcher.instance.locale : Locale(locale),
+          key,
+          args,
+        ),
+        onOpenSyncReport: () => container.read(appRouterProvider).go('/sync'),
+      );
+
+  runApp(
+    UncontrolledProviderScope(container: container, child: const SafeBoxApp()),
   );
 }

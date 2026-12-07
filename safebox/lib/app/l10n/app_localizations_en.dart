@@ -3496,4 +3496,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String syncReportPushed(int count) {
     return 'Sent: $count';
   }
+
+  @override
+  String get trayOpen => 'Open';
+
+  @override
+  String get trayLock => 'Lock';
+
+  @override
+  String get trayExit => 'Exit';
+
+  @override
+  String get settingsCloseToTray => 'Minimize to tray on close';
+
+  @override
+  String get settingsCloseToTrayHint =>
+      'The close button hides the window; exit via the tray menu';
+
+  @override
+  String get syncNotificationCompleteTitle => 'Sync complete';
+
+  @override
+  String syncNotificationCompleteTitlePeer(String peer) {
+    return 'Sync with $peer complete';
+  }
+
+  @override
+  String syncNotificationCompleteBody(int imported, int updated, int deleted) {
+    return 'Imported: $imported · Updated: $updated · Deleted: $deleted';
+  }
+
+  @override
+  String get syncNotificationErrorTitle => 'Sync failed';
 }

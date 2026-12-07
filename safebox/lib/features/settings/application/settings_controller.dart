@@ -65,6 +65,9 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
   Future<bool> setBiometricsEnabled(bool value) =>
       _save((s) => s.copyWith(biometricsEnabled: value));
 
+  Future<bool> setCloseToTray(bool value) =>
+      _save((s) => s.copyWith(closeToTray: value));
+
   Future<bool> canUseBiometrics() =>
       ref.read(biometricsRepositoryProvider).isDeviceSupported();
 

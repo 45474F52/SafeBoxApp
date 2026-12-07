@@ -20,6 +20,7 @@ AppSettingsDto _$AppSettingsDtoFromJson(Map<String, dynamic> json) =>
             ),
       clipboardClearSeconds: (json['clipboardClearSeconds'] as num?)?.toInt(),
       lockOnBackground: json['lockOnBackground'] as bool?,
+      closeToTray: json['closeToTray'] as bool?,
       isBackupCompleted: json['isBackupCompleted'] as bool? ?? false,
       lastSyncedRevision: (json['lastSyncedRevision'] as num?)?.toInt(),
       peerSyncCursors: (json['peerSyncCursors'] as Map<String, dynamic>?)?.map(
@@ -37,6 +38,7 @@ Map<String, dynamic> _$AppSettingsDtoToJson(AppSettingsDto instance) =>
       'generatorDefaults': ?instance.generatorDefaults?.toJson(),
       'clipboardClearSeconds': ?instance.clipboardClearSeconds,
       'lockOnBackground': ?instance.lockOnBackground,
+      'closeToTray': ?instance.closeToTray,
       'isBackupCompleted': instance.isBackupCompleted,
       'lastSyncedRevision': ?instance.lastSyncedRevision,
       'peerSyncCursors': ?instance.peerSyncCursors,

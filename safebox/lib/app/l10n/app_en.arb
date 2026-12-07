@@ -1813,5 +1813,34 @@
                 "type": "int"
             }
         }
-    }
+    },
+    "trayOpen": "Open",
+    "trayLock": "Lock",
+    "trayExit": "Exit",
+    "settingsCloseToTray": "Minimize to tray on close",
+    "settingsCloseToTrayHint": "The close button hides the window; exit via the tray menu",
+    "syncNotificationCompleteTitle": "Sync complete",
+    "syncNotificationCompleteTitlePeer": "Sync with {peer} complete",
+    "@syncNotificationCompleteTitlePeer": {
+        "placeholders": {
+            "peer": {
+                "type": "String"
+            }
+        }
+    },
+    "syncNotificationCompleteBody": "Imported: {imported} · Updated: {updated} · Deleted: {deleted}",
+    "@syncNotificationCompleteBody": {
+        "placeholders": {
+            "imported": {
+                "type": "int"
+            },
+            "updated": {
+                "type": "int"
+            },
+            "deleted": {
+                "type": "int"
+            }
+        }
+    },
+    "syncNotificationErrorTitle": "Sync failed"
 }

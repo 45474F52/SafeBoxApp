@@ -70,6 +70,19 @@ class SecuritySection extends ConsumerWidget {
                   .setLockOnBackground(value),
             ),
           ),
+        if (PlatformExtensions.isDesktop)
+          SwitchListTile(
+            secondary: const Icon(Icons.window_outlined),
+            title: Text(l10n.settingsCloseToTray),
+            subtitle: Text(l10n.settingsCloseToTrayHint),
+            value: settings.closeToTray,
+            onChanged: (value) => saveSetting(
+              context,
+              () => ref
+                  .read(settingsControllerProvider.notifier)
+                  .setCloseToTray(value),
+            ),
+          ),
         SwitchListTile(
           secondary: const Icon(Icons.keyboard_outlined),
           title: Text(l10n.settingsSecureKeyboard),

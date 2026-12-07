@@ -1178,11 +1178,13 @@
     "syncReportTitle": "Отчёт синхронизации",
     "syncReportConflicts": "Конфликты",
     "syncReportPushed": "Отправлено: {count}",
-    "@syncReportPushed": {
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    }
+    "trayOpen": "Открыть",
+    "trayLock": "Заблокировать",
+    "trayExit": "Выход",
+    "settingsCloseToTray": "Сворачивать в трей при закрытии",
+    "settingsCloseToTrayHint": "Крестик скрывает окно в трей; выход — через меню трея",
+    "syncNotificationCompleteTitle": "Синхронизация завершена",
+    "syncNotificationCompleteTitlePeer": "Синхронизация с {peer} завершена",
+    "syncNotificationCompleteBody": "Импортировано: {imported} · Обновлено: {updated} · Удалено: {deleted}",
+    "syncNotificationErrorTitle": "Ошибка синхронизации"
 }

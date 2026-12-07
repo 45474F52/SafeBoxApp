@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/core/error/sync_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
+import 'package:safebox/data/platform/notification_service.dart';
 import 'package:safebox/domain/entities/peer.dart';
 import 'package:safebox/domain/entities/sync_decision.dart';
 import 'package:safebox/domain/entities/sync_report.dart';
@@ -43,11 +46,21 @@ final class SyncController extends Notifier<SyncViewState> {
   Future<void> syncWith(
     Peer peer, {
     SyncDecision decision = SyncDecision.fullSync,
-  }) => _run(() async {
+  }) => _run(notifyOnError: true, () async {
     final result = await ref
         .read(syncServiceProvider)
         .sync(peer, decision: decision);
     _report = result.report;
+    unawaited(
+      ref
+          .read(notificationServiceProvider)
+          .showSyncComplete(
+            imported: result.report.imported,
+            updated: result.report.updated,
+            deleted: result.report.deleted,
+            peerAlias: peer.alias,
+          ),
+    );
     return result.report.hasConflicts ? 'syncResultConflicts' : 'syncResultOk';
   });
 
@@ -63,21 +76,31 @@ final class SyncController extends Notifier<SyncViewState> {
     return 'syncRestarted';
   });
 
-  Future<void> _run(Future<String?> Function() action) async {
+  Future<void> _run(
+    Future<String?> Function() action, {
+    bool notifyOnError = false,
+  }) async {
     if (state.busy) return;
     state = state.copyWith(busy: true, messageKey: null, isError: false);
     try {
       final key = await action();
       state = state.copyWith(busy: false, messageKey: key, report: _report);
     } on SyncException catch (e) {
-      state = state.copyWith(
-        busy: false,
-        messageKey: syncErrorMessageKey(e),
-        isError: true,
-      );
+      final key = syncErrorMessageKey(e);
+      if (notifyOnError) {
+        unawaited(ref.read(notificationServiceProvider).showSyncError(key));
+      }
+      state = state.copyWith(busy: false, messageKey: key, isError: true);
     } catch (e, stack) {
       AppLogger.error('Sync UI action failed: $e');
       AppLogger.debug(stack.toString());
+      if (notifyOnError) {
+        unawaited(
+          ref
+              .read(notificationServiceProvider)
+              .showSyncError('syncErrorUnknown'),
+        );
+      }
       state = state.copyWith(
         busy: false,
         messageKey: 'syncErrorUnknown',

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/domain/repositories/emergency_access_repository.dart';
 import 'package:safebox/domain/repositories/settings_repository.dart';
 import 'package:safebox/domain/session/session_providers.dart';
@@ -133,7 +134,7 @@ class _InactivityShellState extends ConsumerState<InactivityShell>
       case AppLifecycleState.paused:
         // Свернули → сразу (если пользователь не запретил). Решение из кэша,
         // синхронно: на мобильных таймеры в фоне могут не тикать.
-        if (_lockOnBackground) _lock();
+        if (PlatformExtensions.isMobile && _lockOnBackground) _lock();
       case AppLifecycleState.resumed:
         _onResume();
       case AppLifecycleState.inactive:

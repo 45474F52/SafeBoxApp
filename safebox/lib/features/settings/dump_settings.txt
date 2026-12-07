@@ -1,0 +1,1464 @@
+// === FILE: .\presentation\widgets\about_section.dart ===
+import 'package:flutter/material.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/core/utils/app_version.dart';
+import 'package:safebox/features/settings/presentation/widgets/settings_section.dart';
+
+class AboutSection extends StatelessWidget {
+  const AboutSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SettingsSection(
+      title: l10n.settingsAboutSection,
+      children: [
+        ListTile(
+          leading: const Icon(Icons.info_outline),
+          title: Text(l10n.appName),
+          subtitle: Text(l10n.settingsVersion(AppVersion.value)),
+        ),
+        ListTile(
+          leading: const Icon(Icons.person_outline),
+          title: Text(l10n.settingsDeveloper),
+          subtitle: Text(l10n.settingsDeveloperValue),
+        ),
+        ListTile(
+          leading: const Icon(Icons.gavel_outlined),
+          title: Text(l10n.settingsLicense),
+          subtitle: Text(l10n.settingsLicenseValue),
+        ),
+      ],
+    );
+  }
+}
+
+// === END: .\presentation\widgets\about_section.dart ===
+
+// === FILE: .\presentation\widgets\accent_color_tile.dart ===
+import 'package:flutter/material.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/theme/accent_color.dart';
+import 'package:safebox/domain/entities/app_settings.dart';
+
+const double _kSwatchRing = 42;
+const double _kSwatchGap = 8;
+const double _kRingStroke = 2;
+const EdgeInsets _kRingPadding = EdgeInsets.all(4);
+const Duration _kAnim = Duration(milliseconds: 180);
+const Curve _kCurve = Curves.easeOutCubic;
+
+class AccentColorTile extends StatelessWidget {
+  const AccentColorTile({
+    super.key,
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final AppAccentColor selected;
+  final ValueChanged<AppAccentColor> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              TweenAnimationBuilder<Color?>(
+                tween: ColorTween(end: selected.color),
+                duration: _kAnim,
+                curve: _kCurve,
+                builder: (context, color, _) =>
+                    Icon(Icons.palette_outlined, color: color),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      s.settingsAccentColor,
+                      style: theme.textTheme.bodyLarge,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      selected.label(s),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: _kSwatchGap,
+            runSpacing: _kSwatchGap,
+            children: [
+              for (final accent in AppAccentColor.values)
+                _AccentSwatch(
+                  color: accent.color,
+                  label: accent.label(s),
+                  selected: accent == selected,
+                  onTap: () => onChanged(accent),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AccentSwatch extends StatefulWidget {
+  const _AccentSwatch({
+    required this.color,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final Color color;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  State<_AccentSwatch> createState() => _AccentSwatchState();
+}
+
+class _AccentSwatchState extends State<_AccentSwatch> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final onColor =
+        ThemeData.estimateBrightnessForColor(widget.color) == Brightness.dark
+        ? Colors.white
+        : Colors.black87;
+
+    return Semantics(
+      button: true,
+      selected: widget.selected,
+      label: widget.label,
+      child: Tooltip(
+        message: widget.label,
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          onEnter: (_) => setState(() => _hovered = true),
+          onExit: (_) => setState(() => _hovered = false),
+          child: AnimatedScale(
+            scale: widget.selected ? 1.10 : (_hovered ? 1.06 : 1.0),
+            duration: _kAnim,
+            curve: _kCurve,
+            child: AnimatedContainer(
+              duration: _kAnim,
+              curve: _kCurve,
+              width: _kSwatchRing,
+              height: _kSwatchRing,
+              padding: _kRingPadding,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: widget.selected
+                      ? scheme.onSurface
+                      : Colors.transparent,
+                  width: _kRingStroke,
+                ),
+              ),
+              child: Material(
+                color: widget.color,
+                shape: const CircleBorder(),
+                elevation: widget.selected ? 6 : 0,
+                shadowColor: widget.color.withAlpha(150),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  splashColor: onColor.withAlpha(40),
+                  highlightColor: onColor.withAlpha(28),
+                  onTap: widget.onTap,
+                  child: Center(
+                    child: AnimatedOpacity(
+                      opacity: widget.selected ? 1 : 0,
+                      duration: _kAnim,
+                      child: Icon(
+                        Icons.check_rounded,
+                        size: 18,
+                        color: onColor,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// === END: .\presentation\widgets\accent_color_tile.dart ===
+
+// === FILE: .\presentation\widgets\appearance_section.dart ===
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/domain/entities/app_settings.dart';
+import 'package:safebox/features/settings/application/settings_controller.dart';
+import 'package:safebox/features/settings/presentation/widgets/accent_color_tile.dart';
+import 'package:safebox/features/settings/presentation/widgets/settings_feedback.dart';
+import 'package:safebox/features/settings/presentation/widgets/settings_section.dart';
+import 'package:safebox/shared/widgets/app_dropdown.dart';
+
+enum _Language {
+  system(null),
+  ru('ru'),
+  en('en');
+
+  const _Language(this.tag);
+  final String? tag;
+
+  static _Language fromTag(String? tag) => switch (tag) {
+    'ru' => _Language.ru,
+    'en' => _Language.en,
+    _ => _Language.system,
+  };
+
+  String label(AppLocalizations s) => switch (this) {
+    _Language.system => s.languageSystem,
+    _Language.ru => s.languageRussian,
+    _Language.en => s.languageEnglish,
+  };
+}
+
+class AppearanceSection extends ConsumerWidget {
+  const AppearanceSection({super.key, required this.settings});
+
+  final AppSettings settings;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final controller = ref.read(settingsControllerProvider.notifier);
+
+    return SettingsSection(
+      title: l10n.settingsAppearanceSection,
+      children: [
+        ListTile(
+          leading: const Icon(Icons.brightness_6_outlined),
+          title: Text(l10n.settingsTheme),
+          trailing: AppDropdown<AppThemeMode>(
+            value: settings.theme,
+            options: [
+              AppDropdownOption(
+                value: AppThemeMode.system,
+                label: l10n.themeSystem,
+              ),
+              AppDropdownOption(
+                value: AppThemeMode.light,
+                label: l10n.themeLight,
+              ),
+              AppDropdownOption(
+                value: AppThemeMode.dark,
+                label: l10n.themeDark,
+              ),
+            ],
+            onChanged: (value) =>
+                saveSetting(context, () => controller.setTheme(value)),
+          ),
+        ),
+        ListTile(
+          leading: const Icon(Icons.language_outlined),
+          title: Text(l10n.settingsLanguage),
+          trailing: AppDropdown<_Language>(
+            value: _Language.fromTag(settings.locale),
+            options: [
+              for (final option in _Language.values)
+                AppDropdownOption(value: option, label: option.label(l10n)),
+            ],
+            onChanged: (value) =>
+                saveSetting(context, () => controller.setLocale(value.tag)),
+          ),
+        ),
+        AccentColorTile(
+          selected: settings.accentColor,
+          onChanged: (value) =>
+              saveSetting(context, () => controller.setAccentColor(value)),
+        ),
+      ],
+    );
+  }
+}
+
+// === END: .\presentation\widgets\appearance_section.dart ===
+
+// === FILE: .\presentation\widgets\auto_lock_file.dart ===
+import 'package:flutter/material.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/shared/widgets/app_dropdown.dart';
+
+enum AutoLockOption { never, oneMinute, fiveMinutes, fifteenMinutes, oneHour }
+
+extension AutoLockOptionX on AutoLockOption {
+  Duration? get timeout => switch (this) {
+    AutoLockOption.never => null,
+    AutoLockOption.oneMinute => const Duration(minutes: 1),
+    AutoLockOption.fiveMinutes => const Duration(minutes: 5),
+    AutoLockOption.fifteenMinutes => const Duration(minutes: 15),
+    AutoLockOption.oneHour => const Duration(hours: 1),
+  };
+
+  static AutoLockOption fromTimeout(Duration? timeout) {
+    if (timeout == null) return AutoLockOption.never;
+    for (final option in AutoLockOption.values) {
+      if (option.timeout == timeout) return option;
+    }
+    return AutoLockOption.never;
+  }
+
+  String label(AppLocalizations s) => switch (this) {
+    AutoLockOption.never => s.autoLockNever,
+    AutoLockOption.oneMinute => s.autoLock1Min,
+    AutoLockOption.fiveMinutes => s.autoLock5Min,
+    AutoLockOption.fifteenMinutes => s.autoLock15Min,
+    AutoLockOption.oneHour => s.autoLock1Hour,
+  };
+}
+
+class AutoLockTile extends StatelessWidget {
+  const AutoLockTile({
+    super.key,
+    required this.timeout,
+    required this.onChanged,
+  });
+
+  final Duration? timeout;
+  final ValueChanged<Duration?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppLocalizations.of(context);
+    return ListTile(
+      leading: const Icon(Icons.timer_outlined),
+      title: Text(s.settingsAutoLock),
+      trailing: AppDropdown<AutoLockOption>(
+        value: AutoLockOptionX.fromTimeout(timeout),
+        options: [
+          for (final option in AutoLockOption.values)
+            AppDropdownOption(value: option, label: option.label(s)),
+        ],
+        onChanged: (value) => onChanged(value.timeout),
+      ),
+    );
+  }
+}
+
+// === END: .\presentation\widgets\auto_lock_file.dart ===
+
+// === FILE: .\presentation\widgets\biometrics_password_dialog.dart ===
+import 'package:flutter/material.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/shared/widgets/app_password_field.dart';
+
+/// Чистый UI: возвращает введённый мастер-пароль через pop.
+class BiometricsPasswordDialog extends StatefulWidget {
+  const BiometricsPasswordDialog({super.key});
+
+  @override
+  State<BiometricsPasswordDialog> createState() =>
+      _BiometricsPasswordDialogState();
+}
+
+class _BiometricsPasswordDialogState extends State<BiometricsPasswordDialog> {
+  final _controller = TextEditingController();
+  bool _empty = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (_controller.text.isEmpty) {
+      setState(() => _empty = true);
+      return;
+    }
+    Navigator.of(context).pop(_controller.text);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      scrollable: true,
+      title: Text(l10n.biometricsConfirmTitle),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.biometricsConfirmMessage),
+            const SizedBox(height: 16),
+            AppPasswordField(
+              controller: _controller,
+              label: l10n.masterPassword,
+              autofocus: true,
+              textInputAction: TextInputAction.done,
+              errorText: _empty ? l10n.fieldRequired : null,
+              onChanged: (_) {
+                if (_empty) setState(() => _empty = false);
+              },
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(onPressed: _submit, child: Text(l10n.commonConfirm)),
+      ],
+    );
+  }
+}
+
+// === END: .\presentation\widgets\biometrics_password_dialog.dart ===
+
+// === FILE: .\presentation\widgets\change_master_passwords_dialog.dart ===
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/features/settings/application/change_master_password_controller.dart';
+import 'package:safebox/shared/widgets/app_password_field.dart';
+
+/// Модальный диалог: пока идёт ротация — не закрывается и не принимает ввод.
+class ChangeMasterPasswordDialog extends ConsumerStatefulWidget {
+  const ChangeMasterPasswordDialog({super.key});
+
+  @override
+  ConsumerState<ChangeMasterPasswordDialog> createState() =>
+      _ChangeMasterPasswordDialogState();
+}
+
+class _ChangeMasterPasswordDialogState
+    extends ConsumerState<ChangeMasterPasswordDialog> {
+  final _current = TextEditingController();
+  final _next = TextEditingController();
+  final _repeat = TextEditingController();
+  String? _errorKey;
+
+  @override
+  void dispose() {
+    _current.dispose();
+    _next.dispose();
+    _repeat.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final controller = ref.read(
+      changeMasterPasswordControllerProvider.notifier,
+    );
+    final invalid = controller.validate(
+      current: _current.text,
+      next: _next.text,
+      repeat: _repeat.text,
+    );
+    if (invalid != null) {
+      setState(() => _errorKey = invalid);
+      return;
+    }
+    setState(() => _errorKey = null);
+
+    final error = await controller.submit(
+      current: _current.text,
+      next: _next.text,
+    );
+    if (!mounted) return;
+    if (error == null) {
+      _current.clear();
+      _next.clear();
+      _repeat.clear();
+      Navigator.of(context).pop(true);
+      return;
+    }
+    setState(() => _errorKey = error);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final busy = ref.watch(changeMasterPasswordControllerProvider);
+    final errorText = _errorKey == null ? null : _message(l10n, _errorKey!);
+
+    return PopScope(
+      canPop: !busy,
+      child: AlertDialog(
+        scrollable: true,
+        title: Text(l10n.changeMasterPasswordTitle),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: AbsorbPointer(
+            absorbing: busy,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppPasswordField(
+                  controller: _current,
+                  label: l10n.currentPassword,
+                  onChanged: (_) {},
+                  textInputAction: TextInputAction.next,
+                ),
+                const SizedBox(height: 12),
+                AppPasswordField(
+                  controller: _next,
+                  label: l10n.newPassword,
+                  onChanged: (_) {},
+                  textInputAction: TextInputAction.next,
+                ),
+                const SizedBox(height: 12),
+                AppPasswordField(
+                  controller: _repeat,
+                  label: l10n.repeatNewPassword,
+                  onChanged: (_) {},
+                  textInputAction: TextInputAction.done,
+                ),
+                if (errorText != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Text(
+                      errorText,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ),
+                if (busy)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 16),
+                    child: Row(
+                      children: [
+                        const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(child: Text(l10n.changingMasterPassword)),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: busy ? null : () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: busy ? null : _submit,
+            child: Text(l10n.changeMasterPasswordAction),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _message(AppLocalizations s, String key) => switch (key) {
+    'fieldRequired' => s.fieldRequired,
+    'passwordTooShort' => s.passwordTooShort,
+    'passwordSameAsCurrent' => s.passwordSameAsCurrent,
+    'passwordsDoNotMatch' => s.passwordsDoNotMatch,
+    'changeMasterPasswordWrongCurrent' => s.changeMasterPasswordWrongCurrent,
+    _ => s.changeMasterPasswordFailed,
+  };
+}
+
+// === END: .\presentation\widgets\change_master_passwords_dialog.dart ===
+
+// === FILE: .\presentation\widgets\clipboard_clear_tile.dart ===
+import 'package:flutter/material.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/shared/widgets/app_dropdown.dart';
+
+enum ClipboardClearOption {
+  never,
+  tenSeconds,
+  thirtySeconds,
+  oneMinute,
+  twoMinutes,
+}
+
+extension ClipboardClearOptionX on ClipboardClearOption {
+  int get seconds => switch (this) {
+    ClipboardClearOption.never => 0,
+    ClipboardClearOption.tenSeconds => 10,
+    ClipboardClearOption.thirtySeconds => 30,
+    ClipboardClearOption.oneMinute => 60,
+    ClipboardClearOption.twoMinutes => 120,
+  };
+
+  static ClipboardClearOption fromSeconds(int value) {
+    for (final option in ClipboardClearOption.values) {
+      if (option.seconds == value) return option;
+    }
+    return ClipboardClearOption.thirtySeconds;
+  }
+
+  String label(AppLocalizations s) => switch (this) {
+    ClipboardClearOption.never => s.clipboardClearNever,
+    ClipboardClearOption.tenSeconds => s.clipboardClear10Sec,
+    ClipboardClearOption.thirtySeconds => s.clipboardClear30Sec,
+    ClipboardClearOption.oneMinute => s.clipboardClear1Min,
+    ClipboardClearOption.twoMinutes => s.clipboardClear2Min,
+  };
+}
+
+class ClipboardClearTile extends StatelessWidget {
+  const ClipboardClearTile({
+    super.key,
+    required this.seconds,
+    required this.onChanged,
+  });
+
+  final int seconds;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppLocalizations.of(context);
+    return ListTile(
+      leading: const Icon(Icons.content_paste_off_outlined),
+      title: Text(s.settingsClipboardClear),
+      trailing: AppDropdown<ClipboardClearOption>(
+        value: ClipboardClearOptionX.fromSeconds(seconds),
+        options: [
+          for (final option in ClipboardClearOption.values)
+            AppDropdownOption(value: option, label: option.label(s)),
+        ],
+        onChanged: (value) => onChanged(value.seconds),
+      ),
+    );
+  }
+}
+
+// === END: .\presentation\widgets\clipboard_clear_tile.dart ===
+
+// === FILE: .\presentation\widgets\data_section.dart ===
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/domain/entities/app_settings.dart';
+import 'package:safebox/features/settings/application/passwords_export_controller.dart';
+import 'package:safebox/features/settings/application/settings_controller.dart';
+import 'package:safebox/features/settings/presentation/widgets/emergency_access_tile.dart';
+import 'package:safebox/features/settings/presentation/widgets/export_csv_dialog.dart';
+import 'package:safebox/features/settings/presentation/widgets/import_csv_dialog.dart';
+import 'package:safebox/features/settings/presentation/widgets/settings_feedback.dart';
+import 'package:safebox/features/settings/presentation/widgets/settings_section.dart';
+
+class DataSection extends ConsumerWidget {
+  const DataSection({super.key, required this.settings});
+
+  final AppSettings settings;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final isExporting = ref.watch(passwordsExportControllerProvider);
+
+    return SettingsSection(
+      title: l10n.settingsDataSection,
+      children: [
+        ListTile(
+          leading: const Icon(Icons.file_upload_outlined),
+          title: Text(l10n.settingsExportPasswords),
+          subtitle: Text(l10n.settingsExportPasswordsHint),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: isExporting ? null : () => _export(context, ref),
+        ),
+        ListTile(
+          leading: const Icon(Icons.file_download_outlined),
+          title: Text(l10n.settingsImportPasswords),
+          subtitle: Text(l10n.settingsImportPasswordsHint),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => showDialog<void>(
+            context: context,
+            barrierDismissible: false,
+            builder: (_) => const ImportCsvDialog(),
+          ),
+        ),
+        ListTile(
+          leading: const Icon(Icons.key_outlined),
+          title: Text(l10n.settingsBackup),
+          subtitle: Text(
+            settings.isBackupCompleted
+                ? l10n.settingsBackupDoneHint
+                : l10n.settingsBackupPendingHint,
+          ),
+          trailing: settings.isBackupCompleted
+              ? Icon(Icons.check_circle, color: scheme.primary)
+              : Icon(Icons.warning_amber, color: scheme.error),
+          onTap: () async {
+            await context.push('/recovery/backup');
+            if (context.mounted) ref.invalidate(settingsControllerProvider);
+          },
+        ),
+        const EmergencyAccessTile(),
+        ListTile(
+          leading: Icon(Icons.delete_forever_outlined, color: scheme.error),
+          title: Text(l10n.settingsClearData),
+          subtitle: Text(l10n.featureComingSoon),
+          trailing: const Icon(Icons.chevron_right),
+          enabled: false,
+        ),
+      ],
+    );
+  }
+
+  Future<void> _export(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final options = await showDialog<ExportCsvOptions>(
+      context: context,
+      builder: (_) => const ExportCsvDialog(),
+    );
+    if (options == null || !context.mounted) return;
+
+    final outcome = await ref
+        .read(passwordsExportControllerProvider.notifier)
+        .exportCsv(
+          tagSeparator: options.tagSeparator,
+          withBom: options.withBom,
+        );
+    if (!context.mounted) return;
+
+    final String? message;
+    if (outcome.errorKey == 'exportEmpty') {
+      message = l10n.exportEmpty;
+    } else if (outcome.errorKey != null) {
+      message = l10n.exportFailed;
+    } else if (!outcome.cancelled) {
+      message = l10n.exportDone(outcome.exported);
+    } else {
+      message = null;
+    }
+    if (message == null) return;
+    showSettingsMessage(context, message);
+  }
+}
+
+// === END: .\presentation\widgets\data_section.dart ===
+
+// === FILE: .\presentation\widgets\emergency_access_tile.dart ===
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/domain/repositories/emergency_access_repository.dart';
+
+class EmergencyAccessTile extends ConsumerWidget {
+  const EmergencyAccessTile({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final status = ref.watch(emergencyAccessConfigProvider);
+
+    final config = status.value;
+    final hasError = status.hasError;
+
+    final String subtitle;
+    final IconData icon;
+    final Color iconColor;
+
+    if (hasError) {
+      subtitle = l10n.emergencyStatusError;
+      icon = Icons.error_outline;
+      iconColor = scheme.error;
+    } else if (status.isLoading) {
+      subtitle = '—';
+      icon = Icons.chevron_right;
+      iconColor = scheme.onSurfaceVariant;
+    } else if (config == null) {
+      subtitle = l10n.emergencyStatusNotConfigured;
+      icon = Icons.warning_amber;
+      iconColor = scheme.error;
+    } else if (!config.isEnabled) {
+      subtitle = l10n.emergencyStatusDisabled;
+      icon = Icons.toggle_off_outlined;
+      iconColor = scheme.onSurfaceVariant;
+    } else {
+      subtitle = l10n.emergencyStatusActive(
+        config.inactivityDays,
+        config.threshold,
+        config.totalShares,
+      );
+      icon = Icons.verified_user_outlined;
+      iconColor = scheme.primary;
+    }
+
+    return ListTile(
+      leading: const Icon(Icons.family_restroom_outlined),
+      title: Text(l10n.settingsEmergencyAccess),
+      subtitle: Text(subtitle),
+      trailing: Icon(icon, color: iconColor),
+      onTap: () => context.push('/recovery/emergency-setup'),
+    );
+  }
+}
+
+// === END: .\presentation\widgets\emergency_access_tile.dart ===
+
+// === FILE: .\presentation\widgets\export_csv_dialog.dart ===
+import 'package:flutter/material.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+
+final class ExportCsvOptions {
+  const ExportCsvOptions({required this.tagSeparator, required this.withBom});
+  final String tagSeparator;
+  final bool withBom;
+}
+
+enum _Separator { comma, semicolon, pipe, tab, custom }
+
+class ExportCsvDialog extends StatefulWidget {
+  const ExportCsvDialog({super.key});
+
+  @override
+  State<ExportCsvDialog> createState() => _ExportCsvDialogState();
+}
+
+class _ExportCsvDialogState extends State<ExportCsvDialog> {
+  _Separator _separator = _Separator.semicolon;
+  final _custom = TextEditingController();
+  bool _withBom = true;
+
+  @override
+  void dispose() {
+    _custom.dispose();
+    super.dispose();
+  }
+
+  String get _value => switch (_separator) {
+    _Separator.comma => ',',
+    _Separator.semicolon => ';',
+    _Separator.pipe => '|',
+    _Separator.tab => '\t',
+    _Separator.custom => _custom.text,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final value = _value;
+    return AlertDialog(
+      scrollable: true,
+      title: Text(l10n.exportCsvTitle),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.warning_amber_rounded, color: scheme.error),
+                const SizedBox(width: 12),
+                Expanded(child: Text(l10n.exportCsvWarning)),
+              ],
+            ),
+            const SizedBox(height: 16),
+            DropdownButtonFormField<_Separator>(
+              initialValue: _separator,
+              decoration: InputDecoration(labelText: l10n.exportTagSeparator),
+              onChanged: (v) => setState(() => _separator = v ?? _separator),
+              items: [
+                DropdownMenuItem(
+                  value: _Separator.comma,
+                  child: Text(l10n.exportSeparatorComma),
+                ),
+                DropdownMenuItem(
+                  value: _Separator.semicolon,
+                  child: Text(l10n.exportSeparatorSemicolon),
+                ),
+                DropdownMenuItem(
+                  value: _Separator.pipe,
+                  child: Text(l10n.exportSeparatorPipe),
+                ),
+                DropdownMenuItem(
+                  value: _Separator.tab,
+                  child: Text(l10n.exportSeparatorTab),
+                ),
+                DropdownMenuItem(
+                  value: _Separator.custom,
+                  child: Text(l10n.exportSeparatorCustom),
+                ),
+              ],
+            ),
+            if (_separator == _Separator.custom)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: TextField(
+                  controller: _custom,
+                  maxLength: 3,
+                  decoration: InputDecoration(
+                    labelText: l10n.exportSeparatorCustomLabel,
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+              ),
+            const SizedBox(height: 8),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.exportUtf8Bom),
+              subtitle: Text(l10n.exportUtf8BomHint),
+              value: _withBom,
+              onChanged: (v) => setState(() => _withBom = v),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: value.isEmpty
+              ? null
+              : () => Navigator.of(
+                  context,
+                ).pop(ExportCsvOptions(tagSeparator: value, withBom: _withBom)),
+          child: Text(l10n.exportConfirm),
+        ),
+      ],
+    );
+  }
+}
+
+// === END: .\presentation\widgets\export_csv_dialog.dart ===
+
+// === FILE: .\presentation\widgets\import_csv_dialog.dart ===
+import 'package:desktop_drop/desktop_drop.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/core/utils/platform_extensions.dart';
+import 'package:safebox/domain/usecases/import_passwords.dart';
+import 'package:safebox/features/settings/application/passwords_import_controller.dart';
+
+/// Диалог импорта: выбор файла → прогресс (не закрывается) → отчёт.
+class ImportCsvDialog extends ConsumerWidget {
+  const ImportCsvDialog({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final async = ref.watch(passwordsImportControllerProvider);
+    final controller = ref.read(passwordsImportControllerProvider.notifier);
+    final busy = async.isLoading;
+    final state = async.value;
+
+    return PopScope(
+      canPop: !busy,
+      child: AlertDialog(
+        scrollable: true,
+        title: Text(l10n.import_title),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: DropTarget(
+            onDragDone: (details) {
+              if (!PlatformExtensions.isDesktop) return;
+              if (details.files.isEmpty || busy) return;
+              controller.dragAndDropImport(details.files.first);
+            },
+            child: busy
+                ? const _ImportProgress()
+                : switch (state) {
+                    ImportSuccess(:final result) => _ImportReport(
+                      result: result,
+                    ),
+                    ImportFailure(:final messageKey) => _ImportFailureText(
+                      messageKey: messageKey,
+                    ),
+                    _ => const _ImportPickView(),
+                  },
+          ),
+        ),
+        actions: switch (state) {
+          ImportSuccess() => [
+            TextButton(
+              onPressed: controller.pickAndImport,
+              child: Text(l10n.import_more),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(l10n.import_done),
+            ),
+          ],
+          ImportFailure() => [
+            TextButton(
+              onPressed: busy ? null : () => Navigator.of(context).pop(),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: busy ? null : controller.pickAndImport,
+              child: Text(l10n.import_retry),
+            ),
+          ],
+          _ => [
+            TextButton(
+              onPressed: busy ? null : () => Navigator.of(context).pop(),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: busy ? null : controller.pickAndImport,
+              child: Text(l10n.import_pick_file),
+            ),
+          ],
+        },
+      ),
+    );
+  }
+}
+
+class _ImportProgress extends StatelessWidget {
+  const _ImportProgress();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Row(
+      children: [
+        const SizedBox(
+          width: 18,
+          height: 18,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+        const SizedBox(width: 12),
+        Expanded(child: Text(l10n.import_parsing)),
+      ],
+    );
+  }
+}
+
+class _ImportPickView extends StatelessWidget {
+  const _ImportPickView();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        border: Border.all(color: scheme.outlineVariant),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.upload_file_outlined, size: 48, color: scheme.primary),
+          const SizedBox(height: 16),
+          Text(
+            PlatformExtensions.isDesktop
+                ? l10n.import_drag_drop
+                : l10n.import_pick_hint,
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ImportFailureText extends StatelessWidget {
+  const _ImportFailureText({required this.messageKey});
+
+  final String messageKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final message = switch (messageKey) {
+      'import_empty' => l10n.import_empty,
+      _ => l10n.import_failed,
+    };
+    return Row(
+      children: [
+        Icon(Icons.error_outline, color: scheme.error),
+        const SizedBox(width: 12),
+        Expanded(child: Text(message)),
+      ],
+    );
+  }
+}
+
+class _ImportReport extends StatelessWidget {
+  const _ImportReport({required this.result});
+
+  final ImportResult result;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(Icons.check_circle_outline, color: theme.colorScheme.primary),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                l10n.import_success(result.imported),
+                style: theme.textTheme.titleMedium,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(l10n.import_skipped(result.skipped)),
+        if (result.errors.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            title: Text(l10n.import_errors_count(result.errors.length)),
+            children: [
+              for (final error in result.errors)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 4,
+                  ),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(error, style: theme.textTheme.bodySmall),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+// === END: .\presentation\widgets\import_csv_dialog.dart ===
+
+// === FILE: .\presentation\widgets\security_section.dart ===
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/biometrics_messages.dart';
+import 'package:safebox/core/utils/platform_extensions.dart';
+import 'package:safebox/domain/entities/app_settings.dart';
+import 'package:safebox/domain/session/vault_busy.dart';
+import 'package:safebox/features/settings/application/settings_controller.dart';
+import 'package:safebox/features/settings/presentation/widgets/auto_lock_file.dart';
+import 'package:safebox/features/settings/presentation/widgets/biometrics_password_dialog.dart';
+import 'package:safebox/features/settings/presentation/widgets/change_master_passwords_dialog.dart';
+import 'package:safebox/features/settings/presentation/widgets/clipboard_clear_tile.dart';
+import 'package:safebox/features/settings/presentation/widgets/settings_feedback.dart';
+import 'package:safebox/features/settings/presentation/widgets/settings_section.dart';
+
+class SecuritySection extends ConsumerWidget {
+  const SecuritySection({super.key, required this.settings});
+
+  final AppSettings settings;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final availability = ref.watch(biometricsAvailabilityProvider);
+    final supported = availability.value ?? false;
+    final busy = ref.watch(vaultBusyProvider);
+
+    return SettingsSection(
+      title: l10n.settingsSecuritySection,
+      children: [
+        SwitchListTile(
+          secondary: const Icon(Icons.fingerprint),
+          title: Text(l10n.settingsBiometrics),
+          subtitle: Text(
+            supported || availability.isLoading
+                ? l10n.settingsBiometricsHint
+                : l10n.biometricsUnavailable,
+          ),
+          value: settings.biometricsEnabled && supported,
+          onChanged: !supported || busy || availability.isLoading
+              ? null
+              : (value) => _toggleBiometrics(context, ref, value),
+        ),
+        ListTile(
+          leading: const Icon(Icons.password_outlined),
+          title: Text(l10n.settingsChangeMasterPassword),
+          subtitle: Text(l10n.settingsChangeMasterPasswordHint),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: busy ? null : () => _changeMasterPassword(context),
+        ),
+        AutoLockTile(
+          timeout: settings.autoLockTimeout,
+          onChanged: (value) => saveSetting(
+            context,
+            () => ref
+                .read(settingsControllerProvider.notifier)
+                .setAutoLockTimeout(value),
+          ),
+        ),
+        if (PlatformExtensions.isMobile)
+          SwitchListTile(
+            secondary: const Icon(Icons.phonelink_lock_outlined),
+            title: Text(l10n.settingsLockOnBackground),
+            subtitle: Text(l10n.settingsLockOnBackgroundHint),
+            value: settings.lockOnBackground,
+            onChanged: (value) => saveSetting(
+              context,
+              () => ref
+                  .read(settingsControllerProvider.notifier)
+                  .setLockOnBackground(value),
+            ),
+          ),
+        SwitchListTile(
+          secondary: const Icon(Icons.keyboard_outlined),
+          title: Text(l10n.settingsSecureKeyboard),
+          subtitle: Text(l10n.featureComingSoon),
+          value: false,
+          onChanged: null, // TODO: Заглушка: отдельная сессия по secure-input.
+        ),
+        ClipboardClearTile(
+          seconds: settings.clipboardClearSeconds,
+          onChanged: (value) => saveSetting(
+            context,
+            () => ref
+                .read(settingsControllerProvider.notifier)
+                .setClipboardClearSeconds(value),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _toggleBiometrics(
+    BuildContext context,
+    WidgetRef ref,
+    bool enable,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final controller = ref.read(settingsControllerProvider.notifier);
+
+    if (!enable) {
+      final error = await controller.disableBiometrics();
+      if (!context.mounted) return;
+      showSettingsMessage(
+        context,
+        error == null
+            ? l10n.biometricsDisabledMsg
+            : biometricsMessage(l10n, error),
+      );
+      return;
+    }
+
+    final password = await showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const BiometricsPasswordDialog(),
+    );
+    if (password == null || password.isEmpty || !context.mounted) return;
+
+    final error = await controller.enableBiometrics(
+      password,
+      reason: l10n.biometricsPromptEnable,
+    );
+    if (!context.mounted || error == 'biometricsCancelled') return;
+    showSettingsMessage(
+      context,
+      error == null
+          ? l10n.biometricsEnabledMsg
+          : biometricsMessage(l10n, error),
+    );
+  }
+
+  Future<void> _changeMasterPassword(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final hadBiometrics = settings.biometricsEnabled;
+    final ok = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const ChangeMasterPasswordDialog(),
+    );
+    if (!context.mounted || ok != true) return;
+    showSettingsMessage(
+      context,
+      hadBiometrics
+          ? l10n.masterPasswordChangedBiometricsOff
+          : l10n.masterPasswordChanged,
+    );
+  }
+}
+
+// === END: .\presentation\widgets\security_section.dart ===
+
+// === FILE: .\presentation\widgets\settings_feedback.dart ===
+import 'package:flutter/material.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+
+void showSettingsMessage(BuildContext context, String message) {
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+}
+
+Future<void> saveSetting(
+  BuildContext context,
+  Future<bool> Function() action,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final ok = await action();
+  if (!context.mounted || ok) return;
+  showSettingsMessage(context, l10n.settingsSaveFailed);
+}
+
+// === END: .\presentation\widgets\settings_feedback.dart ===
+
+// === FILE: .\presentation\widgets\settings_section.dart ===
+import 'package:flutter/material.dart';
+import 'package:safebox/shared/widgets/app_card.dart';
+
+/// Секция настроек: заголовок + AppCard со списком тайлов.
+class SettingsSection extends StatelessWidget {
+  const SettingsSection({
+    super.key,
+    required this.title,
+    required this.children,
+  });
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 8),
+            child: Text(
+              title,
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: theme.colorScheme.primary,
+              ),
+            ),
+          ),
+          AppCard(
+            padding: EdgeInsets.zero,
+            child: Column(children: children),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// === END: .\presentation\widgets\settings_section.dart ===
+
+// === FILE: .\presentation\settings_screen.dart ===
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/features/auth/application/lock_controller.dart';
+import 'package:safebox/features/settings/application/settings_controller.dart';
+import 'package:safebox/features/settings/presentation/widgets/about_section.dart';
+import 'package:safebox/features/settings/presentation/widgets/appearance_section.dart';
+import 'package:safebox/features/settings/presentation/widgets/data_section.dart';
+import 'package:safebox/features/settings/presentation/widgets/security_section.dart';
+import 'package:safebox/shared/widgets/app_error_retry.dart';
+import 'package:safebox/shared/widgets/app_skeleton_list.dart';
+
+class SettingsScreen extends ConsumerWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final async = ref.watch(settingsControllerProvider);
+
+    return Scaffold(
+      body: async.when(
+        loading: () => const AppSkeletonList(
+          itemCount: 4,
+          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        ),
+        error: (_, _) => AppErrorRetry(
+          message: l10n.settingsLoadError,
+          retryLabel: l10n.commonRetry,
+          onRetry: () => ref.invalidate(settingsControllerProvider),
+        ),
+        data: (settings) => ListView(
+          padding: const EdgeInsets.only(bottom: 24),
+          children: [
+            SecuritySection(settings: settings),
+            AppearanceSection(settings: settings),
+            DataSection(settings: settings),
+            const AboutSection(),
+            const SizedBox(height: 24),
+            const _LockVaultButton(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LockVaultButton extends ConsumerWidget {
+  const _LockVaultButton();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final isLocking = ref.watch(lockControllerProvider);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: FilledButton.icon(
+        onPressed: isLocking
+            ? null
+            : () => ref.read(lockControllerProvider.notifier).lock(),
+        icon: isLocking
+            ? const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : const Icon(Icons.lock_outline),
+        label: Text(l10n.lockVault),
+      ),
+    );
+  }
+}
+
+// === END: .\presentation\settings_screen.dart ===
+

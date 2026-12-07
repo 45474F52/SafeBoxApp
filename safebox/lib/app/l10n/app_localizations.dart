@@ -6132,6 +6132,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sent: {count}'**
   String syncReportPushed(int count);
+
+  /// No description provided for @trayOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get trayOpen;
+
+  /// No description provided for @trayLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock'**
+  String get trayLock;
+
+  /// No description provided for @trayExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit'**
+  String get trayExit;
+
+  /// No description provided for @settingsCloseToTray.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimize to tray on close'**
+  String get settingsCloseToTray;
+
+  /// No description provided for @settingsCloseToTrayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The close button hides the window; exit via the tray menu'**
+  String get settingsCloseToTrayHint;
+
+  /// No description provided for @syncNotificationCompleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync complete'**
+  String get syncNotificationCompleteTitle;
+
+  /// No description provided for @syncNotificationCompleteTitlePeer.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync with {peer} complete'**
+  String syncNotificationCompleteTitlePeer(String peer);
+
+  /// No description provided for @syncNotificationCompleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported: {imported} · Updated: {updated} · Deleted: {deleted}'**
+  String syncNotificationCompleteBody(int imported, int updated, int deleted);
+
+  /// No description provided for @syncNotificationErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed'**
+  String get syncNotificationErrorTitle;
 }
 
 class _AppLocalizationsDelegate

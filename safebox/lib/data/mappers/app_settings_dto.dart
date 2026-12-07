@@ -18,6 +18,7 @@ final class AppSettingsDto {
     this.generatorDefaults,
     this.clipboardClearSeconds,
     this.lockOnBackground,
+    this.closeToTray,
     this.isBackupCompleted = false,
     this.lastSyncedRevision,
     this.peerSyncCursors,
@@ -34,6 +35,7 @@ final class AppSettingsDto {
   final GeneratorDefaultsDto? generatorDefaults;
   final int? clipboardClearSeconds;
   final bool? lockOnBackground;
+  final bool? closeToTray;
   final bool isBackupCompleted;
   final int? lastSyncedRevision;
   final Map<String, int>? peerSyncCursors;
@@ -59,6 +61,7 @@ abstract final class AppSettingsMapper {
         : GeneratorDefaultsMapper.toEntity(dto.generatorDefaults!),
     clipboardClearSeconds: dto.clipboardClearSeconds ?? 30,
     lockOnBackground: dto.lockOnBackground ?? PlatformExtensions.isMobile,
+    closeToTray: dto.closeToTray ?? PlatformExtensions.isDesktop,
     isBackupCompleted: dto.isBackupCompleted,
     lastSyncedRevision: dto.lastSyncedRevision ?? 0,
     peerSyncCursors: dto.peerSyncCursors ?? const {},
@@ -75,6 +78,7 @@ abstract final class AppSettingsMapper {
     ),
     clipboardClearSeconds: settings.clipboardClearSeconds,
     lockOnBackground: settings.lockOnBackground,
+    closeToTray: settings.closeToTray,
     isBackupCompleted: settings.isBackupCompleted,
     lastSyncedRevision: settings.lastSyncedRevision,
     peerSyncCursors: settings.peerSyncCursors,

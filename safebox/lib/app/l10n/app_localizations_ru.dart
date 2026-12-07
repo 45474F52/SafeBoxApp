@@ -3557,4 +3557,36 @@ class AppLocalizationsRu extends AppLocalizations {
   String syncReportPushed(int count) {
     return 'Отправлено: $count';
   }
+
+  @override
+  String get trayOpen => 'Открыть';
+
+  @override
+  String get trayLock => 'Заблокировать';
+
+  @override
+  String get trayExit => 'Выход';
+
+  @override
+  String get settingsCloseToTray => 'Сворачивать в трей при закрытии';
+
+  @override
+  String get settingsCloseToTrayHint =>
+      'Крестик скрывает окно в трей; выход — через меню трея';
+
+  @override
+  String get syncNotificationCompleteTitle => 'Синхронизация завершена';
+
+  @override
+  String syncNotificationCompleteTitlePeer(String peer) {
+    return 'Синхронизация с $peer завершена';
+  }
+
+  @override
+  String syncNotificationCompleteBody(int imported, int updated, int deleted) {
+    return 'Импортировано: $imported · Обновлено: $updated · Удалено: $deleted';
+  }
+
+  @override
+  String get syncNotificationErrorTitle => 'Ошибка синхронизации';
 }
