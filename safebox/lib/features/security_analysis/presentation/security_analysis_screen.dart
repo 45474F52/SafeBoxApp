@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/domain/entities/password_item.dart';
 import 'package:safebox/domain/security/security_report.dart';
 import 'package:safebox/features/security_analysis/application/security_analysis_controller.dart';
@@ -298,7 +299,15 @@ final class _PasswordTile extends ConsumerWidget {
       title: Text(item.title.isNotEmpty ? item.title : item.login),
       subtitle: subtitle.isEmpty ? null : Text(subtitle),
       trailing: TextButton(
-        onPressed: () => context.push('/vault/passwords/edit?id=${item.id}'),
+        onPressed: () {
+          try {
+            context.go('/vault/passwords/edit?id=${item.id}');
+          } catch (e, st) {
+            AppLogger.error(
+              'ANALYSIS ERR: ${e.toString()}. STACKTRACE: ${st.toString()}',
+            );
+          }
+        },
         child: Text(l10n.securityGoToEdit),
       ),
     );

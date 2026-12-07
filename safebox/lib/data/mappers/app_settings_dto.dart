@@ -4,6 +4,7 @@ import 'package:safebox/data/mappers/dto_utils.dart';
 import 'package:safebox/data/mappers/generator_defaults_dto.dart';
 import 'package:safebox/domain/entities/app_settings.dart';
 import 'package:safebox/domain/entities/generator_defaults.dart';
+import 'package:safebox/domain/security/master_password_strength.dart';
 
 part 'app_settings_dto.g.dart';
 
@@ -22,6 +23,7 @@ final class AppSettingsDto {
     this.isBackupCompleted = false,
     this.lastSyncedRevision,
     this.peerSyncCursors,
+    this.masterPasswordStrength,
   });
 
   factory AppSettingsDto.fromJson(Map<String, dynamic> json) =>
@@ -39,6 +41,7 @@ final class AppSettingsDto {
   final bool isBackupCompleted;
   final int? lastSyncedRevision;
   final Map<String, int>? peerSyncCursors;
+  final String? masterPasswordStrength;
 
   Map<String, dynamic> toJson() => _$AppSettingsDtoToJson(this);
 }
@@ -66,6 +69,7 @@ abstract final class AppSettingsMapper {
     isBackupCompleted: dto.isBackupCompleted,
     lastSyncedRevision: dto.lastSyncedRevision ?? 0,
     peerSyncCursors: dto.peerSyncCursors ?? const {},
+    masterPasswordStrength: _strengthOrNull(dto.masterPasswordStrength),
   );
 
   static AppSettingsDto fromEntity(AppSettings settings) => AppSettingsDto(
@@ -83,5 +87,14 @@ abstract final class AppSettingsMapper {
     isBackupCompleted: settings.isBackupCompleted,
     lastSyncedRevision: settings.lastSyncedRevision,
     peerSyncCursors: settings.peerSyncCursors,
+    masterPasswordStrength: settings.masterPasswordStrength?.name,
   );
+
+  static MasterPasswordStrength? _strengthOrNull(String? name) {
+    if (name == null) return null;
+    for (final value in MasterPasswordStrength.values) {
+      if (value.name == name) return value;
+    }
+    return null;
+  }
 }

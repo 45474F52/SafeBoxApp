@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/domain/security/master_password_strength.dart';
+import 'package:safebox/domain/security/master_password_strength_service.dart';
 import 'package:safebox/features/settings/application/change_master_password_controller.dart';
 import 'package:safebox/shared/widgets/app_password_field.dart';
+import 'package:safebox/shared/widgets/master_password_strength_bar.dart';
 
 /// Модальный диалог: пока идёт ротация — не закрывается и не принимает ввод.
 class ChangeMasterPasswordDialog extends ConsumerStatefulWidget {
@@ -19,6 +22,8 @@ class _ChangeMasterPasswordDialogState
   final _next = TextEditingController();
   final _repeat = TextEditingController();
   String? _errorKey;
+
+  MasterPasswordStrength? _strength;
 
   @override
   void dispose() {
@@ -58,6 +63,18 @@ class _ChangeMasterPasswordDialogState
     setState(() => _errorKey = error);
   }
 
+  Future<void> _onNextChanged(String value) async {
+    if (value.isEmpty) {
+      setState(() => _strength = null);
+      return;
+    }
+    final strength = await ref
+        .read(masterPasswordStrengthServiceProvider)
+        .check(value);
+    if (!mounted || _next.text != value) return;
+    setState(() => _strength = strength);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -86,9 +103,27 @@ class _ChangeMasterPasswordDialogState
                 AppPasswordField(
                   controller: _next,
                   label: l10n.newPassword,
-                  onChanged: (_) {},
+                  onChanged: _onNextChanged,
                   textInputAction: TextInputAction.next,
                 ),
+                if (_strength != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: MasterPasswordStrengthBar(
+                      score: _strength!.indicatorScore,
+                      label: switch (_strength!) {
+                        MasterPasswordStrength.weak =>
+                          l10n.masterPasswordStrengthWeak,
+                        MasterPasswordStrength.medium =>
+                          l10n.masterPasswordStrengthMedium,
+                        MasterPasswordStrength.strong =>
+                          l10n.masterPasswordStrengthStrong,
+                      },
+                      warning: _strength == MasterPasswordStrength.weak
+                          ? l10n.masterPasswordWeakWarning
+                          : null,
+                    ),
+                  ),
                 const SizedBox(height: 12),
                 AppPasswordField(
                   controller: _repeat,

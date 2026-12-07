@@ -26,6 +26,7 @@ AppSettingsDto _$AppSettingsDtoFromJson(Map<String, dynamic> json) =>
       peerSyncCursors: (json['peerSyncCursors'] as Map<String, dynamic>?)?.map(
         (k, e) => MapEntry(k, (e as num).toInt()),
       ),
+      masterPasswordStrength: json['masterPasswordStrength'] as String?,
     );
 
 Map<String, dynamic> _$AppSettingsDtoToJson(AppSettingsDto instance) =>
@@ -42,4 +43,5 @@ Map<String, dynamic> _$AppSettingsDtoToJson(AppSettingsDto instance) =>
       'isBackupCompleted': instance.isBackupCompleted,
       'lastSyncedRevision': ?instance.lastSyncedRevision,
       'peerSyncCursors': ?instance.peerSyncCursors,
+      'masterPasswordStrength': ?instance.masterPasswordStrength,
     };

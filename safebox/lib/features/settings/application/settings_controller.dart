@@ -5,6 +5,7 @@ import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/domain/entities/app_settings.dart';
 import 'package:safebox/domain/repositories/biometrics_repository.dart';
 import 'package:safebox/domain/repositories/settings_repository.dart';
+import 'package:safebox/domain/security/master_password_strength.dart';
 import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/domain/session/session_state.dart';
 import 'package:safebox/domain/session/vault_busy.dart';
@@ -66,6 +67,9 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
 
   Future<bool> setScreenshotProtection(bool value) =>
       _save((s) => s.copyWith(screenshotProtectionEnabled: value));
+
+  Future<bool> setMasterPasswordStrength(MasterPasswordStrength? strength) =>
+      _save((s) => s.copyWith(masterPasswordStrength: strength));
 
   Future<bool> canUseBiometrics() =>
       ref.read(biometricsRepositoryProvider).isDeviceSupported();

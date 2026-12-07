@@ -3688,4 +3688,27 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get masterPasswordStrengthWeak => 'Слабый';
+
+  @override
+  String get masterPasswordStrengthMedium => 'Средний';
+
+  @override
+  String get masterPasswordStrengthStrong => 'Надёжный';
+
+  @override
+  String get masterPasswordWeakWarning =>
+      'Ваш пароль слишком простой. Рекомендуем использовать 12+ символов с цифрами и спецсимволами';
+
+  @override
+  String get settingsMasterPasswordWeak => 'Мастер-пароль слишком простой';
+
+  @override
+  String get settingsMasterPasswordWeakHint =>
+      'Рекомендуем 12+ символов с цифрами и спецсимволами';
+
+  @override
+  String get settingsMasterPasswordWeakAction => 'Сменить пароль';
 }

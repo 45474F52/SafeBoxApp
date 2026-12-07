@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:safebox/domain/entities/generator_defaults.dart';
+import 'package:safebox/domain/security/master_password_strength.dart';
 
 part 'app_settings.freezed.dart';
 
@@ -22,5 +23,6 @@ abstract class AppSettings with _$AppSettings {
     @Default(false) bool isBackupCompleted,
     @Default(0) int lastSyncedRevision,
     @Default(<String, int>{}) Map<String, int> peerSyncCursors,
+    MasterPasswordStrength? masterPasswordStrength,
   }) = _AppSettings;
 }

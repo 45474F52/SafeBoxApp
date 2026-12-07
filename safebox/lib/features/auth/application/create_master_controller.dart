@@ -3,6 +3,7 @@ import 'package:safebox/core/crypto/vault_key.dart';
 import 'package:safebox/core/error/auth_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/core/utils/sensitive.dart';
+import 'package:safebox/domain/security/master_password_strength_service.dart';
 import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/features/settings/application/settings_controller.dart';
 
@@ -67,6 +68,18 @@ class CreateMasterController extends Notifier<CreateMasterState> {
           .createMasterPassword(password);
 
       if (_disposed) return null;
+
+      try {
+        final strength = await ref
+            .read(masterPasswordStrengthServiceProvider)
+            .check(password);
+        await ref
+            .read(settingsControllerProvider.notifier)
+            .setMasterPasswordStrength(strength);
+      } catch (e) {
+        AppLogger.error('strength flag save failed ($e)');
+      }
+
       state = state.copyWith(step: 1, mnemonic: mnemonic, isSubmitting: false);
       return null;
     } on AuthException catch (e) {

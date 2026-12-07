@@ -4,11 +4,13 @@ import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/l10n/biometrics_messages.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/domain/entities/app_settings.dart';
+import 'package:safebox/domain/security/master_password_strength.dart';
 import 'package:safebox/domain/session/vault_busy.dart';
 import 'package:safebox/features/settings/application/settings_controller.dart';
 import 'package:safebox/features/settings/presentation/widgets/auto_lock_file.dart';
 import 'package:safebox/features/settings/presentation/widgets/biometrics_password_dialog.dart';
 import 'package:safebox/features/settings/presentation/widgets/change_master_passwords_dialog.dart';
+import 'package:safebox/features/settings/presentation/widgets/master_password_warning_tile.dart';
 import 'package:safebox/features/settings/presentation/widgets/settings_feedback.dart';
 import 'package:safebox/features/settings/presentation/widgets/settings_section.dart';
 
@@ -16,6 +18,9 @@ class SecuritySection extends ConsumerWidget {
   const SecuritySection({super.key, required this.settings});
 
   final AppSettings settings;
+
+  static bool _masterPasswordIsWeak(AppSettings settings) =>
+      settings.masterPasswordStrength == MasterPasswordStrength.weak;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -27,6 +32,17 @@ class SecuritySection extends ConsumerWidget {
     return SettingsSection(
       title: l10n.settingsSecuritySection,
       children: [
+        if (_masterPasswordIsWeak(settings)) ...[
+          MasterPasswordWarningTile(strength: settings.masterPasswordStrength),
+        ] else ...[
+          ListTile(
+            leading: const Icon(Icons.password_outlined),
+            title: Text(l10n.settingsChangeMasterPassword),
+            subtitle: Text(l10n.settingsChangeMasterPasswordHint),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: busy ? null : () => _changeMasterPassword(context),
+          ),
+        ],
         SwitchListTile(
           secondary: const Icon(Icons.fingerprint),
           title: Text(l10n.settingsBiometrics),
@@ -39,13 +55,6 @@ class SecuritySection extends ConsumerWidget {
           onChanged: !supported || busy || availability.isLoading
               ? null
               : (value) => _toggleBiometrics(context, ref, value),
-        ),
-        ListTile(
-          leading: const Icon(Icons.password_outlined),
-          title: Text(l10n.settingsChangeMasterPassword),
-          subtitle: Text(l10n.settingsChangeMasterPasswordHint),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: busy ? null : () => _changeMasterPassword(context),
         ),
         AutoLockTile(
           timeout: settings.autoLockTimeout,

@@ -6315,6 +6315,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{{count} attempt left before lockout} other{{count} attempts left before lockout}}'**
   String loginAttemptsLeft(int count);
+
+  /// No description provided for @masterPasswordStrengthWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak'**
+  String get masterPasswordStrengthWeak;
+
+  /// No description provided for @masterPasswordStrengthMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get masterPasswordStrengthMedium;
+
+  /// No description provided for @masterPasswordStrengthStrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong'**
+  String get masterPasswordStrengthStrong;
+
+  /// No description provided for @masterPasswordWeakWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password is too simple. We recommend 12+ characters with digits and special characters'**
+  String get masterPasswordWeakWarning;
+
+  /// No description provided for @settingsMasterPasswordWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Master password is too simple'**
+  String get settingsMasterPasswordWeak;
+
+  /// No description provided for @settingsMasterPasswordWeakHint.
+  ///
+  /// In en, this message translates to:
+  /// **'We recommend 12+ characters with digits and special characters'**
+  String get settingsMasterPasswordWeakHint;
+
+  /// No description provided for @settingsMasterPasswordWeakAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get settingsMasterPasswordWeakAction;
 }
 
 class _AppLocalizationsDelegate

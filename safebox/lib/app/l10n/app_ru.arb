@@ -1208,5 +1208,12 @@
     "loginLockedOut": "Слишком много попыток. Повторите через {time}",
     "loginRetrySeconds": "{seconds, plural, one{{seconds} секунду} few{{seconds} секунды} many{{seconds} секунд} other{{seconds} секунды}}",
     "loginRetryClock": "{minutes}:{seconds}",
-    "loginAttemptsLeft": "{count, plural, one{Осталась {count} попытка до блокировки} few{Осталось {count} попытки до блокировки} many{Осталось {count} попыток до блокировки} other{Осталось {count} попытки до блокировки}}"
+    "loginAttemptsLeft": "{count, plural, one{Осталась {count} попытка до блокировки} few{Осталось {count} попытки до блокировки} many{Осталось {count} попыток до блокировки} other{Осталось {count} попытки до блокировки}}",
+    "masterPasswordStrengthWeak": "Слабый",
+    "masterPasswordStrengthMedium": "Средний",
+    "masterPasswordStrengthStrong": "Надёжный",
+    "masterPasswordWeakWarning": "Ваш пароль слишком простой. Рекомендуем использовать 12+ символов с цифрами и спецсимволами",
+    "settingsMasterPasswordWeak": "Мастер-пароль слишком простой",
+    "settingsMasterPasswordWeakHint": "Рекомендуем 12+ символов с цифрами и спецсимволами",
+    "settingsMasterPasswordWeakAction": "Сменить пароль"
 }

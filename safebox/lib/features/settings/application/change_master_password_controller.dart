@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/domain/repositories/biometrics_repository.dart';
+import 'package:safebox/domain/security/master_password_strength_service.dart';
 import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/domain/session/session_state.dart';
 import 'package:safebox/domain/session/vault_busy.dart';
@@ -43,9 +44,21 @@ final class ChangeMasterPasswordController extends Notifier<bool> {
       final useCase = ChangeMasterPassword(
         masterKey: ref.read(sessionMasterKeyProvider),
       );
+
       final result = await useCase(current: current, next: next);
+
       if (result.status == ChangeMasterPasswordStatus.success) {
         await _invalidateBiometrics();
+        try {
+          final strength = await ref
+              .read(masterPasswordStrengthServiceProvider)
+              .check(next);
+          await ref
+              .read(settingsControllerProvider.notifier)
+              .setMasterPasswordStrength(strength);
+        } catch (e) {
+          AppLogger.error('strength flag save failed ($e)');
+        }
       }
 
       return switch (result.status) {

@@ -3,9 +3,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/domain/security/master_password_strength.dart';
+import 'package:safebox/domain/security/master_password_strength_service.dart';
 import 'package:safebox/features/auth/application/create_master_controller.dart';
 import 'package:safebox/shared/widgets/app_card.dart';
 import 'package:safebox/shared/widgets/app_password_field.dart';
+import 'package:safebox/shared/widgets/master_password_strength_bar.dart';
 
 class CreateMasterPasswordScreen extends ConsumerStatefulWidget {
   const CreateMasterPasswordScreen({super.key});
@@ -21,6 +24,8 @@ class _CreateMasterPasswordScreenState
   String? _password;
   bool _confirmed = false;
   bool _isCopied = false;
+
+  MasterPasswordStrength? _strength;
 
   @override
   void dispose() {
@@ -41,6 +46,8 @@ class _CreateMasterPasswordScreenState
               next: _next,
               repeat: _repeat,
               state: state,
+              strength: _strength,
+              onPasswordChanged: _onPasswordChanged,
               onSubmit: () => _create(l10n),
             )
           : _MnemonicStep(
@@ -119,6 +126,18 @@ class _CreateMasterPasswordScreenState
       ).showSnackBar(SnackBar(content: Text(_msg(l10n, errorKey))));
     }
   }
+
+  Future<void> _onPasswordChanged(String value) async {
+    if (value.isEmpty) {
+      setState(() => _strength = null);
+      return;
+    }
+    final strength = await ref
+        .read(masterPasswordStrengthServiceProvider)
+        .check(value);
+    if (!mounted || _next.text != value) return;
+    setState(() => _strength = strength);
+  }
 }
 
 class _PasswordStep extends StatelessWidget {
@@ -126,11 +145,15 @@ class _PasswordStep extends StatelessWidget {
     required this.next,
     required this.repeat,
     required this.state,
+    required this.strength,
+    required this.onPasswordChanged,
     required this.onSubmit,
   });
   final TextEditingController next;
   final TextEditingController repeat;
   final CreateMasterState state;
+  final MasterPasswordStrength? strength;
+  final ValueChanged<String> onPasswordChanged;
   final VoidCallback onSubmit;
 
   @override
@@ -159,9 +182,27 @@ class _PasswordStep extends StatelessWidget {
             AppPasswordField(
               controller: next,
               label: l10n.newPassword,
-              onChanged: (_) {},
+              onChanged: onPasswordChanged,
               textInputAction: TextInputAction.next,
             ),
+            if (strength != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: MasterPasswordStrengthBar(
+                  score: strength!.indicatorScore,
+                  label: switch (strength!) {
+                    MasterPasswordStrength.weak =>
+                      l10n.masterPasswordStrengthWeak,
+                    MasterPasswordStrength.medium =>
+                      l10n.masterPasswordStrengthMedium,
+                    MasterPasswordStrength.strong =>
+                      l10n.masterPasswordStrengthStrong,
+                  },
+                  warning: strength == MasterPasswordStrength.weak
+                      ? l10n.masterPasswordWeakWarning
+                      : null,
+                ),
+              ),
             const SizedBox(height: 16),
             AppPasswordField(
               controller: repeat,

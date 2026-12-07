@@ -3623,4 +3623,27 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get masterPasswordStrengthWeak => 'Weak';
+
+  @override
+  String get masterPasswordStrengthMedium => 'Medium';
+
+  @override
+  String get masterPasswordStrengthStrong => 'Strong';
+
+  @override
+  String get masterPasswordWeakWarning =>
+      'Your password is too simple. We recommend 12+ characters with digits and special characters';
+
+  @override
+  String get settingsMasterPasswordWeak => 'Master password is too simple';
+
+  @override
+  String get settingsMasterPasswordWeakHint =>
+      'We recommend 12+ characters with digits and special characters';
+
+  @override
+  String get settingsMasterPasswordWeakAction => 'Change password';
 }

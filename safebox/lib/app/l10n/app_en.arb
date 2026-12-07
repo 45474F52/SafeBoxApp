@@ -1912,5 +1912,12 @@
                 "type": "int"
             }
         }
-    }
+    },
+    "masterPasswordStrengthWeak": "Weak",
+    "masterPasswordStrengthMedium": "Medium",
+    "masterPasswordStrengthStrong": "Strong",
+    "masterPasswordWeakWarning": "Your password is too simple. We recommend 12+ characters with digits and special characters",
+    "settingsMasterPasswordWeak": "Master password is too simple",
+    "settingsMasterPasswordWeakHint": "We recommend 12+ characters with digits and special characters",
+    "settingsMasterPasswordWeakAction": "Change password"
 }
