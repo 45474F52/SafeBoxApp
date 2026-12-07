@@ -1176,5 +1176,13 @@
     "syncReportSkippedSelf": "Свои (эхо): {count}",
     "syncReportSkippedDuplicate": "Дубликаты: {count}",
     "syncReportTitle": "Отчёт синхронизации",
-    "syncReportConflicts": "Конфликты"
+    "syncReportConflicts": "Конфликты",
+    "syncReportPushed": "Отправлено: {count}",
+    "@syncReportPushed": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    }
 }

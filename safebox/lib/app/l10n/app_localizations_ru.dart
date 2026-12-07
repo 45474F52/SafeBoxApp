@@ -3552,4 +3552,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get syncReportConflicts => 'Конфликты';
+
+  @override
+  String syncReportPushed(int count) {
+    return 'Отправлено: $count';
+  }
 }

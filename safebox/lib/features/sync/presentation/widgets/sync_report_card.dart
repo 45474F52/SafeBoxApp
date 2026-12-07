@@ -35,19 +35,17 @@ class SyncReportCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
+            if (report.pushed > 0) Text(l10n.syncReportPushed(report.pushed)),
             if (report.imported > 0)
-              Text('${l10n.syncReportImported}: ${report.imported}'),
+              Text(l10n.syncReportImported(report.imported)),
             if (report.updated > 0)
-              Text('${l10n.syncReportUpdated}: ${report.updated}'),
+              Text(l10n.syncReportUpdated(report.updated)),
             if (report.deleted > 0)
-              Text('${l10n.syncReportDeleted}: ${report.deleted}'),
+              Text(l10n.syncReportDeleted(report.deleted)),
             if (report.skippedSelf > 0)
-              Text('${l10n.syncReportSkippedSelf}: ${report.skippedSelf}'),
+              Text(l10n.syncReportSkippedSelf(report.skippedSelf)),
             if (report.skippedDuplicate > 0)
-              Text(
-                '${l10n.syncReportSkippedDuplicate}: '
-                '${report.skippedDuplicate}',
-              ),
+              Text(l10n.syncReportSkippedDuplicate(report.skippedDuplicate)),
             if (report.conflicts.isNotEmpty) ...[
               const SizedBox(height: 4),
               Text('${l10n.syncReportConflicts}: ${report.conflicts.length}'),

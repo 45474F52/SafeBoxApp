@@ -9,6 +9,7 @@ final class SyncItemAdapter {
   const SyncItemAdapter({
     required this.type,
     required this.byId,
+    required this.byIdWithDeleted,
     required this.allWithDeleted,
     required this.write,
     required this.purge,
@@ -21,6 +22,7 @@ final class SyncItemAdapter {
 
   final VaultEntityType type;
   final Future<VaultItem?> Function(String id) byId;
+  final Future<VaultItem?> Function(String id) byIdWithDeleted;
   final Future<List<VaultItem>> Function() allWithDeleted;
   final Future<void> Function(List<VaultItem> items) write;
   final Future<void> Function(List<String> ids) purge;
@@ -41,6 +43,13 @@ final class SyncItemAdapter {
   }) => SyncItemAdapter(
     type: type,
     byId: repository.getById,
+    byIdWithDeleted: (id) async {
+      final all = await repository.allWithDeleted();
+      for (final item in all) {
+        if (item.id == id) return item;
+      }
+      return null;
+    },
     allWithDeleted: repository.allWithDeleted,
     write: repository.applyRemote,
     purge: repository.applyRemotePurge,

@@ -1764,7 +1764,7 @@
     "historyActionAddedBySync": "Added by sync",
     "historyActionUpdatedBySync": "Updated by sync",
     "historyActionDeletedBySync": "Deleted by sync",
-    "syncReportImported": "Добавлено: {count}",
+    "syncReportImported": "Added: {count}",
     "@syncReportImported": {
         "placeholders": {
             "count": {
@@ -1772,7 +1772,7 @@
             }
         }
     },
-    "syncReportUpdated": "Обновлено: {count}",
+    "syncReportUpdated": "Updated: {count}",
     "@syncReportUpdated": {
         "placeholders": {
             "count": {
@@ -1780,7 +1780,7 @@
             }
         }
     },
-    "syncReportDeleted": "Удалено: {count}",
+    "syncReportDeleted": "Deleted: {count}",
     "@syncReportDeleted": {
         "placeholders": {
             "count": {
@@ -1788,7 +1788,7 @@
             }
         }
     },
-    "syncReportSkippedSelf": "Свои (эхо): {count}",
+    "syncReportSkippedSelf": "Own (echo): {count}",
     "@syncReportSkippedSelf": {
         "placeholders": {
             "count": {
@@ -1796,7 +1796,7 @@
             }
         }
     },
-    "syncReportSkippedDuplicate": "Дубликаты: {count}",
+    "syncReportSkippedDuplicate": "Duplicates: {count}",
     "@syncReportSkippedDuplicate": {
         "placeholders": {
             "count": {
@@ -1804,6 +1804,14 @@
             }
         }
     },
-    "syncReportTitle": "Отчёт синхронизации",
-    "syncReportConflicts": "Конфликты"
+    "syncReportTitle": "Sync report",
+    "syncReportConflicts": "Conflicts",
+    "syncReportPushed": "Sent: {count}",
+    "@syncReportPushed": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    }
 }

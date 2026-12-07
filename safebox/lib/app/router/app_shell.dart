@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/features/auth/application/lock_controller.dart';
+import 'package:safebox/features/sync/presentation/widgets/pairing_dialog_host.dart';
 import 'package:safebox/shared/undo/undo_banner.dart';
 
 /// 0 - passwords, 1 - otp, 2 - cards, 3 - notes, 5 - history, 6 - settings.
@@ -18,39 +19,41 @@ class AppShell extends ConsumerWidget {
     final strings = AppLocalizations.of(context);
     final currentIndex = navigationShell.currentIndex;
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
+    return PairingDialogHost(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth;
 
-        // Адаптивная навигация по ширине окна
-        if (width < 600) {
-          // Компактный режим: NavigationBar (5 основных + Sync в AppBar)
-          return _CompactShell(
-            navigationShell: navigationShell,
-            currentIndex: currentIndex,
-            strings: strings,
-            ref: ref,
-          );
-        } else if (width < 840) {
-          // Средний режим: NavigationRail (иконки + tooltip)
-          return _RailShell(
-            navigationShell: navigationShell,
-            currentIndex: currentIndex,
-            strings: strings,
-            ref: ref,
-            extended: false,
-          );
-        } else {
-          // Широкий режим: NavigationRail extended (иконки + текст)
-          return _RailShell(
-            navigationShell: navigationShell,
-            currentIndex: currentIndex,
-            strings: strings,
-            ref: ref,
-            extended: true,
-          );
-        }
-      },
+          // Адаптивная навигация по ширине окна
+          if (width < 600) {
+            // Компактный режим: NavigationBar (5 основных + Sync в AppBar)
+            return _CompactShell(
+              navigationShell: navigationShell,
+              currentIndex: currentIndex,
+              strings: strings,
+              ref: ref,
+            );
+          } else if (width < 840) {
+            // Средний режим: NavigationRail (иконки + tooltip)
+            return _RailShell(
+              navigationShell: navigationShell,
+              currentIndex: currentIndex,
+              strings: strings,
+              ref: ref,
+              extended: false,
+            );
+          } else {
+            // Широкий режим: NavigationRail extended (иконки + текст)
+            return _RailShell(
+              navigationShell: navigationShell,
+              currentIndex: currentIndex,
+              strings: strings,
+              ref: ref,
+              extended: true,
+            );
+          }
+        },
+      ),
     );
   }
 }

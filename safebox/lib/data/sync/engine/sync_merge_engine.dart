@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:safebox/core/error/sync_exception.dart';
+import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/data/sync/engine/sync_item_adapter.dart';
 import 'package:safebox/data/sync/repositories/sync_aware_history_repository.dart';
@@ -72,9 +73,16 @@ final class SyncMergeEngine {
             skippedDuplicate++;
           }
         case SyncChangeKind.history:
-          final done = await _applyHistory(change);
+          final isForget = change.isDeleted && change.history == null;
+          final done = isForget
+              ? await _applyTombstone(change, localNode, remoteNodeId)
+              : await _applyHistory(change);
           if (done) {
-            updated++;
+            if (isForget) {
+              deleted++;
+            } else {
+              updated++;
+            }
             touched.add(SyncKeys.history(change.entityId));
             historyTouched = true;
           } else {
@@ -125,7 +133,6 @@ final class SyncMergeEngine {
     final remoteClock = change.vectorClock;
     final local = await adapter.byId(change.entityId);
 
-    // Новая запись — применяем без проверок.
     if (local == null) {
       await adapter.write([adapter.withClock(remote, remoteClock)]);
       await _history.put(
@@ -133,7 +140,9 @@ final class SyncMergeEngine {
           id: const Uuid().v4(),
           entityType: change.entityType,
           entityId: change.entityId,
-          action: HistoryAction.addedBySync,
+          action: remote.deletedAt != null
+              ? HistoryAction.deletedBySync
+              : HistoryAction.addedBySync,
           title: adapter.titleOf(remote),
           snapshot: Sensitive(adapter.snapshotOf(remote)),
           previous: null,
@@ -144,7 +153,7 @@ final class SyncMergeEngine {
       return const _ItemOutcome(imported: 1);
     }
 
-    // Вариант B: содержимое идентично → эхо. Домерживаем VC молча.
+    // Эхо: содержимое идентично — молча домерживаем VC.
     if (_sameContent(adapter, local, remote)) {
       final mergedClock = VectorClock.merged(local.vectorClock, remoteClock);
       if (mergedClock != local.vectorClock) {
@@ -157,23 +166,29 @@ final class SyncMergeEngine {
       case VectorClockOrder.equal:
       case VectorClockOrder.after:
         return const _ItemOutcome(skippedDuplicate: 1);
+
       case VectorClockOrder.before:
         final mergedClock = VectorClock.merged(local.vectorClock, remoteClock);
-        await _history.put(
-          HistoryEntry(
-            id: const Uuid().v4(),
-            entityType: change.entityType,
-            entityId: change.entityId,
-            action: HistoryAction.updatedBySync,
-            title: adapter.titleOf(local),
-            snapshot: Sensitive(adapter.snapshotOf(local)),
-            previous: null,
-            createdAt: DateTime.now().toUtc(),
-            vectorClock: mergedClock,
-          ),
-        );
+        // Если синхронно уже применена актуальная запись конфликта для этой
+        // сущности — не перетираем её записью обновления/удаления.
+        if (!await _hasCurrentConflict(change.entityId, remoteClock)) {
+          await _history.put(
+            HistoryEntry(
+              id: const Uuid().v4(),
+              entityType: change.entityType,
+              entityId: change.entityId,
+              action: _mutationAction(local, remote),
+              title: adapter.titleOf(local),
+              snapshot: Sensitive(adapter.snapshotOf(local)),
+              previous: null,
+              createdAt: DateTime.now().toUtc(),
+              vectorClock: mergedClock,
+            ),
+          );
+        }
         await adapter.write([adapter.withClock(remote, mergedClock)]);
         return const _ItemOutcome(updated: 1);
+
       case VectorClockOrder.concurrent:
         final remoteWins = _lww(
           remote.updatedAt,
@@ -216,6 +231,29 @@ final class SyncMergeEngine {
           ),
         );
     }
+  }
+
+  /// Удаление (появился deletedAt) → deletedBySync, иначе updatedBySync.
+  HistoryAction _mutationAction(VaultItem local, VaultItem remote) =>
+      (remote.deletedAt != null && local.deletedAt == null)
+      ? HistoryAction.deletedBySync
+      : HistoryAction.updatedBySync;
+
+  /// Есть ли для сущности запись конфликта, не старее входящей версии.
+  /// Такой конфликт относится именно к этому обмену — его не перетираем.
+  Future<bool> _hasCurrentConflict(
+    String entityId,
+    Map<String, int> itemClock,
+  ) async {
+    final existing = await _history.listByEntity(entityId);
+    for (final e in existing) {
+      if (e.action == HistoryAction.conflict &&
+          VectorClock.compare(e.vectorClock, itemClock) !=
+              VectorClockOrder.before) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /// Содержимое без служебных полей (VC, updatedAt).
@@ -281,6 +319,15 @@ final class SyncMergeEngine {
           : SyncChangeKind.item,
     );
 
+    final existingTomb = await _state.tombstoneFor(
+      SyncKeys.of(change.kind, change.entityType, change.entityId),
+    );
+    if (existingTomb != null &&
+        VectorClock.compare(existingTomb.vectorClock, change.vectorClock) !=
+            VectorClockOrder.before) {
+      return false;
+    }
+
     if (change.kind == SyncChangeKind.history) {
       final existing = await _history.listByEntity(change.entityId);
       if (existing.isNotEmpty &&
@@ -295,14 +342,14 @@ final class SyncMergeEngine {
 
     final adapter = _adapters[change.entityType];
     if (adapter == null) return false;
-    final local = await adapter.byId(change.entityId);
+    final local = await adapter.byIdWithDeleted(change.entityId);
     if (local != null &&
         VectorClock.compare(local.vectorClock, change.vectorClock) ==
             VectorClockOrder.after) {
       return false;
     }
 
-    // Сначала чистим старый журнал, потом пишем deletedBySync.
+    // Сначала чистим старую историю, потом пишем deletedBySync.
     // Раньше было наоборот — forgetRemote стирал только что созданную запись.
     await _history.forgetRemote([change.entityId]);
     if (local != null) {
@@ -331,6 +378,15 @@ final class SyncMergeEngine {
     String remoteNode,
     String localNode,
   ) {
+    final result = remoteAt.isAfter(localAt)
+        ? true
+        : localAt.isAfter(remoteAt)
+        ? false
+        : remoteNode.compareTo(localNode) > 0;
+    AppLogger.debug(
+      'LWW: remote=$remoteAt local=$localAt '
+      'remoteNode=$remoteNode localNode=$localNode result=$result',
+    );
     if (remoteAt.isAfter(localAt)) return true;
     if (localAt.isAfter(remoteAt)) return false;
     return remoteNode.compareTo(localNode) > 0;

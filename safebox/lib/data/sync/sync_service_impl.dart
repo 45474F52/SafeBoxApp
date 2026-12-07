@@ -183,8 +183,6 @@ final class SyncServiceImpl implements SyncService {
         ),
       );
       remoteStartRevision ??= response.revision;
-      final pushReport = _mapper.reportFromDto(response.report);
-      report = report.plus(pushReport);
       await _ack(
         peer,
         SyncProtocol.phasePush,
@@ -259,8 +257,11 @@ final class SyncServiceImpl implements SyncService {
     );
     _lastReport = report;
     AppLogger.info(
-      'Sync done: imported=${report.imported} updated=${report.updated} '
-      'deleted=${report.deleted} conflicts=${report.conflicts.length}',
+      'Sync done: pushed=${report.pushed} imported=${report.imported} '
+      'updated=${report.updated} deleted=${report.deleted} '
+      'skippedSelf=${report.skippedSelf} '
+      'skippedDuplicate=${report.skippedDuplicate} '
+      'conflicts=${report.conflicts.length}',
     );
     return SyncExchangeResult(
       status: 'ok',

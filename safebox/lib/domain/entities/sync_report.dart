@@ -21,7 +21,13 @@ abstract class SyncReport with _$SyncReport {
   bool get hasConflicts => conflicts.isNotEmpty;
 
   bool get hasVisibleChanges =>
-      imported > 0 || updated > 0 || deleted > 0 || conflicts.isNotEmpty;
+      pushed > 0 ||
+      imported > 0 ||
+      updated > 0 ||
+      deleted > 0 ||
+      skippedSelf > 0 ||
+      skippedDuplicate > 0 ||
+      conflicts.isNotEmpty;
 
   SyncReport plus(SyncReport other) => SyncReport(
     imported: imported + other.imported,

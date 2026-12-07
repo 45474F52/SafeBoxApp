@@ -6088,44 +6088,50 @@ abstract class AppLocalizations {
   /// No description provided for @syncReportImported.
   ///
   /// In en, this message translates to:
-  /// **'Добавлено: {count}'**
+  /// **'Added: {count}'**
   String syncReportImported(int count);
 
   /// No description provided for @syncReportUpdated.
   ///
   /// In en, this message translates to:
-  /// **'Обновлено: {count}'**
+  /// **'Updated: {count}'**
   String syncReportUpdated(int count);
 
   /// No description provided for @syncReportDeleted.
   ///
   /// In en, this message translates to:
-  /// **'Удалено: {count}'**
+  /// **'Deleted: {count}'**
   String syncReportDeleted(int count);
 
   /// No description provided for @syncReportSkippedSelf.
   ///
   /// In en, this message translates to:
-  /// **'Свои (эхо): {count}'**
+  /// **'Own (echo): {count}'**
   String syncReportSkippedSelf(int count);
 
   /// No description provided for @syncReportSkippedDuplicate.
   ///
   /// In en, this message translates to:
-  /// **'Дубликаты: {count}'**
+  /// **'Duplicates: {count}'**
   String syncReportSkippedDuplicate(int count);
 
   /// No description provided for @syncReportTitle.
   ///
   /// In en, this message translates to:
-  /// **'Отчёт синхронизации'**
+  /// **'Sync report'**
   String get syncReportTitle;
 
   /// No description provided for @syncReportConflicts.
   ///
   /// In en, this message translates to:
-  /// **'Конфликты'**
+  /// **'Conflicts'**
   String get syncReportConflicts;
+
+  /// No description provided for @syncReportPushed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent: {count}'**
+  String syncReportPushed(int count);
 }
 
 class _AppLocalizationsDelegate

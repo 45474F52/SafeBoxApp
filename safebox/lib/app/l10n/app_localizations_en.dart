@@ -3463,32 +3463,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String syncReportImported(int count) {
-    return 'Добавлено: $count';
+    return 'Added: $count';
   }
 
   @override
   String syncReportUpdated(int count) {
-    return 'Обновлено: $count';
+    return 'Updated: $count';
   }
 
   @override
   String syncReportDeleted(int count) {
-    return 'Удалено: $count';
+    return 'Deleted: $count';
   }
 
   @override
   String syncReportSkippedSelf(int count) {
-    return 'Свои (эхо): $count';
+    return 'Own (echo): $count';
   }
 
   @override
   String syncReportSkippedDuplicate(int count) {
-    return 'Дубликаты: $count';
+    return 'Duplicates: $count';
   }
 
   @override
-  String get syncReportTitle => 'Отчёт синхронизации';
+  String get syncReportTitle => 'Sync report';
 
   @override
-  String get syncReportConflicts => 'Конфликты';
+  String get syncReportConflicts => 'Conflicts';
+
+  @override
+  String syncReportPushed(int count) {
+    return 'Sent: $count';
+  }
 }

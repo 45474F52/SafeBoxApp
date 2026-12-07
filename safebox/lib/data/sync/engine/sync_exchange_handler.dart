@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:safebox/core/error/sync_exception.dart';
+import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/data/mappers/sync_change_dto.dart';
 import 'package:safebox/data/mappers/sync_payload_mapper.dart';
 import 'package:safebox/data/sync/engine/sync_batching.dart';
@@ -57,6 +58,11 @@ final class SyncExchangeHandler {
         request.peerCursor < 0) {
       throw const SyncProtocolException();
     }
+
+    if (request.phase == SyncProtocol.phasePush && request.batchIndex == 0) {
+      _lastIncomingReport = null;
+    }
+
     final revision = await _state.currentRevision();
 
     if (request.phase == SyncProtocol.phasePush) {
@@ -67,6 +73,10 @@ final class SyncExchangeHandler {
       );
       _lastIncomingReport = (_lastIncomingReport?.plus(report)) ?? report;
       _incomingController.add(_lastIncomingReport);
+      AppLogger.info(
+        'Sync received: imported=${report.imported} updated=${report.updated} '
+        'deleted=${report.deleted} conflicts=${report.conflicts.length}',
+      );
       return SyncBatchResponseDto(
         status: 'ok',
         revision: revision,

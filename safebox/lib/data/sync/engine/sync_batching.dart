@@ -31,7 +31,6 @@ abstract final class SyncBatching {
     return batches;
   }
 
-  /// Стабильный порядок: батчи одинаковы на обеих сторонах.
   static void sortChanges(List<SyncChange> changes) {
     changes.sort((a, b) {
       final byType = a.entityType.name.compareTo(b.entityType.name);
@@ -41,4 +40,21 @@ abstract final class SyncBatching {
       return a.entityId.compareTo(b.entityId);
     });
   }
+
+  /// Стабильный порядок: батчи одинаковы на обеих сторонах.
+  // static void sortChanges(List<SyncChange> changes) {
+  //   changes.sort((a, b) {
+  //     final byType = a.entityType.name.compareTo(b.entityType.name);
+  //     if (byType != 0) return byType;
+  //     final byKind = _kindOrder(a.kind).compareTo(_kindOrder(b.kind));
+  //     if (byKind != 0) return byKind;
+  //     return a.entityId.compareTo(b.entityId);
+  //   });
+  // }
+
+  // static int _kindOrder(SyncChangeKind kind) => switch (kind) {
+  //   SyncChangeKind.tombstone => 0,
+  //   SyncChangeKind.history => 1,
+  //   SyncChangeKind.item => 2,
+  // };
 }

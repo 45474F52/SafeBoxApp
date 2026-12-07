@@ -54,10 +54,10 @@ final class SyncChangeCollector {
     }
 
     for (final entry in await _history.getRecent(limit: 1 << 30)) {
-      // Журнал о применении чужих изменений — локальная реакция узла.
-      // Не репликуется: иначе запись вернётся автору как «от пира»
-      // и перезапишет его собственную запись журнала.
-      if (_isSyncGenerated(entry.action)) continue;
+      // Синхронизируем только записи конфликта: это факт конвергенции,
+      // который фиксирует лишь сторона, обнаружившая concurrent.
+      // Локальные мутации (updated/deleted/*BySync) приёмник генерирует сам.
+      if (entry.action != HistoryAction.conflict) continue;
       final key = SyncKeys.history(entry.entityId);
       if (delta &&
           !_changed(revisions, key, entry.vectorClock, localNodeId, cursor)) {
@@ -83,7 +83,9 @@ final class SyncChangeCollector {
       }
       result.add(
         SyncChange(
-          kind: SyncChangeKind.tombstone,
+          kind: tomb.kind == SyncChangeKind.history
+              ? SyncChangeKind.history
+              : SyncChangeKind.tombstone,
           entityType: tomb.entityType,
           entityId: tomb.entityId,
           vectorClock: tomb.vectorClock,
@@ -96,12 +98,6 @@ final class SyncChangeCollector {
     SyncBatching.sortChanges(result);
     return result;
   }
-
-  /// `conflict` сюда не входит — это отдельный блок (журнал конфликтов).
-  bool _isSyncGenerated(HistoryAction action) =>
-      action == HistoryAction.addedBySync ||
-      action == HistoryAction.updatedBySync ||
-      action == HistoryAction.deletedBySync;
 
   /// OR по VC[self] закрывает crash между записью vault и записью журнала.
   bool _changed(
