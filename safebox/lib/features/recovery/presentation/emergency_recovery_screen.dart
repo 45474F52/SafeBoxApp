@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
-import 'package:safebox/core/services/clipboard_service.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/features/recovery/application/emergency_recovery_controller.dart';
 import 'package:safebox/features/recovery/presentation/widgets/new_mnemonic_step.dart';
@@ -72,7 +71,6 @@ class _EmergencyRecoveryScreenState
           if (state.step == 1 && state.newMnemonic != null) {
             return NewMnemonicStep(
               mnemonic: state.newMnemonic!,
-              clipboard: ref.read(clipboardServiceProvider),
               isSubmitting: state.isSubmitting,
               onConfirm: () => _confirmNewMnemonic(l10n),
             );

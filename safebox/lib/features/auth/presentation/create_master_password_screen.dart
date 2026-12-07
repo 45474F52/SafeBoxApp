@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
-import 'package:safebox/core/services/clipboard_service.dart';
-import 'package:safebox/core/utils/clipboard_policy.dart';
 import 'package:safebox/features/auth/application/create_master_controller.dart';
 import 'package:safebox/shared/widgets/app_card.dart';
 import 'package:safebox/shared/widgets/app_password_field.dart';
@@ -93,9 +92,7 @@ class _CreateMasterPasswordScreenState
   Future<void> _copyMnemonic() async {
     final mnemonic = ref.read(createMasterControllerProvider).mnemonic;
     if (mnemonic == null) return;
-    await ref
-        .read(clipboardServiceProvider)
-        .copy(mnemonic.value, autoClear: ClipboardPolicy.secretTtl);
+    await Clipboard.setData(ClipboardData(text: mnemonic.value));
     setState(() => _isCopied = true);
     Future.delayed(const Duration(seconds: 2), () {
       if (mounted) setState(() => _isCopied = false);

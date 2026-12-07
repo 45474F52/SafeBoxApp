@@ -58,10 +58,6 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
   Future<bool> setLocale(String? languageTag) =>
       _save((s) => s.copyWith(locale: languageTag));
 
-  Future<bool> setClipboardClearSeconds(int seconds) => _save(
-    (s) => s.copyWith(clipboardClearSeconds: seconds < 0 ? 0 : seconds),
-  );
-
   Future<bool> setBiometricsEnabled(bool value) =>
       _save((s) => s.copyWith(biometricsEnabled: value));
 

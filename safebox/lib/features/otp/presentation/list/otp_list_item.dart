@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
-import 'package:safebox/core/services/clipboard_service.dart';
 import 'package:safebox/domain/entities/otp_account.dart';
 import 'package:safebox/features/otp/application/otp_code_generator.dart';
 import 'package:safebox/features/otp/presentation/list/widgets/otp_list_display.dart';
@@ -120,12 +120,7 @@ class OtpListItem extends ConsumerWidget {
                 Navigator.of(ctx).pop();
                 final code = OtpCodeGenerator.generate(item);
                 if (code == null) return;
-                final left = OtpCodeGenerator.remainingSeconds(
-                  item.periodSeconds,
-                );
-                await ref
-                    .read(clipboardServiceProvider)
-                    .copy(code, autoClear: Duration(seconds: left));
+                await Clipboard.setData(ClipboardData(text: code));
                 messenger.showSnackBar(
                   SnackBar(content: Text(strings.otpCopied)),
                 );
@@ -137,7 +132,7 @@ class OtpListItem extends ConsumerWidget {
               onTap: () async {
                 Navigator.of(ctx).pop();
                 if (item.account.isEmpty) return;
-                await ref.read(clipboardServiceProvider).copy(item.account);
+                await Clipboard.setData(ClipboardData(text: item.account));
                 messenger.showSnackBar(SnackBar(content: Text(strings.copied)));
               },
             ),

@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/misc.dart';
-import 'package:safebox/app/providers/clipboard_override.dart';
 import 'package:safebox/app/providers/crypto_overrides.dart';
 import 'package:safebox/app/providers/data_providers.dart';
 import 'package:safebox/app/providers/repositories_overrides.dart';
@@ -11,6 +10,5 @@ final List<Override> appOverrides = [
   ...repositoriesOverrides,
   ...dataProviderOverrides,
   ...syncOverrides,
-  clipboardOverride,
   screenshotProtectionOverride,
 ];

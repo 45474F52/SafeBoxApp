@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/core/utils/sensitive.dart';
@@ -7,7 +8,6 @@ import 'package:safebox/features/passwords/presentation/edit/passwords_edit_view
 import 'package:safebox/shared/widgets/app_password_field.dart';
 import 'package:safebox/shared/widgets/app_strength_indicator.dart';
 import 'package:safebox/shared/widgets/app_text_field.dart';
-import 'package:safebox/core/services/clipboard_service.dart';
 import 'package:safebox/shared/widgets/tags_field.dart';
 
 /// Форма: все поля PasswordItemDraft. Dumb-оболочка + чтение контроллера.
@@ -180,8 +180,7 @@ class _PasswordFormState extends ConsumerState<PasswordForm> {
   Future<void> _copyPassword() async {
     final value = widget.state.draft.password.value;
     if (value.isEmpty) return;
-    final clipboard = ref.read(clipboardServiceProvider);
-    await clipboard.copy(value, autoClear: const Duration(seconds: 30));
+    await Clipboard.setData(ClipboardData(text: value));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(AppLocalizations.of(context).passwordsCopied)),

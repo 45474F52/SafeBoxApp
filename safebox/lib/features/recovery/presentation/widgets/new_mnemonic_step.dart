@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
-import 'package:safebox/core/services/clipboard_service.dart';
-import 'package:safebox/core/utils/clipboard_policy.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/shared/widgets/app_card.dart';
 
@@ -10,13 +9,11 @@ class NewMnemonicStep extends StatefulWidget {
     super.key,
     required this.mnemonic,
     required this.onConfirm,
-    required this.clipboard,
     this.isSubmitting = false,
   });
 
   final Sensitive<String> mnemonic;
   final VoidCallback onConfirm;
-  final ClipboardService clipboard;
   final bool isSubmitting;
 
   @override
@@ -28,10 +25,7 @@ class _NewMnemonicStepState extends State<NewMnemonicStep> {
   bool _copied = false;
 
   Future<void> _copy() async {
-    await widget.clipboard.copy(
-      widget.mnemonic.value,
-      autoClear: ClipboardPolicy.secretTtl,
-    );
+    await Clipboard.setData(ClipboardData(text: widget.mnemonic.value));
     setState(() => _copied = true);
     Future.delayed(const Duration(seconds: 2), () {
       if (mounted) setState(() => _copied = false);

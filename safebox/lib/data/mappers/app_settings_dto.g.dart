@@ -18,7 +18,6 @@ AppSettingsDto _$AppSettingsDtoFromJson(Map<String, dynamic> json) =>
           : GeneratorDefaultsDto.fromJson(
               json['generatorDefaults'] as Map<String, dynamic>,
             ),
-      clipboardClearSeconds: (json['clipboardClearSeconds'] as num?)?.toInt(),
       lockOnBackground: json['lockOnBackground'] as bool?,
       closeToTray: json['closeToTray'] as bool?,
       screenshotProtectionEnabled: json['screenshotProtectionEnabled'] as bool?,
@@ -37,7 +36,6 @@ Map<String, dynamic> _$AppSettingsDtoToJson(AppSettingsDto instance) =>
       'accentColor': ?instance.accentColor,
       'locale': ?instance.locale,
       'generatorDefaults': ?instance.generatorDefaults?.toJson(),
-      'clipboardClearSeconds': ?instance.clipboardClearSeconds,
       'lockOnBackground': ?instance.lockOnBackground,
       'closeToTray': ?instance.closeToTray,
       'screenshotProtectionEnabled': ?instance.screenshotProtectionEnabled,

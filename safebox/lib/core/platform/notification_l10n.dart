@@ -9,6 +9,7 @@ String? resolveNotificationL10n(
 ) {
   final l10n = lookupAppLocalizations(locale);
   return switch (key) {
+    'appName' => l10n.appName,
     'syncNotificationCompleteTitle' => l10n.syncNotificationCompleteTitle,
     'syncNotificationCompleteTitlePeer' =>
       l10n.syncNotificationCompleteTitlePeer(args['peer']! as String),

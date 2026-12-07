@@ -16,7 +16,6 @@ final class AppSettingsDto {
     this.accentColor,
     this.locale,
     this.generatorDefaults,
-    this.clipboardClearSeconds,
     this.lockOnBackground,
     this.closeToTray,
     this.screenshotProtectionEnabled,
@@ -34,7 +33,6 @@ final class AppSettingsDto {
   final String? accentColor;
   final String? locale;
   final GeneratorDefaultsDto? generatorDefaults;
-  final int? clipboardClearSeconds;
   final bool? lockOnBackground;
   final bool? closeToTray;
   final bool? screenshotProtectionEnabled;
@@ -61,7 +59,6 @@ abstract final class AppSettingsMapper {
     generatorDefaults: dto.generatorDefaults == null
         ? const GeneratorDefaults()
         : GeneratorDefaultsMapper.toEntity(dto.generatorDefaults!),
-    clipboardClearSeconds: dto.clipboardClearSeconds ?? 30,
     lockOnBackground: dto.lockOnBackground ?? PlatformExtensions.isMobile,
     closeToTray: dto.closeToTray ?? PlatformExtensions.isDesktop,
     screenshotProtectionEnabled:
@@ -80,7 +77,6 @@ abstract final class AppSettingsMapper {
     generatorDefaults: GeneratorDefaultsMapper.fromEntity(
       settings.generatorDefaults,
     ),
-    clipboardClearSeconds: settings.clipboardClearSeconds,
     lockOnBackground: settings.lockOnBackground,
     closeToTray: settings.closeToTray,
     screenshotProtectionEnabled: settings.screenshotProtectionEnabled,

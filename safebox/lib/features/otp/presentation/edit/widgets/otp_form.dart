@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
-import 'package:safebox/core/services/clipboard_service.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/domain/entities/otp_account.dart';
@@ -206,9 +206,7 @@ class _OtpFormState extends ConsumerState<OtpForm> {
     final value = widget.state.draft.secret.value;
     if (value.isEmpty) return;
     final text = AppLocalizations.of(context).copied;
-    await ref
-        .read(clipboardServiceProvider)
-        .copy(value, autoClear: const Duration(seconds: 30));
+    await Clipboard.setData(ClipboardData(text: value));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }

@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
-import 'package:safebox/core/services/clipboard_service.dart';
-import 'package:safebox/core/utils/clipboard_policy.dart';
 import 'package:safebox/domain/entities/identity.dart';
 
 const double kIdentityRowExtent = _rowContentHeight + 8;
@@ -136,10 +135,7 @@ class IdentitiesListItem extends ConsumerWidget {
 
                   // Строки захвачены до pop: ctx после pop невалиден.
                   final text = strings.copied;
-                  await ref.read(clipboardServiceProvider).copy(
-                    item.email,
-                    autoClear: ClipboardPolicy.identifierTtl,
-                  );
+                  await Clipboard.setData(ClipboardData(text: item.email));
 
                   messenger.showSnackBar(SnackBar(content: Text(text)));
                 },
@@ -152,10 +148,7 @@ class IdentitiesListItem extends ConsumerWidget {
                   Navigator.of(ctx).pop();
 
                   final text = strings.copied;
-                  await ref.read(clipboardServiceProvider).copy(
-                    item.phone,
-                    autoClear: ClipboardPolicy.identifierTtl,
-                  );
+                  await Clipboard.setData(ClipboardData(text: item.phone));
 
                   messenger.showSnackBar(SnackBar(content: Text(text)));
                 },

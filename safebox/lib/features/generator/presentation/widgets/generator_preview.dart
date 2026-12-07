@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
-import 'package:safebox/core/services/clipboard_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class GeneratorPreview extends ConsumerWidget {
@@ -49,11 +49,7 @@ class GeneratorPreview extends ConsumerWidget {
                 onPressed: value.isEmpty
                     ? null
                     : () async {
-                        final cb = ref.read(clipboardServiceProvider);
-                        await cb.copy(
-                          value,
-                          autoClear: const Duration(seconds: 30),
-                        );
+                        await Clipboard.setData(ClipboardData(text: value));
                         if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(content: Text(s.passwordsCopied)),

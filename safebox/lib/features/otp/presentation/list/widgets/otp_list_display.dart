@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
-import 'package:safebox/core/services/clipboard_service.dart';
 import 'package:safebox/domain/entities/otp_account.dart';
 import 'package:safebox/features/otp/application/otp_code_generator.dart';
 
@@ -90,10 +90,7 @@ class _OtpCodeDisplayState extends ConsumerState<OtpCodeDisplay> {
     if (code == null || code.isEmpty) return;
     final messenger = ScaffoldMessenger.of(context);
     final text = AppLocalizations.of(context).otpCopied;
-    // В буфер — без пробела. Автоочистка по остатку окна.
-    await ref
-        .read(clipboardServiceProvider)
-        .copy(code, autoClear: Duration(seconds: _remaining));
+    await Clipboard.setData(ClipboardData(text: code));
     if (!mounted) return;
     messenger.showSnackBar(SnackBar(content: Text(text)));
   }

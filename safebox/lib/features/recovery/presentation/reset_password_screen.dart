@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
-import 'package:safebox/core/services/clipboard_service.dart';
 import 'package:safebox/features/recovery/application/reset_password_controller.dart';
 import 'package:safebox/features/recovery/presentation/widgets/new_mnemonic_step.dart';
 import 'package:safebox/shared/widgets/app_card.dart';
@@ -40,7 +39,6 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       body: (state.step != 0 && state.newMnemonic != null)
           ? NewMnemonicStep(
               mnemonic: state.newMnemonic!,
-              clipboard: ref.read(clipboardServiceProvider),
               isSubmitting: state.isSubmitting,
               onConfirm: () => _confirmNewMnemonic(l10n),
             )

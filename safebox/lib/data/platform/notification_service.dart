@@ -33,7 +33,7 @@ final class NotificationService {
     _onOpenSyncReport = onOpenSyncReport;
     try {
       await localNotifier.setup(
-        appName: l10n('appName', <String, Object>{})!,
+        appName: l10n('appName', const {}) ?? 'SafeBox',
         shortcutPolicy:
             ShortcutPolicy.requireCreate, // Windows: ярлык для toast
       );

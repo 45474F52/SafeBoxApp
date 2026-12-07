@@ -4,15 +4,14 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
-import 'package:safebox/core/services/clipboard_service.dart';
 import 'package:safebox/core/services/file_save_service.dart';
-import 'package:safebox/core/utils/clipboard_policy.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/features/recovery/application/emergency_setup_controller.dart';
 import 'package:safebox/shared/widgets/app_card.dart';
@@ -176,9 +175,7 @@ class _SharesScreenState extends ConsumerState<SharesScreen> {
   }
 
   Future<void> _copyText(String value) async {
-    await ref
-        .read(clipboardServiceProvider)
-        .copy(value, autoClear: ClipboardPolicy.secretTtl);
+    await Clipboard.setData(ClipboardData(text: value));
   }
 
   Future<void> _shareText(

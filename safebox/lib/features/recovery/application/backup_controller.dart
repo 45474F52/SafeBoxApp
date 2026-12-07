@@ -1,8 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/core/services/clipboard_service.dart';
-import 'package:safebox/core/utils/clipboard_policy.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/domain/repositories/settings_repository.dart';
 import 'package:safebox/domain/session/session_providers.dart';
@@ -82,9 +81,7 @@ class BackupController extends AsyncNotifier<BackupState> {
     final current = state.value;
     if (current == null || _disposed) return;
 
-    await ref
-        .read(clipboardServiceProvider)
-        .copy(current.mnemonic.value, autoClear: ClipboardPolicy.secretTtl);
+    await Clipboard.setData(ClipboardData(text: current.mnemonic.value));
 
     state = AsyncData(current.copyWith(isCopied: true));
     unawaited(

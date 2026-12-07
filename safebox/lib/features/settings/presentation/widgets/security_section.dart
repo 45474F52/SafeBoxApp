@@ -9,7 +9,6 @@ import 'package:safebox/features/settings/application/settings_controller.dart';
 import 'package:safebox/features/settings/presentation/widgets/auto_lock_file.dart';
 import 'package:safebox/features/settings/presentation/widgets/biometrics_password_dialog.dart';
 import 'package:safebox/features/settings/presentation/widgets/change_master_passwords_dialog.dart';
-import 'package:safebox/features/settings/presentation/widgets/clipboard_clear_tile.dart';
 import 'package:safebox/features/settings/presentation/widgets/settings_feedback.dart';
 import 'package:safebox/features/settings/presentation/widgets/settings_section.dart';
 
@@ -99,15 +98,6 @@ class SecuritySection extends ConsumerWidget {
           subtitle: Text(l10n.featureComingSoon),
           value: false,
           onChanged: null, // TODO: Заглушка: отдельная сессия по secure-input.
-        ),
-        ClipboardClearTile(
-          seconds: settings.clipboardClearSeconds,
-          onChanged: (value) => saveSetting(
-            context,
-            () => ref
-                .read(settingsControllerProvider.notifier)
-                .setClipboardClearSeconds(value),
-          ),
         ),
       ],
     );
