@@ -7,12 +7,13 @@ import 'package:safebox/features/passwords/application/passwords_list_state.dart
 import 'package:safebox/shared/widgets/app_empty_state.dart';
 import 'package:safebox/shared/widgets/app_error_retry.dart';
 import 'package:safebox/shared/widgets/app_skeleton_list.dart';
+import 'package:safebox/shared/widgets/vault_fab.dart';
 
 import 'passwords_filter_bar.dart';
 import 'passwords_list_item.dart';
 import 'passwords_search_bar.dart';
 
-enum _PasswordsMenu { add, analysis, deleteAll }
+enum _PasswordsMenu { analysis, deleteAll }
 
 class PasswordsListScreen extends ConsumerWidget {
   const PasswordsListScreen({super.key});
@@ -59,8 +60,6 @@ class PasswordsListScreen extends ConsumerWidget {
                 PopupMenuButton<_PasswordsMenu>(
                   onSelected: (action) {
                     switch (action) {
-                      case _PasswordsMenu.add:
-                        context.push('/vault/passwords/edit');
                       case _PasswordsMenu.analysis:
                         context.push('/vault/security');
                       case _PasswordsMenu.deleteAll:
@@ -72,10 +71,6 @@ class PasswordsListScreen extends ConsumerWidget {
                     }
                   },
                   itemBuilder: (context) => [
-                    PopupMenuItem(
-                      value: _PasswordsMenu.add,
-                      child: Text(strings.passwordsAdd),
-                    ),
                     PopupMenuItem(
                       value: _PasswordsMenu.analysis,
                       enabled: data?.items.isNotEmpty ?? false,
@@ -90,6 +85,12 @@ class PasswordsListScreen extends ConsumerWidget {
                 ),
               ],
       ),
+      floatingActionButton: (selection || data?.items.isEmpty == true)
+          ? null
+          : VaultFab(
+              label: strings.vaultAddEntry,
+              onPressed: () => context.push('/vault/passwords/edit'),
+            ),
       body: asyncState.when(
         loading: () => const AppSkeletonList(
           itemCount: 5,
@@ -225,7 +226,12 @@ class _PasswordsListView extends ConsumerWidget {
       child: Stack(
         children: [
           ListView.builder(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            padding: const EdgeInsets.fromLTRB(
+              8,
+              8,
+              8,
+              VaultFabTokens.listBottomPadding,
+            ),
             itemExtent: kPasswordRowExtent,
             itemCount: data.items.length,
             itemBuilder: (context, index) {

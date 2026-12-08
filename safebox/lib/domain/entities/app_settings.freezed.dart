@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AppSettings {
 
- Duration? get autoLockTimeout; bool get biometricsEnabled; AppThemeMode get theme; AppAccentColor get accentColor; String? get locale; GeneratorDefaults get generatorDefaults; bool get lockOnBackground; bool get closeToTray; bool get screenshotProtectionEnabled; bool get isBackupCompleted; int get lastSyncedRevision; Map<String, int> get peerSyncCursors; MasterPasswordStrength? get masterPasswordStrength;
+ Duration? get autoLockTimeout; bool get biometricsEnabled; AppThemeMode get theme; AppAccentColor get accentColor; String? get locale; GeneratorDefaults get generatorDefaults; bool get lockOnBackground; bool get closeToTray; bool get screenshotProtectionEnabled; bool get isBackupCompleted; int get lastSyncedRevision; Map<String, int> get peerSyncCursors; MasterPasswordStrength? get masterPasswordStrength; DateTime? get lastMasterPasswordChange; int get masterPasswordReminderDays; DateTime? get masterPasswordReminderShownAt;
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $AppSettingsCopyWith<AppSettings> get copyWith => _$AppSettingsCopyWithImpl<AppS
 @override
 bool operator ==(Object other) {
   final _this = this as AppSettings;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.autoLockTimeout, _this.autoLockTimeout) || other.autoLockTimeout == _this.autoLockTimeout)&&(identical(other.biometricsEnabled, _this.biometricsEnabled) || other.biometricsEnabled == _this.biometricsEnabled)&&(identical(other.theme, _this.theme) || other.theme == _this.theme)&&(identical(other.accentColor, _this.accentColor) || other.accentColor == _this.accentColor)&&(identical(other.locale, _this.locale) || other.locale == _this.locale)&&(identical(other.generatorDefaults, _this.generatorDefaults) || other.generatorDefaults == _this.generatorDefaults)&&(identical(other.lockOnBackground, _this.lockOnBackground) || other.lockOnBackground == _this.lockOnBackground)&&(identical(other.closeToTray, _this.closeToTray) || other.closeToTray == _this.closeToTray)&&(identical(other.screenshotProtectionEnabled, _this.screenshotProtectionEnabled) || other.screenshotProtectionEnabled == _this.screenshotProtectionEnabled)&&(identical(other.isBackupCompleted, _this.isBackupCompleted) || other.isBackupCompleted == _this.isBackupCompleted)&&(identical(other.lastSyncedRevision, _this.lastSyncedRevision) || other.lastSyncedRevision == _this.lastSyncedRevision)&&const DeepCollectionEquality().equals(other.peerSyncCursors, _this.peerSyncCursors)&&(identical(other.masterPasswordStrength, _this.masterPasswordStrength) || other.masterPasswordStrength == _this.masterPasswordStrength));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.autoLockTimeout, _this.autoLockTimeout) || other.autoLockTimeout == _this.autoLockTimeout)&&(identical(other.biometricsEnabled, _this.biometricsEnabled) || other.biometricsEnabled == _this.biometricsEnabled)&&(identical(other.theme, _this.theme) || other.theme == _this.theme)&&(identical(other.accentColor, _this.accentColor) || other.accentColor == _this.accentColor)&&(identical(other.locale, _this.locale) || other.locale == _this.locale)&&(identical(other.generatorDefaults, _this.generatorDefaults) || other.generatorDefaults == _this.generatorDefaults)&&(identical(other.lockOnBackground, _this.lockOnBackground) || other.lockOnBackground == _this.lockOnBackground)&&(identical(other.closeToTray, _this.closeToTray) || other.closeToTray == _this.closeToTray)&&(identical(other.screenshotProtectionEnabled, _this.screenshotProtectionEnabled) || other.screenshotProtectionEnabled == _this.screenshotProtectionEnabled)&&(identical(other.isBackupCompleted, _this.isBackupCompleted) || other.isBackupCompleted == _this.isBackupCompleted)&&(identical(other.lastSyncedRevision, _this.lastSyncedRevision) || other.lastSyncedRevision == _this.lastSyncedRevision)&&const DeepCollectionEquality().equals(other.peerSyncCursors, _this.peerSyncCursors)&&(identical(other.masterPasswordStrength, _this.masterPasswordStrength) || other.masterPasswordStrength == _this.masterPasswordStrength)&&(identical(other.lastMasterPasswordChange, _this.lastMasterPasswordChange) || other.lastMasterPasswordChange == _this.lastMasterPasswordChange)&&(identical(other.masterPasswordReminderDays, _this.masterPasswordReminderDays) || other.masterPasswordReminderDays == _this.masterPasswordReminderDays)&&(identical(other.masterPasswordReminderShownAt, _this.masterPasswordReminderShownAt) || other.masterPasswordReminderShownAt == _this.masterPasswordReminderShownAt));
 }
 
 
 @override
 int get hashCode {
   final _this = this as AppSettings;
-  return Object.hash(runtimeType,_this.autoLockTimeout,_this.biometricsEnabled,_this.theme,_this.accentColor,_this.locale,_this.generatorDefaults,_this.lockOnBackground,_this.closeToTray,_this.screenshotProtectionEnabled,_this.isBackupCompleted,_this.lastSyncedRevision,const DeepCollectionEquality().hash(_this.peerSyncCursors),_this.masterPasswordStrength);
+  return Object.hash(runtimeType,_this.autoLockTimeout,_this.biometricsEnabled,_this.theme,_this.accentColor,_this.locale,_this.generatorDefaults,_this.lockOnBackground,_this.closeToTray,_this.screenshotProtectionEnabled,_this.isBackupCompleted,_this.lastSyncedRevision,const DeepCollectionEquality().hash(_this.peerSyncCursors),_this.masterPasswordStrength,_this.lastMasterPasswordChange,_this.masterPasswordReminderDays,_this.masterPasswordReminderShownAt);
 }
 
 @override
 String toString() {
   final _this = this as AppSettings;
-  return 'AppSettings(autoLockTimeout: ${_this.autoLockTimeout}, biometricsEnabled: ${_this.biometricsEnabled}, theme: ${_this.theme}, accentColor: ${_this.accentColor}, locale: ${_this.locale}, generatorDefaults: ${_this.generatorDefaults}, lockOnBackground: ${_this.lockOnBackground}, closeToTray: ${_this.closeToTray}, screenshotProtectionEnabled: ${_this.screenshotProtectionEnabled}, isBackupCompleted: ${_this.isBackupCompleted}, lastSyncedRevision: ${_this.lastSyncedRevision}, peerSyncCursors: ${_this.peerSyncCursors}, masterPasswordStrength: ${_this.masterPasswordStrength})';
+  return 'AppSettings(autoLockTimeout: ${_this.autoLockTimeout}, biometricsEnabled: ${_this.biometricsEnabled}, theme: ${_this.theme}, accentColor: ${_this.accentColor}, locale: ${_this.locale}, generatorDefaults: ${_this.generatorDefaults}, lockOnBackground: ${_this.lockOnBackground}, closeToTray: ${_this.closeToTray}, screenshotProtectionEnabled: ${_this.screenshotProtectionEnabled}, isBackupCompleted: ${_this.isBackupCompleted}, lastSyncedRevision: ${_this.lastSyncedRevision}, peerSyncCursors: ${_this.peerSyncCursors}, masterPasswordStrength: ${_this.masterPasswordStrength}, lastMasterPasswordChange: ${_this.lastMasterPasswordChange}, masterPasswordReminderDays: ${_this.masterPasswordReminderDays}, masterPasswordReminderShownAt: ${_this.masterPasswordReminderShownAt})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $AppSettingsCopyWith<$Res>  {
   factory $AppSettingsCopyWith(AppSettings value, $Res Function(AppSettings) _then) = _$AppSettingsCopyWithImpl;
 @useResult
 $Res call({
- Duration? autoLockTimeout, bool biometricsEnabled, AppThemeMode theme, AppAccentColor accentColor, String? locale, GeneratorDefaults generatorDefaults, bool lockOnBackground, bool closeToTray, bool screenshotProtectionEnabled, bool isBackupCompleted, int lastSyncedRevision, Map<String, int> peerSyncCursors, MasterPasswordStrength? masterPasswordStrength
+ Duration? autoLockTimeout, bool biometricsEnabled, AppThemeMode theme, AppAccentColor accentColor, String? locale, GeneratorDefaults generatorDefaults, bool lockOnBackground, bool closeToTray, bool screenshotProtectionEnabled, bool isBackupCompleted, int lastSyncedRevision, Map<String, int> peerSyncCursors, MasterPasswordStrength? masterPasswordStrength, DateTime? lastMasterPasswordChange, int masterPasswordReminderDays, DateTime? masterPasswordReminderShownAt
 });
 
 
@@ -68,7 +68,7 @@ class _$AppSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? autoLockTimeout = freezed,Object? biometricsEnabled = null,Object? theme = null,Object? accentColor = null,Object? locale = freezed,Object? generatorDefaults = null,Object? lockOnBackground = null,Object? closeToTray = null,Object? screenshotProtectionEnabled = null,Object? isBackupCompleted = null,Object? lastSyncedRevision = null,Object? peerSyncCursors = null,Object? masterPasswordStrength = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? autoLockTimeout = freezed,Object? biometricsEnabled = null,Object? theme = null,Object? accentColor = null,Object? locale = freezed,Object? generatorDefaults = null,Object? lockOnBackground = null,Object? closeToTray = null,Object? screenshotProtectionEnabled = null,Object? isBackupCompleted = null,Object? lastSyncedRevision = null,Object? peerSyncCursors = null,Object? masterPasswordStrength = freezed,Object? lastMasterPasswordChange = freezed,Object? masterPasswordReminderDays = null,Object? masterPasswordReminderShownAt = freezed,}) {
   return _then(AppSettings(
 autoLockTimeout: freezed == autoLockTimeout ? _self.autoLockTimeout : autoLockTimeout // ignore: cast_nullable_to_non_nullable
 as Duration?,biometricsEnabled: null == biometricsEnabled ? _self.biometricsEnabled : biometricsEnabled // ignore: cast_nullable_to_non_nullable
@@ -83,7 +83,10 @@ as bool,isBackupCompleted: null == isBackupCompleted ? _self.isBackupCompleted :
 as bool,lastSyncedRevision: null == lastSyncedRevision ? _self.lastSyncedRevision : lastSyncedRevision // ignore: cast_nullable_to_non_nullable
 as int,peerSyncCursors: null == peerSyncCursors ? _self.peerSyncCursors : peerSyncCursors // ignore: cast_nullable_to_non_nullable
 as Map<String, int>,masterPasswordStrength: freezed == masterPasswordStrength ? _self.masterPasswordStrength : masterPasswordStrength // ignore: cast_nullable_to_non_nullable
-as MasterPasswordStrength?,
+as MasterPasswordStrength?,lastMasterPasswordChange: freezed == lastMasterPasswordChange ? _self.lastMasterPasswordChange : lastMasterPasswordChange // ignore: cast_nullable_to_non_nullable
+as DateTime?,masterPasswordReminderDays: null == masterPasswordReminderDays ? _self.masterPasswordReminderDays : masterPasswordReminderDays // ignore: cast_nullable_to_non_nullable
+as int,masterPasswordReminderShownAt: freezed == masterPasswordReminderShownAt ? _self.masterPasswordReminderShownAt : masterPasswordReminderShownAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 /// Create a copy of AppSettings
@@ -177,10 +180,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Duration? autoLockTimeout,  bool biometricsEnabled,  AppThemeMode theme,  AppAccentColor accentColor,  String? locale,  GeneratorDefaults generatorDefaults,  bool lockOnBackground,  bool closeToTray,  bool screenshotProtectionEnabled,  bool isBackupCompleted,  int lastSyncedRevision,  Map<String, int> peerSyncCursors,  MasterPasswordStrength? masterPasswordStrength)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Duration? autoLockTimeout,  bool biometricsEnabled,  AppThemeMode theme,  AppAccentColor accentColor,  String? locale,  GeneratorDefaults generatorDefaults,  bool lockOnBackground,  bool closeToTray,  bool screenshotProtectionEnabled,  bool isBackupCompleted,  int lastSyncedRevision,  Map<String, int> peerSyncCursors,  MasterPasswordStrength? masterPasswordStrength,  DateTime? lastMasterPasswordChange,  int masterPasswordReminderDays,  DateTime? masterPasswordReminderShownAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AppSettings() when $default != null:
-return $default(_that.autoLockTimeout,_that.biometricsEnabled,_that.theme,_that.accentColor,_that.locale,_that.generatorDefaults,_that.lockOnBackground,_that.closeToTray,_that.screenshotProtectionEnabled,_that.isBackupCompleted,_that.lastSyncedRevision,_that.peerSyncCursors,_that.masterPasswordStrength);case _:
+return $default(_that.autoLockTimeout,_that.biometricsEnabled,_that.theme,_that.accentColor,_that.locale,_that.generatorDefaults,_that.lockOnBackground,_that.closeToTray,_that.screenshotProtectionEnabled,_that.isBackupCompleted,_that.lastSyncedRevision,_that.peerSyncCursors,_that.masterPasswordStrength,_that.lastMasterPasswordChange,_that.masterPasswordReminderDays,_that.masterPasswordReminderShownAt);case _:
   return orElse();
 
 }
@@ -198,10 +201,10 @@ return $default(_that.autoLockTimeout,_that.biometricsEnabled,_that.theme,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Duration? autoLockTimeout,  bool biometricsEnabled,  AppThemeMode theme,  AppAccentColor accentColor,  String? locale,  GeneratorDefaults generatorDefaults,  bool lockOnBackground,  bool closeToTray,  bool screenshotProtectionEnabled,  bool isBackupCompleted,  int lastSyncedRevision,  Map<String, int> peerSyncCursors,  MasterPasswordStrength? masterPasswordStrength)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Duration? autoLockTimeout,  bool biometricsEnabled,  AppThemeMode theme,  AppAccentColor accentColor,  String? locale,  GeneratorDefaults generatorDefaults,  bool lockOnBackground,  bool closeToTray,  bool screenshotProtectionEnabled,  bool isBackupCompleted,  int lastSyncedRevision,  Map<String, int> peerSyncCursors,  MasterPasswordStrength? masterPasswordStrength,  DateTime? lastMasterPasswordChange,  int masterPasswordReminderDays,  DateTime? masterPasswordReminderShownAt)  $default,) {final _that = this;
 switch (_that) {
 case _AppSettings():
-return $default(_that.autoLockTimeout,_that.biometricsEnabled,_that.theme,_that.accentColor,_that.locale,_that.generatorDefaults,_that.lockOnBackground,_that.closeToTray,_that.screenshotProtectionEnabled,_that.isBackupCompleted,_that.lastSyncedRevision,_that.peerSyncCursors,_that.masterPasswordStrength);case _:
+return $default(_that.autoLockTimeout,_that.biometricsEnabled,_that.theme,_that.accentColor,_that.locale,_that.generatorDefaults,_that.lockOnBackground,_that.closeToTray,_that.screenshotProtectionEnabled,_that.isBackupCompleted,_that.lastSyncedRevision,_that.peerSyncCursors,_that.masterPasswordStrength,_that.lastMasterPasswordChange,_that.masterPasswordReminderDays,_that.masterPasswordReminderShownAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -218,10 +221,10 @@ return $default(_that.autoLockTimeout,_that.biometricsEnabled,_that.theme,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Duration? autoLockTimeout,  bool biometricsEnabled,  AppThemeMode theme,  AppAccentColor accentColor,  String? locale,  GeneratorDefaults generatorDefaults,  bool lockOnBackground,  bool closeToTray,  bool screenshotProtectionEnabled,  bool isBackupCompleted,  int lastSyncedRevision,  Map<String, int> peerSyncCursors,  MasterPasswordStrength? masterPasswordStrength)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Duration? autoLockTimeout,  bool biometricsEnabled,  AppThemeMode theme,  AppAccentColor accentColor,  String? locale,  GeneratorDefaults generatorDefaults,  bool lockOnBackground,  bool closeToTray,  bool screenshotProtectionEnabled,  bool isBackupCompleted,  int lastSyncedRevision,  Map<String, int> peerSyncCursors,  MasterPasswordStrength? masterPasswordStrength,  DateTime? lastMasterPasswordChange,  int masterPasswordReminderDays,  DateTime? masterPasswordReminderShownAt)?  $default,) {final _that = this;
 switch (_that) {
 case _AppSettings() when $default != null:
-return $default(_that.autoLockTimeout,_that.biometricsEnabled,_that.theme,_that.accentColor,_that.locale,_that.generatorDefaults,_that.lockOnBackground,_that.closeToTray,_that.screenshotProtectionEnabled,_that.isBackupCompleted,_that.lastSyncedRevision,_that.peerSyncCursors,_that.masterPasswordStrength);case _:
+return $default(_that.autoLockTimeout,_that.biometricsEnabled,_that.theme,_that.accentColor,_that.locale,_that.generatorDefaults,_that.lockOnBackground,_that.closeToTray,_that.screenshotProtectionEnabled,_that.isBackupCompleted,_that.lastSyncedRevision,_that.peerSyncCursors,_that.masterPasswordStrength,_that.lastMasterPasswordChange,_that.masterPasswordReminderDays,_that.masterPasswordReminderShownAt);case _:
   return null;
 
 }
@@ -233,10 +236,10 @@ return $default(_that.autoLockTimeout,_that.biometricsEnabled,_that.theme,_that.
 
 
 class _AppSettings implements AppSettings {
-  const _AppSettings({this.autoLockTimeout, this.biometricsEnabled = false, this.theme = AppThemeMode.system, this.accentColor = AppAccentColor.purple, this.locale, this.generatorDefaults = const GeneratorDefaults(), this.lockOnBackground = true, this.closeToTray = true, this.screenshotProtectionEnabled = true, this.isBackupCompleted = false, this.lastSyncedRevision = 0,  Map<String, int> peerSyncCursors = const <String, int>{}, this.masterPasswordStrength}): _peerSyncCursors = peerSyncCursors;
+  const _AppSettings({this.autoLockTimeout = const Duration(minutes: 5), this.biometricsEnabled = false, this.theme = AppThemeMode.system, this.accentColor = AppAccentColor.purple, this.locale, this.generatorDefaults = const GeneratorDefaults(), this.lockOnBackground = true, this.closeToTray = true, this.screenshotProtectionEnabled = true, this.isBackupCompleted = false, this.lastSyncedRevision = 0,  Map<String, int> peerSyncCursors = const <String, int>{}, this.masterPasswordStrength, this.lastMasterPasswordChange, this.masterPasswordReminderDays = 180, this.masterPasswordReminderShownAt}): _peerSyncCursors = peerSyncCursors;
   
 
-@override final  Duration? autoLockTimeout;
+@override@JsonKey() final  Duration? autoLockTimeout;
 @override@JsonKey() final  bool biometricsEnabled;
 @override@JsonKey() final  AppThemeMode theme;
 @override@JsonKey() final  AppAccentColor accentColor;
@@ -255,6 +258,9 @@ class _AppSettings implements AppSettings {
 }
 
 @override final  MasterPasswordStrength? masterPasswordStrength;
+@override final  DateTime? lastMasterPasswordChange;
+@override@JsonKey() final  int masterPasswordReminderDays;
+@override final  DateTime? masterPasswordReminderShownAt;
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
@@ -266,18 +272,18 @@ _$AppSettingsCopyWith<_AppSettings> get copyWith => __$AppSettingsCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.autoLockTimeout, autoLockTimeout) || other.autoLockTimeout == autoLockTimeout)&&(identical(other.biometricsEnabled, biometricsEnabled) || other.biometricsEnabled == biometricsEnabled)&&(identical(other.theme, theme) || other.theme == theme)&&(identical(other.accentColor, accentColor) || other.accentColor == accentColor)&&(identical(other.locale, locale) || other.locale == locale)&&(identical(other.generatorDefaults, generatorDefaults) || other.generatorDefaults == generatorDefaults)&&(identical(other.lockOnBackground, lockOnBackground) || other.lockOnBackground == lockOnBackground)&&(identical(other.closeToTray, closeToTray) || other.closeToTray == closeToTray)&&(identical(other.screenshotProtectionEnabled, screenshotProtectionEnabled) || other.screenshotProtectionEnabled == screenshotProtectionEnabled)&&(identical(other.isBackupCompleted, isBackupCompleted) || other.isBackupCompleted == isBackupCompleted)&&(identical(other.lastSyncedRevision, lastSyncedRevision) || other.lastSyncedRevision == lastSyncedRevision)&&const DeepCollectionEquality().equals(other.peerSyncCursors, _peerSyncCursors)&&(identical(other.masterPasswordStrength, masterPasswordStrength) || other.masterPasswordStrength == masterPasswordStrength));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.autoLockTimeout, autoLockTimeout) || other.autoLockTimeout == autoLockTimeout)&&(identical(other.biometricsEnabled, biometricsEnabled) || other.biometricsEnabled == biometricsEnabled)&&(identical(other.theme, theme) || other.theme == theme)&&(identical(other.accentColor, accentColor) || other.accentColor == accentColor)&&(identical(other.locale, locale) || other.locale == locale)&&(identical(other.generatorDefaults, generatorDefaults) || other.generatorDefaults == generatorDefaults)&&(identical(other.lockOnBackground, lockOnBackground) || other.lockOnBackground == lockOnBackground)&&(identical(other.closeToTray, closeToTray) || other.closeToTray == closeToTray)&&(identical(other.screenshotProtectionEnabled, screenshotProtectionEnabled) || other.screenshotProtectionEnabled == screenshotProtectionEnabled)&&(identical(other.isBackupCompleted, isBackupCompleted) || other.isBackupCompleted == isBackupCompleted)&&(identical(other.lastSyncedRevision, lastSyncedRevision) || other.lastSyncedRevision == lastSyncedRevision)&&const DeepCollectionEquality().equals(other.peerSyncCursors, _peerSyncCursors)&&(identical(other.masterPasswordStrength, masterPasswordStrength) || other.masterPasswordStrength == masterPasswordStrength)&&(identical(other.lastMasterPasswordChange, lastMasterPasswordChange) || other.lastMasterPasswordChange == lastMasterPasswordChange)&&(identical(other.masterPasswordReminderDays, masterPasswordReminderDays) || other.masterPasswordReminderDays == masterPasswordReminderDays)&&(identical(other.masterPasswordReminderShownAt, masterPasswordReminderShownAt) || other.masterPasswordReminderShownAt == masterPasswordReminderShownAt));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,autoLockTimeout,biometricsEnabled,theme,accentColor,locale,generatorDefaults,lockOnBackground,closeToTray,screenshotProtectionEnabled,isBackupCompleted,lastSyncedRevision,const DeepCollectionEquality().hash(_peerSyncCursors),masterPasswordStrength);
+    return Object.hash(runtimeType,autoLockTimeout,biometricsEnabled,theme,accentColor,locale,generatorDefaults,lockOnBackground,closeToTray,screenshotProtectionEnabled,isBackupCompleted,lastSyncedRevision,const DeepCollectionEquality().hash(_peerSyncCursors),masterPasswordStrength,lastMasterPasswordChange,masterPasswordReminderDays,masterPasswordReminderShownAt);
 }
 
 @override
 String toString() {
-    return 'AppSettings(autoLockTimeout: $autoLockTimeout, biometricsEnabled: $biometricsEnabled, theme: $theme, accentColor: $accentColor, locale: $locale, generatorDefaults: $generatorDefaults, lockOnBackground: $lockOnBackground, closeToTray: $closeToTray, screenshotProtectionEnabled: $screenshotProtectionEnabled, isBackupCompleted: $isBackupCompleted, lastSyncedRevision: $lastSyncedRevision, peerSyncCursors: $peerSyncCursors, masterPasswordStrength: $masterPasswordStrength)';
+    return 'AppSettings(autoLockTimeout: $autoLockTimeout, biometricsEnabled: $biometricsEnabled, theme: $theme, accentColor: $accentColor, locale: $locale, generatorDefaults: $generatorDefaults, lockOnBackground: $lockOnBackground, closeToTray: $closeToTray, screenshotProtectionEnabled: $screenshotProtectionEnabled, isBackupCompleted: $isBackupCompleted, lastSyncedRevision: $lastSyncedRevision, peerSyncCursors: $peerSyncCursors, masterPasswordStrength: $masterPasswordStrength, lastMasterPasswordChange: $lastMasterPasswordChange, masterPasswordReminderDays: $masterPasswordReminderDays, masterPasswordReminderShownAt: $masterPasswordReminderShownAt)';
 }
 
 
@@ -288,7 +294,7 @@ abstract mixin class _$AppSettingsCopyWith<$Res> implements $AppSettingsCopyWith
   factory _$AppSettingsCopyWith(_AppSettings value, $Res Function(_AppSettings) _then) = __$AppSettingsCopyWithImpl;
 @override @useResult
 $Res call({
- Duration? autoLockTimeout, bool biometricsEnabled, AppThemeMode theme, AppAccentColor accentColor, String? locale, GeneratorDefaults generatorDefaults, bool lockOnBackground, bool closeToTray, bool screenshotProtectionEnabled, bool isBackupCompleted, int lastSyncedRevision, Map<String, int> peerSyncCursors, MasterPasswordStrength? masterPasswordStrength
+ Duration? autoLockTimeout, bool biometricsEnabled, AppThemeMode theme, AppAccentColor accentColor, String? locale, GeneratorDefaults generatorDefaults, bool lockOnBackground, bool closeToTray, bool screenshotProtectionEnabled, bool isBackupCompleted, int lastSyncedRevision, Map<String, int> peerSyncCursors, MasterPasswordStrength? masterPasswordStrength, DateTime? lastMasterPasswordChange, int masterPasswordReminderDays, DateTime? masterPasswordReminderShownAt
 });
 
 
@@ -305,7 +311,7 @@ class __$AppSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? autoLockTimeout = freezed,Object? biometricsEnabled = null,Object? theme = null,Object? accentColor = null,Object? locale = freezed,Object? generatorDefaults = null,Object? lockOnBackground = null,Object? closeToTray = null,Object? screenshotProtectionEnabled = null,Object? isBackupCompleted = null,Object? lastSyncedRevision = null,Object? peerSyncCursors = null,Object? masterPasswordStrength = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? autoLockTimeout = freezed,Object? biometricsEnabled = null,Object? theme = null,Object? accentColor = null,Object? locale = freezed,Object? generatorDefaults = null,Object? lockOnBackground = null,Object? closeToTray = null,Object? screenshotProtectionEnabled = null,Object? isBackupCompleted = null,Object? lastSyncedRevision = null,Object? peerSyncCursors = null,Object? masterPasswordStrength = freezed,Object? lastMasterPasswordChange = freezed,Object? masterPasswordReminderDays = null,Object? masterPasswordReminderShownAt = freezed,}) {
   return _then(_AppSettings(
 autoLockTimeout: freezed == autoLockTimeout ? _self.autoLockTimeout : autoLockTimeout // ignore: cast_nullable_to_non_nullable
 as Duration?,biometricsEnabled: null == biometricsEnabled ? _self.biometricsEnabled : biometricsEnabled // ignore: cast_nullable_to_non_nullable
@@ -320,7 +326,10 @@ as bool,isBackupCompleted: null == isBackupCompleted ? _self.isBackupCompleted :
 as bool,lastSyncedRevision: null == lastSyncedRevision ? _self.lastSyncedRevision : lastSyncedRevision // ignore: cast_nullable_to_non_nullable
 as int,peerSyncCursors: null == peerSyncCursors ? _self._peerSyncCursors : peerSyncCursors // ignore: cast_nullable_to_non_nullable
 as Map<String, int>,masterPasswordStrength: freezed == masterPasswordStrength ? _self.masterPasswordStrength : masterPasswordStrength // ignore: cast_nullable_to_non_nullable
-as MasterPasswordStrength?,
+as MasterPasswordStrength?,lastMasterPasswordChange: freezed == lastMasterPasswordChange ? _self.lastMasterPasswordChange : lastMasterPasswordChange // ignore: cast_nullable_to_non_nullable
+as DateTime?,masterPasswordReminderDays: null == masterPasswordReminderDays ? _self.masterPasswordReminderDays : masterPasswordReminderDays // ignore: cast_nullable_to_non_nullable
+as int,masterPasswordReminderShownAt: freezed == masterPasswordReminderShownAt ? _self.masterPasswordReminderShownAt : masterPasswordReminderShownAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 

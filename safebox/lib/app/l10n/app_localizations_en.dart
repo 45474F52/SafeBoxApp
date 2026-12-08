@@ -3646,4 +3646,216 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsMasterPasswordWeakAction => 'Change password';
+
+  @override
+  String get vaultAddEntry => 'Add';
+
+  @override
+  String get searchAction => 'Search';
+
+  @override
+  String get commandPaletteHint => 'Search all entries…';
+
+  @override
+  String get commandPaletteEmptyQueryTitle => 'Quick search';
+
+  @override
+  String get commandPaletteEmptyQueryDescription =>
+      'Type a title, login, URL or tag. Secrets are not indexed.';
+
+  @override
+  String get commandPaletteNoResultsTitle => 'No results';
+
+  @override
+  String get commandPaletteNoResultsDescription => 'Try a different query.';
+
+  @override
+  String get commandPaletteLoadError => 'Failed to load entries';
+
+  @override
+  String get commandPaletteCloseHint => 'Esc to close';
+
+  @override
+  String get vaultTypePassword => 'Password';
+
+  @override
+  String get vaultTypeCard => 'Card';
+
+  @override
+  String get vaultTypeNote => 'Note';
+
+  @override
+  String get vaultTypeIdentity => 'Identity';
+
+  @override
+  String get vaultTypeOtp => 'OTP';
+
+  @override
+  String get integrityCheckTitle => 'Integrity check';
+
+  @override
+  String get integrityCheckSubtitle => 'Vault file diagnostics';
+
+  @override
+  String get integrityRerun => 'Run again';
+
+  @override
+  String integritySummary(int ok, int total) {
+    return 'Passed: $ok of $total';
+  }
+
+  @override
+  String integrityFailedCount(int count) {
+    return 'Failed: $count';
+  }
+
+  @override
+  String integrityWarningCount(int count) {
+    return 'Warnings: $count';
+  }
+
+  @override
+  String get integrityLoadError => 'Check failed';
+
+  @override
+  String get integrityStatusOk => 'OK';
+
+  @override
+  String get integrityStatusWarning => 'Warning';
+
+  @override
+  String get integrityStatusFailed => 'Failed';
+
+  @override
+  String get integrityStatusSkipped => 'Skipped';
+
+  @override
+  String get integrityReasonLocked => 'Vault is locked';
+
+  @override
+  String get integrityReasonMissing => 'File is missing';
+
+  @override
+  String get integrityReasonUnused => 'Not used';
+
+  @override
+  String get integrityReasonEmpty => 'File is empty';
+
+  @override
+  String get integrityReasonReadFailed => 'Read failed';
+
+  @override
+  String get integrityReasonDecryptFailed => 'Decryption failed';
+
+  @override
+  String get integrityReasonJsonInvalid => 'Invalid JSON';
+
+  @override
+  String get integrityReasonBackupUsed =>
+      'Primary file is damaged, backup is readable';
+
+  @override
+  String get integrityReasonMetaInvalid => 'Invalid vault metadata';
+
+  @override
+  String get integrityReasonMacInvalid => 'File signature mismatch';
+
+  @override
+  String get integrityReasonKeystoreUnavailable =>
+      'System keystore unavailable';
+
+  @override
+  String get integrityReasonNotInitialized => 'Not initialized yet';
+
+  @override
+  String get integrityReasonTampered => 'File removed while signing key exists';
+
+  @override
+  String get integrityReasonOrphanTemp => 'Leftover temporary file';
+
+  @override
+  String get integrityReasonBackupPresent => '.bak backup present';
+
+  @override
+  String get masterPasswordReminderTitle =>
+      'Time to change your master password';
+
+  @override
+  String masterPasswordReminderMessage(int days) {
+    return 'The master password has not been changed for $days days. Regular rotation reduces risk.';
+  }
+
+  @override
+  String masterPasswordReminderWeakMessage(int days) {
+    return 'The master password is weak and has not been changed for $days days. Change it as soon as possible.';
+  }
+
+  @override
+  String get masterPasswordReminderChange => 'Change password';
+
+  @override
+  String get masterPasswordReminderLater => 'Later';
+
+  @override
+  String get settingsExportArchive => 'Export to archive';
+
+  @override
+  String get settingsExportArchiveHint =>
+      'Encrypted ZIP with a separate password';
+
+  @override
+  String get exportArchiveTitle => 'Export to encrypted archive';
+
+  @override
+  String get exportArchiveWarning =>
+      'Passwords are stored in plain text inside the encrypted archive. Without the archive password recovery is impossible.';
+
+  @override
+  String get exportArchivePassword => 'Archive password';
+
+  @override
+  String get exportArchivePasswordRepeat => 'Repeat archive password';
+
+  @override
+  String get exportArchivePasswordHint =>
+      'The archive password is unrelated to the master password. Remember it — there is no recovery.';
+
+  @override
+  String get exportArchiveConfirm => 'Export';
+
+  @override
+  String exportArchiveDone(int count, String fileName) {
+    return 'Exported $count entries to $fileName';
+  }
+
+  @override
+  String get settingsClearDataHint => 'Delete all entries, settings and keys';
+
+  @override
+  String get resetDataTitle => 'Clear data';
+
+  @override
+  String get resetDataWarning =>
+      'All entries and history, the master password and mnemonic, settings, paired devices and sync state will be permanently deleted. This cannot be undone.';
+
+  @override
+  String get resetDataBackupHint =>
+      'Make sure you have a recovery kit or an export: there will be nothing to restore from.';
+
+  @override
+  String get resetDataPhrase => 'DELETE';
+
+  @override
+  String resetDataConfirmLabel(String phrase) {
+    return 'Type $phrase to confirm';
+  }
+
+  @override
+  String get resetDataPhraseMismatch => 'Phrase does not match';
+
+  @override
+  String get resetDataAction => 'Delete everything';
+
+  @override
+  String get resetDataFailed => 'Failed to clear data';
 }

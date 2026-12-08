@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/app/hotkeys/desktop_hotkeys.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/providers/data_providers.dart';
+import 'package:safebox/app/providers/reset_providers.dart';
 import 'package:safebox/app/providers/sync_providers.dart';
 import 'package:safebox/app/router/app_router.dart';
 import 'package:safebox/app/providers/locale_provider.dart';
@@ -22,6 +24,7 @@ final class SafeBoxApp extends ConsumerWidget {
     final themeMode = ref.watch(themeModeProvider);
     final accentColor = ref.watch(accentColorProvider);
     ref.watch(syncBootstrapProvider);
+    ref.watch(appResetBootstrapProvider);
 
     ref.listen<SessionState>(sessionControllerProvider, (previous, next) {
       if (previous is SessionUnlocked && next is SessionLocked) {
@@ -40,7 +43,9 @@ final class SafeBoxApp extends ConsumerWidget {
       darkTheme: AppTheme.getDarkTheme(accentColor),
       debugShowCheckedModeBanner: false,
       builder: (context, child) {
-        return InactivityShell(child: child ?? const SizedBox.shrink());
+        return InactivityShell(
+          child: DesktopHotkeys(child: child ?? const SizedBox.shrink()),
+        );
       },
     );
   }

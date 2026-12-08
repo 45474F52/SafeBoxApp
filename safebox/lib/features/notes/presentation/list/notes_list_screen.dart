@@ -7,12 +7,11 @@ import 'package:safebox/features/notes/application/notes_list_state.dart';
 import 'package:safebox/shared/widgets/app_empty_state.dart';
 import 'package:safebox/shared/widgets/app_error_retry.dart';
 import 'package:safebox/shared/widgets/app_skeleton_list.dart';
+import 'package:safebox/shared/widgets/vault_fab.dart';
 
 import 'notes_filter_bar.dart';
 import 'notes_list_item.dart';
 import 'notes_search_bar.dart';
-
-enum _NotesMenu { add, deleteAll }
 
 class NotesListScreen extends ConsumerWidget {
   const NotesListScreen({super.key});
@@ -58,33 +57,26 @@ class NotesListScreen extends ConsumerWidget {
                 ),
               ]
             : [
-                PopupMenuButton<_NotesMenu>(
-                  onSelected: (action) {
-                    switch (action) {
-                      case _NotesMenu.add:
-                        context.push('/vault/notes/edit');
-                      case _NotesMenu.deleteAll:
-                        _confirmDeleteAll(
+                IconButton(
+                  icon: const Icon(Icons.delete_forever),
+                  color: Theme.of(context).colorScheme.error,
+                  tooltip: strings.notesDelete,
+                  onPressed: data?.items.isNotEmpty == true
+                      ? () => _confirmDeleteAll(
                           context,
                           controller,
                           data?.items.length ?? 0,
-                        );
-                    }
-                  },
-                  itemBuilder: (context) => [
-                    PopupMenuItem(
-                      value: _NotesMenu.add,
-                      child: Text(strings.notesAdd),
-                    ),
-                    PopupMenuItem(
-                      value: _NotesMenu.deleteAll,
-                      enabled: data?.items.isNotEmpty ?? false,
-                      child: Text(strings.notesDelete),
-                    ),
-                  ],
+                        )
+                      : null,
                 ),
               ],
       ),
+      floatingActionButton: (selection || data?.items.isEmpty == true)
+          ? null
+          : VaultFab(
+              label: strings.vaultAddEntry,
+              onPressed: () => context.push('/vault/notes/edit'),
+            ),
       body: asyncState.when(
         loading: () => const AppSkeletonList(
           itemCount: 5,
@@ -162,9 +154,9 @@ class _NotesBody extends ConsumerWidget {
       ),
       (_, next) {
         if (next == null) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(strings.notesRefreshFailed)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(strings.notesRefreshFailed)));
       },
     );
 
@@ -225,7 +217,12 @@ class _NotesListView extends ConsumerWidget {
       child: Stack(
         children: [
           ListView.builder(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            padding: const EdgeInsets.fromLTRB(
+              8,
+              8,
+              8,
+              VaultFabTokens.listBottomPadding,
+            ),
             itemExtent: kNoteRowExtent,
             itemCount: data.items.length,
             itemBuilder: (context, index) {

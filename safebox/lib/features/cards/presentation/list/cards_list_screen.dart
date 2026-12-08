@@ -7,12 +7,11 @@ import 'package:safebox/features/cards/application/cards_list_state.dart';
 import 'package:safebox/shared/widgets/app_empty_state.dart';
 import 'package:safebox/shared/widgets/app_error_retry.dart';
 import 'package:safebox/shared/widgets/app_skeleton_list.dart';
+import 'package:safebox/shared/widgets/vault_fab.dart';
 
 import 'cards_filter_bar.dart';
 import 'cards_list_item.dart';
 import 'cards_search_bar.dart';
-
-enum _CardsMenu { add, deleteAll }
 
 class CardsListScreen extends ConsumerWidget {
   const CardsListScreen({super.key});
@@ -58,33 +57,26 @@ class CardsListScreen extends ConsumerWidget {
                 ),
               ]
             : [
-                PopupMenuButton<_CardsMenu>(
-                  onSelected: (action) {
-                    switch (action) {
-                      case _CardsMenu.add:
-                        context.push('/vault/cards/edit');
-                      case _CardsMenu.deleteAll:
-                        _confirmDeleteAll(
+                IconButton(
+                  icon: const Icon(Icons.delete_forever),
+                  color: Theme.of(context).colorScheme.error,
+                  tooltip: strings.cardsDelete,
+                  onPressed: data?.items.isNotEmpty == true
+                      ? () => _confirmDeleteAll(
                           context,
                           controller,
                           data?.items.length ?? 0,
-                        );
-                    }
-                  },
-                  itemBuilder: (context) => [
-                    PopupMenuItem(
-                      value: _CardsMenu.add,
-                      child: Text(strings.cardsAdd),
-                    ),
-                    PopupMenuItem(
-                      value: _CardsMenu.deleteAll,
-                      enabled: data?.items.isNotEmpty ?? false,
-                      child: Text(strings.cardsDelete),
-                    ),
-                  ],
+                        )
+                      : null,
                 ),
               ],
       ),
+      floatingActionButton: (selection || data?.items.isEmpty == true)
+          ? null
+          : VaultFab(
+              label: strings.vaultAddEntry,
+              onPressed: () => context.push('/vault/cards/edit'),
+            ),
       body: asyncState.when(
         loading: () => const AppSkeletonList(
           itemCount: 5,
@@ -162,9 +154,9 @@ class _CardsBody extends ConsumerWidget {
       ),
       (_, next) {
         if (next == null) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(strings.cardsRefreshFailed)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(strings.cardsRefreshFailed)));
       },
     );
 
@@ -225,7 +217,12 @@ class _CardsListView extends ConsumerWidget {
       child: Stack(
         children: [
           ListView.builder(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            padding: const EdgeInsets.fromLTRB(
+              8,
+              8,
+              8,
+              VaultFabTokens.listBottomPadding,
+            ),
             itemExtent: kCardRowExtent,
             itemCount: data.items.length,
             itemBuilder: (context, index) {

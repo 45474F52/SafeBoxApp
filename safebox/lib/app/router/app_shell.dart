@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/features/auth/application/lock_controller.dart';
+import 'package:safebox/features/settings/presentation/widgets/master_password_reminder_host.dart';
 import 'package:safebox/features/sync/presentation/widgets/pairing_dialog_host.dart';
 import 'package:safebox/shared/undo/undo_banner.dart';
 
@@ -20,39 +21,41 @@ class AppShell extends ConsumerWidget {
     final currentIndex = navigationShell.currentIndex;
 
     return PairingDialogHost(
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final width = constraints.maxWidth;
+      child: MasterPasswordReminderHost(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
 
-          // Адаптивная навигация по ширине окна
-          if (width < 600) {
-            // Компактный режим: NavigationBar (5 основных + Sync в AppBar)
-            return _CompactShell(
-              navigationShell: navigationShell,
-              currentIndex: currentIndex,
-              strings: strings,
-              ref: ref,
-            );
-          } else if (width < 840) {
-            // Средний режим: NavigationRail (иконки + tooltip)
-            return _RailShell(
-              navigationShell: navigationShell,
-              currentIndex: currentIndex,
-              strings: strings,
-              ref: ref,
-              extended: false,
-            );
-          } else {
-            // Широкий режим: NavigationRail extended (иконки + текст)
-            return _RailShell(
-              navigationShell: navigationShell,
-              currentIndex: currentIndex,
-              strings: strings,
-              ref: ref,
-              extended: true,
-            );
-          }
-        },
+            // Адаптивная навигация по ширине окна
+            if (width < 600) {
+              // Компактный режим: NavigationBar (5 основных + Sync в AppBar)
+              return _CompactShell(
+                navigationShell: navigationShell,
+                currentIndex: currentIndex,
+                strings: strings,
+                ref: ref,
+              );
+            } else if (width < 840) {
+              // Средний режим: NavigationRail (иконки + tooltip)
+              return _RailShell(
+                navigationShell: navigationShell,
+                currentIndex: currentIndex,
+                strings: strings,
+                ref: ref,
+                extended: false,
+              );
+            } else {
+              // Широкий режим: NavigationRail extended (иконки + текст)
+              return _RailShell(
+                navigationShell: navigationShell,
+                currentIndex: currentIndex,
+                strings: strings,
+                ref: ref,
+                extended: true,
+              );
+            }
+          },
+        ),
       ),
     );
   }
@@ -81,6 +84,11 @@ class _CompactShell extends StatelessWidget {
       appBar: AppBar(
         title: Text(_getTitle(currentIndex, strings)),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.search),
+            tooltip: strings.searchAction,
+            onPressed: () => context.push('/vault/search'),
+          ),
           IconButton(
             icon: const Icon(Icons.sync),
             tooltip: strings.syncTab,
@@ -218,7 +226,16 @@ class _RailShell extends StatelessWidget {
           const VerticalDivider(thickness: 1, width: 1),
           Expanded(
             child: Scaffold(
-              appBar: AppBar(title: Text(_getTitle(currentIndex, strings))),
+              appBar: AppBar(
+                title: Text(_getTitle(currentIndex, strings)),
+                actions: [
+                  IconButton(
+                    icon: const Icon(Icons.search),
+                    tooltip: strings.searchAction,
+                    onPressed: () => context.push('/vault/search'),
+                  ),
+                ],
+              ),
               body: Stack(
                 children: [
                   navigationShell,

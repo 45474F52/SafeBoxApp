@@ -78,7 +78,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -86,7 +87,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -6357,6 +6360,384 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change password'**
   String get settingsMasterPasswordWeakAction;
+
+  /// No description provided for @vaultAddEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get vaultAddEntry;
+
+  /// No description provided for @searchAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get searchAction;
+
+  /// No description provided for @commandPaletteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search all entries…'**
+  String get commandPaletteHint;
+
+  /// No description provided for @commandPaletteEmptyQueryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick search'**
+  String get commandPaletteEmptyQueryTitle;
+
+  /// No description provided for @commandPaletteEmptyQueryDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a title, login, URL or tag. Secrets are not indexed.'**
+  String get commandPaletteEmptyQueryDescription;
+
+  /// No description provided for @commandPaletteNoResultsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No results'**
+  String get commandPaletteNoResultsTitle;
+
+  /// No description provided for @commandPaletteNoResultsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different query.'**
+  String get commandPaletteNoResultsDescription;
+
+  /// No description provided for @commandPaletteLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load entries'**
+  String get commandPaletteLoadError;
+
+  /// No description provided for @commandPaletteCloseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Esc to close'**
+  String get commandPaletteCloseHint;
+
+  /// No description provided for @vaultTypePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get vaultTypePassword;
+
+  /// No description provided for @vaultTypeCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get vaultTypeCard;
+
+  /// No description provided for @vaultTypeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get vaultTypeNote;
+
+  /// No description provided for @vaultTypeIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity'**
+  String get vaultTypeIdentity;
+
+  /// No description provided for @vaultTypeOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'OTP'**
+  String get vaultTypeOtp;
+
+  /// No description provided for @integrityCheckTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Integrity check'**
+  String get integrityCheckTitle;
+
+  /// No description provided for @integrityCheckSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault file diagnostics'**
+  String get integrityCheckSubtitle;
+
+  /// No description provided for @integrityRerun.
+  ///
+  /// In en, this message translates to:
+  /// **'Run again'**
+  String get integrityRerun;
+
+  /// No description provided for @integritySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Passed: {ok} of {total}'**
+  String integritySummary(int ok, int total);
+
+  /// No description provided for @integrityFailedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed: {count}'**
+  String integrityFailedCount(int count);
+
+  /// No description provided for @integrityWarningCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Warnings: {count}'**
+  String integrityWarningCount(int count);
+
+  /// No description provided for @integrityLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Check failed'**
+  String get integrityLoadError;
+
+  /// No description provided for @integrityStatusOk.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get integrityStatusOk;
+
+  /// No description provided for @integrityStatusWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning'**
+  String get integrityStatusWarning;
+
+  /// No description provided for @integrityStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get integrityStatusFailed;
+
+  /// No description provided for @integrityStatusSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get integrityStatusSkipped;
+
+  /// No description provided for @integrityReasonLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault is locked'**
+  String get integrityReasonLocked;
+
+  /// No description provided for @integrityReasonMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'File is missing'**
+  String get integrityReasonMissing;
+
+  /// No description provided for @integrityReasonUnused.
+  ///
+  /// In en, this message translates to:
+  /// **'Not used'**
+  String get integrityReasonUnused;
+
+  /// No description provided for @integrityReasonEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'File is empty'**
+  String get integrityReasonEmpty;
+
+  /// No description provided for @integrityReasonReadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Read failed'**
+  String get integrityReasonReadFailed;
+
+  /// No description provided for @integrityReasonDecryptFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Decryption failed'**
+  String get integrityReasonDecryptFailed;
+
+  /// No description provided for @integrityReasonJsonInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid JSON'**
+  String get integrityReasonJsonInvalid;
+
+  /// No description provided for @integrityReasonBackupUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary file is damaged, backup is readable'**
+  String get integrityReasonBackupUsed;
+
+  /// No description provided for @integrityReasonMetaInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid vault metadata'**
+  String get integrityReasonMetaInvalid;
+
+  /// No description provided for @integrityReasonMacInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'File signature mismatch'**
+  String get integrityReasonMacInvalid;
+
+  /// No description provided for @integrityReasonKeystoreUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'System keystore unavailable'**
+  String get integrityReasonKeystoreUnavailable;
+
+  /// No description provided for @integrityReasonNotInitialized.
+  ///
+  /// In en, this message translates to:
+  /// **'Not initialized yet'**
+  String get integrityReasonNotInitialized;
+
+  /// No description provided for @integrityReasonTampered.
+  ///
+  /// In en, this message translates to:
+  /// **'File removed while signing key exists'**
+  String get integrityReasonTampered;
+
+  /// No description provided for @integrityReasonOrphanTemp.
+  ///
+  /// In en, this message translates to:
+  /// **'Leftover temporary file'**
+  String get integrityReasonOrphanTemp;
+
+  /// No description provided for @integrityReasonBackupPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'.bak backup present'**
+  String get integrityReasonBackupPresent;
+
+  /// No description provided for @masterPasswordReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to change your master password'**
+  String get masterPasswordReminderTitle;
+
+  /// No description provided for @masterPasswordReminderMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The master password has not been changed for {days} days. Regular rotation reduces risk.'**
+  String masterPasswordReminderMessage(int days);
+
+  /// No description provided for @masterPasswordReminderWeakMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The master password is weak and has not been changed for {days} days. Change it as soon as possible.'**
+  String masterPasswordReminderWeakMessage(int days);
+
+  /// No description provided for @masterPasswordReminderChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get masterPasswordReminderChange;
+
+  /// No description provided for @masterPasswordReminderLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get masterPasswordReminderLater;
+
+  /// No description provided for @settingsExportArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Export to archive'**
+  String get settingsExportArchive;
+
+  /// No description provided for @settingsExportArchiveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted ZIP with a separate password'**
+  String get settingsExportArchiveHint;
+
+  /// No description provided for @exportArchiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export to encrypted archive'**
+  String get exportArchiveTitle;
+
+  /// No description provided for @exportArchiveWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords are stored in plain text inside the encrypted archive. Without the archive password recovery is impossible.'**
+  String get exportArchiveWarning;
+
+  /// No description provided for @exportArchivePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive password'**
+  String get exportArchivePassword;
+
+  /// No description provided for @exportArchivePasswordRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat archive password'**
+  String get exportArchivePasswordRepeat;
+
+  /// No description provided for @exportArchivePasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The archive password is unrelated to the master password. Remember it — there is no recovery.'**
+  String get exportArchivePasswordHint;
+
+  /// No description provided for @exportArchiveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get exportArchiveConfirm;
+
+  /// No description provided for @exportArchiveDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported {count} entries to {fileName}'**
+  String exportArchiveDone(int count, String fileName);
+
+  /// No description provided for @settingsClearDataHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all entries, settings and keys'**
+  String get settingsClearDataHint;
+
+  /// No description provided for @resetDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear data'**
+  String get resetDataTitle;
+
+  /// No description provided for @resetDataWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'All entries and history, the master password and mnemonic, settings, paired devices and sync state will be permanently deleted. This cannot be undone.'**
+  String get resetDataWarning;
+
+  /// No description provided for @resetDataBackupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Make sure you have a recovery kit or an export: there will be nothing to restore from.'**
+  String get resetDataBackupHint;
+
+  /// No description provided for @resetDataPhrase.
+  ///
+  /// In en, this message translates to:
+  /// **'DELETE'**
+  String get resetDataPhrase;
+
+  /// No description provided for @resetDataConfirmLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Type {phrase} to confirm'**
+  String resetDataConfirmLabel(String phrase);
+
+  /// No description provided for @resetDataPhraseMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Phrase does not match'**
+  String get resetDataPhraseMismatch;
+
+  /// No description provided for @resetDataAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete everything'**
+  String get resetDataAction;
+
+  /// No description provided for @resetDataFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to clear data'**
+  String get resetDataFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -50,6 +50,9 @@ final class ChangeMasterPasswordController extends Notifier<bool> {
       if (result.status == ChangeMasterPasswordStatus.success) {
         await _invalidateBiometrics();
         try {
+          await ref
+              .read(settingsControllerProvider.notifier)
+              .setLastMasterPasswordChange(DateTime.now().toUtc());
           final strength = await ref
               .read(masterPasswordStrengthServiceProvider)
               .check(next);

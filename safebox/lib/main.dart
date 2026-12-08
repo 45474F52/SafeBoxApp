@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hotkey_manager/hotkey_manager.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:safebox/app/app.dart';
 import 'package:safebox/app/providers/app_dirs_provider.dart';
@@ -79,6 +80,15 @@ Future<void> main(List<String> args) async {
         ),
         onOpenSyncReport: () => container.read(appRouterProvider).go('/sync'),
       );
+
+  if (PlatformExtensions.isDesktop) {
+    try {
+      // Возврат нативных регистраций после hot restart.
+      await hotKeyManager.unregisterAll();
+    } catch (e) {
+      AppLogger.warning('Hotkey cleanup failed ($e)');
+    }
+  }
 
   runApp(
     UncontrolledProviderScope(container: container, child: const SafeBoxApp()),

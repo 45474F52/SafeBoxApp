@@ -70,6 +70,14 @@ class CreateMasterController extends Notifier<CreateMasterState> {
       if (_disposed) return null;
 
       try {
+        await ref
+            .read(settingsControllerProvider.notifier)
+            .setLastMasterPasswordChange(DateTime.now().toUtc());
+      } catch (e) {
+        AppLogger.error('master change date save failed ($e)');
+      }
+
+      try {
         final strength = await ref
             .read(masterPasswordStrengthServiceProvider)
             .check(password);

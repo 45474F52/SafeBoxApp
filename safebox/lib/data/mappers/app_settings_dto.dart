@@ -24,6 +24,9 @@ final class AppSettingsDto {
     this.lastSyncedRevision,
     this.peerSyncCursors,
     this.masterPasswordStrength,
+    this.lastMasterPasswordChange,
+    this.masterPasswordReminderDays,
+    this.masterPasswordReminderShownAt,
   });
 
   factory AppSettingsDto.fromJson(Map<String, dynamic> json) =>
@@ -42,6 +45,9 @@ final class AppSettingsDto {
   final int? lastSyncedRevision;
   final Map<String, int>? peerSyncCursors;
   final String? masterPasswordStrength;
+  final String? lastMasterPasswordChange; // ISO-8601 UTC
+  final int? masterPasswordReminderDays;
+  final String? masterPasswordReminderShownAt; // ISO-8601 UTC
 
   Map<String, dynamic> toJson() => _$AppSettingsDtoToJson(this);
 }
@@ -70,6 +76,11 @@ abstract final class AppSettingsMapper {
     lastSyncedRevision: dto.lastSyncedRevision ?? 0,
     peerSyncCursors: dto.peerSyncCursors ?? const {},
     masterPasswordStrength: _strengthOrNull(dto.masterPasswordStrength),
+    lastMasterPasswordChange: _dateOrNull(dto.lastMasterPasswordChange),
+    masterPasswordReminderDays: dto.masterPasswordReminderDays ?? 180,
+    masterPasswordReminderShownAt: _dateOrNull(
+      dto.masterPasswordReminderShownAt,
+    ),
   );
 
   static AppSettingsDto fromEntity(AppSettings settings) => AppSettingsDto(
@@ -88,6 +99,13 @@ abstract final class AppSettingsMapper {
     lastSyncedRevision: settings.lastSyncedRevision,
     peerSyncCursors: settings.peerSyncCursors,
     masterPasswordStrength: settings.masterPasswordStrength?.name,
+    lastMasterPasswordChange: settings.lastMasterPasswordChange
+        ?.toUtc()
+        .toIso8601String(),
+    masterPasswordReminderDays: settings.masterPasswordReminderDays,
+    masterPasswordReminderShownAt: settings.masterPasswordReminderShownAt
+        ?.toUtc()
+        .toIso8601String(),
   );
 
   static MasterPasswordStrength? _strengthOrNull(String? name) {
@@ -96,5 +114,10 @@ abstract final class AppSettingsMapper {
       if (value.name == name) return value;
     }
     return null;
+  }
+
+  static DateTime? _dateOrNull(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
+    return DateTime.tryParse(raw)?.toUtc();
   }
 }

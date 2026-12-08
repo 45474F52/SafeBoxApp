@@ -24,7 +24,9 @@ import 'package:safebox/features/recovery/presentation/emergency_recovery_screen
 import 'package:safebox/features/recovery/presentation/emergency_setup_screen.dart';
 import 'package:safebox/features/recovery/presentation/reset_password_screen.dart';
 import 'package:safebox/features/recovery/presentation/shares_screen.dart';
+import 'package:safebox/features/search/presentation/command_palette_screen.dart';
 import 'package:safebox/features/security_analysis/presentation/security_analysis_screen.dart';
+import 'package:safebox/features/settings/presentation/integrity_check_screen.dart';
 import 'package:safebox/features/settings/presentation/settings_screen.dart';
 import 'package:safebox/features/splash_screen.dart';
 import 'package:safebox/features/sync/presentation/sync_screen.dart';
@@ -120,6 +122,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/vault/security',
         builder: (context, state) => const SecurityAnalysisScreen(),
+      ),
+      GoRoute(
+        path: '/vault/search',
+        builder: (context, state) => const CommandPaletteScreen(),
       ),
 
       StatefulShellRoute.indexedStack(
@@ -225,6 +231,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/vault/settings',
                 builder: (context, state) => const SettingsScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'integrity-check',
+                    builder: (context, state) => const IntegrityCheckScreen(),
+                  ),
+                ],
               ),
             ],
           ),

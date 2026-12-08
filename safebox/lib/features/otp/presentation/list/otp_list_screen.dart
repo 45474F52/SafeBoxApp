@@ -12,12 +12,11 @@ import 'package:safebox/features/otp/presentation/scan/widgets/otp_qr_confirm_di
 import 'package:safebox/shared/widgets/app_empty_state.dart';
 import 'package:safebox/shared/widgets/app_error_retry.dart';
 import 'package:safebox/shared/widgets/app_skeleton_list.dart';
+import 'package:safebox/shared/widgets/vault_fab.dart';
 
 import 'otp_filter_bar.dart';
 import 'otp_list_item.dart';
 import 'otp_search_bar.dart';
-
-enum _OtpMenu { add, deleteAll }
 
 class OtpListScreen extends ConsumerWidget {
   const OtpListScreen({super.key});
@@ -68,33 +67,27 @@ class OtpListScreen extends ConsumerWidget {
                     tooltip: strings.otpScanQr,
                     onPressed: () => _scanQr(context, ref),
                   ),
-                PopupMenuButton<_OtpMenu>(
-                  onSelected: (action) {
-                    switch (action) {
-                      case _OtpMenu.add:
-                        context.push('/vault/otp/edit');
-                      case _OtpMenu.deleteAll:
-                        _confirmDeleteAll(
+
+                IconButton(
+                  icon: const Icon(Icons.delete_forever),
+                  color: Theme.of(context).colorScheme.error,
+                  tooltip: strings.otpDelete,
+                  onPressed: data?.items.isNotEmpty == true
+                      ? () => _confirmDeleteAll(
                           context,
                           controller,
                           data?.items.length ?? 0,
-                        );
-                    }
-                  },
-                  itemBuilder: (context) => [
-                    PopupMenuItem(
-                      value: _OtpMenu.add,
-                      child: Text(strings.otpAdd),
-                    ),
-                    PopupMenuItem(
-                      value: _OtpMenu.deleteAll,
-                      enabled: data?.items.isNotEmpty ?? false,
-                      child: Text(strings.otpDelete),
-                    ),
-                  ],
+                        )
+                      : null,
                 ),
               ],
       ),
+      floatingActionButton: (selection || data?.items.isEmpty == true)
+          ? null
+          : VaultFab(
+              label: strings.vaultAddEntry,
+              onPressed: () => context.push('/vault/otp/edit'),
+            ),
       body: asyncState.when(
         loading: () => const AppSkeletonList(
           itemCount: 5,
@@ -246,7 +239,12 @@ class _OtpListView extends ConsumerWidget {
       child: Stack(
         children: [
           ListView.builder(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            padding: const EdgeInsets.fromLTRB(
+              8,
+              8,
+              8,
+              VaultFabTokens.listBottomPadding,
+            ),
             itemExtent: kOtpRowExtent,
             itemCount: data.items.length,
             itemBuilder: (context, index) {

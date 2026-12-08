@@ -3711,4 +3711,216 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsMasterPasswordWeakAction => 'Сменить пароль';
+
+  @override
+  String get vaultAddEntry => 'Добавить';
+
+  @override
+  String get searchAction => 'Поиск';
+
+  @override
+  String get commandPaletteHint => 'Поиск по всем записям…';
+
+  @override
+  String get commandPaletteEmptyQueryTitle => 'Быстрый поиск';
+
+  @override
+  String get commandPaletteEmptyQueryDescription =>
+      'Введите название, логин, URL или тег. Секреты не индексируются.';
+
+  @override
+  String get commandPaletteNoResultsTitle => 'Ничего не найдено';
+
+  @override
+  String get commandPaletteNoResultsDescription => 'Попробуйте другой запрос.';
+
+  @override
+  String get commandPaletteLoadError => 'Не удалось загрузить записи';
+
+  @override
+  String get commandPaletteCloseHint => 'Esc — закрыть';
+
+  @override
+  String get vaultTypePassword => 'Пароль';
+
+  @override
+  String get vaultTypeCard => 'Карта';
+
+  @override
+  String get vaultTypeNote => 'Заметка';
+
+  @override
+  String get vaultTypeIdentity => 'Личность';
+
+  @override
+  String get vaultTypeOtp => 'OTP';
+
+  @override
+  String get integrityCheckTitle => 'Проверка целостности';
+
+  @override
+  String get integrityCheckSubtitle => 'Диагностика файлов хранилища';
+
+  @override
+  String get integrityRerun => 'Перезапустить проверку';
+
+  @override
+  String integritySummary(int ok, int total) {
+    return 'Успешно: $ok из $total';
+  }
+
+  @override
+  String integrityFailedCount(int count) {
+    return 'Ошибок: $count';
+  }
+
+  @override
+  String integrityWarningCount(int count) {
+    return 'Предупреждений: $count';
+  }
+
+  @override
+  String get integrityLoadError => 'Не удалось выполнить проверку';
+
+  @override
+  String get integrityStatusOk => 'ОК';
+
+  @override
+  String get integrityStatusWarning => 'Внимание';
+
+  @override
+  String get integrityStatusFailed => 'Ошибка';
+
+  @override
+  String get integrityStatusSkipped => 'Пропущено';
+
+  @override
+  String get integrityReasonLocked => 'Хранилище заблокировано';
+
+  @override
+  String get integrityReasonMissing => 'Файл отсутствует';
+
+  @override
+  String get integrityReasonUnused => 'Не используется';
+
+  @override
+  String get integrityReasonEmpty => 'Файл пуст';
+
+  @override
+  String get integrityReasonReadFailed => 'Не удалось прочитать файл';
+
+  @override
+  String get integrityReasonDecryptFailed => 'Не удалось расшифровать';
+
+  @override
+  String get integrityReasonJsonInvalid => 'Некорректный JSON';
+
+  @override
+  String get integrityReasonBackupUsed =>
+      'Основной файл повреждён, читается резервная копия';
+
+  @override
+  String get integrityReasonMetaInvalid => 'Некорректные метаданные vault';
+
+  @override
+  String get integrityReasonMacInvalid => 'Подпись файла не совпадает';
+
+  @override
+  String get integrityReasonKeystoreUnavailable =>
+      'Системное хранилище ключей недоступно';
+
+  @override
+  String get integrityReasonNotInitialized => 'Ещё не инициализировано';
+
+  @override
+  String get integrityReasonTampered =>
+      'Файл удалён при существующем ключе подписи';
+
+  @override
+  String get integrityReasonOrphanTemp => 'Остаточный временный файл';
+
+  @override
+  String get integrityReasonBackupPresent => 'Резервная копия .bak';
+
+  @override
+  String get masterPasswordReminderTitle => 'Пора сменить мастер-пароль';
+
+  @override
+  String masterPasswordReminderMessage(int days) {
+    return 'Мастер-пароль не менялся $days дн. Регулярная смена снижает риск компрометации.';
+  }
+
+  @override
+  String masterPasswordReminderWeakMessage(int days) {
+    return 'Мастер-пароль слабый и не менялся $days дн. Смените его как можно скорее.';
+  }
+
+  @override
+  String get masterPasswordReminderChange => 'Сменить пароль';
+
+  @override
+  String get masterPasswordReminderLater => 'Позже';
+
+  @override
+  String get settingsExportArchive => 'Экспорт в архив';
+
+  @override
+  String get settingsExportArchiveHint =>
+      'Зашифрованный ZIP с отдельным паролем';
+
+  @override
+  String get exportArchiveTitle => 'Экспорт в зашифрованный архив';
+
+  @override
+  String get exportArchiveWarning =>
+      'Внутри архива пароли хранятся в открытом виде. Без пароля архива восстановить данные невозможно.';
+
+  @override
+  String get exportArchivePassword => 'Пароль архива';
+
+  @override
+  String get exportArchivePasswordRepeat => 'Повторите пароль архива';
+
+  @override
+  String get exportArchivePasswordHint =>
+      'Пароль архива не связан с мастер-паролем. Запомните его — восстановления нет.';
+
+  @override
+  String get exportArchiveConfirm => 'Экспортировать';
+
+  @override
+  String exportArchiveDone(int count, String fileName) {
+    return 'Экспортировано $count записей в $fileName';
+  }
+
+  @override
+  String get settingsClearDataHint => 'Удалить все записи, настройки и ключи';
+
+  @override
+  String get resetDataTitle => 'Очистить данные';
+
+  @override
+  String get resetDataWarning =>
+      'Будут безвозвратно удалены все записи и история, мастер-пароль и мнемоника, настройки, сопряжённые устройства и состояние синхронизации. Отменить это невозможно.';
+
+  @override
+  String get resetDataBackupHint =>
+      'Убедитесь, что у вас есть recovery-kit или экспорт: восстановить данные будет нечем.';
+
+  @override
+  String get resetDataPhrase => 'УДАЛИТЬ';
+
+  @override
+  String resetDataConfirmLabel(String phrase) {
+    return 'Введите $phrase для подтверждения';
+  }
+
+  @override
+  String get resetDataPhraseMismatch => 'Фраза не совпадает';
+
+  @override
+  String get resetDataAction => 'Удалить всё';
+
+  @override
+  String get resetDataFailed => 'Не удалось очистить данные';
 }

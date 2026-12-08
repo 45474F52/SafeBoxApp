@@ -1,0 +1,93 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/features/settings/application/master_password_reminder_controller.dart';
+import 'package:safebox/features/settings/application/settings_controller.dart';
+import 'package:safebox/features/settings/presentation/widgets/change_master_passwords_dialog.dart';
+
+/// Хост напоминания.
+class MasterPasswordReminderHost extends ConsumerStatefulWidget {
+  const MasterPasswordReminderHost({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  ConsumerState<MasterPasswordReminderHost> createState() =>
+      _MasterPasswordReminderHostState();
+}
+
+class _MasterPasswordReminderHostState
+    extends ConsumerState<MasterPasswordReminderHost> {
+  bool _dialogOpen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(masterPasswordReminderControllerProvider.notifier).evaluate();
+    });
+  }
+
+  Future<void> _show(MasterPasswordReminderState state) async {
+    if (_dialogOpen) return;
+    _dialogOpen = true;
+    ref.read(masterPasswordReminderControllerProvider.notifier).consume();
+
+    final strings = AppLocalizations.of(context);
+    try {
+      final change = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          icon: const Icon(Icons.password_outlined),
+          title: Text(strings.masterPasswordReminderTitle),
+          content: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Text(
+              state.isWeak
+                  ? strings.masterPasswordReminderWeakMessage(state.days)
+                  : strings.masterPasswordReminderMessage(state.days),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: Text(strings.masterPasswordReminderLater),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: Text(strings.masterPasswordReminderChange),
+            ),
+          ],
+        ),
+      );
+
+      if (!mounted || change != true) return;
+      final changed = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => const ChangeMasterPasswordDialog(),
+      );
+      if (!mounted || changed != true) return;
+      ref.invalidate(settingsControllerProvider);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).masterPasswordChanged),
+        ),
+      );
+    } finally {
+      _dialogOpen = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen<MasterPasswordReminderState>(
+      masterPasswordReminderControllerProvider,
+      (_, next) {
+        if (next.pending) _show(next);
+      },
+    );
+    return widget.child;
+  }
+}

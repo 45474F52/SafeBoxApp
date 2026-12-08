@@ -7,12 +7,11 @@ import 'package:safebox/features/identities/application/identities_list_state.da
 import 'package:safebox/shared/widgets/app_empty_state.dart';
 import 'package:safebox/shared/widgets/app_error_retry.dart';
 import 'package:safebox/shared/widgets/app_skeleton_list.dart';
+import 'package:safebox/shared/widgets/vault_fab.dart';
 
 import 'identities_filter_bar.dart';
 import 'identities_list_item.dart';
 import 'identities_search_bar.dart';
-
-enum _IdentitiesMenu { add, deleteAll }
 
 class IdentitiesListScreen extends ConsumerWidget {
   const IdentitiesListScreen({super.key});
@@ -58,33 +57,26 @@ class IdentitiesListScreen extends ConsumerWidget {
                 ),
               ]
             : [
-                PopupMenuButton<_IdentitiesMenu>(
-                  onSelected: (action) {
-                    switch (action) {
-                      case _IdentitiesMenu.add:
-                        context.push('/vault/identities/edit');
-                      case _IdentitiesMenu.deleteAll:
-                        _confirmDeleteAll(
+                IconButton(
+                  icon: const Icon(Icons.delete_forever),
+                  color: Theme.of(context).colorScheme.error,
+                  tooltip: strings.identitiesDelete,
+                  onPressed: data?.items.isNotEmpty == true
+                      ? () => _confirmDeleteAll(
                           context,
                           controller,
                           data?.items.length ?? 0,
-                        );
-                    }
-                  },
-                  itemBuilder: (context) => [
-                    PopupMenuItem(
-                      value: _IdentitiesMenu.add,
-                      child: Text(strings.identitiesAdd),
-                    ),
-                    PopupMenuItem(
-                      value: _IdentitiesMenu.deleteAll,
-                      enabled: data?.items.isNotEmpty ?? false,
-                      child: Text(strings.identitiesDelete),
-                    ),
-                  ],
+                        )
+                      : null,
                 ),
               ],
       ),
+      floatingActionButton: (selection || data?.items.isEmpty == true)
+          ? null
+          : VaultFab(
+              label: strings.vaultAddEntry,
+              onPressed: () => context.push('/vault/identities/edit'),
+            ),
       body: asyncState.when(
         loading: () => const AppSkeletonList(
           itemCount: 5,
@@ -225,7 +217,12 @@ class _IdentitiesListView extends ConsumerWidget {
       child: Stack(
         children: [
           ListView.builder(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            padding: const EdgeInsets.fromLTRB(
+              8,
+              8,
+              8,
+              VaultFabTokens.listBottomPadding,
+            ),
             itemExtent: kIdentityRowExtent,
             itemCount: data.items.length,
             itemBuilder: (context, index) {

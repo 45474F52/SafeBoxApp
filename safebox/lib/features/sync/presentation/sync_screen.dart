@@ -43,7 +43,6 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.syncTab),
         actions: [
           if (kDebugMode)
             IconButton(

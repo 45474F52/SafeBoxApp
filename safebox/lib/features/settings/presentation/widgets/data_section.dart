@@ -3,11 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/domain/entities/app_settings.dart';
+import 'package:safebox/features/settings/application/encrypted_archive_export_controller.dart';
 import 'package:safebox/features/settings/application/passwords_export_controller.dart';
+import 'package:safebox/features/settings/application/reset_all_data_controller.dart';
 import 'package:safebox/features/settings/application/settings_controller.dart';
 import 'package:safebox/features/settings/presentation/widgets/emergency_access_tile.dart';
+import 'package:safebox/features/settings/presentation/widgets/export_archive_dialog.dart';
 import 'package:safebox/features/settings/presentation/widgets/export_csv_dialog.dart';
 import 'package:safebox/features/settings/presentation/widgets/import_csv_dialog.dart';
+import 'package:safebox/features/settings/presentation/widgets/reset_data_dialog.dart';
 import 'package:safebox/features/settings/presentation/widgets/settings_feedback.dart';
 import 'package:safebox/features/settings/presentation/widgets/settings_section.dart';
 
@@ -21,6 +25,8 @@ class DataSection extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final isExporting = ref.watch(passwordsExportControllerProvider);
+    final isArchiving = ref.watch(encryptedArchiveExportControllerProvider);
+    final isResetting = ref.watch(resetAllDataControllerProvider);
 
     return SettingsSection(
       title: l10n.settingsDataSection,
@@ -44,6 +50,28 @@ class DataSection extends ConsumerWidget {
           ),
         ),
         ListTile(
+          leading: const Icon(Icons.enhanced_encryption_outlined),
+          title: Text(l10n.settingsExportArchive),
+          subtitle: Text(l10n.settingsExportArchiveHint),
+          trailing: isArchiving
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.chevron_right),
+          onTap: isArchiving || isExporting
+              ? null
+              : () => _exportArchive(context, ref),
+        ),
+        ListTile(
+          leading: const Icon(Icons.fact_check_outlined),
+          title: Text(l10n.integrityCheckTitle),
+          subtitle: Text(l10n.integrityCheckSubtitle),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push('/vault/settings/integrity-check'),
+        ),
+        ListTile(
           leading: const Icon(Icons.key_outlined),
           title: Text(l10n.settingsBackup),
           subtitle: Text(
@@ -63,9 +91,16 @@ class DataSection extends ConsumerWidget {
         ListTile(
           leading: Icon(Icons.delete_forever_outlined, color: scheme.error),
           title: Text(l10n.settingsClearData),
-          subtitle: Text(l10n.featureComingSoon),
-          trailing: const Icon(Icons.chevron_right),
-          enabled: false,
+          subtitle: Text(l10n.settingsClearDataHint),
+          trailing: isResetting
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.chevron_right),
+          enabled: !isResetting,
+          onTap: isResetting ? null : () => _resetAll(context, ref),
         ),
       ],
     );
@@ -99,5 +134,53 @@ class DataSection extends ConsumerWidget {
     }
     if (message == null) return;
     showSettingsMessage(context, message);
+  }
+
+  Future<void> _exportArchive(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final password = await showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const ExportArchiveDialog(),
+    );
+    if (password == null || password.isEmpty || !context.mounted) return;
+
+    final outcome = await ref
+        .read(encryptedArchiveExportControllerProvider.notifier)
+        .export(password: password);
+    if (!context.mounted) return;
+
+    final String? message;
+    if (outcome.errorKey == 'exportEmpty') {
+      message = l10n.exportEmpty;
+    } else if (outcome.errorKey != null) {
+      message = l10n.exportFailed;
+    } else if (!outcome.cancelled) {
+      message = l10n.exportArchiveDone(
+        outcome.exported,
+        outcome.fileName ?? '',
+      );
+    } else {
+      message = null;
+    }
+    if (message == null) return;
+    showSettingsMessage(context, message);
+  }
+
+  Future<void> _resetAll(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const ResetDataDialog(),
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    final error = await ref
+        .read(resetAllDataControllerProvider.notifier)
+        .resetAll();
+    // Успех: app-слой уже увёл на /create-master, экран размонтирован.
+    if (!context.mounted || error == null) return;
+    showSettingsMessage(context, l10n.resetDataFailed);
   }
 }

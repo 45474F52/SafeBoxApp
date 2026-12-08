@@ -11,7 +11,7 @@ enum AppAccentColor { purple, indigo, blue, teal, green, orange, red, pink }
 @freezed
 abstract class AppSettings with _$AppSettings {
   const factory AppSettings({
-    Duration? autoLockTimeout,
+    @Default(Duration(minutes: 5)) Duration? autoLockTimeout,
     @Default(false) bool biometricsEnabled,
     @Default(AppThemeMode.system) AppThemeMode theme,
     @Default(AppAccentColor.purple) AppAccentColor accentColor,
@@ -24,5 +24,8 @@ abstract class AppSettings with _$AppSettings {
     @Default(0) int lastSyncedRevision,
     @Default(<String, int>{}) Map<String, int> peerSyncCursors,
     MasterPasswordStrength? masterPasswordStrength,
+    DateTime? lastMasterPasswordChange,
+    @Default(180) int masterPasswordReminderDays,
+    DateTime? masterPasswordReminderShownAt,
   }) = _AppSettings;
 }

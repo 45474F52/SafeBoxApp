@@ -1919,5 +1919,123 @@
     "masterPasswordWeakWarning": "Your password is too simple. We recommend 12+ characters with digits and special characters",
     "settingsMasterPasswordWeak": "Master password is too simple",
     "settingsMasterPasswordWeakHint": "We recommend 12+ characters with digits and special characters",
-    "settingsMasterPasswordWeakAction": "Change password"
+    "settingsMasterPasswordWeakAction": "Change password",
+    "vaultAddEntry": "Add",
+    "searchAction": "Search",
+    "commandPaletteHint": "Search all entries…",
+    "commandPaletteEmptyQueryTitle": "Quick search",
+    "commandPaletteEmptyQueryDescription": "Type a title, login, URL or tag. Secrets are not indexed.",
+    "commandPaletteNoResultsTitle": "No results",
+    "commandPaletteNoResultsDescription": "Try a different query.",
+    "commandPaletteLoadError": "Failed to load entries",
+    "commandPaletteCloseHint": "Esc to close",
+    "vaultTypePassword": "Password",
+    "vaultTypeCard": "Card",
+    "vaultTypeNote": "Note",
+    "vaultTypeIdentity": "Identity",
+    "vaultTypeOtp": "OTP",
+    "integrityCheckTitle": "Integrity check",
+    "integrityCheckSubtitle": "Vault file diagnostics",
+    "integrityRerun": "Run again",
+    "integritySummary": "Passed: {ok} of {total}",
+    "@integritySummary": {
+        "placeholders": {
+            "ok": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "integrityFailedCount": "Failed: {count}",
+    "@integrityFailedCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "integrityWarningCount": "Warnings: {count}",
+    "@integrityWarningCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "integrityLoadError": "Check failed",
+    "integrityStatusOk": "OK",
+    "integrityStatusWarning": "Warning",
+    "integrityStatusFailed": "Failed",
+    "integrityStatusSkipped": "Skipped",
+    "integrityReasonLocked": "Vault is locked",
+    "integrityReasonMissing": "File is missing",
+    "integrityReasonUnused": "Not used",
+    "integrityReasonEmpty": "File is empty",
+    "integrityReasonReadFailed": "Read failed",
+    "integrityReasonDecryptFailed": "Decryption failed",
+    "integrityReasonJsonInvalid": "Invalid JSON",
+    "integrityReasonBackupUsed": "Primary file is damaged, backup is readable",
+    "integrityReasonMetaInvalid": "Invalid vault metadata",
+    "integrityReasonMacInvalid": "File signature mismatch",
+    "integrityReasonKeystoreUnavailable": "System keystore unavailable",
+    "integrityReasonNotInitialized": "Not initialized yet",
+    "integrityReasonTampered": "File removed while signing key exists",
+    "integrityReasonOrphanTemp": "Leftover temporary file",
+    "integrityReasonBackupPresent": ".bak backup present",
+    "masterPasswordReminderTitle": "Time to change your master password",
+    "masterPasswordReminderMessage": "The master password has not been changed for {days} days. Regular rotation reduces risk.",
+    "@masterPasswordReminderMessage": {
+        "placeholders": {
+            "days": {
+                "type": "int"
+            }
+        }
+    },
+    "masterPasswordReminderWeakMessage": "The master password is weak and has not been changed for {days} days. Change it as soon as possible.",
+    "@masterPasswordReminderWeakMessage": {
+        "placeholders": {
+            "days": {
+                "type": "int"
+            }
+        }
+    },
+    "masterPasswordReminderChange": "Change password",
+    "masterPasswordReminderLater": "Later",
+    "settingsExportArchive": "Export to archive",
+    "settingsExportArchiveHint": "Encrypted ZIP with a separate password",
+    "exportArchiveTitle": "Export to encrypted archive",
+    "exportArchiveWarning": "Passwords are stored in plain text inside the encrypted archive. Without the archive password recovery is impossible.",
+    "exportArchivePassword": "Archive password",
+    "exportArchivePasswordRepeat": "Repeat archive password",
+    "exportArchivePasswordHint": "The archive password is unrelated to the master password. Remember it — there is no recovery.",
+    "exportArchiveConfirm": "Export",
+    "exportArchiveDone": "Exported {count} entries to {fileName}",
+    "@exportArchiveDone": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            },
+            "fileName": {
+                "type": "String"
+            }
+        }
+    },
+    "settingsClearDataHint": "Delete all entries, settings and keys",
+    "resetDataTitle": "Clear data",
+    "resetDataWarning": "All entries and history, the master password and mnemonic, settings, paired devices and sync state will be permanently deleted. This cannot be undone.",
+    "resetDataBackupHint": "Make sure you have a recovery kit or an export: there will be nothing to restore from.",
+    "resetDataPhrase": "DELETE",
+    "resetDataConfirmLabel": "Type {phrase} to confirm",
+    "@resetDataConfirmLabel": {
+        "placeholders": {
+            "phrase": {
+                "type": "String"
+            }
+        }
+    },
+    "resetDataPhraseMismatch": "Phrase does not match",
+    "resetDataAction": "Delete everything",
+    "resetDataFailed": "Failed to clear data"
 }

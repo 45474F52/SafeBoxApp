@@ -27,6 +27,11 @@ AppSettingsDto _$AppSettingsDtoFromJson(Map<String, dynamic> json) =>
         (k, e) => MapEntry(k, (e as num).toInt()),
       ),
       masterPasswordStrength: json['masterPasswordStrength'] as String?,
+      lastMasterPasswordChange: json['lastMasterPasswordChange'] as String?,
+      masterPasswordReminderDays: (json['masterPasswordReminderDays'] as num?)
+          ?.toInt(),
+      masterPasswordReminderShownAt:
+          json['masterPasswordReminderShownAt'] as String?,
     );
 
 Map<String, dynamic> _$AppSettingsDtoToJson(AppSettingsDto instance) =>
@@ -44,4 +49,7 @@ Map<String, dynamic> _$AppSettingsDtoToJson(AppSettingsDto instance) =>
       'lastSyncedRevision': ?instance.lastSyncedRevision,
       'peerSyncCursors': ?instance.peerSyncCursors,
       'masterPasswordStrength': ?instance.masterPasswordStrength,
+      'lastMasterPasswordChange': ?instance.lastMasterPasswordChange,
+      'masterPasswordReminderDays': ?instance.masterPasswordReminderDays,
+      'masterPasswordReminderShownAt': ?instance.masterPasswordReminderShownAt,
     };

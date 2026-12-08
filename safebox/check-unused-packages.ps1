@@ -1,4 +1,4 @@
-# Проверяет, какие пакеты из pubspec.yaml не используются в lib/
+﻿# Проверяет, какие пакеты из pubspec.yaml не используются в lib/
 # Запуск: .\check-unused-packages.ps1
 # Опционально: .\check-unused-packages.ps1 -PubspecPath "путь\к\pubspec.yaml" -LibPath "путь\к\lib"
 

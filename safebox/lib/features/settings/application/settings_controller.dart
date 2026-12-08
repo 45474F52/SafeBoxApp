@@ -71,6 +71,15 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
   Future<bool> setMasterPasswordStrength(MasterPasswordStrength? strength) =>
       _save((s) => s.copyWith(masterPasswordStrength: strength));
 
+  Future<bool> setLastMasterPasswordChange(DateTime value) =>
+      _save((s) => s.copyWith(lastMasterPasswordChange: value.toUtc()));
+
+  Future<bool> setMasterPasswordReminderDays(int days) =>
+      _save((s) => s.copyWith(masterPasswordReminderDays: days));
+
+  Future<bool> setMasterPasswordReminderShownAt(DateTime value) =>
+      _save((s) => s.copyWith(masterPasswordReminderShownAt: value.toUtc()));
+
   Future<bool> canUseBiometrics() =>
       ref.read(biometricsRepositoryProvider).isDeviceSupported();
 
