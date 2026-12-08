@@ -5,7 +5,7 @@ import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/features/passwords/presentation/edit/passwords_edit_controller.dart';
 import 'package:safebox/features/passwords/presentation/edit/passwords_edit_view_state.dart';
-import 'package:safebox/shared/widgets/app_password_field.dart';
+import 'package:safebox/shared/widgets/app_secure_field.dart';
 import 'package:safebox/shared/widgets/app_strength_indicator.dart';
 import 'package:safebox/shared/widgets/app_text_field.dart';
 import 'package:safebox/shared/widgets/tags_field.dart';
@@ -92,7 +92,7 @@ class _PasswordFormState extends ConsumerState<PasswordForm> {
           autofocus: widget.state.mode == PasswordsEditMode.create,
         ),
         const SizedBox(height: 16),
-        AppPasswordField(
+        AppSecureField(
           controller: _passwordCtl,
           label: s.passwordsFieldPassword,
           errorText: errors[PasswordEditField.password] != null

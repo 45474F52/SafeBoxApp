@@ -7,6 +7,7 @@ import 'package:safebox/features/settings/presentation/widgets/about_section.dar
 import 'package:safebox/features/settings/presentation/widgets/appearance_section.dart';
 import 'package:safebox/features/settings/presentation/widgets/data_section.dart';
 import 'package:safebox/features/settings/presentation/widgets/security_section.dart';
+import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_error_retry.dart';
 import 'package:safebox/shared/widgets/app_skeleton_list.dart';
 
@@ -29,16 +30,19 @@ class SettingsScreen extends ConsumerWidget {
           retryLabel: l10n.commonRetry,
           onRetry: () => ref.invalidate(settingsControllerProvider),
         ),
-        data: (settings) => ListView(
-          padding: const EdgeInsets.only(bottom: 24),
-          children: [
-            SecuritySection(settings: settings),
-            AppearanceSection(settings: settings),
-            DataSection(settings: settings),
-            const AboutSection(),
-            const SizedBox(height: 24),
-            const _LockVaultButton(),
-          ],
+        data: (settings) => CenteredFormLayout(
+          maxWidth: 800,
+          child: ListView(
+            padding: const EdgeInsets.only(bottom: 24),
+            children: [
+              SecuritySection(settings: settings),
+              AppearanceSection(settings: settings),
+              DataSection(settings: settings),
+              const AboutSection(),
+              const SizedBox(height: 24),
+              const _LockVaultButton(),
+            ],
+          ),
         ),
       ),
     );

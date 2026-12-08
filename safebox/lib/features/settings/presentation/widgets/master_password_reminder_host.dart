@@ -39,6 +39,7 @@ class _MasterPasswordReminderHostState
       final change = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
+          scrollable: true,
           icon: const Icon(Icons.password_outlined),
           title: Text(strings.masterPasswordReminderTitle),
           content: ConstrainedBox(

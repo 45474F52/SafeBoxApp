@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/features/settings/application/encrypted_archive_export_controller.dart';
-import 'package:safebox/shared/widgets/app_password_field.dart';
+import 'package:safebox/shared/widgets/app_secure_field.dart';
 
 /// Чистый UI: возвращает пароль архива через pop. Экспорт — снаружи.
 class ExportArchiveDialog extends ConsumerStatefulWidget {
@@ -59,7 +59,7 @@ class _ExportArchiveDialogState extends ConsumerState<ExportArchiveDialog> {
               ],
             ),
             const SizedBox(height: 16),
-            AppPasswordField(
+            AppSecureField(
               controller: _password,
               label: l10n.exportArchivePassword,
               autofocus: true,
@@ -69,7 +69,7 @@ class _ExportArchiveDialogState extends ConsumerState<ExportArchiveDialog> {
               },
             ),
             const SizedBox(height: 12),
-            AppPasswordField(
+            AppSecureField(
               controller: _repeat,
               label: l10n.exportArchivePasswordRepeat,
               textInputAction: TextInputAction.done,

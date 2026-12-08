@@ -14,6 +14,7 @@ Future<UnsavedChoice?> showUnsavedChangesDialog(
   return showDialog<UnsavedChoice>(
     context: context,
     builder: (ctx) => AlertDialog(
+      scrollable: true,
       title: Text(title),
       content: Text(message),
       actions: [

@@ -5,6 +5,7 @@ import 'package:safebox/features/otp/presentation/edit/otp_edit_controller.dart'
 import 'package:safebox/features/otp/presentation/edit/otp_edit_view_state.dart';
 import 'package:safebox/features/otp/presentation/edit/widgets/otp_form.dart';
 import 'package:safebox/features/otp/presentation/scan/otp_scan_flow.dart';
+import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/unsaved_changes_dialog.dart';
 
 class OtpEditScreen extends ConsumerStatefulWidget {
@@ -121,7 +122,13 @@ class _OtpEditScreenState extends ConsumerState<OtpEditScreen> {
         ),
         body: state.isLoading
             ? const Center(child: CircularProgressIndicator())
-            : OtpForm(state: state, controller: ctl, onScanQr: _scanQr),
+            : CenteredFormLayout(
+                child: OtpForm(
+                  state: state,
+                  controller: ctl,
+                  onScanQr: _scanQr,
+                ),
+              ),
         bottomNavigationBar: state.isLoading
             ? null
             : SafeArea(

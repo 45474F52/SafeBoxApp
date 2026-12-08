@@ -4,7 +4,7 @@ import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/domain/security/master_password_strength.dart';
 import 'package:safebox/domain/security/master_password_strength_service.dart';
 import 'package:safebox/features/settings/application/change_master_password_controller.dart';
-import 'package:safebox/shared/widgets/app_password_field.dart';
+import 'package:safebox/shared/widgets/app_secure_field.dart';
 import 'package:safebox/shared/widgets/master_password_strength_bar.dart';
 
 /// Модальный диалог: пока идёт ротация — не закрывается и не принимает ввод.
@@ -93,14 +93,14 @@ class _ChangeMasterPasswordDialogState
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                AppPasswordField(
+                AppSecureField(
                   controller: _current,
                   label: l10n.currentPassword,
                   onChanged: (_) {},
                   textInputAction: TextInputAction.next,
                 ),
                 const SizedBox(height: 12),
-                AppPasswordField(
+                AppSecureField(
                   controller: _next,
                   label: l10n.newPassword,
                   onChanged: _onNextChanged,
@@ -125,7 +125,7 @@ class _ChangeMasterPasswordDialogState
                     ),
                   ),
                 const SizedBox(height: 12),
-                AppPasswordField(
+                AppSecureField(
                   controller: _repeat,
                   label: l10n.repeatNewPassword,
                   onChanged: (_) {},

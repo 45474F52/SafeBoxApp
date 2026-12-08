@@ -7,7 +7,7 @@ import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/domain/entities/otp_account.dart';
 import 'package:safebox/features/otp/presentation/edit/otp_edit_controller.dart';
 import 'package:safebox/features/otp/presentation/edit/otp_edit_view_state.dart';
-import 'package:safebox/shared/widgets/app_password_field.dart';
+import 'package:safebox/shared/widgets/app_secure_field.dart';
 import 'package:safebox/shared/widgets/app_text_field.dart';
 import 'package:safebox/shared/widgets/tags_field.dart';
 
@@ -90,7 +90,7 @@ class _OtpFormState extends ConsumerState<OtpForm> {
           onChanged: widget.controller.setAccount,
         ),
         const SizedBox(height: 16),
-        AppPasswordField(
+        AppSecureField(
           controller: _secretCtl,
           label: s.otpFieldSecret,
           errorText: _secretError(s),

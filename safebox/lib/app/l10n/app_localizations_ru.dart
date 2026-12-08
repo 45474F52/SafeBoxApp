@@ -3923,4 +3923,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get resetDataFailed => 'Не удалось очистить данные';
+
+  @override
+  String get secureFieldHint =>
+      'Защищённый ввод: подсказки и обучение отключены';
+
+  @override
+  String get detailSelectTitle =>
+      'Выберите элемент, чтобы просмотреть и изменить его здесь';
 }

@@ -46,8 +46,8 @@ class _GeneratorDialogState extends ConsumerState<_GeneratorDialog> {
     final s = AppLocalizations.of(context);
     return AlertDialog(
       title: Text(s.generatorTitle),
-      content: SizedBox(
-        width: 480,
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,

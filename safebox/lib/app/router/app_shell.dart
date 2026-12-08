@@ -5,10 +5,11 @@ import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/features/auth/application/lock_controller.dart';
 import 'package:safebox/features/settings/presentation/widgets/master_password_reminder_host.dart';
 import 'package:safebox/features/sync/presentation/widgets/pairing_dialog_host.dart';
+import 'package:safebox/shared/layout/breakpoints.dart';
 import 'package:safebox/shared/undo/undo_banner.dart';
 
-/// 0 - passwords, 1 - otp, 2 - cards, 3 - notes, 5 - history, 6 - settings.
-/// 4 - identity, 7 - sync
+/// 0 - passwords, 1 - otp, 2 - cards, 3 - notes, 4 - identity,
+/// 5 - history, 6 - settings, 7 - sync
 const List<int> _compactBranches = [0, 1, 2, 3, 5, 6];
 
 class AppShell extends ConsumerWidget {
@@ -19,24 +20,19 @@ class AppShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = AppLocalizations.of(context);
     final currentIndex = navigationShell.currentIndex;
-
     return PairingDialogHost(
       child: MasterPasswordReminderHost(
         child: LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;
-
-            // Адаптивная навигация по ширине окна
-            if (width < 600) {
-              // Компактный режим: NavigationBar (5 основных + Sync в AppBar)
+            if (width < Breakpoints.rail) {
               return _CompactShell(
                 navigationShell: navigationShell,
                 currentIndex: currentIndex,
                 strings: strings,
                 ref: ref,
               );
-            } else if (width < 840) {
-              // Средний режим: NavigationRail (иконки + tooltip)
+            } else if (width < Breakpoints.wide) {
               return _RailShell(
                 navigationShell: navigationShell,
                 currentIndex: currentIndex,
@@ -45,7 +41,6 @@ class AppShell extends ConsumerWidget {
                 extended: false,
               );
             } else {
-              // Широкий режим: NavigationRail extended (иконки + текст)
               return _RailShell(
                 navigationShell: navigationShell,
                 currentIndex: currentIndex,
@@ -61,13 +56,11 @@ class AppShell extends ConsumerWidget {
   }
 }
 
-/// Компактный режим: NavigationBar внизу + Sync в AppBar
 class _CompactShell extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
   final int currentIndex;
   final AppLocalizations strings;
   final WidgetRef ref;
-
   const _CompactShell({
     required this.navigationShell,
     required this.currentIndex,
@@ -79,7 +72,6 @@ class _CompactShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final mapped = _compactBranches.indexOf(currentIndex);
     final navIndex = mapped < 0 ? 0 : mapped;
-
     return Scaffold(
       appBar: AppBar(
         title: Text(_getTitle(currentIndex, strings)),
@@ -114,6 +106,9 @@ class _CompactShell extends StatelessWidget {
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: navIndex,
+        labelBehavior: MediaQuery.sizeOf(context).width < 420
+            ? NavigationDestinationLabelBehavior.onlyShowSelected
+            : NavigationDestinationLabelBehavior.alwaysShow,
         onDestinationSelected: (index) {
           final branchIndex = _compactBranches[index];
           navigationShell.goBranch(branchIndex);
@@ -149,14 +144,12 @@ class _CompactShell extends StatelessWidget {
   }
 }
 
-/// Режим NavigationRail (средний и широкий)
 class _RailShell extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
   final int currentIndex;
   final AppLocalizations strings;
   final WidgetRef ref;
   final bool extended;
-
   const _RailShell({
     required this.navigationShell,
     required this.currentIndex,

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
-import 'package:safebox/shared/widgets/app_password_field.dart';
+import 'package:safebox/shared/widgets/app_secure_field.dart';
 
 /// Чистый UI: возвращает введённый мастер-пароль через pop.
 class BiometricsPasswordDialog extends StatefulWidget {
@@ -43,7 +43,7 @@ class _BiometricsPasswordDialogState extends State<BiometricsPasswordDialog> {
           children: [
             Text(l10n.biometricsConfirmMessage),
             const SizedBox(height: 16),
-            AppPasswordField(
+            AppSecureField(
               controller: _controller,
               label: l10n.masterPassword,
               autofocus: true,

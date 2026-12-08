@@ -6,8 +6,9 @@ import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/domain/security/master_password_strength.dart';
 import 'package:safebox/domain/security/master_password_strength_service.dart';
 import 'package:safebox/features/auth/application/create_master_controller.dart';
+import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_card.dart';
-import 'package:safebox/shared/widgets/app_password_field.dart';
+import 'package:safebox/shared/widgets/app_secure_field.dart';
 import 'package:safebox/shared/widgets/master_password_strength_bar.dart';
 
 class CreateMasterPasswordScreen extends ConsumerStatefulWidget {
@@ -149,6 +150,7 @@ class _PasswordStep extends StatelessWidget {
     required this.onPasswordChanged,
     required this.onSubmit,
   });
+
   final TextEditingController next;
   final TextEditingController repeat;
   final CreateMasterState state;
@@ -161,7 +163,8 @@ class _PasswordStep extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return AbsorbPointer(
       absorbing: state.isSubmitting,
-      child: SingleChildScrollView(
+      child: CenteredScrollLayout(
+        maxWidth: 520,
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -179,7 +182,8 @@ class _PasswordStep extends StatelessWidget {
               style: Theme.of(context).textTheme.bodyLarge,
             ),
             const SizedBox(height: 32),
-            AppPasswordField(
+            AppSecureField(
+              key: const ValueKey('create-master-new'),
               controller: next,
               label: l10n.newPassword,
               onChanged: onPasswordChanged,
@@ -204,7 +208,8 @@ class _PasswordStep extends StatelessWidget {
                 ),
               ),
             const SizedBox(height: 16),
-            AppPasswordField(
+            AppSecureField(
+              key: const ValueKey('create-master-repeat'),
               controller: repeat,
               label: l10n.repeatNewPassword,
               onChanged: (_) {},
@@ -255,7 +260,8 @@ class _MnemonicStep extends StatelessWidget {
 
     return AbsorbPointer(
       absorbing: isSubmitting,
-      child: SingleChildScrollView(
+      child: CenteredScrollLayout(
+        maxWidth: 560,
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

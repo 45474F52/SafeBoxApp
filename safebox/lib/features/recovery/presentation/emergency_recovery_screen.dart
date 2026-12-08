@@ -11,6 +11,7 @@ import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/features/recovery/application/emergency_recovery_controller.dart';
 import 'package:safebox/features/recovery/presentation/widgets/new_mnemonic_step.dart';
+import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_card.dart';
 import 'package:safebox/shared/widgets/app_password_field.dart';
 import 'package:safebox/shared/widgets/app_text_field.dart';
@@ -90,144 +91,25 @@ class _EmergencyRecoveryScreenState
 
     return AbsorbPointer(
       absorbing: state.isSubmitting,
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-            child: AppCard(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    Icons.info_outline,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      l10n.emergencyRecoveryHelp,
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          if (_scanner != null)
+      child: CenteredFormLayout(
+        maxWidth: 860,
+        child: Column(
+          children: [
             Padding(
-              padding: const EdgeInsets.all(12),
-              child: SegmentedButton<bool>(
-                segments: [
-                  ButtonSegment(
-                    value: true,
-                    label: Text(l10n.qrScanning),
-                    icon: const Icon(Icons.qr_code_scanner),
-                  ),
-                  ButtonSegment(
-                    value: false,
-                    label: Text(l10n.loadFile),
-                    icon: const Icon(Icons.upload_file),
-                  ),
-                ],
-                selected: {_useScanner},
-                onSelectionChanged: (selection) {
-                  setState(() => _useScanner = selection.first);
-                  _syncScannerState();
-                },
-              ),
-            ),
-
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              children: [
-                LinearProgressIndicator(value: progress),
-                const SizedBox(height: 8),
-                Text(
-                  l10n.sharesLoadingProgress(
-                    state.shares.length,
-                    state.threshold,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 12),
-
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: AppTextField(
-                    controller: _manualShare,
-                    label: l10n.manualShare,
-                    hint: l10n.manualShareHint,
-                    onChanged: (_) {},
-                    onSubmitted: (_) => _addManualShare(l10n, controller),
-                    textInputAction: TextInputAction.done,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                IconButton.filledTonal(
-                  onPressed: () => _addManualShare(l10n, controller),
-                  icon: const Icon(Icons.add),
-                  tooltip: l10n.addShare,
-                ),
-              ],
-            ),
-          ),
-
-          Expanded(
-            flex: 2,
-            child: _useScanner && _scanner != null
-                ? _buildScanner(l10n, controller)
-                : _buildFileLoader(l10n, controller),
-          ),
-
-          if (state.shares.isNotEmpty)
-            Expanded(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
               child: AppCard(
-                padding: const EdgeInsets.all(12),
-                child: Column(
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      l10n.loadedShares,
-                      style: Theme.of(context).textTheme.titleSmall,
+                    Icon(
+                      Icons.info_outline,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(width: 12),
                     Expanded(
-                      child: ListView.builder(
-                        itemCount: state.shares.length,
-                        itemBuilder: (context, index) {
-                          final share = state.shares[index];
-                          return ListTile(
-                            dense: true,
-                            leading: Icon(
-                              Icons.check_circle,
-                              color: Theme.of(context).colorScheme.primary,
-                            ),
-                            title: Text(l10n.emergencyShareItem(index + 1)),
-                            subtitle: Text(
-                              share.value,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontFamily: 'monospace',
-                                fontSize: 12,
-                              ),
-                            ),
-                            trailing: IconButton(
-                              icon: Icon(
-                                Icons.delete_outline,
-                                color: Theme.of(context).colorScheme.error,
-                              ),
-                              onPressed: () => controller.removeShare(index),
-                            ),
-                          );
-                        },
+                      child: Text(
+                        l10n.emergencyRecoveryHelp,
+                        style: Theme.of(context).textTheme.bodyMedium,
                       ),
                     ),
                   ],
@@ -235,58 +117,208 @@ class _EmergencyRecoveryScreenState
               ),
             ),
 
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AppPasswordField(
-                  controller: _newPassword,
-                  label: l10n.newPassword,
-                  errorText: state.passwordError == null
-                      ? null
-                      : _msg(l10n, state.passwordError!),
-                  onChanged: (_) => controller.onPasswordChanged(
-                    _newPassword.text,
-                    _repeatPassword.text,
-                  ),
-                  textInputAction: TextInputAction.next,
+            if (_scanner != null)
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: SegmentedButton<bool>(
+                  segments: [
+                    ButtonSegment(
+                      value: true,
+                      label: Text(l10n.qrScanning),
+                      icon: const Icon(Icons.qr_code_scanner),
+                    ),
+                    ButtonSegment(
+                      value: false,
+                      label: Text(l10n.loadFile),
+                      icon: const Icon(Icons.upload_file),
+                    ),
+                  ],
+                  selected: {_useScanner},
+                  onSelectionChanged: (selection) {
+                    setState(() => _useScanner = selection.first);
+                    _syncScannerState();
+                  },
                 ),
-                const SizedBox(height: 12),
-                AppPasswordField(
-                  controller: _repeatPassword,
-                  label: l10n.repeatNewPassword,
-                  onChanged: (_) => controller.onPasswordChanged(
-                    _newPassword.text,
-                    _repeatPassword.text,
-                  ),
-                  textInputAction: TextInputAction.done,
-                ),
-                if (state.errorKey != null) ...[
-                  const SizedBox(height: 12),
+              ),
+
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                children: [
+                  LinearProgressIndicator(value: progress),
+                  const SizedBox(height: 8),
                   Text(
-                    _msg(l10n, state.errorKey!),
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
+                    l10n.sharesLoadingProgress(
+                      state.shares.length,
+                      state.threshold,
                     ),
                   ),
                 ],
-                const SizedBox(height: 16),
-                FilledButton.icon(
-                  onPressed: state.canSubmit ? () => _submit(l10n) : null,
-                  icon: state.isSubmitting
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.restore),
-                  label: Text(l10n.emergencyRestoreAction),
-                ),
-              ],
+              ),
             ),
-          ),
-        ],
+
+            const SizedBox(height: 12),
+
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: AppTextField(
+                      controller: _manualShare,
+                      label: l10n.manualShare,
+                      hint: l10n.manualShareHint,
+                      onChanged: (_) {},
+                      onSubmitted: (_) => _addManualShare(l10n, controller),
+                      textInputAction: TextInputAction.done,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton.filledTonal(
+                    onPressed: () => _addManualShare(l10n, controller),
+                    icon: const Icon(Icons.add),
+                    tooltip: l10n.addShare,
+                  ),
+                ],
+              ),
+            ),
+
+            Expanded(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      height: 240,
+                      child: _useScanner && _scanner != null
+                          ? _buildScanner(l10n, controller)
+                          : _buildFileLoader(l10n, controller),
+                    ),
+
+                    if (state.shares.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        child: AppCard(
+                          padding: const EdgeInsets.all(12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.loadedShares,
+                                style: Theme.of(context).textTheme.titleSmall,
+                              ),
+                              const SizedBox(height: 8),
+                              ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxHeight: 220,
+                                ),
+                                child: ListView.builder(
+                                  shrinkWrap: true,
+                                  itemCount: state.shares.length,
+                                  itemBuilder: (context, index) {
+                                    final share = state.shares[index];
+                                    return ListTile(
+                                      dense: true,
+                                      leading: Icon(
+                                        Icons.check_circle,
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.primary,
+                                      ),
+                                      title: Text(
+                                        l10n.emergencyShareItem(index + 1),
+                                      ),
+                                      subtitle: Text(
+                                        share.value,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontFamily: 'monospace',
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                      trailing: IconButton(
+                                        icon: Icon(
+                                          Icons.delete_outline,
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.error,
+                                        ),
+                                        onPressed: () =>
+                                            controller.removeShare(index),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          AppPasswordField(
+                            controller: _newPassword,
+                            label: l10n.newPassword,
+                            errorText: state.passwordError == null
+                                ? null
+                                : _msg(l10n, state.passwordError!),
+                            onChanged: (_) => controller.onPasswordChanged(
+                              _newPassword.text,
+                              _repeatPassword.text,
+                            ),
+                            textInputAction: TextInputAction.next,
+                          ),
+                          const SizedBox(height: 12),
+                          AppPasswordField(
+                            controller: _repeatPassword,
+                            label: l10n.repeatNewPassword,
+                            onChanged: (_) => controller.onPasswordChanged(
+                              _newPassword.text,
+                              _repeatPassword.text,
+                            ),
+                            textInputAction: TextInputAction.done,
+                          ),
+                          if (state.errorKey != null) ...[
+                            const SizedBox(height: 12),
+                            Text(
+                              _msg(l10n, state.errorKey!),
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 16),
+                          FilledButton.icon(
+                            onPressed: state.canSubmit
+                                ? () => _submit(l10n)
+                                : null,
+                            icon: state.isSubmitting
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Icon(Icons.restore),
+                            label: Text(l10n.emergencyRestoreAction),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

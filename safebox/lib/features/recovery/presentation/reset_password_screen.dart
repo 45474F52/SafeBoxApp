@@ -4,8 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/features/recovery/application/reset_password_controller.dart';
 import 'package:safebox/features/recovery/presentation/widgets/new_mnemonic_step.dart';
+import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_card.dart';
-import 'package:safebox/shared/widgets/app_password_field.dart';
+import 'package:safebox/shared/widgets/app_secure_field.dart';
 import 'package:safebox/shared/widgets/app_text_field.dart';
 
 class ResetPasswordScreen extends ConsumerStatefulWidget {
@@ -44,7 +45,8 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
             )
           : AbsorbPointer(
               absorbing: state.isSubmitting,
-              child: SingleChildScrollView(
+              child: CenteredScrollLayout(
+                maxWidth: 560,
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -80,7 +82,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                       textInputAction: TextInputAction.next,
                     ),
                     const SizedBox(height: 16),
-                    AppPasswordField(
+                    AppSecureField(
                       controller: _next,
                       label: l10n.newPassword,
                       errorText: state.passwordError == null
@@ -93,7 +95,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                       textInputAction: TextInputAction.next,
                     ),
                     const SizedBox(height: 16),
-                    AppPasswordField(
+                    AppSecureField(
                       controller: _repeat,
                       label: l10n.repeatNewPassword,
                       onChanged: (_) => controller.onPasswordChanged(

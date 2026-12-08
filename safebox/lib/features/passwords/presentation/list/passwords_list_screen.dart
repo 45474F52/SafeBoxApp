@@ -4,116 +4,237 @@ import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/features/passwords/application/passwords_list_controller.dart';
 import 'package:safebox/features/passwords/application/passwords_list_state.dart';
+import 'package:safebox/features/passwords/presentation/edit/passwords_edit_controller.dart';
+import 'package:safebox/features/passwords/presentation/list/passwords_detail_pane.dart';
+import 'package:safebox/shared/hotkeys/new_entry_request.dart';
+import 'package:safebox/shared/layout/breakpoints.dart';
+import 'package:safebox/shared/layout/master_detail_scaffold.dart';
 import 'package:safebox/shared/widgets/app_empty_state.dart';
 import 'package:safebox/shared/widgets/app_error_retry.dart';
 import 'package:safebox/shared/widgets/app_skeleton_list.dart';
+import 'package:safebox/shared/widgets/unsaved_changes_dialog.dart';
 import 'package:safebox/shared/widgets/vault_fab.dart';
-
 import 'passwords_filter_bar.dart';
 import 'passwords_list_item.dart';
 import 'passwords_search_bar.dart';
 
 enum _PasswordsMenu { analysis, deleteAll }
 
-class PasswordsListScreen extends ConsumerWidget {
+class PasswordsListScreen extends ConsumerStatefulWidget {
   const PasswordsListScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final asyncState = ref.watch(passwordsListControllerProvider);
-    final controller = ref.read(passwordsListControllerProvider.notifier);
-    final strings = AppLocalizations.of(context);
-    final value = asyncState.value;
-    final data = value is PasswordsListLoaded ? value : null;
-    final selection = data?.isSelectionMode ?? false;
-    final selectedCount = data?.selectedIds.length ?? 0;
+  ConsumerState<PasswordsListScreen> createState() =>
+      _PasswordsListScreenState();
+}
 
-    return Scaffold(
-      appBar: AppBar(
-        leading: selection
-            ? IconButton(
-                icon: const Icon(Icons.close),
-                tooltip: strings.close,
-                onPressed: controller.toggleSelectionMode,
-              )
-            : null,
-        title: selection ? Text(strings.selectedCount(selectedCount)) : null,
-        actions: selection
-            ? [
-                IconButton(
-                  icon: const Icon(Icons.select_all),
-                  tooltip: strings.checkAll,
-                  onPressed: (data?.isAllSelected ?? false)
-                      ? null
-                      : controller.selectAll,
-                ),
-                IconButton(
-                  icon: const Icon(Icons.delete_outline),
-                  color: Theme.of(context).colorScheme.error,
-                  tooltip: strings.passwordsDelete,
-                  onPressed: selectedCount == 0
-                      ? null
-                      : controller.deleteSelected,
-                ),
-              ]
-            : [
-                PopupMenuButton<_PasswordsMenu>(
-                  onSelected: (action) {
-                    switch (action) {
-                      case _PasswordsMenu.analysis:
-                        context.push('/vault/security');
-                      case _PasswordsMenu.deleteAll:
-                        _confirmDeleteAll(
-                          context,
-                          controller,
-                          data?.items.length ?? 0,
-                        );
-                    }
-                  },
-                  itemBuilder: (context) => [
-                    PopupMenuItem(
-                      value: _PasswordsMenu.analysis,
-                      enabled: data?.items.isNotEmpty ?? false,
-                      child: Text(strings.securityAnalysisTitle),
+class _PasswordsListScreenState extends ConsumerState<PasswordsListScreen> {
+  String? _selectedId;
+  bool _creating = false;
+
+  bool get _paneOpen => _selectedId != null || _creating;
+  String? get _paneParam => _creating ? null : _selectedId;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.listenManual<int>(newEntryRequestProvider, (prev, next) {
+        if (!mounted) return;
+        final path = GoRouter.of(
+          context,
+        ).routerDelegate.currentConfiguration.uri.path;
+        if (!path.startsWith('/vault/passwords')) return;
+        final wide = MediaQuery.sizeOf(context).width >= Breakpoints.wide;
+        _create(wide);
+      });
+    });
+  }
+
+  void _clearPane() => setState(() {
+    _selectedId = null;
+    _creating = false;
+  });
+
+  /// Переключение правой панели с защитой несохранённых изменений.
+  Future<void> _guardSwitch(VoidCallback apply) async {
+    if (!_paneOpen) {
+      apply();
+      return;
+    }
+    final param = _paneParam;
+    final state = ref.read(passwordsEditControllerProvider(param));
+    if (!state.isDirty) {
+      apply();
+      return;
+    }
+    final s = AppLocalizations.of(context);
+    final choice = await showUnsavedChangesDialog(
+      context,
+      title: s.passwordsUnsavedTitle,
+      message: s.passwordsUnsavedMessage,
+      saveLabel: s.passwordsUnsavedSave,
+      discardLabel: s.passwordsUnsavedDiscard,
+      cancelLabel: s.passwordsUnsavedCancel,
+    );
+    if (!mounted) return;
+    switch (choice) {
+      case UnsavedChoice.save:
+        await ref.read(passwordsEditControllerProvider(param).notifier).save();
+        if (!mounted) return;
+        if (ref.read(passwordsEditControllerProvider(param)).errors.isEmpty) {
+          apply();
+        }
+      case UnsavedChoice.discard:
+        apply();
+      case UnsavedChoice.cancel:
+      case null:
+        break;
+    }
+  }
+
+  void _openItem(String id, bool wide) {
+    if (!wide) {
+      context.push('/vault/passwords/edit?id=$id');
+      return;
+    }
+    _guardSwitch(
+      () => setState(() {
+        _selectedId = id;
+        _creating = false;
+      }),
+    );
+  }
+
+  void _create(bool wide) {
+    if (!wide) {
+      context.push('/vault/passwords/edit');
+      return;
+    }
+    _guardSwitch(
+      () => setState(() {
+        _selectedId = null;
+        _creating = true;
+      }),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = Breakpoints.isWide(constraints.maxWidth);
+        final asyncState = ref.watch(passwordsListControllerProvider);
+        final controller = ref.read(passwordsListControllerProvider.notifier);
+        final strings = AppLocalizations.of(context);
+        final value = asyncState.value;
+        final data = value is PasswordsListLoaded ? value : null;
+        final selection = data?.isSelectionMode ?? false;
+        final selectedCount = data?.selectedIds.length ?? 0;
+        return Scaffold(
+          appBar: AppBar(
+            leading: selection
+                ? IconButton(
+                    icon: const Icon(Icons.close),
+                    tooltip: strings.close,
+                    onPressed: controller.toggleSelectionMode,
+                  )
+                : null,
+            title: selection
+                ? Text(strings.selectedCount(selectedCount))
+                : null,
+            actions: selection
+                ? [
+                    IconButton(
+                      icon: const Icon(Icons.select_all),
+                      tooltip: strings.checkAll,
+                      onPressed: (data?.isAllSelected ?? false)
+                          ? null
+                          : controller.selectAll,
                     ),
-                    PopupMenuItem(
-                      value: _PasswordsMenu.deleteAll,
-                      enabled: data?.items.isNotEmpty ?? false,
-                      child: Text(strings.passwordsDelete),
+                    IconButton(
+                      icon: const Icon(Icons.delete_outline),
+                      color: Theme.of(context).colorScheme.error,
+                      tooltip: strings.passwordsDelete,
+                      onPressed: selectedCount == 0
+                          ? null
+                          : controller.deleteSelected,
+                    ),
+                  ]
+                : [
+                    PopupMenuButton<_PasswordsMenu>(
+                      onSelected: (action) {
+                        switch (action) {
+                          case _PasswordsMenu.analysis:
+                            context.push('/vault/security');
+                          case _PasswordsMenu.deleteAll:
+                            _confirmDeleteAll(
+                              context,
+                              controller,
+                              data?.items.length ?? 0,
+                            );
+                        }
+                      },
+                      itemBuilder: (context) => [
+                        PopupMenuItem(
+                          value: _PasswordsMenu.analysis,
+                          enabled: data?.items.isNotEmpty ?? false,
+                          child: Text(strings.securityAnalysisTitle),
+                        ),
+                        PopupMenuItem(
+                          value: _PasswordsMenu.deleteAll,
+                          enabled: data?.items.isNotEmpty ?? false,
+                          child: Text(strings.passwordsDelete),
+                        ),
+                      ],
                     ),
                   ],
+          ),
+          floatingActionButton:
+              (selection || data == null || data.items.isEmpty)
+              ? null
+              : VaultFab(
+                  label: strings.vaultAddEntry,
+                  onPressed: () => _create(wide),
                 ),
-              ],
-      ),
-      floatingActionButton: (selection || data?.items.isEmpty == true)
-          ? null
-          : VaultFab(
-              label: strings.vaultAddEntry,
-              onPressed: () => context.push('/vault/passwords/edit'),
+          body: MasterDetailScaffold(
+            hasDetail: wide && _paneOpen,
+            detailBuilder: (_) => PasswordsDetailPane(
+              id: _paneParam,
+              onClose: () => _guardSwitch(_clearPane),
+              onDeleted: _clearPane,
             ),
-      body: asyncState.when(
-        loading: () => const AppSkeletonList(
-          itemCount: 5,
-          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        ),
-        error: (error, stackTrace) => AppErrorRetry(
-          message: strings.passwordsLoadError,
-          retryLabel: strings.commonRetry,
-          onRetry: controller.retry,
-        ),
-        data: (viewState) => switch (viewState) {
-          PasswordsListLoading() => const AppSkeletonList(
-            itemCount: 5,
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            master: asyncState.when(
+              loading: () => const AppSkeletonList(
+                itemCount: 5,
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              ),
+              error: (error, stackTrace) => AppErrorRetry(
+                message: strings.passwordsLoadError,
+                retryLabel: strings.commonRetry,
+                onRetry: controller.retry,
+              ),
+              data: (viewState) => switch (viewState) {
+                PasswordsListLoading() => const AppSkeletonList(
+                  itemCount: 5,
+                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                ),
+                PasswordsListError(messageKey: _) => AppErrorRetry(
+                  message: strings.passwordsLoadError,
+                  retryLabel: strings.commonRetry,
+                  onRetry: controller.retry,
+                ),
+                PasswordsListLoaded() => _PasswordsBody(
+                  data: viewState,
+                  onOpen: (id) => _openItem(id, wide),
+                  onCreate: () => _create(wide),
+                ),
+              },
+            ),
           ),
-          PasswordsListError(messageKey: _) => AppErrorRetry(
-            message: strings.passwordsLoadError,
-            retryLabel: strings.commonRetry,
-            onRetry: controller.retry,
-          ),
-          PasswordsListLoaded() => _PasswordsBody(data: viewState),
-        },
-      ),
+        );
+      },
     );
   }
 
@@ -146,16 +267,21 @@ class PasswordsListScreen extends ConsumerWidget {
 }
 
 class _PasswordsBody extends ConsumerWidget {
-  const _PasswordsBody({required this.data});
+  const _PasswordsBody({
+    required this.data,
+    required this.onOpen,
+    required this.onCreate,
+  });
 
   final PasswordsListLoaded data;
+  final ValueChanged<String> onOpen;
+  final VoidCallback onCreate;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.read(passwordsListControllerProvider.notifier);
     final strings = AppLocalizations.of(context);
     final filtered = data.hasActiveFilters;
-
     ref.listen(
       passwordsListControllerProvider.select(
         (s) => (s.value is PasswordsListLoaded)
@@ -169,7 +295,6 @@ class _PasswordsBody extends ConsumerWidget {
         ).showSnackBar(SnackBar(content: Text(strings.passwordsRefreshFailed)));
       },
     );
-
     return Column(
       children: [
         Padding(
@@ -202,11 +327,9 @@ class _PasswordsBody extends ConsumerWidget {
                   ctaLabel: filtered
                       ? strings.passwordsResetFilters
                       : strings.passwordsAdd,
-                  onCtaPressed: filtered
-                      ? controller.resetFilters
-                      : () => context.push('/vault/passwords/edit'),
+                  onCtaPressed: filtered ? controller.resetFilters : onCreate,
                 )
-              : _PasswordsListView(data: data),
+              : _PasswordsListView(data: data, onOpen: onOpen),
         ),
       ],
     );
@@ -214,51 +337,59 @@ class _PasswordsBody extends ConsumerWidget {
 }
 
 class _PasswordsListView extends ConsumerWidget {
-  const _PasswordsListView({required this.data});
+  const _PasswordsListView({required this.data, required this.onOpen});
 
   final PasswordsListLoaded data;
+  final ValueChanged<String> onOpen;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.read(passwordsListControllerProvider.notifier);
     return RefreshIndicator(
       onRefresh: controller.refresh,
-      child: Stack(
-        children: [
-          ListView.builder(
-            padding: const EdgeInsets.fromLTRB(
-              8,
-              8,
-              8,
-              VaultFabTokens.listBottomPadding,
-            ),
-            itemExtent: kPasswordRowExtent,
-            itemCount: data.items.length,
-            itemBuilder: (context, index) {
-              final item = data.items[index];
-              return RepaintBoundary(
-                child: PasswordsListItem(
-                  key: ValueKey(item.id),
-                  item: item,
-                  isSelectionMode: data.isSelectionMode,
-                  isSelected: data.selectedIds.contains(item.id),
-                  onTap: () => data.isSelectionMode
-                      ? controller.toggleSelection(item.id)
-                      : context.push('/vault/passwords/edit?id=${item.id}'),
-                  onLongPress: () => controller.toggleSelection(item.id),
-                  onDelete: () => controller.delete(item),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final medium = Breakpoints.isMedium(constraints.maxWidth);
+          return Stack(
+            children: [
+              ListView.builder(
+                padding: EdgeInsets.fromLTRB(
+                  medium ? 24 : 8,
+                  8,
+                  medium ? 24 : 8,
+                  VaultFabTokens.listBottomPadding,
                 ),
-              );
-            },
-          ),
-          if (data.isRefreshing)
-            const Positioned(
-              left: 0,
-              right: 0,
-              top: 0,
-              child: LinearProgressIndicator(minHeight: 2),
-            ),
-        ],
+                itemExtent: medium
+                    ? kPasswordRowExtent * 1.1
+                    : kPasswordRowExtent,
+                itemCount: data.items.length,
+                itemBuilder: (context, index) {
+                  final item = data.items[index];
+                  return RepaintBoundary(
+                    child: PasswordsListItem(
+                      key: ValueKey(item.id),
+                      item: item,
+                      isSelectionMode: data.isSelectionMode,
+                      isSelected: data.selectedIds.contains(item.id),
+                      onTap: () => data.isSelectionMode
+                          ? controller.toggleSelection(item.id)
+                          : onOpen(item.id),
+                      onLongPress: () => controller.toggleSelection(item.id),
+                      onDelete: () => controller.delete(item),
+                    ),
+                  );
+                },
+              ),
+              if (data.isRefreshing)
+                const Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  child: LinearProgressIndicator(minHeight: 2),
+                ),
+            ],
+          );
+        },
       ),
     );
   }

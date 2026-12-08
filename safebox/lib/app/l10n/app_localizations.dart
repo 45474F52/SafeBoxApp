@@ -6738,6 +6738,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to clear data'**
   String get resetDataFailed;
+
+  /// No description provided for @secureFieldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure input: suggestions and learning disabled'**
+  String get secureFieldHint;
+
+  /// No description provided for @detailSelectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an item to view and edit it here'**
+  String get detailSelectTitle;
 }
 
 class _AppLocalizationsDelegate

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_empty_state.dart';
 import 'package:safebox/shared/widgets/app_error_retry.dart';
 import 'package:safebox/shared/widgets/app_skeleton_list.dart';
@@ -116,9 +117,9 @@ class _HistoryBody extends ConsumerWidget {
       (_, next) {
         if (next == null) return;
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(_resolveError(strings, next))),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(_resolveError(strings, next))));
         controller.dismissError();
       },
     );
@@ -132,9 +133,9 @@ class _HistoryBody extends ConsumerWidget {
       (_, next) {
         if (next == null) return;
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(strings.historyRefreshFailed)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(strings.historyRefreshFailed)));
       },
     );
 
@@ -146,38 +147,41 @@ class _HistoryBody extends ConsumerWidget {
       );
     }
 
-    return RefreshIndicator(
-      onRefresh: controller.refresh,
-      child: Stack(
-        children: [
-          ListView.builder(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-            itemCount: state.entries.length,
-            itemBuilder: (context, index) {
-              final entry = state.entries[index];
+    return CenteredFormLayout(
+      maxWidth: 900,
+      child: RefreshIndicator(
+        onRefresh: controller.refresh,
+        child: Stack(
+          children: [
+            ListView.builder(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+              itemCount: state.entries.length,
+              itemBuilder: (context, index) {
+                final entry = state.entries[index];
 
-              return RepaintBoundary(
-                child: HistoryListItem(
-                  key: ValueKey(entry.id),
-                  entry: entry,
-                  isSelectionMode: state.isSelectionMode,
-                  isSelected: state.selectedIds.contains(entry.id),
-                  onTap: () => state.isSelectionMode
-                      ? controller.toggleSelection(entry.id)
-                      : null,
-                  onLongPress: () => controller.toggleSelection(entry.id),
-                ),
-              );
-            },
-          ),
-          if (state.isRefreshing)
-            const Positioned(
-              left: 0,
-              right: 0,
-              top: 0,
-              child: LinearProgressIndicator(minHeight: 2),
+                return RepaintBoundary(
+                  child: HistoryListItem(
+                    key: ValueKey(entry.id),
+                    entry: entry,
+                    isSelectionMode: state.isSelectionMode,
+                    isSelected: state.selectedIds.contains(entry.id),
+                    onTap: () => state.isSelectionMode
+                        ? controller.toggleSelection(entry.id)
+                        : null,
+                    onLongPress: () => controller.toggleSelection(entry.id),
+                  ),
+                );
+              },
             ),
-        ],
+            if (state.isRefreshing)
+              const Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                child: LinearProgressIndicator(minHeight: 2),
+              ),
+          ],
+        ),
       ),
     );
   }

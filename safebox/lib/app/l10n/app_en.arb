@@ -2037,5 +2037,7 @@
     },
     "resetDataPhraseMismatch": "Phrase does not match",
     "resetDataAction": "Delete everything",
-    "resetDataFailed": "Failed to clear data"
+    "resetDataFailed": "Failed to clear data",
+    "secureFieldHint": "Secure input: suggestions and learning disabled",
+    "detailSelectTitle": "Select an item to view and edit it here"
 }

@@ -3858,4 +3858,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resetDataFailed => 'Failed to clear data';
+
+  @override
+  String get secureFieldHint =>
+      'Secure input: suggestions and learning disabled';
+
+  @override
+  String get detailSelectTitle => 'Select an item to view and edit it here';
 }

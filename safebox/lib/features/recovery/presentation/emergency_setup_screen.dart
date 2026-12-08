@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/domain/repositories/emergency_access_repository.dart';
 import 'package:safebox/features/recovery/application/emergency_setup_controller.dart';
+import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_card.dart';
 import 'package:safebox/shared/widgets/app_confirm_dialog.dart';
 
@@ -21,7 +22,8 @@ class EmergencySetupScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(l10n.emergencyAccessSetup)),
       body: AbsorbPointer(
         absorbing: state.isGenerating,
-        child: SingleChildScrollView(
+        child: CenteredScrollLayout(
+          maxWidth: 640,
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -9,6 +9,7 @@ import 'package:safebox/features/sync/application/sync_error_messages.dart';
 import 'package:safebox/features/sync/application/sync_streams.dart';
 import 'package:safebox/features/sync/presentation/widgets/peer_tile.dart';
 import 'package:safebox/features/sync/presentation/widgets/sync_report_card.dart';
+import 'package:safebox/shared/layout/responsive_builder.dart';
 
 class SyncScreen extends ConsumerStatefulWidget {
   const SyncScreen({super.key});
@@ -39,8 +40,6 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
       ref.read(syncControllerProvider.notifier).clearMessage();
     });
 
-    // SAS-диалог показывается глобально в PairingDialogHost (AppShell).
-
     return Scaffold(
       appBar: AppBar(
         actions: [
@@ -61,46 +60,49 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          if (state.busy) const LinearProgressIndicator(),
-          Expanded(
-            child: peers.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, _) => Center(child: Text(l10n.syncErrorNetwork)),
-              data: (list) => list.isEmpty
-                  ? Center(child: Text(l10n.syncPeersEmpty))
-                  : ListView.builder(
-                      itemCount: list.length,
-                      itemBuilder: (context, index) {
-                        final peer = list[index];
-                        final controller = ref.read(
-                          syncControllerProvider.notifier,
-                        );
-                        return PeerTile(
-                          key: ValueKey(peer.fingerprint),
-                          peer: peer,
-                          busy: state.busy,
-                          onPair: () => controller.pair(peer),
-                          onSync: () => controller.syncWith(peer),
-                          onSendOnly: () => controller.syncWith(
-                            peer,
-                            decision: SyncDecision.sendOnly,
-                          ),
-                          onForget: () => controller.forget(peer),
-                        );
-                      },
-                    ),
+      body: CenteredFormLayout(
+        maxWidth: 900,
+        child: Column(
+          children: [
+            if (state.busy) const LinearProgressIndicator(),
+            Expanded(
+              child: peers.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (_, _) => Center(child: Text(l10n.syncErrorNetwork)),
+                data: (list) => list.isEmpty
+                    ? Center(child: Text(l10n.syncPeersEmpty))
+                    : ListView.builder(
+                        itemCount: list.length,
+                        itemBuilder: (context, index) {
+                          final peer = list[index];
+                          final controller = ref.read(
+                            syncControllerProvider.notifier,
+                          );
+                          return PeerTile(
+                            key: ValueKey(peer.fingerprint),
+                            peer: peer,
+                            busy: state.busy,
+                            onPair: () => controller.pair(peer),
+                            onSync: () => controller.syncWith(peer),
+                            onSendOnly: () => controller.syncWith(
+                              peer,
+                              decision: SyncDecision.sendOnly,
+                            ),
+                            onForget: () => controller.forget(peer),
+                          );
+                        },
+                      ),
+              ),
             ),
-          ),
-          if (state.report != null && state.report!.hasVisibleChanges)
-            SyncReportCard(
-              report: state.report!,
-              onDismiss: () =>
-                  ref.read(syncControllerProvider.notifier).dismissReport(),
-            ),
-          const _IncomingReportSection(),
-        ],
+            if (state.report != null && state.report!.hasVisibleChanges)
+              SyncReportCard(
+                report: state.report!,
+                onDismiss: () =>
+                    ref.read(syncControllerProvider.notifier).dismissReport(),
+              ),
+            const _IncomingReportSection(),
+          ],
+        ),
       ),
     );
   }

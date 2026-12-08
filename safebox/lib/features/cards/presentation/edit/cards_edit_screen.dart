@@ -4,6 +4,7 @@ import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/features/cards/presentation/edit/cards_edit_controller.dart';
 import 'package:safebox/features/cards/presentation/edit/cards_edit_view_state.dart';
 import 'package:safebox/features/cards/presentation/edit/widgets/card_form.dart';
+import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/unsaved_changes_dialog.dart';
 
 class CardsEditScreen extends ConsumerStatefulWidget {
@@ -123,7 +124,9 @@ class _CardsEditScreenState extends ConsumerState<CardsEditScreen> {
         ),
         body: state.isLoading
             ? const Center(child: CircularProgressIndicator())
-            : CardForm(state: state, controller: ctl),
+            : CenteredFormLayout(
+                child: CardForm(state: state, controller: ctl),
+              ),
         bottomNavigationBar: state.isLoading
             ? null
             : SafeArea(

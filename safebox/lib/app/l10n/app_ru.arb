@@ -1278,5 +1278,7 @@
     "resetDataConfirmLabel": "Введите {phrase} для подтверждения",
     "resetDataPhraseMismatch": "Фраза не совпадает",
     "resetDataAction": "Удалить всё",
-    "resetDataFailed": "Не удалось очистить данные"
+    "resetDataFailed": "Не удалось очистить данные",
+    "secureFieldHint": "Защищённый ввод: подсказки и обучение отключены",
+    "detailSelectTitle": "Выберите элемент, чтобы просмотреть и изменить его здесь"
 }

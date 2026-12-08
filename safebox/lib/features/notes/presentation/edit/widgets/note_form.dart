@@ -80,6 +80,10 @@ class _NoteFormState extends ConsumerState<NoteForm> {
               textAlignVertical: TextAlignVertical.top,
               keyboardType: TextInputType.multiline,
               textInputAction: TextInputAction.newline,
+              enableSuggestions: false,
+              autocorrect: false,
+              enableIMEPersonalizedLearning: false,
+              autofillHints: const [],
               decoration: InputDecoration(
                 labelText: s.notesFieldContent,
                 alignLabelWithHint: true,

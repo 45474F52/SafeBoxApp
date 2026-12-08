@@ -6,7 +6,7 @@ import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/domain/entities/identity_document.dart';
 import 'package:safebox/features/identities/presentation/edit/identities_edit_controller.dart';
 import 'package:safebox/features/identities/presentation/edit/identities_edit_view_state.dart';
-import 'package:safebox/shared/widgets/app_password_field.dart';
+import 'package:safebox/shared/widgets/app_secure_field.dart';
 import 'package:safebox/shared/widgets/app_text_field.dart';
 import 'package:safebox/shared/widgets/tags_field.dart';
 
@@ -293,7 +293,7 @@ class _DocumentRowState extends State<_DocumentRow> {
               ],
             ),
             const SizedBox(height: 8),
-            AppPasswordField(
+            AppSecureField(
               controller: _numberCtl,
               label: s.identitiesFieldDocNumber,
               onChanged: (v) =>

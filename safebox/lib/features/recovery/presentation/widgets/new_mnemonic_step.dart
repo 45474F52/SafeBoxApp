@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/core/utils/sensitive.dart';
+import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_card.dart';
 
 class NewMnemonicStep extends StatefulWidget {
@@ -39,7 +40,8 @@ class _NewMnemonicStepState extends State<NewMnemonicStep> {
 
     return AbsorbPointer(
       absorbing: widget.isSubmitting,
-      child: SingleChildScrollView(
+      child: CenteredScrollLayout(
+        maxWidth: 560,
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -46,6 +46,7 @@ class _PairingSasDialogState extends State<PairingSasDialog> {
     final request = widget.request;
     final incoming = request.role == PairingRole.responder;
     return AlertDialog(
+      scrollable: true,
       title: Text(l10n.syncPairingTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/features/recovery/application/backup_controller.dart';
+import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_card.dart';
 
 class BackupScreen extends ConsumerWidget {
@@ -34,7 +35,8 @@ class _Body extends ConsumerWidget {
     final controller = ref.read(backupControllerProvider.notifier);
     final words = state.mnemonic.value.split(' ');
 
-    return SingleChildScrollView(
+    return CenteredScrollLayout(
+      maxWidth: 640,
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

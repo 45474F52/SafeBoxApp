@@ -81,17 +81,6 @@ class _CommandPaletteScreenState extends ConsumerState<CommandPaletteScreen> {
                 .read(commandPaletteControllerProvider.notifier)
                 .setQuery,
           ),
-          actions: [
-            Padding(
-              padding: const EdgeInsets.only(right: 16),
-              child: Center(
-                child: Text(
-                  strings.commandPaletteCloseHint,
-                  style: Theme.of(context).textTheme.labelSmall,
-                ),
-              ),
-            ),
-          ],
         ),
         body: Center(
           child: ConstrainedBox(

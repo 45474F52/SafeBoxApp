@@ -4,6 +4,7 @@ import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/features/identities/presentation/edit/identities_edit_controller.dart';
 import 'package:safebox/features/identities/presentation/edit/identities_edit_view_state.dart';
 import 'package:safebox/features/identities/presentation/edit/widget/identity_form.dart';
+import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/unsaved_changes_dialog.dart';
 
 class IdentitiesEditScreen extends ConsumerStatefulWidget {
@@ -128,9 +129,12 @@ class _IdentitiesEditScreenState extends ConsumerState<IdentitiesEditScreen> {
               ),
           ],
         ),
+
         body: state.isLoading
             ? const Center(child: CircularProgressIndicator())
-            : IdentityForm(state: state, controller: ctl),
+            : CenteredFormLayout(
+                child: IdentityForm(state: state, controller: ctl),
+              ),
         bottomNavigationBar: state.isLoading
             ? null
             : SafeArea(

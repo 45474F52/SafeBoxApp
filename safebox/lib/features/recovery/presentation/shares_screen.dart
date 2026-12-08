@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:safebox/core/logging/app_logger.dart';
+import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/core/services/file_save_service.dart';
@@ -65,94 +66,99 @@ class _SharesScreenState extends ConsumerState<SharesScreen> {
             ),
         ],
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              children: [
-                Icon(
-                  Icons.check_circle,
-                  color: Theme.of(context).colorScheme.primary,
-                  size: 48,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  l10n.qrGenerated(shares.length),
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  l10n.neededSharesCount(threshold),
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+      body: CenteredFormLayout(
+        maxWidth: 720,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  Icon(
+                    Icons.check_circle,
+                    color: Theme.of(context).colorScheme.primary,
+                    size: 48,
                   ),
-                ),
-              ],
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.qrGenerated(shares.length),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.neededSharesCount(threshold),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
 
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8.0),
-              child: AppCard(
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.warning_amber_rounded,
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        l10n.sharesWarning(threshold, shares.length),
-                        style: Theme.of(context).textTheme.bodyMedium,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8.0),
+                child: AppCard(
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.warning_amber_rounded,
+                        color: Theme.of(context).colorScheme.error,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          l10n.sharesWarning(threshold, shares.length),
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
 
-          Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: shares.length,
-              itemBuilder: (context, index) {
-                return _ShareCard(
-                  index: index,
-                  share: shares[index].value,
-                  qrKey: _qrKeys[index]!,
-                  isBusy: _isBusy,
-                  onCopyText: () =>
-                      _guard(() => _copyText(shares[index].value)),
-                  onShareText: () => _guard(
-                    () => _shareText(index, shares[index].value, l10n),
-                  ),
-                  onSavePng: () =>
-                      _guard(() => _savePng(index, shares[index].value, l10n)),
-                  onSharePng: PlatformExtensions.isMobile
-                      ? () => _guard(
-                          () => _sharePng(index, shares[index].value, l10n),
-                        )
-                      : null,
-                  onSaveTxt: () =>
-                      _guard(() => _saveTxt(index, shares[index].value, l10n)),
-                );
-              },
+            Expanded(
+              child: ListView.builder(
+                padding: const EdgeInsets.all(16),
+                itemCount: shares.length,
+                itemBuilder: (context, index) {
+                  return _ShareCard(
+                    index: index,
+                    share: shares[index].value,
+                    qrKey: _qrKeys[index]!,
+                    isBusy: _isBusy,
+                    onCopyText: () =>
+                        _guard(() => _copyText(shares[index].value)),
+                    onShareText: () => _guard(
+                      () => _shareText(index, shares[index].value, l10n),
+                    ),
+                    onSavePng: () => _guard(
+                      () => _savePng(index, shares[index].value, l10n),
+                    ),
+                    onSharePng: PlatformExtensions.isMobile
+                        ? () => _guard(
+                            () => _sharePng(index, shares[index].value, l10n),
+                          )
+                        : null,
+                    onSaveTxt: () => _guard(
+                      () => _saveTxt(index, shares[index].value, l10n),
+                    ),
+                  );
+                },
+              ),
             ),
-          ),
 
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: FilledButton(
-              onPressed: _isBusy ? null : () => context.pop(),
-              child: Text(l10n.commonDone),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: FilledButton(
+                onPressed: _isBusy ? null : () => context.pop(),
+                child: Text(l10n.commonDone),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

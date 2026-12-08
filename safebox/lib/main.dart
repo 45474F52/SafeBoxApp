@@ -19,6 +19,16 @@ import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/data/platform/notification_service.dart';
 import 'package:safebox/domain/repositories/settings_repository.dart';
 import 'package:safebox/features/settings/application/settings_controller.dart';
+import 'package:window_manager/window_manager.dart' as native;
+
+Future<void> _setMinWindowSize() async {
+  final window = native.WindowManager.instance.getCurrent();
+  if (window == null) {
+    AppLogger.warning('Set min window size error: current window is empty.');
+    return;
+  }
+  window.minimumSize = const Size(360, 500).toNative();
+}
 
 Future<void> main(List<String> args) async {
   final binding = WidgetsFlutterBinding.ensureInitialized();
@@ -88,6 +98,8 @@ Future<void> main(List<String> args) async {
     } catch (e) {
       AppLogger.warning('Hotkey cleanup failed ($e)');
     }
+
+    await _setMinWindowSize();
   }
 
   runApp(

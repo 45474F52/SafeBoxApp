@@ -10,6 +10,7 @@ import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/domain/session/session_state.dart';
 import 'package:safebox/features/auth/application/lock_controller.dart';
+import 'package:safebox/shared/hotkeys/new_entry_request.dart';
 import 'package:window_manager/window_manager.dart';
 
 class DesktopHotkeys extends ConsumerStatefulWidget {
@@ -22,14 +23,6 @@ class DesktopHotkeys extends ConsumerStatefulWidget {
 }
 
 class _DesktopHotkeysState extends ConsumerState<DesktopHotkeys> {
-  static const Map<String, String> _editRoutes = {
-    '/vault/passwords': '/vault/passwords/edit',
-    '/vault/otp': '/vault/otp/edit',
-    '/vault/cards': '/vault/cards/edit',
-    '/vault/notes': '/vault/notes/edit',
-    '/vault/identities': '/vault/identities/edit',
-  };
-
   final List<HotKey> _registered = [];
   bool _disposed = false;
 
@@ -77,19 +70,19 @@ class _DesktopHotkeysState extends ConsumerState<DesktopHotkeys> {
       ),
       (
         HotKey(
-          key: PhysicalKeyboardKey.keyK,
-          modifiers: [HotKeyModifier.control],
-          scope: HotKeyScope.inapp,
-        ),
-        _togglePalette,
-      ),
-      (
-        HotKey(
           key: PhysicalKeyboardKey.keyN,
           modifiers: [HotKeyModifier.control],
           scope: HotKeyScope.inapp,
         ),
         _newEntry,
+      ),
+      (
+        HotKey(
+          key: PhysicalKeyboardKey.arrowLeft,
+          modifiers: [HotKeyModifier.alt],
+          scope: HotKeyScope.inapp,
+        ),
+        _back,
       ),
     ];
 
@@ -130,32 +123,14 @@ class _DesktopHotkeysState extends ConsumerState<DesktopHotkeys> {
 
   void _newEntry() {
     if (_typing || !_unlocked) return;
-    final route = _newEntryRoute();
-    if (route == null) return;
-    ref.read(appRouterProvider).push(route);
+    ref.read(newEntryRequestProvider.notifier).request();
   }
 
-  String? _newEntryRoute() {
-    var path = ref
-        .read(appRouterProvider)
-        .routerDelegate
-        .currentConfiguration
-        .uri
-        .path;
-
-    // /vault/cards/edit → /vault/cards (новая запись того же типа).
-    if (path.endsWith('/edit')) {
-      path = path.substring(0, path.length - '/edit'.length);
+  void _back() {
+    final router = ref.read(appRouterProvider);
+    if (router.canPop()) {
+      router.pop();
     }
-
-    final exact = _editRoutes[path];
-    if (exact != null) return exact;
-
-    // Вложенные маршруты ветки: /vault/otp/scan → /vault/otp/edit.
-    for (final entry in _editRoutes.entries) {
-      if (path.startsWith('${entry.key}/')) return entry.value;
-    }
-    return null;
   }
 
   Future<void> _lockAndShow() async {

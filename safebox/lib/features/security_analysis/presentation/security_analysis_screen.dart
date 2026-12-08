@@ -6,6 +6,7 @@ import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/domain/entities/password_item.dart';
 import 'package:safebox/domain/security/security_report.dart';
 import 'package:safebox/features/security_analysis/application/security_analysis_controller.dart';
+import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_skeleton_list.dart';
 
 final class SecurityAnalysisScreen extends ConsumerWidget {
@@ -38,34 +39,37 @@ final class _Body extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        _ScoreHeader(report: report),
-        const SizedBox(height: 24),
-        _Section(
-          title: l10n.securitySectionWeak,
-          items: report.weak,
-          accent: Theme.of(context).colorScheme.error,
-        ),
-        _Section(
-          title: l10n.securitySectionReused,
-          items: report.reused,
-          accent: Colors.orange,
-        ),
-        _Section(
-          title: l10n.securitySectionCompromised,
-          items: report.compromised,
-          accent: Colors.deepOrange,
-        ),
-        _Section(
-          title: l10n.securitySectionOld,
-          items: report.old,
-          accent: Colors.amber.shade800,
-        ),
-        const SizedBox(height: 16),
-        _Recommendations(l10n: l10n),
-      ],
+    return CenteredFormLayout(
+      maxWidth: 900,
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          _ScoreHeader(report: report),
+          const SizedBox(height: 24),
+          _Section(
+            title: l10n.securitySectionWeak,
+            items: report.weak,
+            accent: Theme.of(context).colorScheme.error,
+          ),
+          _Section(
+            title: l10n.securitySectionReused,
+            items: report.reused,
+            accent: Colors.orange,
+          ),
+          _Section(
+            title: l10n.securitySectionCompromised,
+            items: report.compromised,
+            accent: Colors.deepOrange,
+          ),
+          _Section(
+            title: l10n.securitySectionOld,
+            items: report.old,
+            accent: Colors.amber.shade800,
+          ),
+          const SizedBox(height: 16),
+          _Recommendations(l10n: l10n),
+        ],
+      ),
     );
   }
 }

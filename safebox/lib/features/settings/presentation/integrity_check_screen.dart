@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/domain/vault/integrity_report.dart';
 import 'package:safebox/features/settings/application/integrity_check_controller.dart';
+import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_error_retry.dart';
 import 'package:safebox/shared/widgets/app_skeleton_list.dart';
 
@@ -70,50 +71,53 @@ class _ReportView extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
-    return ListView(
-      padding: _Tokens.listPadding,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-          child: Row(
-            children: [
-              Icon(
-                report.hasFailures
-                    ? Icons.error_outline
-                    : Icons.verified_outlined,
-                color: report.hasFailures ? scheme.error : scheme.primary,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      strings.integritySummary(report.ok, report.total),
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    if (report.hasFailures)
-                      Text(
-                        strings.integrityFailedCount(report.failed.length),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: scheme.error,
-                        ),
-                      ),
-                    if (report.warnings > 0)
-                      Text(
-                        strings.integrityWarningCount(report.warnings),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                  ],
+    return CenteredFormLayout(
+      maxWidth: 800,
+      child: ListView(
+        padding: _Tokens.listPadding,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            child: Row(
+              children: [
+                Icon(
+                  report.hasFailures
+                      ? Icons.error_outline
+                      : Icons.verified_outlined,
+                  color: report.hasFailures ? scheme.error : scheme.primary,
                 ),
-              ),
-            ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        strings.integritySummary(report.ok, report.total),
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      if (report.hasFailures)
+                        Text(
+                          strings.integrityFailedCount(report.failed.length),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.error,
+                          ),
+                        ),
+                      if (report.warnings > 0)
+                        Text(
+                          strings.integrityWarningCount(report.warnings),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-        for (final item in report.items) _IntegrityTile(item: item),
-      ],
+          for (final item in report.items) _IntegrityTile(item: item),
+        ],
+      ),
     );
   }
 }

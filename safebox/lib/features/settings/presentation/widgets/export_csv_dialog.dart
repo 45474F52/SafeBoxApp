@@ -3,6 +3,7 @@ import 'package:safebox/app/l10n/app_localizations.dart';
 
 final class ExportCsvOptions {
   const ExportCsvOptions({required this.tagSeparator, required this.withBom});
+
   final String tagSeparator;
   final bool withBom;
 }
@@ -35,6 +36,14 @@ class _ExportCsvDialogState extends State<ExportCsvDialog> {
     _Separator.custom => _custom.text,
   };
 
+  String _label(AppLocalizations l10n, _Separator s) => switch (s) {
+    _Separator.comma => l10n.exportSeparatorComma,
+    _Separator.semicolon => l10n.exportSeparatorSemicolon,
+    _Separator.pipe => l10n.exportSeparatorPipe,
+    _Separator.tab => l10n.exportSeparatorTab,
+    _Separator.custom => l10n.exportSeparatorCustom,
+  };
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -44,7 +53,8 @@ class _ExportCsvDialogState extends State<ExportCsvDialog> {
       scrollable: true,
       title: Text(l10n.exportCsvTitle),
       content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 420),
+        // Было 420 — не хватало ширины для названий разделителей.
+        constraints: const BoxConstraints(maxWidth: 560),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -59,29 +69,21 @@ class _ExportCsvDialogState extends State<ExportCsvDialog> {
             const SizedBox(height: 16),
             DropdownButtonFormField<_Separator>(
               initialValue: _separator,
+              // Растягиваем на всю ширину колонки: выбранное значение
+              // и пункты меню больше не обрезаются по контенту.
+              isExpanded: true,
               decoration: InputDecoration(labelText: l10n.exportTagSeparator),
               onChanged: (v) => setState(() => _separator = v ?? _separator),
               items: [
-                DropdownMenuItem(
-                  value: _Separator.comma,
-                  child: Text(l10n.exportSeparatorComma),
-                ),
-                DropdownMenuItem(
-                  value: _Separator.semicolon,
-                  child: Text(l10n.exportSeparatorSemicolon),
-                ),
-                DropdownMenuItem(
-                  value: _Separator.pipe,
-                  child: Text(l10n.exportSeparatorPipe),
-                ),
-                DropdownMenuItem(
-                  value: _Separator.tab,
-                  child: Text(l10n.exportSeparatorTab),
-                ),
-                DropdownMenuItem(
-                  value: _Separator.custom,
-                  child: Text(l10n.exportSeparatorCustom),
-                ),
+                for (final s in _Separator.values)
+                  DropdownMenuItem<_Separator>(
+                    value: s,
+                    child: Text(
+                      _label(l10n, s),
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 1,
+                    ),
+                  ),
               ],
             ),
             if (_separator == _Separator.custom)

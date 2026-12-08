@@ -9,6 +9,8 @@ import 'package:safebox/app/providers/crypto_providers.dart';
 import 'package:safebox/core/error/auth_exception.dart';
 import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/features/auth/application/biometrics_login_controller.dart';
+import 'package:safebox/shared/layout/responsive_builder.dart';
+import 'package:safebox/shared/widgets/app_secure_field.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -20,7 +22,6 @@ class LoginScreen extends ConsumerStatefulWidget {
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _passwordController = TextEditingController();
-  bool _obscure = true;
   bool _isLoading = false;
   bool _biometricsAttempted = false;
   String? _errorMessage;
@@ -87,7 +88,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       return;
     }
     setState(() => _isLoading = false);
-    if (errorKey == 'biometricsCancelled') return; // отмена — молча
+    if (errorKey == 'biometricsCancelled') return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
@@ -100,6 +101,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _onSubmit() async {
     if (_lockoutEnd != null) return;
     if (!_formKey.currentState!.validate()) return;
+
     setState(() {
       _isLoading = true;
       _errorMessage = null;
@@ -175,6 +177,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final lockEnd = _lockoutEnd;
     final locked = lockEnd != null && DateTime.now().isBefore(lockEnd);
     final attemptsLeft = _remainingAttempts;
+
     String? errorText = _errorMessage;
     if (locked) {
       errorText = l10n.loginLockedOut(
@@ -185,84 +188,80 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24.0),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    l10n.appName,
-                    style: Theme.of(context).textTheme.headlineMedium,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 32),
-                  TextFormField(
-                    controller: _passwordController,
-                    obscureText: _obscure,
-                    enabled: !_isLoading && !locked,
-                    decoration: InputDecoration(
-                      labelText: l10n.masterPassword,
-                      errorText: errorText,
-                      helperText:
-                          !locked && attemptsLeft != null && attemptsLeft > 0
-                          ? l10n.loginAttemptsLeft(attemptsLeft)
-                          : null,
-                      suffixIcon: IconButton(
-                        icon: Icon(
-                          _obscure ? Icons.visibility_off : Icons.visibility,
-                        ),
-                        onPressed: () => setState(() => _obscure = !_obscure),
-                      ),
-                    ),
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return l10n.fieldRequired;
-                      }
-                      return null;
-                    },
-                    onFieldSubmitted: (_) => _onSubmit(),
-                  ),
-                  const SizedBox(height: 24),
-                  FilledButton(
-                    onPressed: _isLoading || locked ? null : _onSubmit,
-                    child: _isLoading && !biometricsBusy
+        child: CenteredScrollLayout(
+          maxWidth: 420,
+          padding: const EdgeInsets.all(24.0),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.appName,
+                  style: Theme.of(context).textTheme.headlineMedium,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 32),
+                AppSecureField(
+                  controller: _passwordController,
+                  label: l10n.masterPassword,
+                  onChanged: (_) {
+                    if (_errorMessage != null) {
+                      setState(() => _errorMessage = null);
+                    }
+                  },
+                  errorText: errorText,
+                  helperText:
+                      !locked && attemptsLeft != null && attemptsLeft > 0
+                      ? l10n.loginAttemptsLeft(attemptsLeft)
+                      : null,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return l10n.fieldRequired;
+                    }
+                    return null;
+                  },
+                  onFieldSubmitted: (_) => _onSubmit(),
+                  textInputAction: TextInputAction.done,
+                  enabled: !_isLoading && !locked,
+                ),
+                const SizedBox(height: 24),
+                FilledButton(
+                  onPressed: _isLoading || locked ? null : _onSubmit,
+                  child: _isLoading && !biometricsBusy
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(l10n.login),
+                ),
+                if (biometricsAvailable) ...[
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: _isLoading || biometricsBusy
+                        ? null
+                        : _unlockWithBiometrics,
+                    icon: biometricsBusy
                         ? const SizedBox(
-                            height: 20,
-                            width: 20,
+                            height: 18,
+                            width: 18,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : Text(l10n.login),
-                  ),
-                  if (biometricsAvailable) ...[
-                    const SizedBox(height: 12),
-                    OutlinedButton.icon(
-                      onPressed: _isLoading || biometricsBusy
-                          ? null
-                          : _unlockWithBiometrics,
-                      icon: biometricsBusy
-                          ? const SizedBox(
-                              height: 18,
-                              width: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.fingerprint),
-                      label: Text(l10n.loginWithBiometrics),
-                    ),
-                  ],
-                  const SizedBox(height: 12),
-                  Align(
-                    alignment: Alignment.center,
-                    child: TextButton(
-                      onPressed: () => context.push('/recovery/reset'),
-                      child: Text(l10n.forgotPasswordBtnQuestion),
-                    ),
+                        : const Icon(Icons.fingerprint),
+                    label: Text(l10n.loginWithBiometrics),
                   ),
                 ],
-              ),
+                const SizedBox(height: 12),
+                Align(
+                  alignment: Alignment.center,
+                  child: TextButton(
+                    onPressed: () => context.push('/recovery/reset'),
+                    child: Text(l10n.forgotPasswordBtnQuestion),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
