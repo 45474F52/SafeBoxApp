@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:local_auth_android/local_auth_android.dart';
 import 'package:safebox/core/error/biometrics_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/domain/repositories/biometrics_repository.dart';
@@ -11,6 +12,8 @@ final biometricsLoginAvailableProvider = FutureProvider.autoDispose<bool>((
 ) async {
   final repo = ref.watch(biometricsRepositoryProvider);
   if (!await repo.isEnabled()) return false;
+  final settings = await ref.watch(settingsRepositoryProvider).get();
+  if (!settings.biometricsEnabled) return false;
   return repo.isDeviceSupported();
 });
 
@@ -25,13 +28,16 @@ final class BiometricsLoginController extends Notifier<bool> {
   bool build() => false;
 
   /// null = успех (сессия открыта), иначе ключ ARB-строки.
-  Future<String?> unlock({required String reason}) async {
+  Future<String?> unlock({
+    required String reason,
+    required AndroidAuthMessages messages,
+  }) async {
     if (state) return 'biometricsFailed'; // защита от двойного вызова
     state = true;
     try {
       final key = await ref
           .read(biometricsRepositoryProvider)
-          .unlock(reason: reason);
+          .unlock(reason: reason, messages: messages);
       await ref.read(sessionControllerProvider.notifier).unlock(key);
       return null;
     } on BiometricsStaleCredentialsException {

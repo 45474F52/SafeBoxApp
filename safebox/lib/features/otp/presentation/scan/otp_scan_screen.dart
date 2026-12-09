@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
@@ -25,6 +25,7 @@ class _OtpScanScreenState extends ConsumerState<OtpScanScreen> {
   );
 
   VaultBusyController? _busy;
+  bool _busyAcquired = false;
   bool _handled = false;
   bool _torchOn = false;
 
@@ -32,13 +33,21 @@ class _OtpScanScreenState extends ConsumerState<OtpScanScreen> {
   void initState() {
     super.initState();
     if (!PlatformExtensions.isMobile) return;
-    // Permission-диалог уводит приложение в фон: авто-lock не должен стрелять.
-    _busy = ref.read(vaultBusyProvider.notifier)?..begin();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final busy = ref.read(vaultBusyProvider.notifier);
+      busy.begin();
+      _busy = busy;
+      _busyAcquired = true;
+    });
   }
 
   @override
   void dispose() {
-    _busy?.end();
+    final busy = _busy;
+    if (_busyAcquired && busy != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => busy.end());
+    }
     unawaited(_scanner.dispose());
     super.dispose();
   }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/domain/entities/history_entry.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';

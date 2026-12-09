@@ -2,6 +2,7 @@
     "@@locale": "en",
     "language": "English",
     "appName": "SafeBox",
+    "unknown": "Unknown",
     "login": "Login",
     "password": "Password",
     "description": "Description",
@@ -1632,7 +1633,9 @@
     "biometricsConfirmTitle": "Confirm master password",
     "biometricsConfirmMessage": "The master password will be kept in the device secure storage and protected by biometrics.",
     "biometricsPromptEnable": "Authenticate to enable biometric unlock",
-    "biometricsPromptUnlock": "Authenticate to unlock your vault",
+    "biometricSignInHint": "Confirm your identity to access SafeBox",
+    "biometricCancelButton": "Cancel",
+    "biometricSignInTitle": "Sign in to SafeBox",
     "biometricsEnabledMsg": "Biometric unlock enabled",
     "biometricsDisabledMsg": "Biometric unlock disabled",
     "biometricsWrongPassword": "Wrong master password",
@@ -2039,5 +2042,59 @@
     "resetDataAction": "Delete everything",
     "resetDataFailed": "Failed to clear data",
     "secureFieldHint": "Secure input: suggestions and learning disabled",
-    "detailSelectTitle": "Select an item to view and edit it here"
+    "detailSelectTitle": "Select an item to view and edit it here",
+    "generatorModePassword": "Password",
+    "generatorModePassphrase": "Passphrase",
+    "passphraseWordCount": "Words: {count}",
+    "@passphraseWordCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "passphraseEntropy": "Entropy ≈ {bits} bits",
+    "@passphraseEntropy": {
+        "placeholders": {
+            "bits": {
+                "type": "int"
+            }
+        }
+    },
+    "passphraseSeparator": "Separator",
+    "passphraseSeparatorDash": "Hyphen (-)",
+    "passphraseSeparatorSpace": "Space",
+    "passphraseSeparatorDot": "Dot (.)",
+    "passphraseSeparatorComma": "Comma (,)",
+    "passphraseCapitalize": "Capitalize words",
+    "passphraseAddNumber": "Append a digit",
+    "syncQrShow": "Show QR",
+    "syncQrScan": "Scan QR",
+    "syncQrImport": "Import QR image",
+    "syncQrShowTitle": "Pairing QR code",
+    "syncQrShowHint": "Scan this code on the other device",
+    "syncQrRefresh": "Refresh code",
+    "syncQrScanTitle": "Scan QR code",
+    "syncQrScanHint": "Point the camera at a SafeBox pairing QR code",
+    "syncQrImportTitle": "Import QR code",
+    "syncQrImportHint": "Choose an image with a SafeBox pairing QR code",
+    "syncQrImportPick": "Choose image",
+    "syncQrInvalid": "Invalid QR code",
+    "syncQrAlreadyPaired": "Already paired with {alias}",
+    "@syncQrAlreadyPaired": {
+        "description": "Snackbar after scanning a trusted device; action button offers Sync",
+        "placeholders": {
+            "alias": {
+                "type": "String"
+            }
+        }
+    },
+    "syncQrKeyMismatch": "The device key does not match the trusted key",
+    "syncQrFingerprintMismatch": "The device at this address does not match the QR code",
+    "syncQrTorch": "Toggle flashlight",
+    "syncQrTorchUnavailable": "Flashlight is not available",
+    "syncQrSwitchCamera": "Switch camera",
+    "syncQrCameraError": "Camera error",
+    "syncQrPermissionDenied": "Camera permission denied",
+    "syncQrUnsupported": "QR scanning is not supported on this device"
 }

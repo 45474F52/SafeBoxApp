@@ -33,6 +33,8 @@ String syncMessageByKey(AppLocalizations l10n, String key) => switch (key) {
   'syncPairedOk' => l10n.syncPairedOk,
   'syncDeviceForgotten' => l10n.syncDeviceForgotten,
   'syncRestarted' => l10n.syncRestarted,
+  'syncQrKeyMismatch' => l10n.syncQrKeyMismatch,
+  'syncQrFingerprintMismatch' => l10n.syncQrFingerprintMismatch,
   _ => l10n.syncErrorUnknown,
 };
 

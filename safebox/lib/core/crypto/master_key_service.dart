@@ -13,10 +13,6 @@ abstract class MasterKeyService {
   /// Оставшееся время блокировки подбора мастер-пароля; null — не заблокирован.
   /// Read-only, для таймера на LoginScreen.
   Future<Duration?> passwordLockoutRemaining();
-  Future<VaultKey> unlockWithBiometrics();
-  Future<bool> isBiometricsEnabled();
-  Future<void> enableBiometrics(VaultKey key);
-  Future<void> disableBiometrics();
 
   /// Возвращает мнемонику (расшифровывает из метафайла через ключ сессии).
   Future<Sensitive<String>> getMnemonic(VaultKey key);

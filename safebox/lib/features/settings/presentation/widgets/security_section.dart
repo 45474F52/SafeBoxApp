@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:local_auth_android/local_auth_android.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/l10n/biometrics_messages.dart';
@@ -139,9 +140,16 @@ class SecuritySection extends ConsumerWidget {
     );
     if (password == null || password.isEmpty || !context.mounted) return;
 
+    final messages = AndroidAuthMessages(
+      signInTitle: l10n.biometricSignInTitle,
+      signInHint: '',
+      cancelButton: l10n.biometricCancelButton,
+    );
+
     final error = await controller.enableBiometrics(
       password,
       reason: l10n.biometricsPromptEnable,
+      messages: messages,
     );
     if (!context.mounted || error == 'biometricsCancelled') return;
     showSettingsMessage(

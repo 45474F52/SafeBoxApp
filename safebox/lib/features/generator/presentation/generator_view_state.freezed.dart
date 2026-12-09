@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$GeneratorViewState {
 
- GeneratorDefaults get settings; String get preview; bool get hasError; String? get errorMessageKey;
+ GeneratorMode get mode; GeneratorDefaults get settings; PassphraseDefaults get passphrase; String get preview; bool get hasError; String? get errorMessageKey;
 /// Create a copy of GeneratorViewState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,21 +27,16 @@ $GeneratorViewStateCopyWith<GeneratorViewState> get copyWith => _$GeneratorViewS
 @override
 bool operator ==(Object other) {
   final _this = this as GeneratorViewState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GeneratorViewState&&(identical(other.settings, _this.settings) || other.settings == _this.settings)&&(identical(other.preview, _this.preview) || other.preview == _this.preview)&&(identical(other.hasError, _this.hasError) || other.hasError == _this.hasError)&&(identical(other.errorMessageKey, _this.errorMessageKey) || other.errorMessageKey == _this.errorMessageKey));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GeneratorViewState&&(identical(other.mode, _this.mode) || other.mode == _this.mode)&&(identical(other.settings, _this.settings) || other.settings == _this.settings)&&(identical(other.passphrase, _this.passphrase) || other.passphrase == _this.passphrase)&&(identical(other.preview, _this.preview) || other.preview == _this.preview)&&(identical(other.hasError, _this.hasError) || other.hasError == _this.hasError)&&(identical(other.errorMessageKey, _this.errorMessageKey) || other.errorMessageKey == _this.errorMessageKey));
 }
 
 
 @override
 int get hashCode {
   final _this = this as GeneratorViewState;
-  return Object.hash(runtimeType,_this.settings,_this.preview,_this.hasError,_this.errorMessageKey);
+  return Object.hash(runtimeType,_this.mode,_this.settings,_this.passphrase,_this.preview,_this.hasError,_this.errorMessageKey);
 }
 
-@override
-String toString() {
-  final _this = this as GeneratorViewState;
-  return 'GeneratorViewState(settings: ${_this.settings}, preview: ${_this.preview}, hasError: ${_this.hasError}, errorMessageKey: ${_this.errorMessageKey})';
-}
 
 
 }
@@ -51,11 +46,11 @@ abstract mixin class $GeneratorViewStateCopyWith<$Res>  {
   factory $GeneratorViewStateCopyWith(GeneratorViewState value, $Res Function(GeneratorViewState) _then) = _$GeneratorViewStateCopyWithImpl;
 @useResult
 $Res call({
- GeneratorDefaults settings, String preview, bool hasError, String? errorMessageKey
+ GeneratorMode mode, GeneratorDefaults settings, PassphraseDefaults passphrase, String preview, bool hasError, String? errorMessageKey
 });
 
 
-$GeneratorDefaultsCopyWith<$Res> get settings;
+$GeneratorDefaultsCopyWith<$Res> get settings;$PassphraseDefaultsCopyWith<$Res> get passphrase;
 
 }
 /// @nodoc
@@ -68,10 +63,12 @@ class _$GeneratorViewStateCopyWithImpl<$Res>
 
 /// Create a copy of GeneratorViewState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? settings = null,Object? preview = null,Object? hasError = null,Object? errorMessageKey = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? mode = null,Object? settings = null,Object? passphrase = null,Object? preview = null,Object? hasError = null,Object? errorMessageKey = freezed,}) {
   return _then(GeneratorViewState(
-settings: null == settings ? _self.settings : settings // ignore: cast_nullable_to_non_nullable
-as GeneratorDefaults,preview: null == preview ? _self.preview : preview // ignore: cast_nullable_to_non_nullable
+mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
+as GeneratorMode,settings: null == settings ? _self.settings : settings // ignore: cast_nullable_to_non_nullable
+as GeneratorDefaults,passphrase: null == passphrase ? _self.passphrase : passphrase // ignore: cast_nullable_to_non_nullable
+as PassphraseDefaults,preview: null == preview ? _self.preview : preview // ignore: cast_nullable_to_non_nullable
 as String,hasError: null == hasError ? _self.hasError : hasError // ignore: cast_nullable_to_non_nullable
 as bool,errorMessageKey: freezed == errorMessageKey ? _self.errorMessageKey : errorMessageKey // ignore: cast_nullable_to_non_nullable
 as String?,
@@ -85,6 +82,15 @@ $GeneratorDefaultsCopyWith<$Res> get settings {
   
   return $GeneratorDefaultsCopyWith<$Res>(_self.settings, (value) {
     return _then(_self.copyWith(settings: value));
+  });
+}/// Create a copy of GeneratorViewState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PassphraseDefaultsCopyWith<$Res> get passphrase {
+  
+  return $PassphraseDefaultsCopyWith<$Res>(_self.passphrase, (value) {
+    return _then(_self.copyWith(passphrase: value));
   });
 }
 }
@@ -168,10 +174,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( GeneratorDefaults settings,  String preview,  bool hasError,  String? errorMessageKey)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( GeneratorMode mode,  GeneratorDefaults settings,  PassphraseDefaults passphrase,  String preview,  bool hasError,  String? errorMessageKey)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _GeneratorViewState() when $default != null:
-return $default(_that.settings,_that.preview,_that.hasError,_that.errorMessageKey);case _:
+return $default(_that.mode,_that.settings,_that.passphrase,_that.preview,_that.hasError,_that.errorMessageKey);case _:
   return orElse();
 
 }
@@ -189,10 +195,10 @@ return $default(_that.settings,_that.preview,_that.hasError,_that.errorMessageKe
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( GeneratorDefaults settings,  String preview,  bool hasError,  String? errorMessageKey)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( GeneratorMode mode,  GeneratorDefaults settings,  PassphraseDefaults passphrase,  String preview,  bool hasError,  String? errorMessageKey)  $default,) {final _that = this;
 switch (_that) {
 case _GeneratorViewState():
-return $default(_that.settings,_that.preview,_that.hasError,_that.errorMessageKey);case _:
+return $default(_that.mode,_that.settings,_that.passphrase,_that.preview,_that.hasError,_that.errorMessageKey);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -209,10 +215,10 @@ return $default(_that.settings,_that.preview,_that.hasError,_that.errorMessageKe
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( GeneratorDefaults settings,  String preview,  bool hasError,  String? errorMessageKey)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( GeneratorMode mode,  GeneratorDefaults settings,  PassphraseDefaults passphrase,  String preview,  bool hasError,  String? errorMessageKey)?  $default,) {final _that = this;
 switch (_that) {
 case _GeneratorViewState() when $default != null:
-return $default(_that.settings,_that.preview,_that.hasError,_that.errorMessageKey);case _:
+return $default(_that.mode,_that.settings,_that.passphrase,_that.preview,_that.hasError,_that.errorMessageKey);case _:
   return null;
 
 }
@@ -223,11 +229,13 @@ return $default(_that.settings,_that.preview,_that.hasError,_that.errorMessageKe
 /// @nodoc
 
 
-class _GeneratorViewState implements GeneratorViewState {
-  const _GeneratorViewState({required this.settings, this.preview = '', this.hasError = false, this.errorMessageKey});
+class _GeneratorViewState extends GeneratorViewState {
+  const _GeneratorViewState({this.mode = GeneratorMode.password, this.settings = const GeneratorDefaults(), this.passphrase = const PassphraseDefaults(), this.preview = '', this.hasError = false, this.errorMessageKey}): super._();
   
 
-@override final  GeneratorDefaults settings;
+@override@JsonKey() final  GeneratorMode mode;
+@override@JsonKey() final  GeneratorDefaults settings;
+@override@JsonKey() final  PassphraseDefaults passphrase;
 @override@JsonKey() final  String preview;
 @override@JsonKey() final  bool hasError;
 @override final  String? errorMessageKey;
@@ -242,19 +250,15 @@ _$GeneratorViewStateCopyWith<_GeneratorViewState> get copyWith => __$GeneratorVi
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GeneratorViewState&&(identical(other.settings, settings) || other.settings == settings)&&(identical(other.preview, preview) || other.preview == preview)&&(identical(other.hasError, hasError) || other.hasError == hasError)&&(identical(other.errorMessageKey, errorMessageKey) || other.errorMessageKey == errorMessageKey));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GeneratorViewState&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.settings, settings) || other.settings == settings)&&(identical(other.passphrase, passphrase) || other.passphrase == passphrase)&&(identical(other.preview, preview) || other.preview == preview)&&(identical(other.hasError, hasError) || other.hasError == hasError)&&(identical(other.errorMessageKey, errorMessageKey) || other.errorMessageKey == errorMessageKey));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,settings,preview,hasError,errorMessageKey);
+    return Object.hash(runtimeType,mode,settings,passphrase,preview,hasError,errorMessageKey);
 }
 
-@override
-String toString() {
-    return 'GeneratorViewState(settings: $settings, preview: $preview, hasError: $hasError, errorMessageKey: $errorMessageKey)';
-}
 
 
 }
@@ -264,11 +268,11 @@ abstract mixin class _$GeneratorViewStateCopyWith<$Res> implements $GeneratorVie
   factory _$GeneratorViewStateCopyWith(_GeneratorViewState value, $Res Function(_GeneratorViewState) _then) = __$GeneratorViewStateCopyWithImpl;
 @override @useResult
 $Res call({
- GeneratorDefaults settings, String preview, bool hasError, String? errorMessageKey
+ GeneratorMode mode, GeneratorDefaults settings, PassphraseDefaults passphrase, String preview, bool hasError, String? errorMessageKey
 });
 
 
-@override $GeneratorDefaultsCopyWith<$Res> get settings;
+@override $GeneratorDefaultsCopyWith<$Res> get settings;@override $PassphraseDefaultsCopyWith<$Res> get passphrase;
 
 }
 /// @nodoc
@@ -281,10 +285,12 @@ class __$GeneratorViewStateCopyWithImpl<$Res>
 
 /// Create a copy of GeneratorViewState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? settings = null,Object? preview = null,Object? hasError = null,Object? errorMessageKey = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? mode = null,Object? settings = null,Object? passphrase = null,Object? preview = null,Object? hasError = null,Object? errorMessageKey = freezed,}) {
   return _then(_GeneratorViewState(
-settings: null == settings ? _self.settings : settings // ignore: cast_nullable_to_non_nullable
-as GeneratorDefaults,preview: null == preview ? _self.preview : preview // ignore: cast_nullable_to_non_nullable
+mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
+as GeneratorMode,settings: null == settings ? _self.settings : settings // ignore: cast_nullable_to_non_nullable
+as GeneratorDefaults,passphrase: null == passphrase ? _self.passphrase : passphrase // ignore: cast_nullable_to_non_nullable
+as PassphraseDefaults,preview: null == preview ? _self.preview : preview // ignore: cast_nullable_to_non_nullable
 as String,hasError: null == hasError ? _self.hasError : hasError // ignore: cast_nullable_to_non_nullable
 as bool,errorMessageKey: freezed == errorMessageKey ? _self.errorMessageKey : errorMessageKey // ignore: cast_nullable_to_non_nullable
 as String?,
@@ -299,6 +305,15 @@ $GeneratorDefaultsCopyWith<$Res> get settings {
   
   return $GeneratorDefaultsCopyWith<$Res>(_self.settings, (value) {
     return _then(_self.copyWith(settings: value));
+  });
+}/// Create a copy of GeneratorViewState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PassphraseDefaultsCopyWith<$Res> get passphrase {
+  
+  return $PassphraseDefaultsCopyWith<$Res>(_self.passphrase, (value) {
+    return _then(_self.copyWith(passphrase: value));
   });
 }
 }

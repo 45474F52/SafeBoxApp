@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:local_auth_android/local_auth_android.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
@@ -78,9 +79,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _errorMessage = null;
     });
 
+    final l10n = AppLocalizations.of(context);
+
+    final messages = AndroidAuthMessages(
+      signInTitle: l10n.biometricSignInTitle,
+      signInHint: '',
+      cancelButton: l10n.biometricCancelButton,
+    );
+
     final errorKey = await ref
         .read(biometricsLoginControllerProvider.notifier)
-        .unlock(reason: AppLocalizations.of(context).biometricsPromptUnlock);
+        .unlock(reason: l10n.biometricSignInHint, messages: messages);
     if (!mounted) return;
 
     if (errorKey == null) {
@@ -240,7 +249,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 if (biometricsAvailable) ...[
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
-                    onPressed: _isLoading || biometricsBusy
+                    onPressed: _isLoading || biometricsBusy || locked
                         ? null
                         : _unlockWithBiometrics,
                     icon: biometricsBusy

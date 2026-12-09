@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:safebox/shared/widgets/app_secure_field.dart';
 
 /// Поле секрета: toggle show/hide + copy + clear + generate.

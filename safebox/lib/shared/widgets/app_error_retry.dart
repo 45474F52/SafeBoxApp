@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Dumb: иконка ошибки + сообщение + retry-кнопка.
 class AppErrorRetry extends StatelessWidget {

@@ -189,24 +189,6 @@ final class MasterKeyServiceImpl implements MasterKeyService {
       _bruteForce.lockoutRemaining();
 
   @override
-  Future<VaultKey> unlockWithBiometrics() async {
-    throw UnsupportedError('Biometrics not supported on this platform');
-  }
-
-  @override
-  Future<bool> isBiometricsEnabled() async => false;
-
-  @override
-  Future<void> enableBiometrics(VaultKey key) async {
-    throw UnsupportedError('Biometrics not supported on this platform');
-  }
-
-  @override
-  Future<void> disableBiometrics() async {
-    // TODO: No-op: биометрия не поддерживается.
-  }
-
-  @override
   Future<Sensitive<String>> getMnemonic(VaultKey key) async {
     final meta = await _requireMetadata();
     final mnemonicString = await _vaultCipher.decrypt(

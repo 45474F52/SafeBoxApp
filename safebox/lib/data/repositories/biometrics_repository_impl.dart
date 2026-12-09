@@ -1,7 +1,9 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:local_auth_android/local_auth_android.dart';
 import 'package:safebox/core/crypto/master_key_service.dart';
 import 'package:safebox/core/crypto/vault_key.dart';
+import 'package:safebox/core/error/auth_exception.dart';
 import 'package:safebox/core/error/biometrics_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
@@ -51,12 +53,13 @@ final class BiometricsRepositoryImpl implements BiometricsRepository {
   Future<void> enable({
     required String masterPassword,
     required String reason,
+    required AndroidAuthMessages messages,
   }) async {
     if (masterPassword.isEmpty) throw const BiometricsFailedException();
     if (!await isDeviceSupported()) {
       throw const BiometricsUnavailableException();
     }
-    await _authenticate(reason);
+    await _authenticate(reason, messages);
     try {
       await _storage.write(key: _passwordKey, value: masterPassword);
     } catch (e) {
@@ -76,7 +79,10 @@ final class BiometricsRepositoryImpl implements BiometricsRepository {
   }
 
   @override
-  Future<VaultKey> unlock({required String reason}) async {
+  Future<VaultKey> unlock({
+    required String reason,
+    required AndroidAuthMessages messages,
+  }) async {
     final String? password;
     try {
       password = await _storage.read(key: _passwordKey);
@@ -91,27 +97,49 @@ final class BiometricsRepositoryImpl implements BiometricsRepository {
       throw const BiometricsUnavailableException();
     }
 
-    await _authenticate(reason);
+    await _authenticate(reason, messages);
 
     try {
       return await _masterKey.unlockWithPassword(password);
-    } catch (e) {
-      // Пароль сменили/ключ ротировали — чистим мёртвые креды.
-      try {
-        await disable();
-      } catch (_) {
-        // Не критично: следующая попытка снова упадёт и почистит.
+    } on AuthException catch (e) {
+      if (e.message == AuthErrorCode.wrongPassword) {
+        try {
+          await disable();
+        } catch (_) {}
+        throw const BiometricsStaleCredentialsException();
       }
-      throw const BiometricsStaleCredentialsException();
+      throw const BiometricsFailedException();
+    } catch (e) {
+      AppLogger.error('Biometric unlock failed (${e.runtimeType})');
+      throw const BiometricsFailedException();
     }
   }
 
-  Future<void> _authenticate(String reason) async {
+  @override
+  Future<void> updateStoredPassword(String next) async {
+    try {
+      final stored = await _storage.read(key: _passwordKey);
+      if (stored == null || stored.isEmpty) return;
+      await _storage.write(key: _passwordKey, value: next);
+    } catch (e) {
+      AppLogger.error('Biometrics password refresh failed (${e.runtimeType})');
+      try {
+        await disable();
+      } catch (_) {}
+    }
+  }
+
+  Future<void> _authenticate(
+    String reason,
+    AndroidAuthMessages messages,
+  ) async {
     try {
       final ok = await _auth.authenticate(
         localizedReason: reason,
         biometricOnly: true,
+        sensitiveTransaction: true,
         persistAcrossBackgrounding: true,
+        authMessages: [messages],
       );
       if (!ok) throw const BiometricsFailedException();
     } on BiometricsException {

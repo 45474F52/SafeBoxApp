@@ -21,10 +21,20 @@ double _computeStrength(String password) {
   int classes = 0;
   if (RegExp(r'[a-z]').hasMatch(password)) classes++;
   if (RegExp(r'[A-Z]').hasMatch(password)) classes++;
-  if (RegExp(r'\d').hasMatch(password)) classes++;
+  if (RegExp(r'\d]').hasMatch(password)) classes++;
   if (RegExp(r'[^A-Za-z0-9]').hasMatch(password)) classes++;
   score += (classes / 4) * 0.5;
   return score.clamp(0.0, 1.0);
+}
+
+/// Энтропия парольной фразы → score 0..1.
+/// Границы под AppStrengthIndicator (weak < 0.4, medium < 0.7):
+/// 4 слова (44 бит) → medium, 6 слов (66 бит) → strong, 8 слов (88 бит) → max.
+double _strengthFromEntropy(double bits) {
+  if (bits < 44) return 0.2;
+  if (bits < 66) return 0.5;
+  if (bits < 88) return 0.75;
+  return 1.0;
 }
 
 final class PasswordsEditController extends Notifier<PasswordsEditViewState> {
@@ -53,8 +63,6 @@ final class PasswordsEditController extends Notifier<PasswordsEditViewState> {
   @override
   PasswordsEditViewState build() {
     if (_id != null) {
-      // Edit-режим: возвращаем состояние с loading и планируем загрузку
-      // на следующий микрозадачу (state уже будет инициализирован)
       Future.microtask(() => _load(_id));
       return PasswordsEditViewState(
         mode: PasswordsEditMode.edit,
@@ -63,7 +71,6 @@ final class PasswordsEditController extends Notifier<PasswordsEditViewState> {
       );
     }
 
-    // Create-режим: синхронно возвращаем пустой draft
     return PasswordsEditViewState(
       mode: PasswordsEditMode.create,
       draft: _emptyDraft,
@@ -141,8 +148,13 @@ final class PasswordsEditController extends Notifier<PasswordsEditViewState> {
   void toggleFavorite() =>
       _updateDraft((d) => d.copyWith(favorite: !d.favorite));
 
-  void applyGeneratedPassword(String plain) {
-    setPassword(Sensitive(plain));
+  void applyGeneratedPassword(String plain, {double? passphraseEntropyBits}) {
+    final score = passphraseEntropyBits != null
+        ? _strengthFromEntropy(passphraseEntropyBits)
+        : _computeStrength(plain);
+    _updateDraft(
+      (d) => d.copyWith(password: Sensitive(plain), strengthScore: score),
+    );
   }
 
   void clearError(PasswordEditField field) {
@@ -169,8 +181,6 @@ final class PasswordsEditController extends Notifier<PasswordsEditViewState> {
         await repo.add(entity);
         _revision.touch(VaultEntityType.password, withHistory: false);
       } else {
-        // update() пишет HistoryEntry(updated, previous: before) атомарно
-        // с файлом и откатом при сбое. Дублировать put() нельзя.
         await repo.update(entity);
         _revision.touch(VaultEntityType.password, withHistory: true);
       }
@@ -201,13 +211,11 @@ final class PasswordsEditController extends Notifier<PasswordsEditViewState> {
         state = state.copyWith(errorMessageKey: 'passwordNotFound');
         return;
       }
-      // Единая точка удаления: оптимистичное удаление + undo + журнал.
       await ref.read(passwordsListControllerProvider.future);
       final listState = ref.read(passwordsListControllerProvider).value;
       if (listState is PasswordsListLoaded) {
         ref.read(passwordsListControllerProvider.notifier).delete(item);
       } else {
-        // Список не жив (deep-link): удаляем напрямую, без undo-плашки.
         await repo.delete(id);
         _revision.touch(VaultEntityType.password, withHistory: true);
       }

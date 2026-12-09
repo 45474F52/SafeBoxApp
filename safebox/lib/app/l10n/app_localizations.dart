@@ -110,6 +110,12 @@ abstract class AppLocalizations {
   /// **'SafeBox'**
   String get appName;
 
+  /// No description provided for @unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get unknown;
+
   /// No description provided for @login.
   ///
   /// In en, this message translates to:
@@ -5377,11 +5383,23 @@ abstract class AppLocalizations {
   /// **'Authenticate to enable biometric unlock'**
   String get biometricsPromptEnable;
 
-  /// No description provided for @biometricsPromptUnlock.
+  /// No description provided for @biometricSignInHint.
   ///
   /// In en, this message translates to:
-  /// **'Authenticate to unlock your vault'**
-  String get biometricsPromptUnlock;
+  /// **'Confirm your identity to access SafeBox'**
+  String get biometricSignInHint;
+
+  /// No description provided for @biometricCancelButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get biometricCancelButton;
+
+  /// No description provided for @biometricSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to SafeBox'**
+  String get biometricSignInTitle;
 
   /// No description provided for @biometricsEnabledMsg.
   ///
@@ -6750,6 +6768,198 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select an item to view and edit it here'**
   String get detailSelectTitle;
+
+  /// No description provided for @generatorModePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get generatorModePassword;
+
+  /// No description provided for @generatorModePassphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Passphrase'**
+  String get generatorModePassphrase;
+
+  /// No description provided for @passphraseWordCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Words: {count}'**
+  String passphraseWordCount(int count);
+
+  /// No description provided for @passphraseEntropy.
+  ///
+  /// In en, this message translates to:
+  /// **'Entropy ≈ {bits} bits'**
+  String passphraseEntropy(int bits);
+
+  /// No description provided for @passphraseSeparator.
+  ///
+  /// In en, this message translates to:
+  /// **'Separator'**
+  String get passphraseSeparator;
+
+  /// No description provided for @passphraseSeparatorDash.
+  ///
+  /// In en, this message translates to:
+  /// **'Hyphen (-)'**
+  String get passphraseSeparatorDash;
+
+  /// No description provided for @passphraseSeparatorSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Space'**
+  String get passphraseSeparatorSpace;
+
+  /// No description provided for @passphraseSeparatorDot.
+  ///
+  /// In en, this message translates to:
+  /// **'Dot (.)'**
+  String get passphraseSeparatorDot;
+
+  /// No description provided for @passphraseSeparatorComma.
+  ///
+  /// In en, this message translates to:
+  /// **'Comma (,)'**
+  String get passphraseSeparatorComma;
+
+  /// No description provided for @passphraseCapitalize.
+  ///
+  /// In en, this message translates to:
+  /// **'Capitalize words'**
+  String get passphraseCapitalize;
+
+  /// No description provided for @passphraseAddNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Append a digit'**
+  String get passphraseAddNumber;
+
+  /// No description provided for @syncQrShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show QR'**
+  String get syncQrShow;
+
+  /// No description provided for @syncQrScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR'**
+  String get syncQrScan;
+
+  /// No description provided for @syncQrImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import QR image'**
+  String get syncQrImport;
+
+  /// No description provided for @syncQrShowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing QR code'**
+  String get syncQrShowTitle;
+
+  /// No description provided for @syncQrShowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan this code on the other device'**
+  String get syncQrShowHint;
+
+  /// No description provided for @syncQrRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh code'**
+  String get syncQrRefresh;
+
+  /// No description provided for @syncQrScanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR code'**
+  String get syncQrScanTitle;
+
+  /// No description provided for @syncQrScanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at a SafeBox pairing QR code'**
+  String get syncQrScanHint;
+
+  /// No description provided for @syncQrImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import QR code'**
+  String get syncQrImportTitle;
+
+  /// No description provided for @syncQrImportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an image with a SafeBox pairing QR code'**
+  String get syncQrImportHint;
+
+  /// No description provided for @syncQrImportPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose image'**
+  String get syncQrImportPick;
+
+  /// No description provided for @syncQrInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid QR code'**
+  String get syncQrInvalid;
+
+  /// Snackbar after scanning a trusted device; action button offers Sync
+  ///
+  /// In en, this message translates to:
+  /// **'Already paired with {alias}'**
+  String syncQrAlreadyPaired(String alias);
+
+  /// No description provided for @syncQrKeyMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The device key does not match the trusted key'**
+  String get syncQrKeyMismatch;
+
+  /// No description provided for @syncQrFingerprintMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The device at this address does not match the QR code'**
+  String get syncQrFingerprintMismatch;
+
+  /// No description provided for @syncQrTorch.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle flashlight'**
+  String get syncQrTorch;
+
+  /// No description provided for @syncQrTorchUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Flashlight is not available'**
+  String get syncQrTorchUnavailable;
+
+  /// No description provided for @syncQrSwitchCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch camera'**
+  String get syncQrSwitchCamera;
+
+  /// No description provided for @syncQrCameraError.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera error'**
+  String get syncQrCameraError;
+
+  /// No description provided for @syncQrPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera permission denied'**
+  String get syncQrPermissionDenied;
+
+  /// No description provided for @syncQrUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'QR scanning is not supported on this device'**
+  String get syncQrUnsupported;
 }
 
 class _AppLocalizationsDelegate

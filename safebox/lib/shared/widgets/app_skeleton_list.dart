@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Dumb-скелетон списка. Shimmer через LinearGradient + SlideTransition.
 class AppSkeletonList extends StatefulWidget {

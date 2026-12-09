@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Dumb-подтверждение: примитивы + возврат bool через pop.
 class AppConfirmDialog extends StatelessWidget {

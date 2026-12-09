@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:safebox/shared/widgets/app_strength_indicator.dart';
 
 /// Dumb: score + строки. Используют auth (create) и settings (change).

@@ -15,6 +15,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get appName => 'SafeBox';
 
   @override
+  String get unknown => 'Неизвестно';
+
+  @override
   String get login => 'Логин';
 
   @override
@@ -3136,8 +3139,14 @@ class AppLocalizationsRu extends AppLocalizations {
       'Подтвердите личность, чтобы включить вход по биометрии';
 
   @override
-  String get biometricsPromptUnlock =>
-      'Подтвердите личность, чтобы открыть хранилище';
+  String get biometricSignInHint =>
+      'Подтвердите личность для доступа к SafeBox';
+
+  @override
+  String get biometricCancelButton => 'Отмена';
+
+  @override
+  String get biometricSignInTitle => 'Вход в SafeBox';
 
   @override
   String get biometricsEnabledMsg => 'Вход по биометрии включён';
@@ -3931,4 +3940,110 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get detailSelectTitle =>
       'Выберите элемент, чтобы просмотреть и изменить его здесь';
+
+  @override
+  String get generatorModePassword => 'Пароль';
+
+  @override
+  String get generatorModePassphrase => 'Парольная фраза';
+
+  @override
+  String passphraseWordCount(int count) {
+    return 'Количество слов: $count';
+  }
+
+  @override
+  String passphraseEntropy(int bits) {
+    return 'Энтропия ≈ $bits бит';
+  }
+
+  @override
+  String get passphraseSeparator => 'Разделитель';
+
+  @override
+  String get passphraseSeparatorDash => 'Дефис (-)';
+
+  @override
+  String get passphraseSeparatorSpace => 'Пробел';
+
+  @override
+  String get passphraseSeparatorDot => 'Точка (.)';
+
+  @override
+  String get passphraseSeparatorComma => 'Запятая (,)';
+
+  @override
+  String get passphraseCapitalize => 'Заглавные буквы';
+
+  @override
+  String get passphraseAddNumber => 'Добавить цифру';
+
+  @override
+  String get syncQrShow => 'Показать QR';
+
+  @override
+  String get syncQrScan => 'Сканировать';
+
+  @override
+  String get syncQrImport => 'Импортировать QR-изображение';
+
+  @override
+  String get syncQrShowTitle => 'Сопряжение с QR-кодом';
+
+  @override
+  String get syncQrShowHint => 'Отсканируйте этот код на другом устройстве';
+
+  @override
+  String get syncQrRefresh => 'Обновить код';
+
+  @override
+  String get syncQrScanTitle => 'Сканирование QR-кода';
+
+  @override
+  String get syncQrScanHint => 'Наведите камеру на QR-код сопряжения SafeBox';
+
+  @override
+  String get syncQrImportTitle => 'Импорт QR-кода';
+
+  @override
+  String get syncQrImportHint =>
+      'Выберите изображения с QR-кодом сопряжения SafeBox';
+
+  @override
+  String get syncQrImportPick => 'Выбрать изображения';
+
+  @override
+  String get syncQrInvalid => 'Недопустимый QR-код';
+
+  @override
+  String syncQrAlreadyPaired(String alias) {
+    return 'Уже в паре с $alias';
+  }
+
+  @override
+  String get syncQrKeyMismatch =>
+      'Ключ устройства не соответствует доверенному ключу';
+
+  @override
+  String get syncQrFingerprintMismatch =>
+      'Устройство по этому адресу не соответствует QR-коду';
+
+  @override
+  String get syncQrTorch => 'Переключить фонарик';
+
+  @override
+  String get syncQrTorchUnavailable => 'Фонарик недоступен';
+
+  @override
+  String get syncQrSwitchCamera => 'Переключить камеру';
+
+  @override
+  String get syncQrCameraError => 'Ошибка камеры';
+
+  @override
+  String get syncQrPermissionDenied => 'Отказано в разрешении камеры';
+
+  @override
+  String get syncQrUnsupported =>
+      'Сканирование QR-кода не поддерживается на этом устройству';
 }

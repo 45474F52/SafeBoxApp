@@ -8,6 +8,10 @@ abstract interface class PairingService {
   /// Незавершённые сопряжения (входящие и исходящие), требуют решения пользователя.
   Stream<List<PairingRequest>> get pendingRequests;
 
+  /// QR-сопряжение: toQrString() текущего устройства
+  /// (ip, port, публичный ключ, fingerprint, alias).
+  Future<String> generateQrPayload();
+
   /// Фазы 1–4: обмен ключами → сессионный ключ → SAS.
   /// Если обе стороны уже доверенные — completes без SAS (requiresApproval=false).
   Future<PairingRequest> requestPairing(Peer peer);

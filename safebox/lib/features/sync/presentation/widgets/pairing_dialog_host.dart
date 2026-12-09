@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/domain/entities/pairing_request.dart';
 import 'package:safebox/features/sync/application/sync_controller.dart';

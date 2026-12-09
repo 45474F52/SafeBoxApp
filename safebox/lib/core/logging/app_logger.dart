@@ -11,7 +11,8 @@ abstract final class AppLogger {
   static int get maxLogs => kDebugMode ? _maxLogsDebug : _maxLogsRelease;
 
   static LogEntry get lastLog => logs.value.last;
-  static LogEntry? get lastError => logs.value.where((e) => e.level == LogLevel.error).lastOrNull;
+  static LogEntry? get lastError =>
+      logs.value.where((e) => e.level == LogLevel.error).lastOrNull;
 
   static void _add(String message, LogLevel level) {
     final entry = LogEntry(level, message);

@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:safebox/domain/entities/generator_defaults.dart';
+import 'package:safebox/domain/entities/passphrase_defaults.dart';
 import 'package:safebox/domain/security/master_password_strength.dart';
 
 part 'app_settings.freezed.dart';
@@ -17,6 +18,7 @@ abstract class AppSettings with _$AppSettings {
     @Default(AppAccentColor.purple) AppAccentColor accentColor,
     String? locale,
     @Default(GeneratorDefaults()) GeneratorDefaults generatorDefaults,
+    @Default(PassphraseDefaults()) PassphraseDefaults passphraseDefaults,
     @Default(true) bool lockOnBackground,
     @Default(true) bool closeToTray,
     @Default(true) bool screenshotProtectionEnabled,

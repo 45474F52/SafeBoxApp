@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 
-/// Подтверждение добавления из QR. Секрет не показываем никогда.
+/// Подтверждение добавления из QR.
 class OtpQrConfirmDialog extends StatelessWidget {
   const OtpQrConfirmDialog({
     super.key,

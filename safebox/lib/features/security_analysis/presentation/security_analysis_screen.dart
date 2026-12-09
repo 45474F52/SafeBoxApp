@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
@@ -306,10 +306,8 @@ final class _PasswordTile extends ConsumerWidget {
         onPressed: () {
           try {
             context.go('/vault/passwords/edit?id=${item.id}');
-          } catch (e, st) {
-            AppLogger.error(
-              'ANALYSIS ERR: ${e.toString()}. STACKTRACE: ${st.toString()}',
-            );
+          } catch (e) {
+            AppLogger.error('ANALYSIS ERR: ${e.runtimeType}');
           }
         },
         child: Text(l10n.securityGoToEdit),

@@ -1,7 +1,11 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/core/utils/platform_extensions.dart';
+import 'package:safebox/data/sync/pairing/qr_pairing_payload.dart';
+import 'package:safebox/domain/entities/peer.dart';
 import 'package:safebox/domain/entities/sync_decision.dart';
 import 'package:safebox/features/debug/presentation/log_screen.dart';
 import 'package:safebox/features/sync/application/sync_controller.dart';
@@ -19,6 +23,34 @@ class SyncScreen extends ConsumerStatefulWidget {
 }
 
 class _SyncScreenState extends ConsumerState<SyncScreen> {
+  Future<void> _scanQr() async {
+    final payload = await context.push<QrPairingPayload>('/vault/sync/scan');
+    if (!mounted || payload == null) return;
+    final peer = Peer(
+      alias: payload.alias,
+      ip: payload.ip,
+      port: payload.port,
+      fingerprint: payload.fingerprint,
+      isPaired: false,
+    );
+    final paired = await ref
+        .read(syncControllerProvider.notifier)
+        .pairFromQr(peer, publicKey: payload.publicKey);
+    if (!mounted || paired == null) return;
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(l10n.syncQrAlreadyPaired(paired.alias)),
+        duration: const Duration(seconds: 6),
+        action: SnackBarAction(
+          label: l10n.syncSync,
+          onPressed: () =>
+              ref.read(syncControllerProvider.notifier).syncWith(paired),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -65,6 +97,11 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
         child: Column(
           children: [
             if (state.busy) const LinearProgressIndicator(),
+            _QrActions(
+              busy: state.busy,
+              onShow: () => context.push('/vault/sync/qr'),
+              onScan: _scanQr,
+            ),
             Expanded(
               child: peers.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
@@ -121,6 +158,46 @@ class _IncomingReportSection extends ConsumerWidget {
     return SyncReportCard(
       report: incomingReport,
       onDismiss: () => ref.read(syncIncomingReportProvider.notifier).dismiss(),
+    );
+  }
+}
+
+class _QrActions extends StatelessWidget {
+  const _QrActions({
+    required this.busy,
+    required this.onShow,
+    required this.onScan,
+  });
+
+  final bool busy;
+  final VoidCallback onShow;
+  final VoidCallback onScan;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final mobile = PlatformExtensions.isMobile;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Row(
+        children: [
+          Expanded(
+            child: FilledButton.tonalIcon(
+              onPressed: busy ? null : onShow,
+              icon: const Icon(Icons.qr_code),
+              label: Text(l10n.syncQrShow),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: FilledButton.tonalIcon(
+              onPressed: busy ? null : onScan,
+              icon: Icon(mobile ? Icons.qr_code_scanner : Icons.image_outlined),
+              label: Text(mobile ? l10n.syncQrScan : l10n.syncQrImport),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

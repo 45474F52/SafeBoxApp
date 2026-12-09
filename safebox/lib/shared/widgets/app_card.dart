@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Dumb card-обёртка без зависимостей от presentation/design_tokens.
 class AppCard extends StatelessWidget {

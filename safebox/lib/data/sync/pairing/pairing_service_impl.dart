@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:safebox/data/sync/pairing/qr_pairing_payload.dart';
 import 'package:uuid/uuid.dart';
 import 'package:safebox/core/crypto/sync_crypto.dart';
 import 'package:safebox/core/error/sync_exception.dart';
@@ -51,6 +53,55 @@ final class PairingServiceImpl implements PairingService {
 
   @override
   Stream<List<PairingRequest>> get pendingRequests => _controller.stream;
+
+  // ─────────────────────────── QR ───────────────────────────
+
+  @override
+  Future<String> generateQrPayload() async {
+    final port = _port();
+    if (!SyncProtocol.isValidPort(port)) throw const SyncNotRunningException();
+    final identity = await _crypto.identity();
+    final ip = await _localIp();
+    return QrPairingPayload(
+      ip: ip,
+      port: port,
+      publicKey: identity.publicKeyBase64,
+      fingerprint: identity.fingerprint,
+      alias: SyncProtocol.sanitizeAlias(_alias()),
+    ).toQrString();
+  }
+
+  /// Первый приватный IPv4: приоритет 192.168.x → 10.x → 172.16–31.x.
+  Future<String> _localIp() async {
+    final List<NetworkInterface> interfaces;
+    try {
+      interfaces = await NetworkInterface.list(
+        type: InternetAddressType.IPv4,
+        includeLinkLocal: false,
+      );
+    } catch (_) {
+      throw const SyncNetworkException();
+    }
+    String? ten;
+    String? corporate;
+    for (final iface in interfaces) {
+      for (final address in iface.addresses) {
+        if (address.isLoopback || address.type != InternetAddressType.IPv4) {
+          continue;
+        }
+        final bytes = address.rawAddress;
+        if (bytes.length != 4) continue;
+        if (bytes[0] == 192 && bytes[1] == 168) return address.address;
+        if (bytes[0] == 10) ten ??= address.address;
+        if (bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31) {
+          corporate ??= address.address;
+        }
+      }
+    }
+    final chosen = ten ?? corporate;
+    if (chosen == null) throw const SyncNetworkException();
+    return chosen;
+  }
 
   // ─────────────────────────── инициатор ───────────────────────────
 

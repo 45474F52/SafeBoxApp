@@ -18,6 +18,11 @@ AppSettingsDto _$AppSettingsDtoFromJson(Map<String, dynamic> json) =>
           : GeneratorDefaultsDto.fromJson(
               json['generatorDefaults'] as Map<String, dynamic>,
             ),
+      passphraseDefaults: json['passphraseDefaults'] == null
+          ? null
+          : PassphraseDefaultsDto.fromJson(
+              json['passphraseDefaults'] as Map<String, dynamic>,
+            ),
       lockOnBackground: json['lockOnBackground'] as bool?,
       closeToTray: json['closeToTray'] as bool?,
       screenshotProtectionEnabled: json['screenshotProtectionEnabled'] as bool?,
@@ -42,6 +47,7 @@ Map<String, dynamic> _$AppSettingsDtoToJson(AppSettingsDto instance) =>
       'accentColor': ?instance.accentColor,
       'locale': ?instance.locale,
       'generatorDefaults': ?instance.generatorDefaults?.toJson(),
+      'passphraseDefaults': ?instance.passphraseDefaults?.toJson(),
       'lockOnBackground': ?instance.lockOnBackground,
       'closeToTray': ?instance.closeToTray,
       'screenshotProtectionEnabled': ?instance.screenshotProtectionEnabled,

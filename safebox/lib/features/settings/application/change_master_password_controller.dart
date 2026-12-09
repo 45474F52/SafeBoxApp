@@ -43,6 +43,7 @@ final class ChangeMasterPasswordController extends Notifier<bool> {
     try {
       final useCase = ChangeMasterPassword(
         masterKey: ref.read(sessionMasterKeyProvider),
+        biometrics: ref.read(biometricsRepositoryProvider),
       );
 
       final result = await useCase(current: current, next: next);
@@ -60,7 +61,7 @@ final class ChangeMasterPasswordController extends Notifier<bool> {
               .read(settingsControllerProvider.notifier)
               .setMasterPasswordStrength(strength);
         } catch (e) {
-          AppLogger.error('strength flag save failed ($e)');
+          AppLogger.error('strength flag save failed (${e.runtimeType})');
         }
       }
 

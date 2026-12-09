@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/core/utils/sensitive.dart';
@@ -53,7 +53,7 @@ class _NoteFormState extends ConsumerState<NoteForm> {
     final s = AppLocalizations.of(context);
     final errors = widget.state.errors;
 
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -72,11 +72,13 @@ class _NoteFormState extends ConsumerState<NoteForm> {
             },
           ),
           const SizedBox(height: 16),
-          Expanded(
+
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 200),
             child: TextField(
               controller: _contentCtl,
               maxLines: null,
-              expands: true,
+              expands: false,
               textAlignVertical: TextAlignVertical.top,
               keyboardType: TextInputType.multiline,
               textInputAction: TextInputAction.newline,
@@ -94,6 +96,7 @@ class _NoteFormState extends ConsumerState<NoteForm> {
               },
             ),
           ),
+
           const SizedBox(height: 16),
           TagsField(
             tags: widget.state.draft.tags,

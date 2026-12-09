@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:safebox/app/router/app_shell.dart';
@@ -29,6 +29,8 @@ import 'package:safebox/features/security_analysis/presentation/security_analysi
 import 'package:safebox/features/settings/presentation/integrity_check_screen.dart';
 import 'package:safebox/features/settings/presentation/settings_screen.dart';
 import 'package:safebox/features/splash_screen.dart';
+import 'package:safebox/features/sync/presentation/qr/qr_pairing_screen.dart';
+import 'package:safebox/features/sync/presentation/qr/qr_scan_screen.dart';
 import 'package:safebox/features/sync/presentation/sync_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -113,11 +115,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       GoRoute(
         path: '/generator',
-        builder: (context, state) => const GeneratorScreen(),
+        builder: (context, state) =>
+            GeneratorScreen(selectionMode: state.extra == true),
       ),
       GoRoute(
         path: '/vault/otp/scan',
         builder: (context, state) => const OtpScanScreen(),
+      ),
+      GoRoute(
+        path: '/vault/sync/qr',
+        builder: (context, state) => const QrPairingScreen(),
+      ),
+      GoRoute(
+        path: '/vault/sync/scan',
+        builder: (context, state) => const QrScanScreen(),
       ),
       GoRoute(
         path: '/vault/security',

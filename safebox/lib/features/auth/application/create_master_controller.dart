@@ -74,7 +74,7 @@ class CreateMasterController extends Notifier<CreateMasterState> {
             .read(settingsControllerProvider.notifier)
             .setLastMasterPasswordChange(DateTime.now().toUtc());
       } catch (e) {
-        AppLogger.error('master change date save failed ($e)');
+        AppLogger.error('master change date save failed (${e.runtimeType})');
       }
 
       try {
@@ -85,7 +85,7 @@ class CreateMasterController extends Notifier<CreateMasterState> {
             .read(settingsControllerProvider.notifier)
             .setMasterPasswordStrength(strength);
       } catch (e) {
-        AppLogger.error('strength flag save failed ($e)');
+        AppLogger.error('strength flag save failed (${e.runtimeType})');
       }
 
       state = state.copyWith(step: 1, mnemonic: mnemonic, isSubmitting: false);

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -67,15 +67,22 @@ Future<void> main(List<String> args) async {
     await container
         .read(screenshotProtectionProvider)
         .setEnabled(screenshotProtectionEnabled);
-  }
-
-  if (PlatformExtensions.isDesktop) {
+  } else if (PlatformExtensions.isDesktop) {
     container.listen(trayServiceProvider, (_, _) {});
     try {
       await container.read(trayServiceProvider).init();
     } catch (e) {
       AppLogger.error('Tray init failed ($e)');
     }
+
+    try {
+      // Возврат нативных регистраций после hot restart.
+      await hotKeyManager.unregisterAll();
+    } catch (e) {
+      AppLogger.warning('Hotkey cleanup failed ($e)');
+    }
+
+    await _setMinWindowSize();
   }
 
   final locale = container.read(settingsControllerProvider).value?.locale;
@@ -90,17 +97,6 @@ Future<void> main(List<String> args) async {
         ),
         onOpenSyncReport: () => container.read(appRouterProvider).go('/sync'),
       );
-
-  if (PlatformExtensions.isDesktop) {
-    try {
-      // Возврат нативных регистраций после hot restart.
-      await hotKeyManager.unregisterAll();
-    } catch (e) {
-      AppLogger.warning('Hotkey cleanup failed ($e)');
-    }
-
-    await _setMinWindowSize();
-  }
 
   runApp(
     UncontrolledProviderScope(container: container, child: const SafeBoxApp()),

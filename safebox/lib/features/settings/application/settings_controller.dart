@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:local_auth_android/local_auth_android.dart';
 import 'package:safebox/core/crypto/vault_key.dart';
 import 'package:safebox/core/error/biometrics_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
@@ -88,6 +89,7 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
   Future<String?> enableBiometrics(
     String masterPassword, {
     required String reason,
+    required AndroidAuthMessages messages,
   }) async {
     if (masterPassword.isEmpty) return 'fieldRequired';
     final session = ref.read(sessionControllerProvider);
@@ -101,7 +103,11 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
       }
       await ref
           .read(biometricsRepositoryProvider)
-          .enable(masterPassword: masterPassword, reason: reason);
+          .enable(
+            masterPassword: masterPassword,
+            reason: reason,
+            messages: messages,
+          );
       await setBiometricsEnabled(true);
       return null;
     } on BiometricsException catch (e) {

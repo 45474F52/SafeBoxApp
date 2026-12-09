@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Визуализация strength-score (0..1). Dumb: принимает double.
 class AppStrengthIndicator extends StatelessWidget {

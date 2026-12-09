@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Поле тегов: чипы + кнопка добавления. Dumb.
 class TagsField extends StatefulWidget {

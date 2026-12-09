@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
-import 'package:safebox/features/generator/presentation/generator_dialog.dart';
+import 'package:safebox/domain/entities/generator_result.dart';
+//import 'package:safebox/features/generator/presentation/generator_dialog.dart';
 import 'package:safebox/features/passwords/presentation/edit/passwords_edit_controller.dart';
 import 'package:safebox/features/passwords/presentation/edit/passwords_edit_view_state.dart';
 import 'package:safebox/features/passwords/presentation/edit/widgets/password_form.dart';
@@ -89,21 +91,6 @@ class _PasswordsEditScreenState extends ConsumerState<PasswordsEditScreen> {
     }
   }
 
-  Future<void> _openGenerator() async {
-    final generated = await showGeneratorDialog(
-      context,
-      initialFromState: ref
-          .read(passwordsEditControllerProvider(widget.id))
-          .draft
-          .password
-          .value,
-    );
-    if (!mounted || generated == null) return;
-    ref
-        .read(passwordsEditControllerProvider(widget.id).notifier)
-        .applyGeneratedPassword(generated);
-  }
-
   @override
   Widget build(BuildContext context) {
     ref.listen<PasswordsEditViewState>(
@@ -143,7 +130,23 @@ class _PasswordsEditScreenState extends ConsumerState<PasswordsEditScreen> {
                 child: PasswordForm(
                   state: state,
                   controller: ctl,
-                  onOpenGenerator: _openGenerator,
+                  onOpenGenerator: () async {
+                    final result = await context.push<GeneratorResult>(
+                      '/generator',
+                      extra: true,
+                    );
+                    if (!mounted || result == null) {
+                      return;
+                    }
+                    ref
+                        .read(
+                          passwordsEditControllerProvider(widget.id).notifier,
+                        )
+                        .applyGeneratedPassword(
+                          result.value.value,
+                          passphraseEntropyBits: result.passphraseEntropyBits,
+                        );
+                  },
                 ),
               ),
         bottomNavigationBar: state.isLoading

@@ -15,6 +15,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'SafeBox';
 
   @override
+  String get unknown => 'Unknown';
+
+  @override
   String get login => 'Login';
 
   @override
@@ -3077,7 +3080,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Authenticate to enable biometric unlock';
 
   @override
-  String get biometricsPromptUnlock => 'Authenticate to unlock your vault';
+  String get biometricSignInHint => 'Confirm your identity to access SafeBox';
+
+  @override
+  String get biometricCancelButton => 'Cancel';
+
+  @override
+  String get biometricSignInTitle => 'Sign in to SafeBox';
 
   @override
   String get biometricsEnabledMsg => 'Biometric unlock enabled';
@@ -3865,4 +3874,109 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get detailSelectTitle => 'Select an item to view and edit it here';
+
+  @override
+  String get generatorModePassword => 'Password';
+
+  @override
+  String get generatorModePassphrase => 'Passphrase';
+
+  @override
+  String passphraseWordCount(int count) {
+    return 'Words: $count';
+  }
+
+  @override
+  String passphraseEntropy(int bits) {
+    return 'Entropy ≈ $bits bits';
+  }
+
+  @override
+  String get passphraseSeparator => 'Separator';
+
+  @override
+  String get passphraseSeparatorDash => 'Hyphen (-)';
+
+  @override
+  String get passphraseSeparatorSpace => 'Space';
+
+  @override
+  String get passphraseSeparatorDot => 'Dot (.)';
+
+  @override
+  String get passphraseSeparatorComma => 'Comma (,)';
+
+  @override
+  String get passphraseCapitalize => 'Capitalize words';
+
+  @override
+  String get passphraseAddNumber => 'Append a digit';
+
+  @override
+  String get syncQrShow => 'Show QR';
+
+  @override
+  String get syncQrScan => 'Scan QR';
+
+  @override
+  String get syncQrImport => 'Import QR image';
+
+  @override
+  String get syncQrShowTitle => 'Pairing QR code';
+
+  @override
+  String get syncQrShowHint => 'Scan this code on the other device';
+
+  @override
+  String get syncQrRefresh => 'Refresh code';
+
+  @override
+  String get syncQrScanTitle => 'Scan QR code';
+
+  @override
+  String get syncQrScanHint => 'Point the camera at a SafeBox pairing QR code';
+
+  @override
+  String get syncQrImportTitle => 'Import QR code';
+
+  @override
+  String get syncQrImportHint =>
+      'Choose an image with a SafeBox pairing QR code';
+
+  @override
+  String get syncQrImportPick => 'Choose image';
+
+  @override
+  String get syncQrInvalid => 'Invalid QR code';
+
+  @override
+  String syncQrAlreadyPaired(String alias) {
+    return 'Already paired with $alias';
+  }
+
+  @override
+  String get syncQrKeyMismatch =>
+      'The device key does not match the trusted key';
+
+  @override
+  String get syncQrFingerprintMismatch =>
+      'The device at this address does not match the QR code';
+
+  @override
+  String get syncQrTorch => 'Toggle flashlight';
+
+  @override
+  String get syncQrTorchUnavailable => 'Flashlight is not available';
+
+  @override
+  String get syncQrSwitchCamera => 'Switch camera';
+
+  @override
+  String get syncQrCameraError => 'Camera error';
+
+  @override
+  String get syncQrPermissionDenied => 'Camera permission denied';
+
+  @override
+  String get syncQrUnsupported => 'QR scanning is not supported on this device';
 }

@@ -7,6 +7,7 @@ import 'package:safebox/data/platform/notification_service.dart';
 import 'package:safebox/domain/entities/peer.dart';
 import 'package:safebox/domain/entities/sync_decision.dart';
 import 'package:safebox/domain/entities/sync_report.dart';
+import 'package:safebox/domain/repositories/paired_devices_repository.dart';
 import 'package:safebox/domain/sync/pairing_service.dart';
 import 'package:safebox/domain/sync/sync_service.dart';
 import 'package:safebox/features/sync/application/sync_view_state.dart';
@@ -27,6 +28,66 @@ final class SyncController extends Notifier<SyncViewState> {
     final request = await ref.read(pairingServiceProvider).requestPairing(peer);
     return request.requiresApproval ? null : 'syncPairingAutoEstablished';
   });
+
+  /// Сопряжение из QR. Возвращает Peer, если устройство уже доверено
+  /// (экран показывает «Уже сопряжено» + «Синхронизировать»); иначе null:
+  /// SAS-диалог покажет PairingDialogHost, ошибки уходят в messageKey.
+  Future<Peer?> pairFromQr(Peer peer, {required String publicKey}) async {
+    if (state.busy) return null;
+    state = state.copyWith(busy: true, messageKey: null, isError: false);
+    try {
+      final pairing = ref.read(pairingServiceProvider);
+      final stored = await ref
+          .read(pairedDevicesRepositoryProvider)
+          .getByFingerprint(peer.fingerprint);
+      if (stored != null) {
+        if (stored.publicKeyBase64 == publicKey) {
+          state = state.copyWith(busy: false);
+          return peer.copyWith(isPaired: true);
+        }
+        // Fingerprint доверен, но ключ другой — подмена/повреждение хранилища.
+        state = state.copyWith(
+          busy: false,
+          messageKey: 'syncQrKeyMismatch',
+          isError: true,
+        );
+        return null;
+      }
+      final request = await pairing.requestPairing(peer);
+      // Пир за адресом из QR обязан совпадать с QR-fingerprint.
+      if (request.fingerprint != peer.fingerprint) {
+        await pairing.reject(request.sessionId);
+        state = state.copyWith(
+          busy: false,
+          messageKey: 'syncQrFingerprintMismatch',
+          isError: true,
+        );
+        return null;
+      }
+      state = state.copyWith(
+        busy: false,
+        messageKey: request.requiresApproval
+            ? null
+            : 'syncPairingAutoEstablished',
+      );
+      return null;
+    } on SyncException catch (e) {
+      state = state.copyWith(
+        busy: false,
+        messageKey: syncErrorMessageKey(e),
+        isError: true,
+      );
+      return null;
+    } catch (e) {
+      AppLogger.error('QR pairing failed: ${e.runtimeType}');
+      state = state.copyWith(
+        busy: false,
+        messageKey: 'syncErrorUnknown',
+        isError: true,
+      );
+      return null;
+    }
+  }
 
   Future<void> approve(String sessionId) => _run(() async {
     await ref.read(pairingServiceProvider).approve(sessionId);
@@ -92,7 +153,7 @@ final class SyncController extends Notifier<SyncViewState> {
       }
       state = state.copyWith(busy: false, messageKey: key, isError: true);
     } catch (e, stack) {
-      AppLogger.error('Sync UI action failed: $e');
+      AppLogger.error('Sync UI action failed: ${e.runtimeType}');
       AppLogger.debug(stack.toString());
       if (notifyOnError) {
         unawaited(

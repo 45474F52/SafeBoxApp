@@ -2,8 +2,10 @@ import 'package:json_annotation/json_annotation.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/data/mappers/dto_utils.dart';
 import 'package:safebox/data/mappers/generator_defaults_dto.dart';
+import 'package:safebox/data/mappers/passphrase_defaults_dto.dart';
 import 'package:safebox/domain/entities/app_settings.dart';
 import 'package:safebox/domain/entities/generator_defaults.dart';
+import 'package:safebox/domain/entities/passphrase_defaults.dart';
 import 'package:safebox/domain/security/master_password_strength.dart';
 
 part 'app_settings_dto.g.dart';
@@ -17,6 +19,7 @@ final class AppSettingsDto {
     this.accentColor,
     this.locale,
     this.generatorDefaults,
+    this.passphraseDefaults,
     this.lockOnBackground,
     this.closeToTray,
     this.screenshotProtectionEnabled,
@@ -38,6 +41,7 @@ final class AppSettingsDto {
   final String? accentColor;
   final String? locale;
   final GeneratorDefaultsDto? generatorDefaults;
+  final PassphraseDefaultsDto? passphraseDefaults;
   final bool? lockOnBackground;
   final bool? closeToTray;
   final bool? screenshotProtectionEnabled;
@@ -68,6 +72,9 @@ abstract final class AppSettingsMapper {
     generatorDefaults: dto.generatorDefaults == null
         ? const GeneratorDefaults()
         : GeneratorDefaultsMapper.toEntity(dto.generatorDefaults!),
+    passphraseDefaults: dto.passphraseDefaults == null
+        ? const PassphraseDefaults()
+        : PassphraseDefaultsMapper.toEntity(dto.passphraseDefaults!),
     lockOnBackground: dto.lockOnBackground ?? PlatformExtensions.isMobile,
     closeToTray: dto.closeToTray ?? PlatformExtensions.isDesktop,
     screenshotProtectionEnabled:
@@ -91,6 +98,9 @@ abstract final class AppSettingsMapper {
     locale: settings.locale,
     generatorDefaults: GeneratorDefaultsMapper.fromEntity(
       settings.generatorDefaults,
+    ),
+    passphraseDefaults: PassphraseDefaultsMapper.fromEntity(
+      settings.passphraseDefaults,
     ),
     lockOnBackground: settings.lockOnBackground,
     closeToTray: settings.closeToTray,

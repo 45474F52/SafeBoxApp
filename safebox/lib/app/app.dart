@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/hotkeys/desktop_hotkeys.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
@@ -36,7 +36,10 @@ final class SafeBoxApp extends ConsumerWidget {
       routerConfig: router,
       onGenerateTitle: (context) => AppLocalizations.of(context).appName,
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       locale: locale,
       themeMode: themeMode,
       theme: AppTheme.getLightTheme(accentColor),
