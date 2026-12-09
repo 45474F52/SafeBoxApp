@@ -11,4 +11,5 @@ abstract final class CryptoPurpose {
   static const String vaultOtp = 'vault-otp';
   static const String vaultHistory = 'vault-history';
   static const String vaultSettings = 'vault-settings';
+  static const String share = 'share';
 }

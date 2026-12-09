@@ -3979,4 +3979,107 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get syncQrUnsupported => 'QR scanning is not supported on this device';
+
+  @override
+  String get shareAction => 'Share';
+
+  @override
+  String get shareTitle => 'Share the post';
+
+  @override
+  String get shareKeyLabel => 'Decryption key';
+
+  @override
+  String get shareCopyKey => 'Copy the key';
+
+  @override
+  String get shareKeyCopied => 'The key has been copied';
+
+  @override
+  String shareWarning(int minutes) {
+    return 'Please share the key separately from the QR code. The code is valid for $minutes minutes.';
+  }
+
+  @override
+  String shareExpiresIn(String time) {
+    return 'Expires in $time';
+  }
+
+  @override
+  String get shareClose => 'Close';
+
+  @override
+  String get shareRetry => 'Repeat';
+
+  @override
+  String get shareGenerateFailed => 'Failed to create QR code';
+
+  @override
+  String get shareTooLarge => 'Entry is too large for QR code';
+
+  @override
+  String get shareReceiveEntry => 'Get QR record';
+
+  @override
+  String get shareReceiveTitle => 'Get QR record';
+
+  @override
+  String get shareKeyField => 'Decryption key';
+
+  @override
+  String get shareScanQr => 'Scan QR';
+
+  @override
+  String get shareScanTitle => 'Scan QR';
+
+  @override
+  String get shareQrCaptured => 'QR code received';
+
+  @override
+  String get shareQrDataField => 'QR Code data (base64)';
+
+  @override
+  String get shareUseQrData => 'Use data';
+
+  @override
+  String get shareDecrypt => 'Decrypt';
+
+  @override
+  String get sharePreviewTitle => 'Preview';
+
+  @override
+  String get shareSave => 'Save';
+
+  @override
+  String get shareSaved => 'Record saved';
+
+  @override
+  String get shareSaveFailed => 'Not the record could be saved';
+
+  @override
+  String get shareExpired => 'QR code expired';
+
+  @override
+  String get shareWrongKey => 'Invalid key or corrupted QR code';
+
+  @override
+  String get shareInvalidQr => 'Incorrect QR code';
+
+  @override
+  String get shareQrCameraError => 'Camera unavailable';
+
+  @override
+  String get shareTypePassword => 'Password';
+
+  @override
+  String get shareTypeCard => 'Card';
+
+  @override
+  String get shareTypeNote => 'Note';
+
+  @override
+  String get shareTypeIdentity => 'Personal data';
+
+  @override
+  String get shareTypeOtp => 'OTP account';
 }

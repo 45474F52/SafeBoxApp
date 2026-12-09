@@ -28,6 +28,9 @@ import 'package:safebox/features/search/presentation/command_palette_screen.dart
 import 'package:safebox/features/security_analysis/presentation/security_analysis_screen.dart';
 import 'package:safebox/features/settings/presentation/integrity_check_screen.dart';
 import 'package:safebox/features/settings/presentation/settings_screen.dart';
+import 'package:safebox/features/share/presentation/scan/share_qr_scan_screen.dart';
+import 'package:safebox/features/share/presentation/share_receive_screen.dart';
+import 'package:safebox/features/share/presentation/share_screen.dart';
 import 'package:safebox/features/splash_screen.dart';
 import 'package:safebox/features/sync/presentation/qr/qr_pairing_screen.dart';
 import 'package:safebox/features/sync/presentation/qr/qr_scan_screen.dart';
@@ -121,6 +124,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/vault/otp/scan',
         builder: (context, state) => const OtpScanScreen(),
+      ),
+      GoRoute(
+        path: '/vault/share',
+        builder: (context, state) => ShareScreen(
+          entityType: state.uri.queryParameters['type'] ?? '',
+          entityId: state.uri.queryParameters['id'] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: '/vault/share/receive',
+        builder: (context, state) => const ShareReceiveScreen(),
+      ),
+      GoRoute(
+        path: '/vault/share/scan',
+        builder: (context, state) => const ShareQrScanScreen(),
       ),
       GoRoute(
         path: '/vault/sync/qr',

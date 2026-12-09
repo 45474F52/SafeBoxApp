@@ -115,13 +115,24 @@ class _PasswordsEditScreenState extends ConsumerState<PasswordsEditScreen> {
         appBar: AppBar(
           title: Text(title),
           actions: [
-            if (state.mode == PasswordsEditMode.edit && !state.isLoading)
+            if (state.mode == PasswordsEditMode.edit && !state.isLoading) ...[
+              IconButton(
+                icon: const Icon(Icons.qr_code),
+                tooltip: s.shareAction,
+                onPressed: state.isDirty
+                    ? null
+                    : () => context.push(
+                        '/vault/share?type=password'
+                        '&id=${Uri.encodeQueryComponent(widget.id!)}',
+                      ),
+              ),
               IconButton(
                 icon: const Icon(Icons.delete_outline),
                 color: Theme.of(context).colorScheme.error,
                 tooltip: s.passwordsDelete,
                 onPressed: ctl.delete,
               ),
+            ],
           ],
         ),
         body: state.isLoading

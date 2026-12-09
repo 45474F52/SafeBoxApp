@@ -2096,5 +2096,52 @@
     "syncQrSwitchCamera": "Switch camera",
     "syncQrCameraError": "Camera error",
     "syncQrPermissionDenied": "Camera permission denied",
-    "syncQrUnsupported": "QR scanning is not supported on this device"
+    "syncQrUnsupported": "QR scanning is not supported on this device",
+    "shareAction": "Share",
+    "shareTitle": "Share the post",
+    "shareKeyLabel": "Decryption key",
+    "shareCopyKey": "Copy the key",
+    "shareKeyCopied": "The key has been copied",
+    "shareWarning": "Please share the key separately from the QR code. The code is valid for {minutes} minutes.",
+    "@shareWarning": {
+        "placeholders": {
+            "minutes": {
+                "type": "int"
+            }
+        }
+    },
+    "shareExpiresIn": "Expires in {time}",
+    "@shareExpiresIn": {
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "shareClose": "Close",
+    "shareRetry": "Repeat",
+    "shareGenerateFailed": "Failed to create QR code",
+    "shareTooLarge": "Entry is too large for QR code",
+    "shareReceiveEntry": "Get QR record",
+    "shareReceiveTitle": "Get QR record",
+    "shareKeyField": "Decryption key",
+    "shareScanQr": "Scan QR",
+    "shareScanTitle": "Scan QR",
+    "shareQrCaptured": "QR code received",
+    "shareQrDataField": "QR Code data (base64)",
+    "shareUseQrData": "Use data",
+    "shareDecrypt": "Decrypt",
+    "sharePreviewTitle": "Preview",
+    "shareSave": "Save",
+    "shareSaved": "Record saved",
+    "shareSaveFailed": "Not the record could be saved",
+    "shareExpired": "QR code expired",
+    "shareWrongKey": "Invalid key or corrupted QR code",
+    "shareInvalidQr": "Incorrect QR code",
+    "shareQrCameraError": "Camera unavailable",
+    "shareTypePassword": "Password",
+    "shareTypeCard": "Card",
+    "shareTypeNote": "Note",
+    "shareTypeIdentity": "Personal data",
+    "shareTypeOtp": "OTP account"
 }

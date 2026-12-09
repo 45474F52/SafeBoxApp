@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
@@ -111,13 +112,24 @@ class _OtpEditScreenState extends ConsumerState<OtpEditScreen> {
         appBar: AppBar(
           title: Text(title),
           actions: [
-            if (state.mode == OtpEditMode.edit && !state.isLoading)
+            if (state.mode == OtpEditMode.edit && !state.isLoading) ...[
+              IconButton(
+                icon: const Icon(Icons.qr_code),
+                tooltip: s.shareAction,
+                onPressed: state.isDirty
+                    ? null
+                    : () => context.push(
+                        '/vault/share?type=otp'
+                        '&id=${Uri.encodeQueryComponent(widget.id!)}',
+                      ),
+              ),
               IconButton(
                 icon: const Icon(Icons.delete_outline),
                 color: Theme.of(context).colorScheme.error,
                 tooltip: s.otpDelete,
                 onPressed: ctl.delete,
               ),
+            ],
           ],
         ),
         body: state.isLoading

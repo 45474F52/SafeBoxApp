@@ -102,6 +102,11 @@ class DataSection extends ConsumerWidget {
           enabled: !isResetting,
           onTap: isResetting ? null : () => _resetAll(context, ref),
         ),
+        ListTile(
+          leading: const Icon(Icons.qr_code_scanner),
+          title: Text(l10n.shareReceiveEntry),
+          onTap: () => context.push('/vault/share/receive'),
+        ),
       ],
     );
   }

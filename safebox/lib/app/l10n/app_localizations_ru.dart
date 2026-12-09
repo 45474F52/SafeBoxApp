@@ -4046,4 +4046,107 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get syncQrUnsupported =>
       'Сканирование QR-кода не поддерживается на этом устройству';
+
+  @override
+  String get shareAction => 'Поделиться';
+
+  @override
+  String get shareTitle => 'Поделиться записью';
+
+  @override
+  String get shareKeyLabel => 'Ключ для расшифровки';
+
+  @override
+  String get shareCopyKey => 'Скопировать ключ';
+
+  @override
+  String get shareKeyCopied => 'Ключ скопирован';
+
+  @override
+  String shareWarning(int minutes) {
+    return 'Передайте ключ отдельно от QR-кода. Код действует $minutes минут.';
+  }
+
+  @override
+  String shareExpiresIn(String time) {
+    return 'Истекает через $time';
+  }
+
+  @override
+  String get shareClose => 'Закрыть';
+
+  @override
+  String get shareRetry => 'Повторить';
+
+  @override
+  String get shareGenerateFailed => 'Не удалось создать QR-код';
+
+  @override
+  String get shareTooLarge => 'Запись слишком большая для QR-кода';
+
+  @override
+  String get shareReceiveEntry => 'Получить запись по QR';
+
+  @override
+  String get shareReceiveTitle => 'Получить запись по QR';
+
+  @override
+  String get shareKeyField => 'Ключ расшифровки';
+
+  @override
+  String get shareScanQr => 'Сканировать QR';
+
+  @override
+  String get shareScanTitle => 'Сканирование QR';
+
+  @override
+  String get shareQrCaptured => 'QR-код получен';
+
+  @override
+  String get shareQrDataField => 'Данные QR-кода (base64)';
+
+  @override
+  String get shareUseQrData => 'Использовать данные';
+
+  @override
+  String get shareDecrypt => 'Расшифровать';
+
+  @override
+  String get sharePreviewTitle => 'Предпросмотр';
+
+  @override
+  String get shareSave => 'Сохранить';
+
+  @override
+  String get shareSaved => 'Запись сохранена';
+
+  @override
+  String get shareSaveFailed => 'Не удалось сохранить запись';
+
+  @override
+  String get shareExpired => 'Срок действия QR-кода истёк';
+
+  @override
+  String get shareWrongKey => 'Неверный ключ или повреждённый QR-код';
+
+  @override
+  String get shareInvalidQr => 'Некорректный QR-код';
+
+  @override
+  String get shareQrCameraError => 'Камера недоступна';
+
+  @override
+  String get shareTypePassword => 'Пароль';
+
+  @override
+  String get shareTypeCard => 'Карта';
+
+  @override
+  String get shareTypeNote => 'Заметка';
+
+  @override
+  String get shareTypeIdentity => 'Личные данные';
+
+  @override
+  String get shareTypeOtp => 'OTP-аккаунт';
 }

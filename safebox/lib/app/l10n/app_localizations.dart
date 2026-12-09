@@ -6960,6 +6960,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'QR scanning is not supported on this device'**
   String get syncQrUnsupported;
+
+  /// No description provided for @shareAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get shareAction;
+
+  /// No description provided for @shareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the post'**
+  String get shareTitle;
+
+  /// No description provided for @shareKeyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Decryption key'**
+  String get shareKeyLabel;
+
+  /// No description provided for @shareCopyKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the key'**
+  String get shareCopyKey;
+
+  /// No description provided for @shareKeyCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'The key has been copied'**
+  String get shareKeyCopied;
+
+  /// No description provided for @shareWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Please share the key separately from the QR code. The code is valid for {minutes} minutes.'**
+  String shareWarning(int minutes);
+
+  /// No description provided for @shareExpiresIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires in {time}'**
+  String shareExpiresIn(String time);
+
+  /// No description provided for @shareClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get shareClose;
+
+  /// No description provided for @shareRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get shareRetry;
+
+  /// No description provided for @shareGenerateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to create QR code'**
+  String get shareGenerateFailed;
+
+  /// No description provided for @shareTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry is too large for QR code'**
+  String get shareTooLarge;
+
+  /// No description provided for @shareReceiveEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Get QR record'**
+  String get shareReceiveEntry;
+
+  /// No description provided for @shareReceiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get QR record'**
+  String get shareReceiveTitle;
+
+  /// No description provided for @shareKeyField.
+  ///
+  /// In en, this message translates to:
+  /// **'Decryption key'**
+  String get shareKeyField;
+
+  /// No description provided for @shareScanQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR'**
+  String get shareScanQr;
+
+  /// No description provided for @shareScanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR'**
+  String get shareScanTitle;
+
+  /// No description provided for @shareQrCaptured.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code received'**
+  String get shareQrCaptured;
+
+  /// No description provided for @shareQrDataField.
+  ///
+  /// In en, this message translates to:
+  /// **'QR Code data (base64)'**
+  String get shareQrDataField;
+
+  /// No description provided for @shareUseQrData.
+  ///
+  /// In en, this message translates to:
+  /// **'Use data'**
+  String get shareUseQrData;
+
+  /// No description provided for @shareDecrypt.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrypt'**
+  String get shareDecrypt;
+
+  /// No description provided for @sharePreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get sharePreviewTitle;
+
+  /// No description provided for @shareSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get shareSave;
+
+  /// No description provided for @shareSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Record saved'**
+  String get shareSaved;
+
+  /// No description provided for @shareSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not the record could be saved'**
+  String get shareSaveFailed;
+
+  /// No description provided for @shareExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code expired'**
+  String get shareExpired;
+
+  /// No description provided for @shareWrongKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid key or corrupted QR code'**
+  String get shareWrongKey;
+
+  /// No description provided for @shareInvalidQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect QR code'**
+  String get shareInvalidQr;
+
+  /// No description provided for @shareQrCameraError.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera unavailable'**
+  String get shareQrCameraError;
+
+  /// No description provided for @shareTypePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get shareTypePassword;
+
+  /// No description provided for @shareTypeCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get shareTypeCard;
+
+  /// No description provided for @shareTypeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get shareTypeNote;
+
+  /// No description provided for @shareTypeIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal data'**
+  String get shareTypeIdentity;
+
+  /// No description provided for @shareTypeOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'OTP account'**
+  String get shareTypeOtp;
 }
 
 class _AppLocalizationsDelegate

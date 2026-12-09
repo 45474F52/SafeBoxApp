@@ -6,6 +6,7 @@ import 'package:safebox/app/providers/integrity_providers.dart';
 import 'package:safebox/app/providers/repositories_overrides.dart';
 import 'package:safebox/app/providers/reset_providers.dart';
 import 'package:safebox/app/providers/screenshot_protection_override.dart';
+import 'package:safebox/app/providers/share_override.dart';
 import 'package:safebox/app/providers/sync_providers.dart';
 
 final List<Override> appOverrides = [
@@ -16,5 +17,6 @@ final List<Override> appOverrides = [
   ...integrityOverrides,
   ...exportArchiveOverrides,
   ...resetOverrides,
+  shareOverride,
   screenshotProtectionOverride,
 ];
