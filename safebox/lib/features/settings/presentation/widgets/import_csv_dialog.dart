@@ -3,80 +3,124 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
+import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/domain/usecases/import_passwords.dart';
-import 'package:safebox/features/settings/application/passwords_import_controller.dart';
+import 'package:safebox/features/settings/application/entity_labels.dart';
+import 'package:safebox/features/settings/application/import_controller.dart';
 
 /// Диалог импорта: выбор файла → прогресс (не закрывается) → отчёт.
-class ImportCsvDialog extends ConsumerWidget {
+class ImportCsvDialog extends StatefulWidget {
   const ImportCsvDialog({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final async = ref.watch(passwordsImportControllerProvider);
-    final controller = ref.read(passwordsImportControllerProvider.notifier);
-    final busy = async.isLoading;
-    final state = async.value;
+  State<ImportCsvDialog> createState() => _ImportCsvDialogState();
+}
 
-    return PopScope(
-      canPop: !busy,
-      child: AlertDialog(
-        scrollable: true,
-        title: Text(l10n.import_title),
-        content: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
-          child: DropTarget(
-            onDragDone: (details) {
-              if (!PlatformExtensions.isDesktop) return;
-              if (details.files.isEmpty || busy) return;
-              controller.dragAndDropImport(details.files.first);
+class _ImportCsvDialogState extends State<ImportCsvDialog> {
+  VaultEntityType _entityType = VaultEntityType.password;
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer(
+      builder: (context, ref, _) {
+        final l10n = AppLocalizations.of(context);
+        final async = ref.watch(importControllerProvider);
+        final controller = ref.read(importControllerProvider.notifier);
+        final busy = async.isLoading;
+        final state = async.value;
+        final locked = busy || state is ImportSuccess;
+
+        return PopScope(
+          canPop: !busy,
+          child: AlertDialog(
+            scrollable: true,
+            title: Text(l10n.import_title),
+            content: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  DropdownButtonFormField<VaultEntityType>(
+                    initialValue: _entityType,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: l10n.importEntityType,
+                    ),
+                    onChanged: locked
+                        ? null
+                        : (v) => setState(() => _entityType = v ?? _entityType),
+                    items: [
+                      for (final t in VaultEntityType.values)
+                        DropdownMenuItem(
+                          value: t,
+                          child: Text(entityTypeLabel(l10n, t)),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  DropTarget(
+                    onDragDone: (details) {
+                      if (!PlatformExtensions.isDesktop) return;
+                      if (details.files.isEmpty || busy) return;
+                      controller.dragAndDropImport(
+                        details.files.first,
+                        _entityType,
+                      );
+                    },
+                    child: busy
+                        ? const _ImportProgress()
+                        : switch (state) {
+                            ImportSuccess(:final result) => _ImportReport(
+                              result: result,
+                            ),
+                            ImportFailure(:final messageKey) =>
+                              _ImportFailureText(messageKey: messageKey),
+                            _ => const _ImportPickView(),
+                          },
+                  ),
+                ],
+              ),
+            ),
+            actions: switch (state) {
+              ImportSuccess() => [
+                TextButton(
+                  onPressed: () => controller.pickAndImport(_entityType),
+                  child: Text(l10n.import_more),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(l10n.import_done),
+                ),
+              ],
+              ImportFailure() => [
+                TextButton(
+                  onPressed: busy ? null : () => Navigator.of(context).pop(),
+                  child: Text(l10n.cancel),
+                ),
+                FilledButton(
+                  onPressed: busy
+                      ? null
+                      : () => controller.pickAndImport(_entityType),
+                  child: Text(l10n.import_retry),
+                ),
+              ],
+              _ => [
+                TextButton(
+                  onPressed: busy ? null : () => Navigator.of(context).pop(),
+                  child: Text(l10n.cancel),
+                ),
+                FilledButton(
+                  onPressed: busy
+                      ? null
+                      : () => controller.pickAndImport(_entityType),
+                  child: Text(l10n.import_pick_file),
+                ),
+              ],
             },
-            child: busy
-                ? const _ImportProgress()
-                : switch (state) {
-                    ImportSuccess(:final result) => _ImportReport(
-                      result: result,
-                    ),
-                    ImportFailure(:final messageKey) => _ImportFailureText(
-                      messageKey: messageKey,
-                    ),
-                    _ => const _ImportPickView(),
-                  },
           ),
-        ),
-        actions: switch (state) {
-          ImportSuccess() => [
-            TextButton(
-              onPressed: controller.pickAndImport,
-              child: Text(l10n.import_more),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(l10n.import_done),
-            ),
-          ],
-          ImportFailure() => [
-            TextButton(
-              onPressed: busy ? null : () => Navigator.of(context).pop(),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: busy ? null : controller.pickAndImport,
-              child: Text(l10n.import_retry),
-            ),
-          ],
-          _ => [
-            TextButton(
-              onPressed: busy ? null : () => Navigator.of(context).pop(),
-              child: Text(l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: busy ? null : controller.pickAndImport,
-              child: Text(l10n.import_pick_file),
-            ),
-          ],
-        },
-      ),
+        );
+      },
     );
   }
 }

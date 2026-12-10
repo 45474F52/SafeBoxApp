@@ -2143,5 +2143,18 @@
     "shareTypeCard": "Card",
     "shareTypeNote": "Note",
     "shareTypeIdentity": "Personal data",
-    "shareTypeOtp": "OTP account"
+    "shareTypeOtp": "OTP account",
+    "settingsExportCsv": "Export to CSV",
+    "settingsExportCsvHint": "Passwords, cards, notes, identities or OTP",
+    "settingsImportCsv": "Import from CSV",
+    "settingsImportCsvHint": "Add records of the selected type from a file",
+    "exportEntityType": "Record type",
+    "importEntityType": "Record type",
+    "entityTypePassword": "Passwords",
+    "entityTypeCard": "Cards",
+    "entityTypeNote": "Notes",
+    "entityTypeIdentity": "Identities",
+    "entityTypeOtp": "OTP",
+    "exportFieldSeparator": "CSV field separator",
+    "exportSeparatorInvalid": "Quotes and line breaks are not allowed"
 }

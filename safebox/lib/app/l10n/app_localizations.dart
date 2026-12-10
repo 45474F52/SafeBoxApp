@@ -7158,6 +7158,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'OTP account'**
   String get shareTypeOtp;
+
+  /// No description provided for @settingsExportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export to CSV'**
+  String get settingsExportCsv;
+
+  /// No description provided for @settingsExportCsvHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords, cards, notes, identities or OTP'**
+  String get settingsExportCsvHint;
+
+  /// No description provided for @settingsImportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from CSV'**
+  String get settingsImportCsv;
+
+  /// No description provided for @settingsImportCsvHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add records of the selected type from a file'**
+  String get settingsImportCsvHint;
+
+  /// No description provided for @exportEntityType.
+  ///
+  /// In en, this message translates to:
+  /// **'Record type'**
+  String get exportEntityType;
+
+  /// No description provided for @importEntityType.
+  ///
+  /// In en, this message translates to:
+  /// **'Record type'**
+  String get importEntityType;
+
+  /// No description provided for @entityTypePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords'**
+  String get entityTypePassword;
+
+  /// No description provided for @entityTypeCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get entityTypeCard;
+
+  /// No description provided for @entityTypeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get entityTypeNote;
+
+  /// No description provided for @entityTypeIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Identities'**
+  String get entityTypeIdentity;
+
+  /// No description provided for @entityTypeOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'OTP'**
+  String get entityTypeOtp;
+
+  /// No description provided for @exportFieldSeparator.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV field separator'**
+  String get exportFieldSeparator;
+
+  /// No description provided for @exportSeparatorInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotes and line breaks are not allowed'**
+  String get exportSeparatorInvalid;
 }
 
 class _AppLocalizationsDelegate

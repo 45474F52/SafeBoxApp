@@ -4082,4 +4082,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareTypeOtp => 'OTP account';
+
+  @override
+  String get settingsExportCsv => 'Export to CSV';
+
+  @override
+  String get settingsExportCsvHint =>
+      'Passwords, cards, notes, identities or OTP';
+
+  @override
+  String get settingsImportCsv => 'Import from CSV';
+
+  @override
+  String get settingsImportCsvHint =>
+      'Add records of the selected type from a file';
+
+  @override
+  String get exportEntityType => 'Record type';
+
+  @override
+  String get importEntityType => 'Record type';
+
+  @override
+  String get entityTypePassword => 'Passwords';
+
+  @override
+  String get entityTypeCard => 'Cards';
+
+  @override
+  String get entityTypeNote => 'Notes';
+
+  @override
+  String get entityTypeIdentity => 'Identities';
+
+  @override
+  String get entityTypeOtp => 'OTP';
+
+  @override
+  String get exportFieldSeparator => 'CSV field separator';
+
+  @override
+  String get exportSeparatorInvalid => 'Quotes and line breaks are not allowed';
 }

@@ -1348,5 +1348,18 @@
     "shareTypeCard": "Карта",
     "shareTypeNote": "Заметка",
     "shareTypeIdentity": "Личные данные",
-    "shareTypeOtp": "OTP-аккаунт"
+    "shareTypeOtp": "OTP-аккаунт",
+    "settingsExportCsv": "Экспорт в CSV",
+    "settingsExportCsvHint": "Пароли, карты, заметки, профили или OTP",
+    "settingsImportCsv": "Импорт из CSV",
+    "settingsImportCsvHint": "Добавить записи выбранного типа из файла",
+    "exportEntityType": "Тип записей",
+    "importEntityType": "Тип записей",
+    "entityTypePassword": "Пароли",
+    "entityTypeCard": "Карты",
+    "entityTypeNote": "Заметки",
+    "entityTypeIdentity": "Профили",
+    "entityTypeOtp": "OTP",
+    "exportFieldSeparator": "Разделитель полей CSV",
+    "exportSeparatorInvalid": "Нельзя использовать кавычку или перенос строки"
 }

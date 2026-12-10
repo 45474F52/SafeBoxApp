@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/domain/entities/app_settings.dart';
 import 'package:safebox/features/settings/application/encrypted_archive_export_controller.dart';
-import 'package:safebox/features/settings/application/passwords_export_controller.dart';
+import 'package:safebox/features/settings/application/export_controller.dart';
 import 'package:safebox/features/settings/application/reset_all_data_controller.dart';
 import 'package:safebox/features/settings/application/settings_controller.dart';
 import 'package:safebox/features/settings/presentation/widgets/emergency_access_tile.dart';
@@ -24,7 +24,7 @@ class DataSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final isExporting = ref.watch(passwordsExportControllerProvider);
+    final isExporting = ref.watch(exportControllerProvider);
     final isArchiving = ref.watch(encryptedArchiveExportControllerProvider);
     final isResetting = ref.watch(resetAllDataControllerProvider);
 
@@ -33,15 +33,15 @@ class DataSection extends ConsumerWidget {
       children: [
         ListTile(
           leading: const Icon(Icons.file_upload_outlined),
-          title: Text(l10n.settingsExportPasswords),
-          subtitle: Text(l10n.settingsExportPasswordsHint),
+          title: Text(l10n.settingsExportCsv),
+          subtitle: Text(l10n.settingsExportCsvHint),
           trailing: const Icon(Icons.chevron_right),
           onTap: isExporting ? null : () => _export(context, ref),
         ),
         ListTile(
           leading: const Icon(Icons.file_download_outlined),
-          title: Text(l10n.settingsImportPasswords),
-          subtitle: Text(l10n.settingsImportPasswordsHint),
+          title: Text(l10n.settingsImportCsv),
+          subtitle: Text(l10n.settingsImportCsvHint),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => showDialog<void>(
             context: context,
@@ -120,11 +120,13 @@ class DataSection extends ConsumerWidget {
     if (options == null || !context.mounted) return;
 
     final outcome = await ref
-        .read(passwordsExportControllerProvider.notifier)
+        .read(exportControllerProvider.notifier)
         .exportCsv(
-          tagSeparator: options.tagSeparator,
+          entityType: options.entityType,
+          fieldDelimiter: options.fieldDelimiter,
           withBom: options.withBom,
         );
+
     if (!context.mounted) return;
 
     final String? message;

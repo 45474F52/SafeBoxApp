@@ -1,10 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/domain/entities/vault_entity_type.dart';
+import 'package:safebox/features/settings/application/entity_labels.dart';
 
 final class ExportCsvOptions {
-  const ExportCsvOptions({required this.tagSeparator, required this.withBom});
+  const ExportCsvOptions({
+    required this.entityType,
+    required this.fieldDelimiter,
+    required this.withBom,
+  });
 
-  final String tagSeparator;
+  final VaultEntityType entityType;
+  final String fieldDelimiter;
   final bool withBom;
 }
 
@@ -18,6 +25,7 @@ class ExportCsvDialog extends StatefulWidget {
 }
 
 class _ExportCsvDialogState extends State<ExportCsvDialog> {
+  VaultEntityType _entityType = VaultEntityType.password;
   _Separator _separator = _Separator.semicolon;
   final _custom = TextEditingController();
   bool _withBom = true;
@@ -36,6 +44,14 @@ class _ExportCsvDialogState extends State<ExportCsvDialog> {
     _Separator.custom => _custom.text,
   };
 
+  bool get _isValid {
+    final v = _value;
+    return v.isNotEmpty &&
+        !v.contains('"') &&
+        !v.contains('\r') &&
+        !v.contains('\n');
+  }
+
   String _label(AppLocalizations l10n, _Separator s) => switch (s) {
     _Separator.comma => l10n.exportSeparatorComma,
     _Separator.semicolon => l10n.exportSeparatorSemicolon,
@@ -53,12 +69,25 @@ class _ExportCsvDialogState extends State<ExportCsvDialog> {
       scrollable: true,
       title: Text(l10n.exportCsvTitle),
       content: ConstrainedBox(
-        // Было 420 — не хватало ширины для названий разделителей.
         constraints: const BoxConstraints(maxWidth: 560),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            DropdownButtonFormField<VaultEntityType>(
+              initialValue: _entityType,
+              isExpanded: true,
+              decoration: InputDecoration(labelText: l10n.exportEntityType),
+              onChanged: (v) => setState(() => _entityType = v ?? _entityType),
+              items: [
+                for (final t in VaultEntityType.values)
+                  DropdownMenuItem(
+                    value: t,
+                    child: Text(entityTypeLabel(l10n, t)),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
             Row(
               children: [
                 Icon(Icons.warning_amber_rounded, color: scheme.error),
@@ -69,10 +98,8 @@ class _ExportCsvDialogState extends State<ExportCsvDialog> {
             const SizedBox(height: 16),
             DropdownButtonFormField<_Separator>(
               initialValue: _separator,
-              // Растягиваем на всю ширину колонки: выбранное значение
-              // и пункты меню больше не обрезаются по контенту.
               isExpanded: true,
-              decoration: InputDecoration(labelText: l10n.exportTagSeparator),
+              decoration: InputDecoration(labelText: l10n.exportFieldSeparator),
               onChanged: (v) => setState(() => _separator = v ?? _separator),
               items: [
                 for (final s in _Separator.values)
@@ -94,6 +121,9 @@ class _ExportCsvDialogState extends State<ExportCsvDialog> {
                   maxLength: 3,
                   decoration: InputDecoration(
                     labelText: l10n.exportSeparatorCustomLabel,
+                    errorText: value.isNotEmpty && !_isValid
+                        ? l10n.exportSeparatorInvalid
+                        : null,
                   ),
                   onChanged: (_) => setState(() {}),
                 ),
@@ -117,9 +147,13 @@ class _ExportCsvDialogState extends State<ExportCsvDialog> {
         FilledButton(
           onPressed: value.isEmpty
               ? null
-              : () => Navigator.of(
-                  context,
-                ).pop(ExportCsvOptions(tagSeparator: value, withBom: _withBom)),
+              : () => Navigator.of(context).pop(
+                  ExportCsvOptions(
+                    entityType: _entityType,
+                    fieldDelimiter: value,
+                    withBom: _withBom,
+                  ),
+                ),
           child: Text(l10n.exportConfirm),
         ),
       ],

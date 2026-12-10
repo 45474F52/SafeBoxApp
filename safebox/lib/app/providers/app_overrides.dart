@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:safebox/app/providers/crypto_overrides.dart';
 import 'package:safebox/app/providers/data_providers.dart';
 import 'package:safebox/app/providers/export_archive_providers.dart';
+import 'package:safebox/app/providers/export_import_overrides.dart';
 import 'package:safebox/app/providers/integrity_providers.dart';
 import 'package:safebox/app/providers/repositories_overrides.dart';
 import 'package:safebox/app/providers/reset_providers.dart';
@@ -17,6 +18,7 @@ final List<Override> appOverrides = [
   ...integrityOverrides,
   ...exportArchiveOverrides,
   ...resetOverrides,
+  ...exportImportOverrides,
   shareOverride,
   screenshotProtectionOverride,
 ];

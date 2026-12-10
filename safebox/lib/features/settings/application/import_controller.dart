@@ -4,8 +4,10 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
+import 'package:safebox/domain/export_import/import_result.dart';
+import 'package:safebox/domain/export_import/import_service.dart';
+import 'package:safebox/domain/export_import/transfer_entity_type.dart';
 import 'package:safebox/domain/session/vault_busy.dart';
-import 'package:safebox/domain/usecases/import_passwords.dart';
 import 'package:safebox/domain/vault/vault_revision.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -28,18 +30,25 @@ final class ImportFailure extends ImportState {
 }
 
 /// Screen-scoped: живёт, пока открыт диалог импорта.
-final passwordsImportControllerProvider =
-    AsyncNotifierProvider.autoDispose<PasswordsImportController, ImportState>(
-      PasswordsImportController.new,
+final importControllerProvider =
+    AsyncNotifierProvider.autoDispose<ImportController, ImportState>(
+      ImportController.new,
     );
 
-final class PasswordsImportController extends AsyncNotifier<ImportState> {
+final class ImportController extends AsyncNotifier<ImportState> {
   @override
   Future<ImportState> build() async => const ImportIdle();
 
-  Future<void> pickAndImport() async {
+  String _transferType(VaultEntityType type) => switch (type) {
+    VaultEntityType.password => TransferEntityType.passwords,
+    VaultEntityType.card => TransferEntityType.cards,
+    VaultEntityType.note => TransferEntityType.notes,
+    VaultEntityType.identity => TransferEntityType.identities,
+    VaultEntityType.otp => TransferEntityType.otp,
+  };
+
+  Future<void> pickAndImport(VaultEntityType entityType) async {
     if (state.isLoading) return;
-    // Системный file-picker уводит приложение в фон — авто-lock глушим.
     final busy = ref.read(vaultBusyProvider.notifier)..begin();
     try {
       final List<PlatformFile> picked;
@@ -55,7 +64,7 @@ final class PasswordsImportController extends AsyncNotifier<ImportState> {
         }
         return;
       }
-      if (!ref.mounted || picked.isEmpty) return; // отмена — не ошибка
+      if (!ref.mounted || picked.isEmpty) return;
 
       final path = picked.first.path;
       if (path == null) return;
@@ -71,13 +80,13 @@ final class PasswordsImportController extends AsyncNotifier<ImportState> {
         return;
       }
       if (!ref.mounted || bytes.isEmpty) return;
-      await _import(bytes);
+      await _import(bytes, entityType);
     } finally {
       busy.end();
     }
   }
 
-  Future<void> dragAndDropImport(XFile file) async {
+  Future<void> dragAndDropImport(XFile file, VaultEntityType entityType) async {
     if (state.isLoading) return;
     final busy = ref.read(vaultBusyProvider.notifier)..begin();
     try {
@@ -92,16 +101,21 @@ final class PasswordsImportController extends AsyncNotifier<ImportState> {
         return;
       }
       if (!ref.mounted || bytes.isEmpty) return;
-      await _import(bytes);
+      await _import(bytes, entityType);
     } finally {
       busy.end();
     }
   }
 
-  Future<void> _import(Uint8List bytes) async {
+  Future<void> _import(Uint8List bytes, VaultEntityType entityType) async {
     state = const AsyncLoading();
     try {
-      final result = await ref.read(importPasswordsUseCaseProvider)(bytes);
+      final result = await ref
+          .read(importServiceProvider)
+          .importFromCsv(
+            fileBytes: bytes,
+            entityType: _transferType(entityType),
+          );
       if (!ref.mounted) return;
 
       if (result.total == 0) {
@@ -112,7 +126,7 @@ final class PasswordsImportController extends AsyncNotifier<ImportState> {
         // addAll журнал не пишет — withHistory: false.
         ref
             .read(vaultRevisionProvider.notifier)
-            .touch(VaultEntityType.password, withHistory: false);
+            .touch(entityType, withHistory: false);
       }
       state = AsyncData(ImportSuccess(result));
     } catch (e) {
@@ -121,7 +135,7 @@ final class PasswordsImportController extends AsyncNotifier<ImportState> {
         state = const AsyncData(ImportFailure('import_failed'));
       }
     } finally {
-      bytes.fillRange(0, bytes.length, 0); // plaintext-буфер не оставляем
+      bytes.fillRange(0, bytes.length, 0);
     }
   }
 }

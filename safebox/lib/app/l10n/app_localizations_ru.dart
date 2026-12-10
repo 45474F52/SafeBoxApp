@@ -4149,4 +4149,45 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shareTypeOtp => 'OTP-аккаунт';
+
+  @override
+  String get settingsExportCsv => 'Экспорт в CSV';
+
+  @override
+  String get settingsExportCsvHint => 'Пароли, карты, заметки, профили или OTP';
+
+  @override
+  String get settingsImportCsv => 'Импорт из CSV';
+
+  @override
+  String get settingsImportCsvHint =>
+      'Добавить записи выбранного типа из файла';
+
+  @override
+  String get exportEntityType => 'Тип записей';
+
+  @override
+  String get importEntityType => 'Тип записей';
+
+  @override
+  String get entityTypePassword => 'Пароли';
+
+  @override
+  String get entityTypeCard => 'Карты';
+
+  @override
+  String get entityTypeNote => 'Заметки';
+
+  @override
+  String get entityTypeIdentity => 'Профили';
+
+  @override
+  String get entityTypeOtp => 'OTP';
+
+  @override
+  String get exportFieldSeparator => 'Разделитель полей CSV';
+
+  @override
+  String get exportSeparatorInvalid =>
+      'Нельзя использовать кавычку или перенос строки';
 }
