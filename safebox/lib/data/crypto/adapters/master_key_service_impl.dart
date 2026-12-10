@@ -15,7 +15,9 @@ import 'package:safebox/core/error/auth_exception.dart';
 import 'package:safebox/core/error/storage_exception.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/data/crypto/brute_force_protector.dart';
+import 'package:safebox/domain/entities/audit_event.dart';
 import 'package:safebox/domain/entities/brute_force_state.dart';
+import 'package:safebox/domain/repositories/audit_log_repository.dart';
 
 typedef _KdfArgs = ({Uint8List password, Uint8List salt, int iterations});
 
@@ -37,10 +39,12 @@ final class MasterKeyServiceImpl implements MasterKeyService {
     required RecoveryCrypto recoveryCrypto,
     required VaultCipher vaultCipher,
     required BruteForceProtector bruteForce,
+    required AuditLogRepository audit,
   }) : _appSupportDir = appSupportDir,
        _recoveryCrypto = recoveryCrypto,
        _vaultCipher = vaultCipher,
-       _bruteForce = bruteForce;
+       _bruteForce = bruteForce,
+       _audit = audit;
 
   static const int _kdfIterations = 300_000;
   static const String _kdfName = 'pbkdf2-sha256';
@@ -49,6 +53,8 @@ final class MasterKeyServiceImpl implements MasterKeyService {
   final RecoveryCrypto _recoveryCrypto;
   final VaultCipher _vaultCipher;
   final BruteForceProtector _bruteForce;
+  final AuditLogRepository _audit;
+
   VaultMetadata? _cachedMetadata;
   VaultMetadata? _pendingMetadata;
 
@@ -67,7 +73,7 @@ final class MasterKeyServiceImpl implements MasterKeyService {
 
   @override
   Future<Sensitive<String>> createMasterPassword(String password) async {
-    await _bruteForce.checkCanAttempt();
+    await _checkCanAttemptWithAudit();
     if (await hasMasterPassword()) {
       throw const AuthException('vault already exists');
     }
@@ -119,6 +125,7 @@ final class MasterKeyServiceImpl implements MasterKeyService {
 
     await _atomicWrite(await _metaFile, jsonEncode(metadata.toJson()));
     await _bruteForce.recordSuccess();
+    await _audit.log(AuditEventType.masterPasswordCreated);
     vaultKey.zeroize();
     return mnemonic;
   }
@@ -145,7 +152,8 @@ final class MasterKeyServiceImpl implements MasterKeyService {
     if (!await hasMasterPassword()) {
       throw const AuthException('no vault');
     }
-    await _bruteForce.checkCanAttempt();
+
+    await _checkCanAttemptWithAudit();
 
     final meta = await _requireMetadata();
     final passwordKeyBytes = await _deriveIsolated(
@@ -164,7 +172,7 @@ final class MasterKeyServiceImpl implements MasterKeyService {
       );
     } catch (_) {
       passwordKey.zeroize();
-      throw _wrongPassword(await _bruteForce.recordFailure());
+      throw await _recordPasswordFailure();
     }
     passwordKey.zeroize();
 
@@ -173,11 +181,12 @@ final class MasterKeyServiceImpl implements MasterKeyService {
     if (!_constantTimeEqual(computed, meta.verifier)) {
       vaultKeyBytes.fillRange(0, vaultKeyBytes.length, 0);
       computed.fillRange(0, computed.length, 0);
-      throw _wrongPassword(await _bruteForce.recordFailure());
+      throw await _recordPasswordFailure();
     }
     computed.fillRange(0, computed.length, 0);
 
     await _bruteForce.recordSuccess();
+    await _audit.log(AuditEventType.unlockSuccess);
 
     final key = VaultKey(vaultKeyBytes);
     vaultKeyBytes.fillRange(0, vaultKeyBytes.length, 0);
@@ -210,7 +219,7 @@ final class MasterKeyServiceImpl implements MasterKeyService {
     if (next.length < 8) throw const AuthException('weak password');
     if (current == next) throw const AuthException('password unchanged');
 
-    await _bruteForce.checkCanAttempt();
+    await _checkCanAttemptWithAudit();
 
     // Расшифровываем VaultKey старым паролем
     final currentKeyBytes = await _deriveIsolated(
@@ -229,7 +238,7 @@ final class MasterKeyServiceImpl implements MasterKeyService {
       );
     } catch (_) {
       currentKey.zeroize();
-      throw _wrongPassword(await _bruteForce.recordFailure());
+      throw await _recordPasswordFailure();
     }
     currentKey.zeroize();
 
@@ -240,7 +249,7 @@ final class MasterKeyServiceImpl implements MasterKeyService {
     if (!_constantTimeEqual(computed, meta.verifier)) {
       vaultKeyBytes.fillRange(0, vaultKeyBytes.length, 0);
       computed.fillRange(0, computed.length, 0);
-      throw _wrongPassword(await _bruteForce.recordFailure());
+      throw await _recordPasswordFailure();
     }
     computed.fillRange(0, computed.length, 0);
     await _bruteForce.recordSuccess();
@@ -466,5 +475,26 @@ final class MasterKeyServiceImpl implements MasterKeyService {
     final tmp = File('${file.path}.tmp');
     await tmp.writeAsString(data, flush: true);
     await tmp.rename(file.path);
+  }
+
+  Future<AuthException> _recordPasswordFailure() async {
+    final state = await _bruteForce.recordFailure();
+
+    await _audit.log(AuditEventType.unlockFailure);
+
+    if (state.lockoutUntil != null) {
+      await _audit.log(AuditEventType.lockoutTriggered);
+    }
+
+    return _wrongPassword(state);
+  }
+
+  Future<void> _checkCanAttemptWithAudit() async {
+    try {
+      await _bruteForce.checkCanAttempt();
+    } catch (_) {
+      await _audit.log(AuditEventType.lockoutTriggered);
+      rethrow;
+    }
   }
 }

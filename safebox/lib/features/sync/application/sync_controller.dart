@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/core/error/sync_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/data/platform/notification_service.dart';
+import 'package:safebox/domain/entities/audit_event.dart';
 import 'package:safebox/domain/entities/peer.dart';
 import 'package:safebox/domain/entities/sync_decision.dart';
 import 'package:safebox/domain/entities/sync_report.dart';
+import 'package:safebox/domain/repositories/audit_log_repository.dart';
 import 'package:safebox/domain/repositories/paired_devices_repository.dart';
 import 'package:safebox/domain/sync/pairing_service.dart';
 import 'package:safebox/domain/sync/sync_service.dart';
@@ -108,21 +110,41 @@ final class SyncController extends Notifier<SyncViewState> {
     Peer peer, {
     SyncDecision decision = SyncDecision.fullSync,
   }) => _run(notifyOnError: true, () async {
-    final result = await ref
-        .read(syncServiceProvider)
-        .sync(peer, decision: decision);
-    _report = result.report;
-    unawaited(
-      ref
-          .read(notificationServiceProvider)
-          .showSyncComplete(
-            imported: result.report.imported,
-            updated: result.report.updated,
-            deleted: result.report.deleted,
-            peerAlias: peer.alias,
-          ),
-    );
-    return result.report.hasConflicts ? 'syncResultConflicts' : 'syncResultOk';
+    try {
+      final result = await ref
+          .read(syncServiceProvider)
+          .sync(peer, decision: decision);
+
+      _report = result.report;
+
+      unawaited(
+        ref
+            .read(notificationServiceProvider)
+            .showSyncComplete(
+              imported: result.report.imported,
+              updated: result.report.updated,
+              deleted: result.report.deleted,
+              peerAlias: peer.alias,
+            ),
+      );
+
+      await ref
+          .read(auditLogRepositoryProvider)
+          .log(
+            AuditEventType.syncCompleted,
+            details:
+                'imported: ${result.report.imported}, '
+                'updated: ${result.report.updated}, '
+                'deleted: ${result.report.deleted}',
+          );
+
+      return result.report.hasConflicts
+          ? 'syncResultConflicts'
+          : 'syncResultOk';
+    } catch (_) {
+      await ref.read(auditLogRepositoryProvider).log(AuditEventType.syncFailed);
+      rethrow;
+    }
   });
 
   Future<void> forget(Peer peer) => _run(() async {

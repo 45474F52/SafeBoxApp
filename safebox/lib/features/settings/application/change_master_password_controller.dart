@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/core/logging/app_logger.dart';
+import 'package:safebox/domain/repositories/audit_log_repository.dart';
 import 'package:safebox/domain/repositories/biometrics_repository.dart';
 import 'package:safebox/domain/security/master_password_strength_service.dart';
 import 'package:safebox/domain/session/session_providers.dart';
@@ -44,6 +45,7 @@ final class ChangeMasterPasswordController extends Notifier<bool> {
       final useCase = ChangeMasterPassword(
         masterKey: ref.read(sessionMasterKeyProvider),
         biometrics: ref.read(biometricsRepositoryProvider),
+        audit: ref.read(auditLogRepositoryProvider),
       );
 
       final result = await useCase(current: current, next: next);

@@ -7,20 +7,25 @@ import 'package:safebox/core/error/auth_exception.dart';
 import 'package:safebox/core/error/biometrics_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
+import 'package:safebox/domain/entities/audit_event.dart';
+import 'package:safebox/domain/repositories/audit_log_repository.dart';
 import 'package:safebox/domain/repositories/biometrics_repository.dart';
 
 final class BiometricsRepositoryImpl implements BiometricsRepository {
   BiometricsRepositoryImpl({
     required MasterKeyService masterKey,
+    required AuditLogRepository audit,
     LocalAuthentication? auth,
     FlutterSecureStorage? storage,
   }) : _masterKey = masterKey,
+       _audit = audit,
        _auth = auth ?? LocalAuthentication(),
        _storage = storage ?? FlutterSecureStorage();
 
   static const _passwordKey = 'safebox.biometrics.masterPassword';
 
   final MasterKeyService _masterKey;
+  final AuditLogRepository _audit;
   final LocalAuthentication _auth;
   final FlutterSecureStorage _storage;
 
@@ -66,15 +71,22 @@ final class BiometricsRepositoryImpl implements BiometricsRepository {
       AppLogger.error('Secure storage write failed (${e.runtimeType})');
       throw const BiometricsStorageException();
     }
+    await _audit.log(AuditEventType.biometricsEnabled);
   }
 
   @override
   Future<void> disable() async {
+    final wasEnabled = await isEnabled();
+
     try {
       await _storage.delete(key: _passwordKey);
     } catch (e) {
       AppLogger.error('Secure storage delete failed (${e.runtimeType})');
       throw const BiometricsStorageException();
+    }
+
+    if (wasEnabled) {
+      await _audit.log(AuditEventType.biometricsDisabled);
     }
   }
 
@@ -117,12 +129,17 @@ final class BiometricsRepositoryImpl implements BiometricsRepository {
 
   @override
   Future<void> updateStoredPassword(String next) async {
+    if (!PlatformExtensions.isMobile) return;
+    if (!await isEnabled()) return;
+
     try {
       final stored = await _storage.read(key: _passwordKey);
       if (stored == null || stored.isEmpty) return;
+
       await _storage.write(key: _passwordKey, value: next);
     } catch (e) {
       AppLogger.error('Biometrics password refresh failed (${e.runtimeType})');
+
       try {
         await disable();
       } catch (_) {}

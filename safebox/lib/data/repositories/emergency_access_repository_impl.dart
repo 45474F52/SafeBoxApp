@@ -2,17 +2,22 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:safebox/core/error/storage_exception.dart';
+import 'package:safebox/domain/entities/audit_event.dart';
 import 'package:safebox/domain/entities/emergency_access_config.dart';
+import 'package:safebox/domain/repositories/audit_log_repository.dart';
 import 'package:safebox/domain/repositories/emergency_access_repository.dart';
 
 final class EmergencyAccessRepositoryImpl implements EmergencyAccessRepository {
   final String _configPath;
+  final AuditLogRepository _audit;
   final DateTime Function() _now;
 
   EmergencyAccessRepositoryImpl({
     required String configPath,
+    required AuditLogRepository audit,
     DateTime Function()? now,
   }) : _configPath = configPath,
+       _audit = audit,
        _now = now ?? DateTime.now;
 
   @override
@@ -80,6 +85,8 @@ final class EmergencyAccessRepositoryImpl implements EmergencyAccessRepository {
       if (backedUp && await bak.exists()) {
         await bak.delete();
       }
+
+      await _audit.log(AuditEventType.emergencyAccessActivated);
     } catch (_) {
       if (backedUp && !await file.exists() && await bak.exists()) {
         await bak.rename(file.path);

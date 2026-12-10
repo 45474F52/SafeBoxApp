@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:local_auth_android/local_auth_android.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -65,6 +66,13 @@ class SecuritySection extends ConsumerWidget {
                 .read(settingsControllerProvider.notifier)
                 .setAutoLockTimeout(value),
           ),
+        ),
+        ListTile(
+          leading: const Icon(Icons.history),
+          title: Text(l10n.auditLogTitle),
+          subtitle: Text(l10n.auditLogSubtitle),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push('/vault/settings/audit-log'),
         ),
         if (PlatformExtensions.isMobile) ...[
           SwitchListTile(

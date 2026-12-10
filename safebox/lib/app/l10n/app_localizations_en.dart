@@ -4228,4 +4228,95 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get securityChangePassword => 'Change password';
+
+  @override
+  String get auditLogTitle => 'Security Log';
+
+  @override
+  String get auditLogSubtitle => 'Login events, changes, and synchronization';
+
+  @override
+  String get auditLogEmpty => 'No events yet';
+
+  @override
+  String get auditLogLoadError => 'Failed to load the log';
+
+  @override
+  String get auditLogLoadMore => 'Load more';
+
+  @override
+  String get auditLogLoadMoreFailed => 'Failed to load the following events';
+
+  @override
+  String get auditLogClear => 'Clear log';
+
+  @override
+  String get auditLogClearConfirmTitle => 'Clear security log?';
+
+  @override
+  String get auditLogClearConfirmMessage =>
+      'All events will be deleted without the possibility of recovery.';
+
+  @override
+  String get auditLogClearConfirm => 'Clear';
+
+  @override
+  String get auditLogCleared => 'The log has been cleared';
+
+  @override
+  String get auditLogClearFailed => 'Failed to clear the log';
+
+  @override
+  String get auditLogFilterLabel => 'Filter';
+
+  @override
+  String get auditLogFilterAll => 'All';
+
+  @override
+  String get auditLogFilterLogins => 'Logins';
+
+  @override
+  String get auditLogFilterErrors => 'Errors';
+
+  @override
+  String get auditLogFilterChanges => 'Changes';
+
+  @override
+  String get auditEventUnlockSuccess => 'Successful login';
+
+  @override
+  String get auditEventUnlockFailure => 'Failed login';
+
+  @override
+  String get auditEventLockoutTriggered => 'Lockout activated';
+
+  @override
+  String get auditEventMasterPasswordCreated => 'Master password created';
+
+  @override
+  String get auditEventMasterPasswordChanged => 'Master password changed';
+
+  @override
+  String get auditEventBiometricsEnabled => 'Biometrics enabled';
+
+  @override
+  String get auditEventBiometricsDisabled => 'Biometrics disabled';
+
+  @override
+  String get auditEventVaultCleared => 'Vault cleared';
+
+  @override
+  String get auditEventBackupCreated => 'Backup created';
+
+  @override
+  String get auditEventBackupRestored => 'Restoration completed';
+
+  @override
+  String get auditEventEmergencyAccessActivated => 'Emergency access activated';
+
+  @override
+  String get auditEventSyncCompleted => 'Synchronization completed';
+
+  @override
+  String get auditEventSyncFailed => 'Synchronization error';
 }

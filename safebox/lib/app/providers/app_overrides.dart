@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/misc.dart';
+import 'package:safebox/app/providers/audit_override.dart';
 import 'package:safebox/app/providers/crypto_overrides.dart';
 import 'package:safebox/app/providers/data_providers.dart';
 import 'package:safebox/app/providers/export_archive_providers.dart';
@@ -25,4 +26,5 @@ final List<Override> appOverrides = [
   shareOverride,
   screenshotProtectionOverride,
   qrImageDecoderPortOverride,
+  auditLoggerOverride,
 ];

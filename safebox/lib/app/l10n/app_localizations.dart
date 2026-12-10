@@ -7416,6 +7416,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change password'**
   String get securityChangePassword;
+
+  /// No description provided for @auditLogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Security Log'**
+  String get auditLogTitle;
+
+  /// No description provided for @auditLogSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Login events, changes, and synchronization'**
+  String get auditLogSubtitle;
+
+  /// No description provided for @auditLogEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No events yet'**
+  String get auditLogEmpty;
+
+  /// No description provided for @auditLogLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load the log'**
+  String get auditLogLoadError;
+
+  /// No description provided for @auditLogLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get auditLogLoadMore;
+
+  /// No description provided for @auditLogLoadMoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load the following events'**
+  String get auditLogLoadMoreFailed;
+
+  /// No description provided for @auditLogClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear log'**
+  String get auditLogClear;
+
+  /// No description provided for @auditLogClearConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear security log?'**
+  String get auditLogClearConfirmTitle;
+
+  /// No description provided for @auditLogClearConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'All events will be deleted without the possibility of recovery.'**
+  String get auditLogClearConfirmMessage;
+
+  /// No description provided for @auditLogClearConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get auditLogClearConfirm;
+
+  /// No description provided for @auditLogCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'The log has been cleared'**
+  String get auditLogCleared;
+
+  /// No description provided for @auditLogClearFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to clear the log'**
+  String get auditLogClearFailed;
+
+  /// No description provided for @auditLogFilterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get auditLogFilterLabel;
+
+  /// No description provided for @auditLogFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get auditLogFilterAll;
+
+  /// No description provided for @auditLogFilterLogins.
+  ///
+  /// In en, this message translates to:
+  /// **'Logins'**
+  String get auditLogFilterLogins;
+
+  /// No description provided for @auditLogFilterErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'Errors'**
+  String get auditLogFilterErrors;
+
+  /// No description provided for @auditLogFilterChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes'**
+  String get auditLogFilterChanges;
+
+  /// No description provided for @auditEventUnlockSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Successful login'**
+  String get auditEventUnlockSuccess;
+
+  /// No description provided for @auditEventUnlockFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed login'**
+  String get auditEventUnlockFailure;
+
+  /// No description provided for @auditEventLockoutTriggered.
+  ///
+  /// In en, this message translates to:
+  /// **'Lockout activated'**
+  String get auditEventLockoutTriggered;
+
+  /// No description provided for @auditEventMasterPasswordCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Master password created'**
+  String get auditEventMasterPasswordCreated;
+
+  /// No description provided for @auditEventMasterPasswordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Master password changed'**
+  String get auditEventMasterPasswordChanged;
+
+  /// No description provided for @auditEventBiometricsEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometrics enabled'**
+  String get auditEventBiometricsEnabled;
+
+  /// No description provided for @auditEventBiometricsDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometrics disabled'**
+  String get auditEventBiometricsDisabled;
+
+  /// No description provided for @auditEventVaultCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault cleared'**
+  String get auditEventVaultCleared;
+
+  /// No description provided for @auditEventBackupCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup created'**
+  String get auditEventBackupCreated;
+
+  /// No description provided for @auditEventBackupRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoration completed'**
+  String get auditEventBackupRestored;
+
+  /// No description provided for @auditEventEmergencyAccessActivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency access activated'**
+  String get auditEventEmergencyAccessActivated;
+
+  /// No description provided for @auditEventSyncCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronization completed'**
+  String get auditEventSyncCompleted;
+
+  /// No description provided for @auditEventSyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronization error'**
+  String get auditEventSyncFailed;
 }
 
 class _AppLocalizationsDelegate

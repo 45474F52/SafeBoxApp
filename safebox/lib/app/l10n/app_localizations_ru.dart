@@ -4294,4 +4294,96 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get securityChangePassword => 'Сменить пароль';
+
+  @override
+  String get auditLogTitle => 'Журнал безопасности';
+
+  @override
+  String get auditLogSubtitle => 'События входа, изменений и синхронизации';
+
+  @override
+  String get auditLogEmpty => 'Событий пока нет';
+
+  @override
+  String get auditLogLoadError => 'Не удалось загрузить журнал';
+
+  @override
+  String get auditLogLoadMore => 'Загрузить ещё';
+
+  @override
+  String get auditLogLoadMoreFailed => 'Не удалось загрузить следующие события';
+
+  @override
+  String get auditLogClear => 'Очистить журнал';
+
+  @override
+  String get auditLogClearConfirmTitle => 'Очистить журнал безопасности?';
+
+  @override
+  String get auditLogClearConfirmMessage =>
+      'Все события будут удалены без возможности восстановления.';
+
+  @override
+  String get auditLogClearConfirm => 'Очистить';
+
+  @override
+  String get auditLogCleared => 'Журнал очищен';
+
+  @override
+  String get auditLogClearFailed => 'Не удалось очистить журнал';
+
+  @override
+  String get auditLogFilterLabel => 'Фильтр';
+
+  @override
+  String get auditLogFilterAll => 'Все';
+
+  @override
+  String get auditLogFilterLogins => 'Входы';
+
+  @override
+  String get auditLogFilterErrors => 'Ошибки';
+
+  @override
+  String get auditLogFilterChanges => 'Изменения';
+
+  @override
+  String get auditEventUnlockSuccess => 'Успешный вход';
+
+  @override
+  String get auditEventUnlockFailure => 'Неудачный вход';
+
+  @override
+  String get auditEventLockoutTriggered => 'Активирована блокировка';
+
+  @override
+  String get auditEventMasterPasswordCreated => 'Мастер-пароль создан';
+
+  @override
+  String get auditEventMasterPasswordChanged => 'Мастер-пароль изменён';
+
+  @override
+  String get auditEventBiometricsEnabled => 'Биометрия включена';
+
+  @override
+  String get auditEventBiometricsDisabled => 'Биометрия отключена';
+
+  @override
+  String get auditEventVaultCleared => 'Хранилище очищено';
+
+  @override
+  String get auditEventBackupCreated => 'Резервная копия создана';
+
+  @override
+  String get auditEventBackupRestored => 'Восстановление выполнено';
+
+  @override
+  String get auditEventEmergencyAccessActivated =>
+      'Экстренный доступ активирован';
+
+  @override
+  String get auditEventSyncCompleted => 'Синхронизация завершена';
+
+  @override
+  String get auditEventSyncFailed => 'Ошибка синхронизации';
 }

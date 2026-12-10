@@ -7,6 +7,7 @@ import 'package:safebox/data/crypto/adapters/aes_gcm_vault_cipher.dart';
 import 'package:safebox/data/crypto/adapters/master_key_service_impl.dart';
 import 'package:safebox/data/crypto/adapters/recovery_crypto_impl.dart';
 import 'package:safebox/data/crypto/brute_force_protector.dart';
+import 'package:safebox/domain/repositories/audit_log_repository.dart';
 
 final List<Override> cryptoOverrides = [
   vaultCipherProvider.overrideWith((ref) => AesGcmVaultCipher()),
@@ -21,6 +22,7 @@ final List<Override> cryptoOverrides = [
         appSupportDir: ref.watch(appSupportDirProvider),
         secureStorage: const FlutterSecureStorage(),
       ),
+      audit: ref.watch(auditLogRepositoryProvider),
     ),
   ),
 ];

@@ -1,6 +1,8 @@
 import 'package:safebox/core/crypto/master_key_service.dart';
 import 'package:safebox/core/error/auth_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
+import 'package:safebox/domain/entities/audit_event.dart';
+import 'package:safebox/domain/repositories/audit_log_repository.dart';
 import 'package:safebox/domain/repositories/biometrics_repository.dart';
 
 enum ChangeMasterPasswordStatus { success, wrongCurrent, failed }
@@ -14,11 +16,14 @@ final class ChangeMasterPassword {
   const ChangeMasterPassword({
     required MasterKeyService masterKey,
     required BiometricsRepository biometrics,
+    required AuditLogRepository audit,
   }) : _biometrics = biometrics,
-       _masterKey = masterKey;
+       _masterKey = masterKey,
+       _audit = audit;
 
   final MasterKeyService _masterKey;
   final BiometricsRepository _biometrics;
+  final AuditLogRepository _audit;
 
   Future<ChangeMasterPasswordResult> call({
     required String current,
@@ -32,6 +37,7 @@ final class ChangeMasterPassword {
       key.zeroize();
       await _masterKey.commitPasswordChange();
       await _biometrics.updateStoredPassword(next);
+      await _audit.log(AuditEventType.masterPasswordChanged);
       return const ChangeMasterPasswordResult(
         ChangeMasterPasswordStatus.success,
       );

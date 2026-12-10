@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/core/logging/app_logger.dart';
+import 'package:safebox/domain/entities/audit_event.dart';
 import 'package:safebox/domain/repositories/app_reset_repository.dart';
+import 'package:safebox/domain/repositories/audit_log_repository.dart';
 import 'package:safebox/domain/repositories/settings_repository.dart';
 import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/domain/session/session_state.dart';
@@ -35,6 +37,10 @@ final class ResetAllDataController extends Notifier<bool> {
       if (ref.read(sessionControllerProvider) is! SessionLocked) {
         return 'resetDataFailed';
       }
+
+      await ref
+          .read(auditLogRepositoryProvider)
+          .log(AuditEventType.vaultCleared);
 
       final busy = ref.read(vaultBusyProvider.notifier)..begin();
       try {

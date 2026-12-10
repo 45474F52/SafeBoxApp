@@ -26,6 +26,7 @@ import 'package:safebox/features/recovery/presentation/reset_password_screen.dar
 import 'package:safebox/features/recovery/presentation/shares_screen.dart';
 import 'package:safebox/features/search/presentation/command_palette_screen.dart';
 import 'package:safebox/features/security_analysis/presentation/security_analysis_screen.dart';
+import 'package:safebox/features/settings/presentation/audit_log_screen.dart';
 import 'package:safebox/features/settings/presentation/integrity_check_screen.dart';
 import 'package:safebox/features/settings/presentation/settings_screen.dart';
 import 'package:safebox/features/share/presentation/scan/share_qr_scan_screen.dart';
@@ -264,6 +265,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'integrity-check',
                     builder: (context, state) => const IntegrityCheckScreen(),
+                  ),
+                  GoRoute(
+                    path: 'audit-log',
+                    builder: (context, state) => const AuditLogScreen(),
                   ),
                 ],
               ),
