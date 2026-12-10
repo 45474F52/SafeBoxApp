@@ -14,6 +14,7 @@ abstract class AppSettings with _$AppSettings {
   const factory AppSettings({
     @Default(Duration(minutes: 5)) Duration? autoLockTimeout,
     @Default(false) bool biometricsEnabled,
+    @Default(true) bool enableHibpCheck,
     @Default(AppThemeMode.system) AppThemeMode theme,
     @Default(AppAccentColor.purple) AppAccentColor accentColor,
     String? locale,

@@ -10,6 +10,7 @@ AppSettingsDto _$AppSettingsDtoFromJson(Map<String, dynamic> json) =>
     AppSettingsDto(
       autoLockSeconds: (json['autoLockSeconds'] as num?)?.toInt(),
       biometricsEnabled: json['biometricsEnabled'] as bool?,
+      enableHibpCheck: json['enableHibpCheck'] as bool? ?? true,
       theme: json['theme'] as String?,
       accentColor: json['accentColor'] as String?,
       locale: json['locale'] as String?,
@@ -43,6 +44,7 @@ Map<String, dynamic> _$AppSettingsDtoToJson(AppSettingsDto instance) =>
     <String, dynamic>{
       'autoLockSeconds': ?instance.autoLockSeconds,
       'biometricsEnabled': ?instance.biometricsEnabled,
+      'enableHibpCheck': ?instance.enableHibpCheck,
       'theme': ?instance.theme,
       'accentColor': ?instance.accentColor,
       'locale': ?instance.locale,

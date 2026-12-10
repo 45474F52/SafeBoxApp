@@ -15,6 +15,7 @@ final class AppSettingsDto {
   const AppSettingsDto({
     this.autoLockSeconds,
     this.biometricsEnabled,
+    this.enableHibpCheck = true,
     this.theme,
     this.accentColor,
     this.locale,
@@ -37,6 +38,7 @@ final class AppSettingsDto {
 
   final int? autoLockSeconds;
   final bool? biometricsEnabled;
+  final bool? enableHibpCheck;
   final String? theme;
   final String? accentColor;
   final String? locale;
@@ -62,6 +64,7 @@ abstract final class AppSettingsMapper {
         ? null
         : Duration(seconds: dto.autoLockSeconds!),
     biometricsEnabled: dto.biometricsEnabled ?? false,
+    enableHibpCheck: dto.enableHibpCheck ?? false,
     theme: DtoUtils.enumOr(AppThemeMode.values, dto.theme, AppThemeMode.system),
     accentColor: DtoUtils.enumOr(
       AppAccentColor.values,
@@ -93,6 +96,7 @@ abstract final class AppSettingsMapper {
   static AppSettingsDto fromEntity(AppSettings settings) => AppSettingsDto(
     autoLockSeconds: settings.autoLockTimeout?.inSeconds,
     biometricsEnabled: settings.biometricsEnabled,
+    enableHibpCheck: settings.enableHibpCheck,
     theme: settings.theme.name,
     accentColor: settings.accentColor.name,
     locale: settings.locale,

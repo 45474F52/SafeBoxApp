@@ -5,7 +5,9 @@ import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/domain/entities/password_item.dart';
 import 'package:safebox/domain/security/security_report.dart';
+import 'package:safebox/features/security_analysis/application/hibp_check_controller.dart';
 import 'package:safebox/features/security_analysis/application/security_analysis_controller.dart';
+import 'package:safebox/features/settings/application/settings_controller.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_skeleton_list.dart';
 
@@ -16,11 +18,23 @@ final class SecurityAnalysisScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(securityAnalysisControllerProvider);
     final l10n = AppLocalizations.of(context);
+    final hibpState = ref.watch(hibpCheckControllerProvider);
+
+    // SnackBar на сетевую ошибку
+    ref.listen<HibpCheckState>(hibpCheckControllerProvider, (prev, next) {
+      final msg = hibpErrorMessage(next, l10n);
+      if (msg != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(msg), behavior: SnackBarBehavior.floating),
+        );
+        ref.read(hibpCheckControllerProvider.notifier).dismissError();
+      }
+    });
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.securityAnalysisTitle)),
       body: state.when(
-        data: (report) => _Body(report: report),
+        data: (report) => _Body(report: report, hibpState: hibpState),
         loading: () => AppSkeletonList(),
         error: (e, _) => _ErrorView(
           onRetry: () {
@@ -33,8 +47,9 @@ final class SecurityAnalysisScreen extends ConsumerWidget {
 }
 
 final class _Body extends StatelessWidget {
-  const _Body({required this.report});
+  const _Body({required this.report, required this.hibpState});
   final SecurityReport report;
+  final HibpCheckState hibpState;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +61,8 @@ final class _Body extends StatelessWidget {
         children: [
           _ScoreHeader(report: report),
           const SizedBox(height: 24),
+          _HibpSection(report: report, hibpState: hibpState),
+          const SizedBox(height: 16),
           _Section(
             title: l10n.securitySectionWeak,
             items: report.weak,
@@ -57,11 +74,6 @@ final class _Body extends StatelessWidget {
             accent: Colors.orange,
           ),
           _Section(
-            title: l10n.securitySectionCompromised,
-            items: report.compromised,
-            accent: Colors.deepOrange,
-          ),
-          _Section(
             title: l10n.securitySectionOld,
             items: report.old,
             accent: Colors.amber.shade800,
@@ -69,6 +81,237 @@ final class _Body extends StatelessWidget {
           const SizedBox(height: 16),
           _Recommendations(l10n: l10n),
         ],
+      ),
+    );
+  }
+}
+
+/// Секция HIBP: кнопка старта / прогресс / список утёкших паролей.
+/// Скрывается целиком, если настройка выключена.
+final class _HibpSection extends ConsumerWidget {
+  const _HibpSection({required this.report, required this.hibpState});
+  final SecurityReport report;
+  final HibpCheckState hibpState;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settingsAsync = ref.watch(settingsControllerProvider);
+    final enabled = settingsAsync.value?.enableHibpCheck ?? false;
+    if (!enabled) return const SizedBox.shrink();
+
+    return switch (hibpState) {
+      HibpIdle() => _HibpStartCard(
+        hasCachedResult: false,
+        onStart: () => ref.read(hibpCheckControllerProvider.notifier).start(),
+      ),
+      HibpChecking(:final checked, :final total) => _HibpProgress(
+        checked: checked,
+        total: total,
+      ),
+      HibpDone(:final breached, :final totalChecked) =>
+        breached.isEmpty && totalChecked > 0
+            ? _HibpAllClearCard(
+                onRestart: () =>
+                    ref.read(hibpCheckControllerProvider.notifier).start(),
+              )
+            : _HibpResultsCard(
+                breached: breached,
+                totalChecked: totalChecked,
+                onRestart: () =>
+                    ref.read(hibpCheckControllerProvider.notifier).start(),
+              ),
+      HibpNetworkError() => _HibpStartCard(
+        hasCachedResult: false,
+        onStart: () => ref.read(hibpCheckControllerProvider.notifier).start(),
+      ),
+    };
+  }
+}
+
+final class _HibpStartCard extends StatelessWidget {
+  const _HibpStartCard({required this.hasCachedResult, required this.onStart});
+  final bool hasCachedResult;
+  final VoidCallback onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.shield_outlined, color: theme.colorScheme.primary),
+                const SizedBox(width: 8),
+                Text(
+                  l10n.securityHibpTitle,
+                  style: theme.textTheme.titleMedium,
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.securityHibpDescription,
+              style: theme.textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: onStart,
+              icon: const Icon(Icons.cloud_outlined),
+              label: Text(
+                hasCachedResult
+                    ? l10n.securityHibpCheckAgain
+                    : l10n.securityHibpCheckButton,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+final class _HibpProgress extends StatelessWidget {
+  const _HibpProgress({required this.checked, required this.total});
+  final int checked;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final progress = total > 0 ? checked / total : 0.0;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.securityHibpChecking,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 12),
+            LinearProgressIndicator(value: progress),
+            const SizedBox(height: 8),
+            Text(l10n.securityHibpProgress(checked, total)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+final class _HibpAllClearCard extends StatelessWidget {
+  const _HibpAllClearCard({required this.onRestart});
+  final VoidCallback onRestart;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Card(
+      color: Colors.green.withValues(alpha: 0.08),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            const Icon(Icons.check_circle_outline, color: Colors.green),
+            const SizedBox(width: 12),
+            Expanded(child: Text(l10n.securityHibpAllClear)),
+            TextButton.icon(
+              onPressed: onRestart,
+              icon: const Icon(Icons.refresh, size: 18),
+              label: Text(l10n.commonRetry),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+final class _HibpResultsCard extends StatelessWidget {
+  const _HibpResultsCard({
+    required this.breached,
+    required this.totalChecked,
+    required this.onRestart,
+  });
+  final List<PasswordItem> breached;
+  final int totalChecked;
+  final VoidCallback onRestart;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final accent = Colors.red.shade900;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: accent.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${l10n.securitySectionHibp} (${breached.length})',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: accent,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              TextButton.icon(
+                onPressed: onRestart,
+                icon: const Icon(Icons.refresh, size: 18),
+                label: Text(l10n.commonRetry),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        SizedBox(
+          height: (breached.length * 64).clamp(0.0, 320.0).toDouble(),
+          child: ListView.builder(
+            itemCount: breached.length,
+            itemBuilder: (_, i) =>
+                _BreachedTile(key: ValueKey(breached[i].id), item: breached[i]),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+final class _BreachedTile extends ConsumerWidget {
+  const _BreachedTile({super.key, required this.item});
+  final PasswordItem item;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final subtitle = item.url.isNotEmpty ? item.url : item.login;
+    return ListTile(
+      leading: const Icon(Icons.warning_amber_rounded, color: Colors.red),
+      title: Text(item.title.isNotEmpty ? item.title : item.login),
+      subtitle: subtitle.isEmpty ? null : Text(subtitle),
+      trailing: TextButton.icon(
+        onPressed: () {
+          try {
+            context.go('/vault/passwords/edit?id=${item.id}');
+          } catch (e) {
+            AppLogger.error('HIBP nav err: ${e.runtimeType}');
+          }
+        },
+        icon: const Icon(Icons.edit_outlined, size: 18),
+        label: Text(l10n.securityChangePassword),
       ),
     );
   }
@@ -264,7 +507,7 @@ final class _Section extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: accent.withOpacity(0.12),
+              color: accent.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(

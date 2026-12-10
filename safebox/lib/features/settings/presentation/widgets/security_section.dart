@@ -109,6 +109,18 @@ class SecuritySection extends ConsumerWidget {
           value: false,
           onChanged: null, // TODO: Заглушка: отдельная сессия по secure-input.
         ),
+        SwitchListTile(
+          title: Text(l10n.settingsHibpCheck),
+          subtitle: Text(l10n.settingsHibpCheckDescription),
+          value: settings.enableHibpCheck,
+          onChanged: (value) => saveSetting(
+            context,
+            () => ref
+                .read(settingsControllerProvider.notifier)
+                .setHibpCheckEnabled(value),
+          ),
+          secondary: const Icon(Icons.cloud_outlined),
+        ),
       ],
     );
   }

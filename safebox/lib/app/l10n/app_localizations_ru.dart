@@ -4244,4 +4244,45 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shareImagePickFailed => 'Не удалось загрузить изображение';
+
+  @override
+  String get securitySectionHibp => 'Обнаружено при утечке данных';
+
+  @override
+  String get securityHibpTitle => 'Проверьте наличие утечек данных';
+
+  @override
+  String get securityHibpDescription =>
+      'Проверьте, не были ли раскрыты ваши пароли при известных утечках данных. Ваши пароли никогда не отправляются на сервер.';
+
+  @override
+  String get securityHibpCheckButton => 'Проверка на нарушения';
+
+  @override
+  String get securityHibpChecking => 'Проверка на нарушения...';
+
+  @override
+  String securityHibpProgress(int checked, int total) {
+    return 'Проверено $checked из $total';
+  }
+
+  @override
+  String securityHibpFound(int count) {
+    return 'Найдено $count паролей при взломах';
+  }
+
+  @override
+  String get securityHibpNetworkError =>
+      'Ошибка сети. Не удалось проверить наличие утечек.';
+
+  @override
+  String get settingsHibpCheck => 'Проверить пароли на наличие утечек';
+
+  @override
+  String get settingsHibpCheckDescription =>
+      'Автоматически проверяйте, не были ли ваши пароли раскрыты в результате утечек данных с помощью сервиса Have I Been Pwned';
+
+  @override
+  String get securityRecHibp =>
+      'Немедленно смените пароли, обнаруженные в результате утечек данных';
 }

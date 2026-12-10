@@ -4177,4 +4177,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareImagePickFailed => 'Failed to load the image';
+
+  @override
+  String get securitySectionHibp => 'Found in data breaches';
+
+  @override
+  String get securityHibpTitle => 'Check for data breaches';
+
+  @override
+  String get securityHibpDescription =>
+      'Check if your passwords have been exposed in known data breaches. Your passwords are never sent to the server.';
+
+  @override
+  String get securityHibpCheckButton => 'Check for breaches';
+
+  @override
+  String get securityHibpChecking => 'Checking for breaches...';
+
+  @override
+  String securityHibpProgress(int checked, int total) {
+    return 'Checked $checked of $total';
+  }
+
+  @override
+  String securityHibpFound(int count) {
+    return 'Found $count password(s) in breaches';
+  }
+
+  @override
+  String get securityHibpNetworkError =>
+      'Network error. Unable to check for breaches.';
+
+  @override
+  String get settingsHibpCheck => 'Check passwords for breaches';
+
+  @override
+  String get settingsHibpCheckDescription =>
+      'Automatically check if your passwords have been exposed in data breaches using Have I Been Pwned';
+
+  @override
+  String get securityRecHibp =>
+      'Change passwords found in data breaches immediately';
 }

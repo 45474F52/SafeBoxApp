@@ -1377,5 +1377,16 @@
     "sharePickQrImage": "Выбрать изображение с QR-кодом",
     "sharePickQrImageHint": "Загрузите скриншот или фото QR-кода",
     "shareQrDecodeFailed": "Не удалось распознать QR-код на изображении",
-    "shareImagePickFailed": "Не удалось загрузить изображение"
+    "shareImagePickFailed": "Не удалось загрузить изображение",
+    "securitySectionHibp": "Обнаружено при утечке данных",
+    "securityHibpTitle": "Проверьте наличие утечек данных",
+    "securityHibpDescription": "Проверьте, не были ли раскрыты ваши пароли при известных утечках данных. Ваши пароли никогда не отправляются на сервер.",
+    "securityHibpCheckButton": "Проверка на нарушения",
+    "securityHibpChecking": "Проверка на нарушения...",
+    "securityHibpProgress": "Проверено {checked} из {total}",
+    "securityHibpFound": "Найдено {count} паролей при взломах",
+    "securityHibpNetworkError": "Ошибка сети. Не удалось проверить наличие утечек.",
+    "settingsHibpCheck": "Проверить пароли на наличие утечек",
+    "settingsHibpCheckDescription": "Автоматически проверяйте, не были ли ваши пароли раскрыты в результате утечек данных с помощью сервиса Have I Been Pwned",
+    "securityRecHibp": "Немедленно смените пароли, обнаруженные в результате утечек данных"
 }

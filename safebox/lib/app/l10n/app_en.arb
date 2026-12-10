@@ -2172,5 +2172,38 @@
     "sharePickQrImage": "Pick QR code image",
     "sharePickQrImageHint": "Upload a screenshot or photo of the QR code",
     "shareQrDecodeFailed": "Failed to decode QR code from the image",
-    "shareImagePickFailed": "Failed to load the image"
+    "shareImagePickFailed": "Failed to load the image",
+    "securitySectionHibp": "Found in data breaches",
+    "securityHibpTitle": "Check for data breaches",
+    "securityHibpDescription": "Check if your passwords have been exposed in known data breaches. Your passwords are never sent to the server.",
+    "securityHibpCheckButton": "Check for breaches",
+    "securityHibpChecking": "Checking for breaches...",
+    "securityHibpProgress": "Checked {checked} of {total}",
+    "@securityHibpProgress": {
+        "description": "Progress indicator text",
+        "placeholders": {
+            "checked": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "securityHibpFound": "Found {count} password(s) in breaches",
+    "@securityHibpFound": {
+        "description": "Message showing how many passwords were found",
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "securityHibpNetworkError": "Network error. Unable to check for breaches.",
+    "settingsHibpCheck": "Check passwords for breaches",
+    "settingsHibpCheckDescription": "Automatically check if your passwords have been exposed in data breaches using Have I Been Pwned",
+    "securityRecHibp": "Change passwords found in data breaches immediately",
+    "securityHibpCheckAgain": "Check again",
+    "securityHibpAllClear": "No passwords were found in known breaches.",
+    "securityChangePassword": "Change password"
 }

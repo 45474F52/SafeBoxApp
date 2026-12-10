@@ -7332,6 +7332,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to load the image'**
   String get shareImagePickFailed;
+
+  /// No description provided for @securitySectionHibp.
+  ///
+  /// In en, this message translates to:
+  /// **'Found in data breaches'**
+  String get securitySectionHibp;
+
+  /// No description provided for @securityHibpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for data breaches'**
+  String get securityHibpTitle;
+
+  /// No description provided for @securityHibpDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Check if your passwords have been exposed in known data breaches. Your passwords are never sent to the server.'**
+  String get securityHibpDescription;
+
+  /// No description provided for @securityHibpCheckButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for breaches'**
+  String get securityHibpCheckButton;
+
+  /// No description provided for @securityHibpChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for breaches...'**
+  String get securityHibpChecking;
+
+  /// Progress indicator text
+  ///
+  /// In en, this message translates to:
+  /// **'Checked {checked} of {total}'**
+  String securityHibpProgress(int checked, int total);
+
+  /// Message showing how many passwords were found
+  ///
+  /// In en, this message translates to:
+  /// **'Found {count} password(s) in breaches'**
+  String securityHibpFound(int count);
+
+  /// No description provided for @securityHibpNetworkError.
+  ///
+  /// In en, this message translates to:
+  /// **'Network error. Unable to check for breaches.'**
+  String get securityHibpNetworkError;
+
+  /// No description provided for @settingsHibpCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check passwords for breaches'**
+  String get settingsHibpCheck;
+
+  /// No description provided for @settingsHibpCheckDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically check if your passwords have been exposed in data breaches using Have I Been Pwned'**
+  String get settingsHibpCheckDescription;
+
+  /// No description provided for @securityRecHibp.
+  ///
+  /// In en, this message translates to:
+  /// **'Change passwords found in data breaches immediately'**
+  String get securityRecHibp;
 }
 
 class _AppLocalizationsDelegate
