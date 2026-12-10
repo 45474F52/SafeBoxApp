@@ -39,6 +39,7 @@ abstract final class PasswordCsvMapper {
     'notes',
     'tags',
     'favorite',
+    'totpSeed',
   ];
 
   static const columnKeywords = <String, List<String>>{
@@ -49,6 +50,7 @@ abstract final class PasswordCsvMapper {
     'tags': _tagsKeywords,
     'title': ['title', 'name', 'account', 'имя', 'назван'],
     'favorite': _favoriteKeywords,
+    'totpSeed': ['totp', 'seed', 'otp', 'двухфактор'],
   };
   static const requiredAll = ['password'];
   static const requiredAny = <String>[];
@@ -61,6 +63,7 @@ abstract final class PasswordCsvMapper {
     'notes': item.notes?.value ?? '',
     'tags': item.tags.join(tagSeparator),
     'favorite': item.favorite,
+    'totpSeed': item.totpSeed?.value ?? '',
   };
 
   static PasswordItem fromRow(Map<String, String> row) {
@@ -69,12 +72,14 @@ abstract final class PasswordCsvMapper {
     if (login.isEmpty) throw const FormatException('empty login');
     if (password.isEmpty) throw const FormatException('empty password');
     final notes = row['notes'] ?? '';
+    final totp = row['totpSeed'] ?? '';
     return PasswordItem.create(
       title: row['title'] ?? '',
       login: login,
       password: Sensitive(password),
       url: row['url'] ?? '',
       notes: notes.isEmpty ? null : Sensitive(notes),
+      totpSeed: totp.isEmpty ? null : Sensitive(totp),
       tags: parseTags(row['tags'] ?? ''),
       favorite: parseBoolFlag(row['favorite']),
     );
