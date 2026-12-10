@@ -22,13 +22,16 @@ final class SecurityAnalysisScreen extends ConsumerWidget {
 
     // SnackBar на сетевую ошибку
     ref.listen<HibpCheckState>(hibpCheckControllerProvider, (prev, next) {
+      if (!context.mounted) return;
+
       final msg = hibpErrorMessage(next, l10n);
-      if (msg != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(msg), behavior: SnackBarBehavior.floating),
-        );
-        ref.read(hibpCheckControllerProvider.notifier).dismissError();
-      }
+      if (msg == null) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(msg), behavior: SnackBarBehavior.floating),
+      );
+
+      ref.read(hibpCheckControllerProvider.notifier).dismissError();
     });
 
     return Scaffold(
@@ -36,7 +39,9 @@ final class SecurityAnalysisScreen extends ConsumerWidget {
       body: state.when(
         data: (report) => _Body(report: report, hibpState: hibpState),
         loading: () => AppSkeletonList(),
-        error: (e, _) => _ErrorView(
+        error: (e, st) => _ErrorView(
+          error: e,
+          stacktrace: st,
           onRetry: () {
             ref.read(securityAnalysisControllerProvider.notifier).refresh();
           },
@@ -101,12 +106,12 @@ final class _HibpSection extends ConsumerWidget {
 
     return switch (hibpState) {
       HibpIdle() => _HibpStartCard(
-        hasCachedResult: false,
         onStart: () => ref.read(hibpCheckControllerProvider.notifier).start(),
       ),
       HibpChecking(:final checked, :final total) => _HibpProgress(
         checked: checked,
         total: total,
+        onCancel: () => ref.read(hibpCheckControllerProvider.notifier).cancel(),
       ),
       HibpDone(:final breached, :final totalChecked) =>
         breached.isEmpty && totalChecked > 0
@@ -121,7 +126,6 @@ final class _HibpSection extends ConsumerWidget {
                     ref.read(hibpCheckControllerProvider.notifier).start(),
               ),
       HibpNetworkError() => _HibpStartCard(
-        hasCachedResult: false,
         onStart: () => ref.read(hibpCheckControllerProvider.notifier).start(),
       ),
     };
@@ -129,14 +133,15 @@ final class _HibpSection extends ConsumerWidget {
 }
 
 final class _HibpStartCard extends StatelessWidget {
-  const _HibpStartCard({required this.hasCachedResult, required this.onStart});
-  final bool hasCachedResult;
+  const _HibpStartCard({required this.onStart});
+
   final VoidCallback onStart;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -162,11 +167,7 @@ final class _HibpStartCard extends StatelessWidget {
             FilledButton.icon(
               onPressed: onStart,
               icon: const Icon(Icons.cloud_outlined),
-              label: Text(
-                hasCachedResult
-                    ? l10n.securityHibpCheckAgain
-                    : l10n.securityHibpCheckButton,
-              ),
+              label: Text(l10n.securityHibpCheckButton),
             ),
           ],
         ),
@@ -176,14 +177,21 @@ final class _HibpStartCard extends StatelessWidget {
 }
 
 final class _HibpProgress extends StatelessWidget {
-  const _HibpProgress({required this.checked, required this.total});
+  const _HibpProgress({
+    required this.checked,
+    required this.total,
+    required this.onCancel,
+  });
+
   final int checked;
   final int total;
+  final VoidCallback onCancel;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final progress = total > 0 ? checked / total : 0.0;
+
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -197,7 +205,18 @@ final class _HibpProgress extends StatelessWidget {
             const SizedBox(height: 12),
             LinearProgressIndicator(value: progress),
             const SizedBox(height: 8),
-            Text(l10n.securityHibpProgress(checked, total)),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(l10n.securityHibpProgress(checked, total)),
+                ),
+                TextButton.icon(
+                  onPressed: onCancel,
+                  icon: const Icon(Icons.close, size: 18),
+                  label: Text(l10n.cancel),
+                ),
+              ],
+            ),
           ],
         ),
       ),
@@ -588,7 +607,13 @@ final class _Recommendations extends StatelessWidget {
 }
 
 final class _ErrorView extends StatelessWidget {
-  const _ErrorView({required this.onRetry});
+  const _ErrorView({
+    required this.error,
+    required this.stacktrace,
+    required this.onRetry,
+  });
+  final Object error;
+  final StackTrace stacktrace;
   final VoidCallback onRetry;
 
   @override
@@ -598,6 +623,13 @@ final class _ErrorView extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           const Icon(Icons.error_outline, size: 48),
+          const SizedBox(height: 8),
+          Text('$error', style: TextStyle(fontSize: 10, color: Colors.grey)),
+          const SizedBox(height: 8),
+          Text(
+            '$stacktrace',
+            style: TextStyle(fontSize: 10, color: Colors.grey),
+          ),
           const SizedBox(height: 8),
           ElevatedButton.icon(
             onPressed: onRetry,

@@ -4218,4 +4218,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get securityRecHibp =>
       'Change passwords found in data breaches immediately';
+
+  @override
+  String get securityHibpCheckAgain => 'Check again';
+
+  @override
+  String get securityHibpAllClear =>
+      'No passwords were found in known breaches.';
+
+  @override
+  String get securityChangePassword => 'Change password';
 }

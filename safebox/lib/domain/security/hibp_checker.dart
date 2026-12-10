@@ -24,12 +24,16 @@ class HibpCheckProgress {
 /// Контракт для проверки паролей на утечки
 abstract interface class HibpChecker {
   /// Проверить один пароль
-  Future<HibpCheckResult?> checkPassword(String password);
+  Future<HibpCheckResult?> checkPassword(
+    String password, {
+    bool Function()? shouldContinue,
+  });
 
   /// Batch-проверка списка паролей с прогрессом
   Future<Map<String, HibpCheckResult>> checkPasswordsBatch(
     List<String> passwords, {
-    void Function(HibpCheckProgress)? onProgress,
+    void Function(HibpCheckProgress progress)? onProgress,
+    bool Function()? shouldContinue,
     int concurrency = 5,
   });
 

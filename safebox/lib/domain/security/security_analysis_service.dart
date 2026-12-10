@@ -1,8 +1,6 @@
 import 'dart:isolate';
 
-import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/domain/entities/password_item.dart';
-import 'package:safebox/domain/security/hibp_checker.dart';
 import 'package:safebox/domain/security/security_patterns_loader.dart';
 import 'package:safebox/domain/security/security_report.dart';
 
@@ -11,56 +9,29 @@ final class SecurityAnalysisService {
     required this.patternsLoader,
     this.weakThreshold = 0.4,
     this.oldAgeDays = 180,
-    this.hibpChecker,
   });
 
   final SecurityPatternsLoader patternsLoader;
   final double weakThreshold;
   final int oldAgeDays;
-  final HibpChecker? hibpChecker;
 
   Future<SecurityReport> analyze(List<PasswordItem> items) async {
     if (items.isEmpty) return SecurityReport.empty();
+
+    // Всё read-from-this ДО замыкания, чтобы isolate не захватывал this.
     final patterns = await patternsLoader.load();
     final now = DateTime.now().toUtc();
     final cutoff = now.subtract(Duration(days: oldAgeDays));
+    final threshold = weakThreshold;
 
-    return await Isolate.run(
+    return Isolate.run(
       () => _analyzeIsolate(
         items: items,
         patterns: patterns,
-        weakThreshold: weakThreshold,
+        weakThreshold: threshold,
         cutoff: cutoff,
       ),
     );
-  }
-
-  /// Проверить пароли на утечки через HIBP
-  /// Возвращает список PasswordItem, найденных в утечках
-  Future<List<PasswordItem>> checkCompromisedPasswords(
-    List<PasswordItem> items, {
-    void Function(HibpCheckProgress)? onProgress,
-  }) async {
-    final checker = hibpChecker;
-    if (checker == null || items.isEmpty) return const [];
-
-    final passwords = items.map((item) => item.password.value).toList();
-    final results = await checker.checkPasswordsBatch(
-      passwords,
-      onProgress: onProgress,
-    );
-
-    final compromised = items.where((item) {
-      final result = results[item.password.value];
-      return result?.isPwned ?? false;
-    }).toList();
-
-    AppLogger.info(
-      'HIBP batch: checked=${items.length}, breached=${compromised.length}, '
-      'networkError=${checker.hasNetworkError}',
-    );
-
-    return compromised;
   }
 
   static SecurityReport _analyzeIsolate({

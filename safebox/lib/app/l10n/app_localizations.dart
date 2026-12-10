@@ -7398,6 +7398,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change passwords found in data breaches immediately'**
   String get securityRecHibp;
+
+  /// No description provided for @securityHibpCheckAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get securityHibpCheckAgain;
+
+  /// No description provided for @securityHibpAllClear.
+  ///
+  /// In en, this message translates to:
+  /// **'No passwords were found in known breaches.'**
+  String get securityHibpAllClear;
+
+  /// No description provided for @securityChangePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get securityChangePassword;
 }
 
 class _AppLocalizationsDelegate

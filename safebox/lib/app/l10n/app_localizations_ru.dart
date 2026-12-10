@@ -4285,4 +4285,13 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get securityRecHibp =>
       'Немедленно смените пароли, обнаруженные в результате утечек данных';
+
+  @override
+  String get securityHibpCheckAgain => 'Проверить снова';
+
+  @override
+  String get securityHibpAllClear => 'Пароли в известных утечках не найдены.';
+
+  @override
+  String get securityChangePassword => 'Сменить пароль';
 }

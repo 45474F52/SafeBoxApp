@@ -1388,5 +1388,8 @@
     "securityHibpNetworkError": "Ошибка сети. Не удалось проверить наличие утечек.",
     "settingsHibpCheck": "Проверить пароли на наличие утечек",
     "settingsHibpCheckDescription": "Автоматически проверяйте, не были ли ваши пароли раскрыты в результате утечек данных с помощью сервиса Have I Been Pwned",
-    "securityRecHibp": "Немедленно смените пароли, обнаруженные в результате утечек данных"
+    "securityRecHibp": "Немедленно смените пароли, обнаруженные в результате утечек данных",
+    "securityHibpCheckAgain": "Проверить снова",
+    "securityHibpAllClear": "Пароли в известных утечках не найдены.",
+    "securityChangePassword": "Сменить пароль"
 }

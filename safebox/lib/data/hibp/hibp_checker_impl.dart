@@ -4,25 +4,36 @@ import 'package:safebox/data/hibp/hibp_cache.dart';
 import 'package:safebox/data/hibp/hibp_client.dart';
 import 'package:safebox/domain/security/hibp_checker.dart';
 
-class HibpCheckerImpl implements HibpChecker {
-  HibpCheckerImpl({required HibpClient client})
+final class HibpCheckerImpl implements HibpChecker {
+  HibpCheckerImpl({required HibpClient client, required HibpCache cache})
     : _client = client,
-      _cache = HibpCache();
+      _cache = cache;
 
   final HibpClient _client;
   final HibpCache _cache;
+
   bool _hasNetworkError = false;
 
   @override
   bool get hasNetworkError => _hasNetworkError;
 
   @override
-  Future<HibpCheckResult?> checkPassword(String password) async {
+  Future<HibpCheckResult?> checkPassword(
+    String password, {
+    bool Function()? shouldContinue,
+  }) async {
+    if (shouldContinue != null && !shouldContinue()) {
+      return null;
+    }
+
     final hash = _hashPassword(password);
 
-    // Проверяем кэш
     final cached = _cache.get(hash);
     if (cached != null && !cached.isNetworkError) {
+      if (shouldContinue != null && !shouldContinue()) {
+        return null;
+      }
+
       _hasNetworkError = false;
       return HibpCheckResult(
         isPwned: cached.isPwned,
@@ -30,16 +41,22 @@ class HibpCheckerImpl implements HibpChecker {
       );
     }
 
-    // Делаем запрос
     final result = await _client.checkPassword(password);
+
+    // Даже если отменили во время запроса, успешный результат можно закэшировать.
+    if (!result.isNetworkError) {
+      _cache.set(hash, result);
+    }
+
+    if (shouldContinue != null && !shouldContinue()) {
+      return null;
+    }
 
     if (result.isNetworkError) {
       _hasNetworkError = true;
       return null;
     }
 
-    // Кэшируем только успешные результаты
-    _cache.set(hash, result);
     _hasNetworkError = false;
 
     return HibpCheckResult(
@@ -51,40 +68,62 @@ class HibpCheckerImpl implements HibpChecker {
   @override
   Future<Map<String, HibpCheckResult>> checkPasswordsBatch(
     List<String> passwords, {
-    void Function(HibpCheckProgress)? onProgress,
+    void Function(HibpCheckProgress progress)? onProgress,
+    bool Function()? shouldContinue,
     int concurrency = 5,
   }) async {
-    if (passwords.isEmpty) return {};
+    _hasNetworkError = false;
+
+    if (passwords.isEmpty) return const {};
 
     final results = <String, HibpCheckResult>{};
     final pool = Pool(concurrency);
+
     var checked = 0;
     var found = 0;
 
-    final futures = passwords.map((password) async {
-      await pool.withResource(() async {
-        final result = await checkPassword(password);
-        if (result != null) {
-          results[password] = result;
-          if (result.isPwned) found++;
-        }
-        checked++;
-        onProgress?.call(
-          HibpCheckProgress(
-            checked: checked,
-            total: passwords.length,
-            found: found,
-          ),
-        );
-      });
-    });
+    bool alive() => shouldContinue == null || shouldContinue();
 
-    await Future.wait(futures);
+    try {
+      await Future.wait(
+        passwords.map((password) async {
+          if (!alive()) return;
+
+          await pool.withResource(() async {
+            if (!alive()) return;
+
+            final result = await checkPassword(
+              password,
+              shouldContinue: shouldContinue,
+            );
+
+            if (!alive()) return;
+
+            if (result != null) {
+              results[password] = result;
+              if (result.isPwned) found++;
+            }
+
+            checked++;
+
+            onProgress?.call(
+              HibpCheckProgress(
+                checked: checked,
+                total: passwords.length,
+                found: found,
+              ),
+            );
+          });
+        }),
+      );
+    } finally {
+      await pool.close();
+    }
+
     return results;
   }
 
   String _hashPassword(String password) {
-    // Используем SHA-1 хеш для кэширования (не логировать!)
     return sha1.convert(password.codeUnits).toString();
   }
 }

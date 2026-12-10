@@ -14,7 +14,7 @@ final class SecurityAnalysisController extends AsyncNotifier<SecurityReport> {
   Future<SecurityReport> build() async => _run();
 
   Future<void> refresh() async {
-    // Публичный API: guard сам переводит state в loading → data/error
+    state = const AsyncValue.loading();
     state = await AsyncValue.guard(_run);
   }
 

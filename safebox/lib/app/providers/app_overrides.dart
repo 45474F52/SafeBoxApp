@@ -3,6 +3,7 @@ import 'package:safebox/app/providers/crypto_overrides.dart';
 import 'package:safebox/app/providers/data_providers.dart';
 import 'package:safebox/app/providers/export_archive_providers.dart';
 import 'package:safebox/app/providers/export_import_overrides.dart';
+import 'package:safebox/app/providers/hibp_providers.dart';
 import 'package:safebox/app/providers/integrity_providers.dart';
 import 'package:safebox/app/providers/qr_image_decoder_port_override.dart';
 import 'package:safebox/app/providers/repositories_overrides.dart';
@@ -20,6 +21,7 @@ final List<Override> appOverrides = [
   ...exportArchiveOverrides,
   ...resetOverrides,
   ...exportImportOverrides,
+  ...hibpOverrides,
   shareOverride,
   screenshotProtectionOverride,
   qrImageDecoderPortOverride,
