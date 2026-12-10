@@ -60,6 +60,7 @@ class _CardsEditScreenState extends ConsumerState<CardsEditScreen> {
     final ctl = ref.read(cardsEditControllerProvider(widget.id).notifier);
     final currentState = ref.read(cardsEditControllerProvider(widget.id));
 
+    if (currentState.isSaving) return;
     if (!currentState.isDirty) {
       Navigator.of(context).pop();
       return;
@@ -105,7 +106,7 @@ class _CardsEditScreenState extends ConsumerState<CardsEditScreen> {
         : s.cardsEditTitleEdit;
 
     return PopScope(
-      canPop: false,
+      canPop: !state.isDirty || state.isSaved || state.isDeleted,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         _tryPop();

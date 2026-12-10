@@ -6655,23 +6655,11 @@ abstract class AppLocalizations {
   /// **'Export to archive'**
   String get settingsExportArchive;
 
-  /// No description provided for @settingsExportArchiveHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Encrypted ZIP with a separate password'**
-  String get settingsExportArchiveHint;
-
   /// No description provided for @exportArchiveTitle.
   ///
   /// In en, this message translates to:
   /// **'Export to encrypted archive'**
   String get exportArchiveTitle;
-
-  /// No description provided for @exportArchiveWarning.
-  ///
-  /// In en, this message translates to:
-  /// **'Passwords are stored in plain text inside the encrypted archive. Without the archive password recovery is impossible.'**
-  String get exportArchiveWarning;
 
   /// No description provided for @exportArchivePassword.
   ///
@@ -7236,6 +7224,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quotes and line breaks are not allowed'**
   String get exportSeparatorInvalid;
+
+  /// No description provided for @importArchiveTypeMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The archive contains a different record type. Select the correct type and retry.'**
+  String get importArchiveTypeMismatch;
+
+  /// No description provided for @settingsExportArchiveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected record type into an encrypted ZIP'**
+  String get settingsExportArchiveHint;
+
+  /// No description provided for @exportArchiveWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'The archive contains records of the selected type. The archive password cannot be recovered — keep it separately.'**
+  String get exportArchiveWarning;
+
+  /// No description provided for @settingsImportArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from archive'**
+  String get settingsImportArchive;
+
+  /// No description provided for @settingsImportArchiveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore records from an encrypted archive'**
+  String get settingsImportArchiveHint;
+
+  /// No description provided for @importArchiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from archive'**
+  String get importArchiveTitle;
+
+  /// No description provided for @importArchiveAnotherFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Another file'**
+  String get importArchiveAnotherFile;
+
+  /// No description provided for @importArchiveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get importArchiveConfirm;
+
+  /// No description provided for @importArchiveWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong archive password'**
+  String get importArchiveWrongPassword;
+
+  /// No description provided for @importArchivePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive password'**
+  String get importArchivePassword;
+
+  /// No description provided for @importArchivePasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The password set when the archive was exported'**
+  String get importArchivePasswordHint;
+
+  /// No description provided for @importArchiveCorrupt.
+  ///
+  /// In en, this message translates to:
+  /// **'The archive is corrupt or has an unknown format'**
+  String get importArchiveCorrupt;
+
+  /// No description provided for @importArchiveDragDrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag and drop a ZIP archive here or pick a file'**
+  String get importArchiveDragDrop;
+
+  /// No description provided for @importArchivePickHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a ZIP archive to import'**
+  String get importArchivePickHint;
+
+  /// No description provided for @sharePickQrImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick QR code image'**
+  String get sharePickQrImage;
+
+  /// No description provided for @sharePickQrImageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a screenshot or photo of the QR code'**
+  String get sharePickQrImageHint;
+
+  /// No description provided for @shareQrDecodeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to decode QR code from the image'**
+  String get shareQrDecodeFailed;
+
+  /// No description provided for @shareImagePickFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load the image'**
+  String get shareImagePickFailed;
 }
 
 class _AppLocalizationsDelegate

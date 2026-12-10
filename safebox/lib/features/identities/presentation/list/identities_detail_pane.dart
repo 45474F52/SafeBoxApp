@@ -30,6 +30,17 @@ class _IdentitiesDetailPaneState extends ConsumerState<IdentitiesDetailPane> {
     IdentitiesEditViewState next,
   ) {
     if (!mounted) return;
+
+    if (widget.id == null && next.isSaved && !(prev?.isSaved ?? false)) {
+      widget.onClose();
+      return;
+    }
+
+    if (next.isDeleted && !(prev?.isDeleted ?? false)) {
+      widget.onDeleted();
+      return;
+    }
+
     if (next.errorMessageKey != null &&
         prev?.errorMessageKey != next.errorMessageKey) {
       final s = AppLocalizations.of(context);
@@ -39,13 +50,6 @@ class _IdentitiesDetailPaneState extends ConsumerState<IdentitiesDetailPane> {
       ref
           .read(identitiesEditControllerProvider(widget.id).notifier)
           .dismissError();
-    }
-    if (next.isDeleted && !(prev?.isDeleted ?? false)) {
-      widget.onDeleted();
-      return;
-    }
-    if (widget.id == null && next.isSaved && !(prev?.isSaved ?? false)) {
-      widget.onClose();
     }
   }
 

@@ -63,12 +63,15 @@ class _PasswordsListScreenState extends ConsumerState<PasswordsListScreen> {
       apply();
       return;
     }
+
     final param = _paneParam;
     final state = ref.read(passwordsEditControllerProvider(param));
-    if (!state.isDirty) {
+
+    if (!state.isDirty || state.isSaved || state.isDeleted) {
       apply();
       return;
     }
+
     final s = AppLocalizations.of(context);
     final choice = await showUnsavedChangesDialog(
       context,
@@ -78,7 +81,9 @@ class _PasswordsListScreenState extends ConsumerState<PasswordsListScreen> {
       discardLabel: s.passwordsUnsavedDiscard,
       cancelLabel: s.passwordsUnsavedCancel,
     );
+
     if (!mounted) return;
+
     switch (choice) {
       case UnsavedChoice.save:
         await ref.read(passwordsEditControllerProvider(param).notifier).save();
@@ -192,7 +197,7 @@ class _PasswordsListScreenState extends ConsumerState<PasswordsListScreen> {
                   ],
           ),
           floatingActionButton:
-              (selection || data == null || data.items.isEmpty)
+              (selection || data == null || data.items.isEmpty || _paneOpen)
               ? null
               : VaultFab(
                   label: strings.vaultAddEntry,

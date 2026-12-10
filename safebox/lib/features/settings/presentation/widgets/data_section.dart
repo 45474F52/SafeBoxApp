@@ -4,12 +4,14 @@ import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/domain/entities/app_settings.dart';
 import 'package:safebox/features/settings/application/encrypted_archive_export_controller.dart';
+import 'package:safebox/features/settings/application/encrypted_archive_import_controller.dart';
 import 'package:safebox/features/settings/application/export_controller.dart';
 import 'package:safebox/features/settings/application/reset_all_data_controller.dart';
 import 'package:safebox/features/settings/application/settings_controller.dart';
 import 'package:safebox/features/settings/presentation/widgets/emergency_access_tile.dart';
 import 'package:safebox/features/settings/presentation/widgets/export_archive_dialog.dart';
 import 'package:safebox/features/settings/presentation/widgets/export_csv_dialog.dart';
+import 'package:safebox/features/settings/presentation/widgets/import_archive_dialog.dart';
 import 'package:safebox/features/settings/presentation/widgets/import_csv_dialog.dart';
 import 'package:safebox/features/settings/presentation/widgets/reset_data_dialog.dart';
 import 'package:safebox/features/settings/presentation/widgets/settings_feedback.dart';
@@ -26,17 +28,26 @@ class DataSection extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     final isExporting = ref.watch(exportControllerProvider);
     final isArchiving = ref.watch(encryptedArchiveExportControllerProvider);
+    final isImportingArchive = ref
+        .watch(encryptedArchiveImportControllerProvider)
+        .isLoading;
     final isResetting = ref.watch(resetAllDataControllerProvider);
+    final transferBusy = isExporting || isArchiving || isImportingArchive;
 
     return SettingsSection(
       title: l10n.settingsDataSection,
       children: [
         ListTile(
+          leading: const Icon(Icons.qr_code_scanner),
+          title: Text(l10n.shareReceiveEntry),
+          onTap: () => context.push('/vault/share/receive'),
+        ),
+        ListTile(
           leading: const Icon(Icons.file_upload_outlined),
           title: Text(l10n.settingsExportCsv),
           subtitle: Text(l10n.settingsExportCsvHint),
           trailing: const Icon(Icons.chevron_right),
-          onTap: isExporting ? null : () => _export(context, ref),
+          onTap: transferBusy ? null : () => _export(context, ref),
         ),
         ListTile(
           leading: const Icon(Icons.file_download_outlined),
@@ -60,9 +71,26 @@ class DataSection extends ConsumerWidget {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.chevron_right),
-          onTap: isArchiving || isExporting
+          onTap: transferBusy ? null : () => _exportArchive(context, ref),
+        ),
+        ListTile(
+          leading: const Icon(Icons.folder_zip_outlined),
+          title: Text(l10n.settingsImportArchive),
+          subtitle: Text(l10n.settingsImportArchiveHint),
+          trailing: isImportingArchive
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.chevron_right),
+          onTap: transferBusy
               ? null
-              : () => _exportArchive(context, ref),
+              : () => showDialog<void>(
+                  context: context,
+                  barrierDismissible: false,
+                  builder: (_) => const ImportArchiveDialog(),
+                ),
         ),
         ListTile(
           leading: const Icon(Icons.fact_check_outlined),
@@ -102,11 +130,6 @@ class DataSection extends ConsumerWidget {
           enabled: !isResetting,
           onTap: isResetting ? null : () => _resetAll(context, ref),
         ),
-        ListTile(
-          leading: const Icon(Icons.qr_code_scanner),
-          title: Text(l10n.shareReceiveEntry),
-          onTap: () => context.push('/vault/share/receive'),
-        ),
       ],
     );
   }
@@ -126,7 +149,6 @@ class DataSection extends ConsumerWidget {
           fieldDelimiter: options.fieldDelimiter,
           withBom: options.withBom,
         );
-
     if (!context.mounted) return;
 
     final String? message;
@@ -145,16 +167,16 @@ class DataSection extends ConsumerWidget {
 
   Future<void> _exportArchive(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
-    final password = await showDialog<String>(
+    final options = await showDialog<ExportArchiveOptions>(
       context: context,
       barrierDismissible: false,
       builder: (_) => const ExportArchiveDialog(),
     );
-    if (password == null || password.isEmpty || !context.mounted) return;
+    if (options == null || !context.mounted) return;
 
     final outcome = await ref
         .read(encryptedArchiveExportControllerProvider.notifier)
-        .export(password: password);
+        .export(entityType: options.entityType, password: options.password);
     if (!context.mounted) return;
 
     final String? message;

@@ -87,7 +87,7 @@ class _ChangeMasterPasswordDialogState
         scrollable: true,
         title: Text(l10n.changeMasterPasswordTitle),
         content: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
+          constraints: const BoxConstraints(minWidth: 420, maxWidth: 1024),
           child: AbsorbPointer(
             absorbing: busy,
             child: Column(

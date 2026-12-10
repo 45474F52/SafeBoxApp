@@ -66,10 +66,13 @@ class _PasswordsEditScreenState extends ConsumerState<PasswordsEditScreen> {
   Future<void> _tryPop() async {
     final ctl = ref.read(passwordsEditControllerProvider(widget.id).notifier);
     final currentState = ref.read(passwordsEditControllerProvider(widget.id));
+
+    if (currentState.isSaving) return;
     if (!currentState.isDirty) {
       Navigator.of(context).pop();
       return;
     }
+
     final s = AppLocalizations.of(context);
     final choice = await showUnsavedChangesDialog(
       context,
@@ -79,7 +82,9 @@ class _PasswordsEditScreenState extends ConsumerState<PasswordsEditScreen> {
       discardLabel: s.passwordsUnsavedDiscard,
       cancelLabel: s.passwordsUnsavedCancel,
     );
+
     if (!mounted) return;
+
     switch (choice) {
       case UnsavedChoice.save:
         await ctl.save();
@@ -106,7 +111,7 @@ class _PasswordsEditScreenState extends ConsumerState<PasswordsEditScreen> {
         : s.passwordsEditTitleEdit;
 
     return PopScope(
-      canPop: false,
+      canPop: !state.isDirty || state.isSaved || state.isDeleted,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         _tryPop();

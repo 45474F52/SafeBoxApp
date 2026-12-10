@@ -60,6 +60,7 @@ class _NotesEditScreenState extends ConsumerState<NotesEditScreen> {
     final ctl = ref.read(notesEditControllerProvider(widget.id).notifier);
     final currentState = ref.read(notesEditControllerProvider(widget.id));
 
+    if (currentState.isSaving) return;
     if (!currentState.isDirty) {
       Navigator.of(context).pop();
       return;
@@ -105,7 +106,7 @@ class _NotesEditScreenState extends ConsumerState<NotesEditScreen> {
         : s.notesEditTitleEdit;
 
     return PopScope(
-      canPop: false,
+      canPop: !state.isDirty || state.isSaved || state.isDeleted,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         _tryPop();

@@ -62,7 +62,7 @@ class _CardsListScreenState extends ConsumerState<CardsListScreen> {
     }
     final param = _paneParam;
     final state = ref.read(cardsEditControllerProvider(param));
-    if (!state.isDirty) {
+    if (!state.isDirty || state.isSaved || state.isDeleted) {
       apply();
       return;
     }
@@ -175,7 +175,7 @@ class _CardsListScreenState extends ConsumerState<CardsListScreen> {
                   ],
           ),
           floatingActionButton:
-              (selection || data == null || data.items.isEmpty)
+              (selection || data == null || data.items.isEmpty || _paneOpen)
               ? null
               : VaultFab(
                   label: strings.vaultAddEntry,

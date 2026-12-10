@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/core/error/share_exception.dart';
 import 'package:safebox/core/error/vault_exception.dart';
+import 'package:safebox/core/utils/qr_image_decoder_port.dart';
 import 'package:safebox/domain/repositories/share_repository.dart';
 import 'package:safebox/features/share/application/share_receive_view_state.dart';
+import 'package:share_plus/share_plus.dart';
 
 final shareReceiveControllerProvider =
     NotifierProvider.autoDispose<ShareReceiveController, ShareReceiveViewState>(
@@ -13,7 +15,6 @@ class ShareReceiveController extends Notifier<ShareReceiveViewState> {
   @override
   ShareReceiveViewState build() => const ShareReceiveViewState();
 
-  /// Новый скан сбрасывает превью и ошибки.
   void setQrData(String raw) {
     final trimmed = raw.trim();
     if (trimmed.isEmpty) return;
@@ -55,6 +56,29 @@ class ShareReceiveController extends Notifier<ShareReceiveViewState> {
       );
     } catch (_) {
       _fail('shareSaveFailed');
+    }
+  }
+
+  /// Декодирование QR из файла-изображения.
+  Future<void> decodeQrFromImage(String path) async {
+    if (state.isBusy) return;
+    state = state.copyWith(isBusy: true, errorMessageKey: null);
+    try {
+      final bytes = await XFile(path).readAsBytes();
+      final raw = await ref.read(qrImageDecoderPortProvider).decode(bytes);
+      if (raw == null || raw.isEmpty) {
+        state = state.copyWith(
+          isBusy: false,
+          errorMessageKey: 'shareQrDecodeFailed',
+        );
+        return;
+      }
+      setQrData(raw);
+    } catch (_) {
+      state = state.copyWith(
+        isBusy: false,
+        errorMessageKey: 'shareQrDecodeFailed',
+      );
     }
   }
 

@@ -3,13 +3,24 @@ import 'dart:isolate';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:archive/archive.dart';
+import 'package:archive/archive.dart' hide ArchiveFormat;
 import 'package:hashlib/hashlib.dart';
 import 'package:pointycastle/export.dart';
 import 'package:safebox/core/error/vault_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
-import 'package:safebox/data/export_import/password_archive_dto.dart';
+import 'package:safebox/data/export_import/archive_format.dart';
+import 'package:safebox/data/mappers/bank_card_dto.dart';
+import 'package:safebox/data/mappers/identity_dto.dart';
+import 'package:safebox/data/mappers/otp_account_dto.dart';
+import 'package:safebox/data/mappers/password_item_dto.dart';
+import 'package:safebox/data/mappers/secure_note_dto.dart';
+import 'package:safebox/domain/entities/bank_card.dart';
+import 'package:safebox/domain/entities/identity.dart';
+import 'package:safebox/domain/entities/otp_account.dart';
 import 'package:safebox/domain/entities/password_item.dart';
+import 'package:safebox/domain/entities/secure_note.dart';
+import 'package:safebox/domain/entities/vault_entity_type.dart';
+import 'package:safebox/domain/entities/vault_item.dart';
 import 'package:safebox/domain/export_import/encrypted_archive_writer.dart';
 
 typedef _SealArgs = ({
@@ -19,19 +30,19 @@ typedef _SealArgs = ({
   Uint8List nonce,
 });
 
-final Uint8List _aad = Uint8List.fromList(utf8.encode('safebox-archive-v1'));
-
 Uint8List _sealWorker(_SealArgs args) {
   final key = PBKDF2(
     HMAC(sha256),
-    EncryptedArchiveWriterImpl.iterations,
+    ArchiveFormat.iterations,
     salt: args.salt,
     keyLength: 32,
   ).convert(args.password).bytes;
-
   try {
     final cipher = GCMBlockCipher(AESEngine())
-      ..init(true, AEADParameters(KeyParameter(key), 128, args.nonce, _aad));
+      ..init(
+        true,
+        AEADParameters(KeyParameter(key), 128, args.nonce, ArchiveFormat.aad),
+      );
     return cipher.process(args.plain);
   } finally {
     key.fillRange(0, key.length, 0);
@@ -40,21 +51,33 @@ Uint8List _sealWorker(_SealArgs args) {
   }
 }
 
-/// Формат .zip:
-///   metadata.json    — plain, без секретов
-///   vault.json.enc   — 'SBX1' | salt(16) | nonce(12) | AES-256-GCM(ct||tag)
+Map<String, dynamic> _itemJson(VaultEntityType type, VaultItem item) =>
+    switch (type) {
+      VaultEntityType.password => PasswordItemMapper.fromEntity(
+        item as PasswordItem,
+      ).toJson(),
+      VaultEntityType.card => BankCardMapper.fromEntity(
+        item as BankCard,
+      ).toJson(),
+      VaultEntityType.note => SecureNoteMapper.fromEntity(
+        item as SecureNote,
+      ).toJson(),
+      VaultEntityType.identity => IdentityMapper.fromEntity(
+        item as Identity,
+      ).toJson(),
+      VaultEntityType.otp => OtpAccountMapper.fromEntity(
+        item as OtpAccount,
+      ).toJson(),
+    };
+
+/// Формат .zip: metadata.json (plain) + vault.json.enc ('SBX1'|salt|nonce|GCM).
 final class EncryptedArchiveWriterImpl implements EncryptedArchiveWriter {
   const EncryptedArchiveWriterImpl();
 
-  static const int iterations = 100000;
-  static const int _saltLength = 16;
-  static const int _nonceLength = 12;
-  static const List<int> _magic = [0x53, 0x42, 0x58, 0x31]; // SBX1
-  static const String _entryName = 'vault.json.enc';
-
   @override
   Future<Uint8List> build({
-    required List<PasswordItem> items,
+    required VaultEntityType entityType,
+    required List<VaultItem> items,
     required String password,
   }) async {
     final createdAt = DateTime.now().toUtc();
@@ -64,17 +87,18 @@ final class EncryptedArchiveWriterImpl implements EncryptedArchiveWriter {
 
     try {
       final document = jsonEncode({
-        'format': 'safebox-passwords',
-        'version': 1,
+        'format': ArchiveFormat.innerFormat,
+        'version': ArchiveFormat.innerVersion,
+        'entityType': entityType.name,
         'exportedAt': createdAt.toIso8601String(),
         'count': items.length,
-        'items': [for (final item in items) PasswordArchiveDto(item).toJson()],
+        'items': [for (final item in items) _itemJson(entityType, item)],
       });
       plain = Uint8List.fromList(utf8.encode(document));
       passwordBytes = Uint8List.fromList(utf8.encode(password));
 
-      final salt = _randomBytes(_saltLength);
-      final nonce = _randomBytes(_nonceLength);
+      final salt = _randomBytes(ArchiveFormat.saltLength);
+      final nonce = _randomBytes(ArchiveFormat.nonceLength);
 
       final sealed = await Isolate.run(
         () => _sealWorker((
@@ -85,18 +109,19 @@ final class EncryptedArchiveWriterImpl implements EncryptedArchiveWriter {
         )),
       );
 
+      final magicLength = ArchiveFormat.magic.length;
       payload =
-          Uint8List(_magic.length + salt.length + nonce.length + sealed.length)
-            ..setRange(0, _magic.length, _magic)
-            ..setRange(_magic.length, _magic.length + salt.length, salt)
+          Uint8List(magicLength + salt.length + nonce.length + sealed.length)
+            ..setRange(0, magicLength, ArchiveFormat.magic)
+            ..setRange(magicLength, magicLength + salt.length, salt)
             ..setRange(
-              _magic.length + salt.length,
-              _magic.length + salt.length + nonce.length,
+              magicLength + salt.length,
+              magicLength + salt.length + nonce.length,
               nonce,
             )
             ..setRange(
-              _magic.length + salt.length + nonce.length,
-              _magic.length + salt.length + nonce.length + sealed.length,
+              magicLength + salt.length + nonce.length,
+              magicLength + salt.length + nonce.length + sealed.length,
               sealed,
             );
       sealed.fillRange(0, sealed.length, 0);
@@ -109,22 +134,24 @@ final class EncryptedArchiveWriterImpl implements EncryptedArchiveWriter {
             'container': 'zip-aes256',
             'createdAt': createdAt.toIso8601String(),
             'kdf': 'pbkdf2-sha256',
-            'iterations': iterations,
+            'iterations': ArchiveFormat.iterations,
             'cipher': 'aes-256-gcm',
-            'entry': _entryName,
+            'entry': ArchiveFormat.entryName,
+            'entityType': entityType.name,
             'count': items.length,
           }),
         ),
       );
 
-      final archive = Archive()
-        ..addFile(ArchiveFile('metadata.json', metadata.length, metadata))
-        ..addFile(ArchiveFile(_entryName, payload.length, payload));
+      final zip = Archive()
+        ..addFile(
+          ArchiveFile(ArchiveFormat.metadataEntry, metadata.length, metadata),
+        )
+        ..addFile(
+          ArchiveFile(ArchiveFormat.entryName, payload.length, payload),
+        );
 
-      // Контейнер тоже под паролем: архиватор не отдаст содержимое.
-      // Внутренний AES-GCM остаётся: у zip-AES проверка пароля 2-байтовая,
-      // реальная аутентификация — наш GCM-тег.
-      return Uint8List.fromList(ZipEncoder(password: password).encode(archive));
+      return Uint8List.fromList(ZipEncoder(password: password).encode(zip));
     } catch (e) {
       AppLogger.error('Archive build failed (${e.runtimeType})');
       throw VaultException('archive build failed');

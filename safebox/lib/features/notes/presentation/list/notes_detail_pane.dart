@@ -26,6 +26,17 @@ class NotesDetailPane extends ConsumerStatefulWidget {
 class _NotesDetailPaneState extends ConsumerState<NotesDetailPane> {
   void _handleStateChange(NotesEditViewState? prev, NotesEditViewState next) {
     if (!mounted) return;
+
+    if (widget.id == null && next.isSaved && !(prev?.isSaved ?? false)) {
+      widget.onClose();
+      return;
+    }
+
+    if (next.isDeleted && !(prev?.isDeleted ?? false)) {
+      widget.onDeleted();
+      return;
+    }
+
     if (next.errorMessageKey != null &&
         prev?.errorMessageKey != next.errorMessageKey) {
       final s = AppLocalizations.of(context);
@@ -33,13 +44,6 @@ class _NotesDetailPaneState extends ConsumerState<NotesDetailPane> {
         SnackBar(content: Text(_resolveError(s, next.errorMessageKey!))),
       );
       ref.read(notesEditControllerProvider(widget.id).notifier).dismissError();
-    }
-    if (next.isDeleted && !(prev?.isDeleted ?? false)) {
-      widget.onDeleted();
-      return;
-    }
-    if (widget.id == null && next.isSaved && !(prev?.isSaved ?? false)) {
-      widget.onClose();
     }
   }
 

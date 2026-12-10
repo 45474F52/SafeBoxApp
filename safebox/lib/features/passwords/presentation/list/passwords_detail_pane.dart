@@ -32,6 +32,17 @@ class _PasswordsDetailPaneState extends ConsumerState<PasswordsDetailPane> {
     PasswordsEditViewState next,
   ) {
     if (!mounted) return;
+
+    if (widget.id == null && next.isSaved && !(prev?.isSaved ?? false)) {
+      widget.onClose();
+      return;
+    }
+
+    if (next.isDeleted && !(prev?.isDeleted ?? false)) {
+      widget.onDeleted();
+      return;
+    }
+
     if (next.errorMessageKey != null &&
         prev?.errorMessageKey != next.errorMessageKey) {
       final s = AppLocalizations.of(context);
@@ -41,14 +52,6 @@ class _PasswordsDetailPaneState extends ConsumerState<PasswordsDetailPane> {
       ref
           .read(passwordsEditControllerProvider(widget.id).notifier)
           .dismissError();
-    }
-    if (next.isDeleted && !(prev?.isDeleted ?? false)) {
-      widget.onDeleted();
-      return;
-    }
-    // Create: после сохранения закрываем панель — запись появилась в списке.
-    if (widget.id == null && next.isSaved && !(prev?.isSaved ?? false)) {
-      widget.onClose();
     }
   }
 

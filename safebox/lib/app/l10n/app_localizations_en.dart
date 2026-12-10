@@ -3809,15 +3809,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsExportArchive => 'Export to archive';
 
   @override
-  String get settingsExportArchiveHint =>
-      'Encrypted ZIP with a separate password';
-
-  @override
   String get exportArchiveTitle => 'Export to encrypted archive';
-
-  @override
-  String get exportArchiveWarning =>
-      'Passwords are stored in plain text inside the encrypted archive. Without the archive password recovery is impossible.';
 
   @override
   String get exportArchivePassword => 'Archive password';
@@ -4123,4 +4115,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportSeparatorInvalid => 'Quotes and line breaks are not allowed';
+
+  @override
+  String get importArchiveTypeMismatch =>
+      'The archive contains a different record type. Select the correct type and retry.';
+
+  @override
+  String get settingsExportArchiveHint =>
+      'Selected record type into an encrypted ZIP';
+
+  @override
+  String get exportArchiveWarning =>
+      'The archive contains records of the selected type. The archive password cannot be recovered — keep it separately.';
+
+  @override
+  String get settingsImportArchive => 'Import from archive';
+
+  @override
+  String get settingsImportArchiveHint =>
+      'Restore records from an encrypted archive';
+
+  @override
+  String get importArchiveTitle => 'Import from archive';
+
+  @override
+  String get importArchiveAnotherFile => 'Another file';
+
+  @override
+  String get importArchiveConfirm => 'Import';
+
+  @override
+  String get importArchiveWrongPassword => 'Wrong archive password';
+
+  @override
+  String get importArchivePassword => 'Archive password';
+
+  @override
+  String get importArchivePasswordHint =>
+      'The password set when the archive was exported';
+
+  @override
+  String get importArchiveCorrupt =>
+      'The archive is corrupt or has an unknown format';
+
+  @override
+  String get importArchiveDragDrop =>
+      'Drag and drop a ZIP archive here or pick a file';
+
+  @override
+  String get importArchivePickHint => 'Pick a ZIP archive to import';
+
+  @override
+  String get sharePickQrImage => 'Pick QR code image';
+
+  @override
+  String get sharePickQrImageHint =>
+      'Upload a screenshot or photo of the QR code';
+
+  @override
+  String get shareQrDecodeFailed => 'Failed to decode QR code from the image';
+
+  @override
+  String get shareImagePickFailed => 'Failed to load the image';
 }

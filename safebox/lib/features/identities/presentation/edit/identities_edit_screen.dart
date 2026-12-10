@@ -67,6 +67,7 @@ class _IdentitiesEditScreenState extends ConsumerState<IdentitiesEditScreen> {
     final ctl = ref.read(identitiesEditControllerProvider(widget.id).notifier);
     final currentState = ref.read(identitiesEditControllerProvider(widget.id));
 
+    if (currentState.isSaving) return;
     if (!currentState.isDirty) {
       Navigator.of(context).pop();
       return;
@@ -112,7 +113,7 @@ class _IdentitiesEditScreenState extends ConsumerState<IdentitiesEditScreen> {
         : s.identitiesEditTitleEdit;
 
     return PopScope(
-      canPop: false,
+      canPop: !state.isDirty || state.isSaved || state.isDeleted,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         _tryPop();

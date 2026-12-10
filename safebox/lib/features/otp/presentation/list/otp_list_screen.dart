@@ -67,7 +67,7 @@ class _OtpListScreenState extends ConsumerState<OtpListScreen> {
     }
     final param = _paneParam;
     final state = ref.read(otpEditControllerProvider(param));
-    if (!state.isDirty) {
+    if (!state.isDirty || state.isSaved || state.isDeleted) {
       apply();
       return;
     }
@@ -216,7 +216,7 @@ class _OtpListScreenState extends ConsumerState<OtpListScreen> {
                   ],
           ),
           floatingActionButton:
-              (selection || data == null || data.items.isEmpty)
+              (selection || data == null || data.items.isEmpty || _paneOpen)
               ? null
               : VaultFab(
                   label: strings.vaultAddEntry,

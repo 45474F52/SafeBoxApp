@@ -3874,15 +3874,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsExportArchive => 'Экспорт в архив';
 
   @override
-  String get settingsExportArchiveHint =>
-      'Зашифрованный ZIP с отдельным паролем';
-
-  @override
   String get exportArchiveTitle => 'Экспорт в зашифрованный архив';
-
-  @override
-  String get exportArchiveWarning =>
-      'Внутри архива пароли хранятся в открытом виде. Без пароля архива восстановить данные невозможно.';
 
   @override
   String get exportArchivePassword => 'Пароль архива';
@@ -4190,4 +4182,66 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get exportSeparatorInvalid =>
       'Нельзя использовать кавычку или перенос строки';
+
+  @override
+  String get importArchiveTypeMismatch =>
+      'Архив содержит другой тип записей. Выберите верный тип и повторите.';
+
+  @override
+  String get settingsExportArchiveHint =>
+      'Выбранный тип записей в зашифрованный ZIP';
+
+  @override
+  String get exportArchiveWarning =>
+      'Архив содержит записи выбранного типа. Пароль архива нельзя восстановить — храните его отдельно.';
+
+  @override
+  String get settingsImportArchive => 'Импорт из архива';
+
+  @override
+  String get settingsImportArchiveHint =>
+      'Восстановить записи из зашифрованного архива';
+
+  @override
+  String get importArchiveTitle => 'Импорт из архива';
+
+  @override
+  String get importArchiveAnotherFile => 'Другой файл';
+
+  @override
+  String get importArchiveConfirm => 'Импортировать';
+
+  @override
+  String get importArchiveWrongPassword => 'Неверный пароль архива';
+
+  @override
+  String get importArchivePassword => 'Пароль архива';
+
+  @override
+  String get importArchivePasswordHint =>
+      'Пароль, заданный при экспорте архива';
+
+  @override
+  String get importArchiveCorrupt =>
+      'Архив повреждён или имеет неизвестный формат';
+
+  @override
+  String get importArchiveDragDrop =>
+      'Перетащите ZIP-архив сюда или выберите файл';
+
+  @override
+  String get importArchivePickHint => 'Выберите ZIP-архив для импорта';
+
+  @override
+  String get sharePickQrImage => 'Выбрать изображение с QR-кодом';
+
+  @override
+  String get sharePickQrImageHint => 'Загрузите скриншот или фото QR-кода';
+
+  @override
+  String get shareQrDecodeFailed =>
+      'Не удалось распознать QR-код на изображении';
+
+  @override
+  String get shareImagePickFailed => 'Не удалось загрузить изображение';
 }

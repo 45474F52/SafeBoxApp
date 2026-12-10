@@ -4,6 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/providers/export_archive_providers.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/core/services/file_save_service.dart';
+import 'package:safebox/domain/entities/vault_entity_type.dart';
+import 'package:safebox/domain/entities/vault_item.dart';
+import 'package:safebox/domain/repositories/cards_repository.dart';
+import 'package:safebox/domain/repositories/identities_repository.dart';
+import 'package:safebox/domain/repositories/notes_repository.dart';
+import 'package:safebox/domain/repositories/otp_repository.dart';
 import 'package:safebox/domain/repositories/passwords_repository.dart';
 import 'package:safebox/domain/session/vault_busy.dart';
 import 'package:safebox/domain/usecases/export_to_encrypted_archive.dart';
@@ -15,7 +21,6 @@ typedef EncryptedArchiveExportOutcome = ({
   String? fileName,
 });
 
-/// Состояние — isExporting.
 final encryptedArchiveExportControllerProvider =
     NotifierProvider<EncryptedArchiveExportController, bool>(
       EncryptedArchiveExportController.new,
@@ -25,7 +30,6 @@ final class EncryptedArchiveExportController extends Notifier<bool> {
   @override
   bool build() => false;
 
-  /// null = валидно, иначе ключ ARB-строки.
   String? validate({required String password, required String repeat}) {
     if (password.isEmpty) return 'fieldRequired';
     if (password.length < ExportToEncryptedArchive.minPasswordLength) {
@@ -36,19 +40,27 @@ final class EncryptedArchiveExportController extends Notifier<bool> {
   }
 
   Future<EncryptedArchiveExportOutcome> export({
+    required VaultEntityType entityType,
     required String password,
   }) async {
     if (state) {
       return (exported: 0, cancelled: true, errorKey: null, fileName: null);
     }
     state = true;
-    // Системный диалог уводит приложение в фон — авто-lock глушим.
     final busy = ref.read(vaultBusyProvider.notifier)..begin();
     Uint8List? bytes;
     try {
-      final items = (await ref.read(passwordsRepositoryProvider).getAll())
-          .where((item) => item.deletedAt == null)
-          .toList(growable: false);
+      final List<VaultItem> items = switch (entityType) {
+        VaultEntityType.password =>
+          await ref.read(passwordsRepositoryProvider).getAll(),
+        VaultEntityType.card =>
+          await ref.read(cardsRepositoryProvider).getAll(),
+        VaultEntityType.note =>
+          await ref.read(notesRepositoryProvider).getAll(),
+        VaultEntityType.identity =>
+          await ref.read(identitiesRepositoryProvider).getAll(),
+        VaultEntityType.otp => await ref.read(otpRepositoryProvider).getAll(),
+      };
       if (items.isEmpty) {
         return (
           exported: 0,
@@ -59,18 +71,15 @@ final class EncryptedArchiveExportController extends Notifier<bool> {
       }
 
       bytes = await ref.read(exportToEncryptedArchiveProvider)(
+        entityType: entityType,
         items: items,
         password: password,
       );
 
-      final name = _fileName();
+      final name = _fileName(entityType);
       final saved = await ref
           .read(fileSaveServiceProvider)
-          .saveFile(
-            suggestedName: name, // без расширения: impl добавляет .$extension
-            extension: 'zip',
-            bytes: bytes,
-          );
+          .saveFile(suggestedName: name, extension: 'zip', bytes: bytes);
       if (!saved) {
         return (exported: 0, cancelled: true, errorKey: null, fileName: null);
       }
@@ -95,10 +104,10 @@ final class EncryptedArchiveExportController extends Notifier<bool> {
     }
   }
 
-  String _fileName() {
+  String _fileName(VaultEntityType type) {
     final now = DateTime.now();
     String two(int v) => v.toString().padLeft(2, '0');
-    return 'safebox-passwords-${now.year}${two(now.month)}${two(now.day)}'
+    return 'safebox-${type.name}-${now.year}${two(now.month)}${two(now.day)}'
         '-${two(now.hour)}${two(now.minute)}';
   }
 }

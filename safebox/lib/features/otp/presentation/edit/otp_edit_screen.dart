@@ -56,6 +56,8 @@ class _OtpEditScreenState extends ConsumerState<OtpEditScreen> {
   Future<void> _tryPop() async {
     final ctl = ref.read(otpEditControllerProvider(widget.id).notifier);
     final currentState = ref.read(otpEditControllerProvider(widget.id));
+
+    if (currentState.isSaving) return;
     if (!currentState.isDirty) {
       Navigator.of(context).pop();
       return;
@@ -103,7 +105,7 @@ class _OtpEditScreenState extends ConsumerState<OtpEditScreen> {
         : s.otpEditTitleEdit;
 
     return PopScope(
-      canPop: false,
+      canPop: !state.isDirty || state.isSaved || state.isDeleted,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         _tryPop();

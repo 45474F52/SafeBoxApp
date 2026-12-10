@@ -1,10 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/features/settings/application/encrypted_archive_export_controller.dart';
+import 'package:safebox/features/settings/application/entity_labels.dart';
 import 'package:safebox/shared/widgets/app_secure_field.dart';
 
-/// Чистый UI: возвращает пароль архива через pop. Экспорт — снаружи.
+final class ExportArchiveOptions {
+  const ExportArchiveOptions({
+    required this.entityType,
+    required this.password,
+  });
+
+  final VaultEntityType entityType;
+  final String password;
+}
+
+/// Чистый UI: возвращает тип и пароль архива через pop. Экспорт — снаружи.
 class ExportArchiveDialog extends ConsumerStatefulWidget {
   const ExportArchiveDialog({super.key});
 
@@ -16,6 +28,7 @@ class ExportArchiveDialog extends ConsumerStatefulWidget {
 class _ExportArchiveDialogState extends ConsumerState<ExportArchiveDialog> {
   final _password = TextEditingController();
   final _repeat = TextEditingController();
+  VaultEntityType _entityType = VaultEntityType.password;
   String? _errorKey;
 
   @override
@@ -33,7 +46,9 @@ class _ExportArchiveDialogState extends ConsumerState<ExportArchiveDialog> {
       setState(() => _errorKey = invalid);
       return;
     }
-    Navigator.of(context).pop(_password.text);
+    Navigator.of(context).pop(
+      ExportArchiveOptions(entityType: _entityType, password: _password.text),
+    );
   }
 
   @override
@@ -51,6 +66,20 @@ class _ExportArchiveDialogState extends ConsumerState<ExportArchiveDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            DropdownButtonFormField<VaultEntityType>(
+              initialValue: _entityType,
+              isExpanded: true,
+              decoration: InputDecoration(labelText: l10n.exportEntityType),
+              onChanged: (v) => setState(() => _entityType = v ?? _entityType),
+              items: [
+                for (final t in VaultEntityType.values)
+                  DropdownMenuItem(
+                    value: t,
+                    child: Text(entityTypeLabel(l10n, t)),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
             Row(
               children: [
                 Icon(Icons.warning_amber_rounded, color: scheme.error),

@@ -27,6 +27,17 @@ class OtpDetailPane extends ConsumerStatefulWidget {
 class _OtpDetailPaneState extends ConsumerState<OtpDetailPane> {
   void _handleStateChange(OtpEditViewState? prev, OtpEditViewState next) {
     if (!mounted) return;
+
+    if (widget.id == null && next.isSaved && !(prev?.isSaved ?? false)) {
+      widget.onClose();
+      return;
+    }
+
+    if (next.isDeleted && !(prev?.isDeleted ?? false)) {
+      widget.onDeleted();
+      return;
+    }
+
     if (next.errorMessageKey != null &&
         prev?.errorMessageKey != next.errorMessageKey) {
       final s = AppLocalizations.of(context);
@@ -34,13 +45,6 @@ class _OtpDetailPaneState extends ConsumerState<OtpDetailPane> {
         SnackBar(content: Text(_resolveError(s, next.errorMessageKey!))),
       );
       ref.read(otpEditControllerProvider(widget.id).notifier).dismissError();
-    }
-    if (next.isDeleted && !(prev?.isDeleted ?? false)) {
-      widget.onDeleted();
-      return;
-    }
-    if (widget.id == null && next.isSaved && !(prev?.isSaved ?? false)) {
-      widget.onClose();
     }
   }
 
