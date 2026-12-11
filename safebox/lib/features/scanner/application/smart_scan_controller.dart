@@ -18,15 +18,17 @@ class SmartScanController extends Notifier<SmartScanState> {
   SmartScanState build() => const SmartScanState.scanning();
 
   void onRaw(String? raw) {
-    if (state is SmartScanDetected) return; // один результат на сессию скана
+    if (state is SmartScanDetected) return;
+
     final value = raw?.trim() ?? '';
     if (value.isEmpty) return;
 
     final now = DateTime.now();
     final last = _lastAt;
     if (value == _lastRaw && last != null && now.difference(last) < _cooldown) {
-      return; // анти-спам нераспознанным кодом
+      return;
     }
+
     _lastRaw = value;
     _lastAt = now;
 

@@ -8,7 +8,6 @@ import 'package:safebox/app/scanner/scan_dispatcher.dart';
 import 'package:safebox/core/platform/shortcut_channel.dart';
 import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/domain/session/session_state.dart';
-import 'package:safebox/features/auth/application/lock_controller.dart';
 
 /// keepAlive: живёт всё время процесса (Android-only, биндится в ShortcutBootstrap).
 final shortcutHandlerProvider = Provider<ShortcutHandler>((ref) {
@@ -17,7 +16,6 @@ final shortcutHandlerProvider = Provider<ShortcutHandler>((ref) {
     channel: ShortcutChannel(),
     openScanner: () => ref.read(scanDispatcherProvider).openScanner(),
     isUnlocked: () => ref.read(sessionControllerProvider) is SessionUnlocked,
-    lock: () => ref.read(lockControllerProvider.notifier).lock(),
   );
 
   ref.listen<SessionState>(sessionControllerProvider, (_, next) {
@@ -38,7 +36,6 @@ final class ShortcutHandler {
     required ShortcutChannel channel,
     required Future<void> Function() openScanner,
     required bool Function() isUnlocked,
-    required void Function() lock,
   }) : _router = router,
        _channel = channel,
        _openScanner = openScanner,
@@ -84,7 +81,14 @@ final class ShortcutHandler {
     final route = _pendingRoute;
     if (route == null) return;
     _pendingRoute = null;
-    _afterFrame(() => _navigate(route, stacked: route == _scanRoute));
+
+    // Двойной post-frame: первый — после того как redirect применил /vault,
+    // второй — гарантированно после построения дерева для новой ветки.
+    _afterFrame(() {
+      _afterFrame(() {
+        _navigate(route, stacked: route == _scanRoute);
+      });
+    });
   }
 
   void onLocked() => _pendingRoute = null;
@@ -108,9 +112,12 @@ final class ShortcutHandler {
     }
 
     if (route == _scanRoute) {
+      // Диспетчер сам подложит vault и обработает результат скана.
       unawaited(
-        _openScanner(),
-      ); // dispatcher сам подложит vault и обработает результат
+        _openScanner().catchError((Object e, StackTrace st) {
+          debugPrint('ShortcutHandler: openScanner failed: $e\n$st');
+        }),
+      );
       return;
     }
 
@@ -132,6 +139,9 @@ final class ShortcutHandler {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_disposed) action();
     });
+    // addPostFrameCallback не планирует кадр — на простаивающем UI
+    // (уже разблокированное приложение) колбэк иначе не вызовется.
+    WidgetsBinding.instance.scheduleFrame();
   }
 
   void dispose() {

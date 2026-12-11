@@ -10,24 +10,21 @@ final scanDispatcherProvider = Provider<ScanDispatcher>(
   (ref) => ScanDispatcher(router: ref.watch(appRouterProvider)),
 );
 
-/// Единственное место, где тип QR превращается в маршрут.
-/// Payload передаётся только через extra — в URI секретов нет.
 final class ScanDispatcher {
   ScanDispatcher({required GoRouter router}) : _router = router;
 
+  static const _scanRoute = '/vault/scan';
+  static const _vaultRoute = '/vault/passwords';
+
   final GoRouter _router;
-  bool _scanning = false;
 
   Future<void> openScanner() async {
-    if (_scanning) return;
-    _scanning = true;
-    try {
-      if (!_path.startsWith('/vault')) _router.go('/vault/passwords');
-      final payload = await _router.push<QrPayload>('/vault/scan');
-      if (payload != null) await _dispatch(payload);
-    } finally {
-      _scanning = false;
-    }
+    if (_path == _scanRoute) return;
+    await Future<void>.delayed(Duration.zero);
+    if (_path == _scanRoute) return;
+    if (!_path.startsWith('/vault')) _router.go(_vaultRoute);
+    final payload = await _router.push<QrPayload>(_scanRoute);
+    if (payload != null) await _dispatch(payload);
   }
 
   Future<void> _dispatch(QrPayload payload) async {

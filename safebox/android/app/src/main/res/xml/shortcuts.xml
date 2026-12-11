@@ -56,7 +56,7 @@
             android:action="android.intent.action.VIEW"
             android:targetPackage="com.aes.safebox"
             android:targetClass="com.aes.safebox.MainActivity"
-            android:data="safebox://scan" />
+            android:data="safebox://scan-qr" />
     </shortcut>
 
 </shortcuts>
