@@ -4,6 +4,7 @@ import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/features/cards/presentation/edit/cards_edit_controller.dart';
 import 'package:safebox/features/cards/presentation/edit/cards_edit_view_state.dart';
 import 'package:safebox/features/cards/presentation/edit/widgets/card_form.dart';
+import 'package:safebox/features/share/presentation/share_screen.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
 
 /// Правая панель master-detail: форма карты без Scaffold и роута.
@@ -90,13 +91,36 @@ class _CardsDetailPaneState extends ConsumerState<CardsDetailPane> {
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
-              if (state.mode == CardsEditMode.edit)
+
+              if (state.mode == CardsEditMode.edit) ...[
+                IconButton(
+                  icon: const Icon(Icons.qr_code),
+                  tooltip: s.shareAction,
+                  onPressed: state.isDirty
+                      ? null
+                      : () {
+                          showDialog(
+                            context: context,
+                            builder: (ctx) => Dialog(
+                              child: SizedBox(
+                                width: 800,
+                                height: 680,
+                                child: ShareScreen(
+                                  entityType: 'card',
+                                  entityId: widget.id!,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                ),
                 IconButton(
                   icon: const Icon(Icons.delete_outline),
                   color: Theme.of(context).colorScheme.error,
                   tooltip: s.cardsDelete,
                   onPressed: ctl.delete,
                 ),
+              ],
               IconButton(
                 icon: const Icon(Icons.close),
                 tooltip: s.close,

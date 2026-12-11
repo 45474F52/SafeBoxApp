@@ -5,6 +5,7 @@ import 'package:safebox/features/generator/presentation/generator_dialog.dart';
 import 'package:safebox/features/passwords/presentation/edit/passwords_edit_controller.dart';
 import 'package:safebox/features/passwords/presentation/edit/passwords_edit_view_state.dart';
 import 'package:safebox/features/passwords/presentation/edit/widgets/password_form.dart';
+import 'package:safebox/features/share/presentation/share_screen.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
 
 /// Правая панель master-detail: форма записи без Scaffold и роута.
@@ -110,13 +111,35 @@ class _PasswordsDetailPaneState extends ConsumerState<PasswordsDetailPane> {
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
-              if (state.mode == PasswordsEditMode.edit)
+              if (state.mode == PasswordsEditMode.edit) ...[
+                IconButton(
+                  icon: const Icon(Icons.qr_code),
+                  tooltip: s.shareAction,
+                  onPressed: state.isDirty
+                      ? null
+                      : () {
+                          showDialog(
+                            context: context,
+                            builder: (ctx) => Dialog(
+                              child: SizedBox(
+                                width: 800,
+                                height: 680,
+                                child: ShareScreen(
+                                  entityType: 'password',
+                                  entityId: widget.id!,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                ),
                 IconButton(
                   icon: const Icon(Icons.delete_outline),
                   color: Theme.of(context).colorScheme.error,
                   tooltip: s.passwordsDelete,
                   onPressed: ctl.delete,
                 ),
+              ],
               IconButton(
                 icon: const Icon(Icons.close),
                 tooltip: s.close,

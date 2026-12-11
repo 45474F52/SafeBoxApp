@@ -4,6 +4,7 @@ import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/features/identities/presentation/edit/identities_edit_controller.dart';
 import 'package:safebox/features/identities/presentation/edit/identities_edit_view_state.dart';
 import 'package:safebox/features/identities/presentation/edit/widget/identity_form.dart';
+import 'package:safebox/features/share/presentation/share_screen.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
 
 /// Правая панель master-detail: форма личности без Scaffold и роута.
@@ -97,13 +98,36 @@ class _IdentitiesDetailPaneState extends ConsumerState<IdentitiesDetailPane> {
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
-              if (state.mode == IdentitiesEditMode.edit)
+
+              if (state.mode == IdentitiesEditMode.edit) ...[
+                IconButton(
+                  icon: const Icon(Icons.qr_code),
+                  tooltip: s.shareAction,
+                  onPressed: state.isDirty
+                      ? null
+                      : () {
+                          showDialog(
+                            context: context,
+                            builder: (ctx) => Dialog(
+                              child: SizedBox(
+                                width: 800,
+                                height: 680,
+                                child: ShareScreen(
+                                  entityType: 'identity',
+                                  entityId: widget.id!,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                ),
                 IconButton(
                   icon: const Icon(Icons.delete_outline),
                   color: Theme.of(context).colorScheme.error,
                   tooltip: s.identitiesDelete,
                   onPressed: ctl.delete,
                 ),
+              ],
               IconButton(
                 icon: const Icon(Icons.close),
                 tooltip: s.close,

@@ -4,6 +4,7 @@ import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/features/notes/presentation/edit/notes_edit_controller.dart';
 import 'package:safebox/features/notes/presentation/edit/notes_edit_view_state.dart';
 import 'package:safebox/features/notes/presentation/edit/widgets/note_form.dart';
+import 'package:safebox/features/share/presentation/share_screen.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
 
 /// Правая панель master-detail: форма заметки без Scaffold и роута.
@@ -87,13 +88,36 @@ class _NotesDetailPaneState extends ConsumerState<NotesDetailPane> {
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
-              if (state.mode == NotesEditMode.edit)
+
+              if (state.mode == NotesEditMode.edit) ...[
+                IconButton(
+                  icon: const Icon(Icons.qr_code),
+                  tooltip: s.shareAction,
+                  onPressed: state.isDirty
+                      ? null
+                      : () {
+                          showDialog(
+                            context: context,
+                            builder: (ctx) => Dialog(
+                              child: SizedBox(
+                                width: 800,
+                                height: 680,
+                                child: ShareScreen(
+                                  entityType: 'note',
+                                  entityId: widget.id!,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                ),
                 IconButton(
                   icon: const Icon(Icons.delete_outline),
                   color: Theme.of(context).colorScheme.error,
                   tooltip: s.notesDelete,
                   onPressed: ctl.delete,
                 ),
+              ],
               IconButton(
                 icon: const Icon(Icons.close),
                 tooltip: s.close,
