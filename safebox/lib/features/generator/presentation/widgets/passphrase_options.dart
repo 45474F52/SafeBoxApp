@@ -54,7 +54,7 @@ class PassphraseOptions extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         DropdownButtonFormField<String>(
-          value: separator,
+          initialValue: separator,
           decoration: InputDecoration(labelText: s.passphraseSeparator),
           items: [
             DropdownMenuItem(

@@ -74,7 +74,7 @@ class _CardFormState extends ConsumerState<CardForm> {
       padding: const EdgeInsets.all(16),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       children: [
-        AppTextField(
+        AppSecureField(
           controller: _numberCtl,
           label: s.cardsFieldNumber,
           keyboardType: TextInputType.number,
@@ -96,6 +96,7 @@ class _CardFormState extends ConsumerState<CardForm> {
         AppSecureField(
           controller: _cvvCtl,
           label: s.cardsFieldCvv,
+          keyboardType: TextInputType.number,
           errorText: _errorText(errors[CardEditField.cvv]),
           onChanged: _onCvvChanged,
           onClear: () {

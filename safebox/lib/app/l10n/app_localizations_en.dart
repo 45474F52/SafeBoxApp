@@ -4397,4 +4397,62 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get otpQrInvalidParams => 'Invalid OTP parameters';
+
+  @override
+  String get settingsBackupExport => 'Export settings';
+
+  @override
+  String get settingsBackupExportSubtitle =>
+      'Theme, timeouts, generator defaults — no secrets included';
+
+  @override
+  String get settingsBackupImport => 'Import settings';
+
+  @override
+  String get settingsBackupImportSubtitle =>
+      'Restore from a settings backup file';
+
+  @override
+  String get settingsBackupExportSuccess => 'Settings exported';
+
+  @override
+  String get settingsBackupExportFailed => 'Could not export settings';
+
+  @override
+  String get settingsBackupImportSuccess =>
+      'Settings restored. Biometrics and sync state were reset for this device.';
+
+  @override
+  String get settingsBackupImportSuccessOlder =>
+      'Settings restored from an older backup format. Missing values were set to defaults.';
+
+  @override
+  String get settingsBackupImportUnsupported =>
+      'This file was created by a newer version of SafeBox. Update the app to import it.';
+
+  @override
+  String get settingsBackupImportInvalid => 'Invalid settings backup file';
+
+  @override
+  String get settingsBackupImportIoError => 'Could not read or write the file';
+
+  @override
+  String get settingsBackupImportConfirmTitle => 'Replace current settings?';
+
+  @override
+  String get settingsBackupImportConfirmMessage =>
+      'Current theme, timeouts and generator defaults will be overwritten. Biometrics and sync state are not transferred.';
+
+  @override
+  String get settingsBackupImportConfirmAction => 'Restore';
+
+  @override
+  String get settingsBackupSaveDialogTitle => 'Save settings backup';
+
+  @override
+  String get settingsBackupPickDialogTitle => 'Select settings backup file';
+
+  @override
+  String get settingsSecureKeyboardHint =>
+      'Use the in-app keyboard for secret fields instead of the system keyboard. The system keyboard never sees your input.';
 }

@@ -2260,5 +2260,22 @@
     "qrScanDesktopUnavailable": "QR scanning is only available on mobile devices",
     "otpQrInvalidUri": "Invalid QR code. Expected otpauth://",
     "otpQrUnsupportedType": "Unsupported OTP type. Only TOTP is supported",
-    "otpQrInvalidParams": "Invalid OTP parameters"
+    "otpQrInvalidParams": "Invalid OTP parameters",
+    "settingsBackupExport": "Export settings",
+    "settingsBackupExportSubtitle": "Theme, timeouts, generator defaults — no secrets included",
+    "settingsBackupImport": "Import settings",
+    "settingsBackupImportSubtitle": "Restore from a settings backup file",
+    "settingsBackupExportSuccess": "Settings exported",
+    "settingsBackupExportFailed": "Could not export settings",
+    "settingsBackupImportSuccess": "Settings restored. Biometrics and sync state were reset for this device.",
+    "settingsBackupImportSuccessOlder": "Settings restored from an older backup format. Missing values were set to defaults.",
+    "settingsBackupImportUnsupported": "This file was created by a newer version of SafeBox. Update the app to import it.",
+    "settingsBackupImportInvalid": "Invalid settings backup file",
+    "settingsBackupImportIoError": "Could not read or write the file",
+    "settingsBackupImportConfirmTitle": "Replace current settings?",
+    "settingsBackupImportConfirmMessage": "Current theme, timeouts and generator defaults will be overwritten. Biometrics and sync state are not transferred.",
+    "settingsBackupImportConfirmAction": "Restore",
+    "settingsBackupSaveDialogTitle": "Save settings backup",
+    "settingsBackupPickDialogTitle": "Select settings backup file",
+    "settingsSecureKeyboardHint": "Use the in-app keyboard for secret fields instead of the system keyboard. The system keyboard never sees your input."
 }

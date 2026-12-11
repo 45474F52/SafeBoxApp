@@ -14,6 +14,7 @@ import 'package:safebox/features/settings/presentation/widgets/export_csv_dialog
 import 'package:safebox/features/settings/presentation/widgets/import_archive_dialog.dart';
 import 'package:safebox/features/settings/presentation/widgets/import_csv_dialog.dart';
 import 'package:safebox/features/settings/presentation/widgets/reset_data_dialog.dart';
+import 'package:safebox/features/settings/presentation/widgets/settings_backup_tiles.dart';
 import 'package:safebox/features/settings/presentation/widgets/settings_feedback.dart';
 import 'package:safebox/features/settings/presentation/widgets/settings_section.dart';
 
@@ -92,6 +93,7 @@ class DataSection extends ConsumerWidget {
                   builder: (_) => const ImportArchiveDialog(),
                 ),
         ),
+        const SettingsBackupTiles(),
         ListTile(
           leading: const Icon(Icons.fact_check_outlined),
           title: Text(l10n.integrityCheckTitle),

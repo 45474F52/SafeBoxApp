@@ -110,13 +110,19 @@ class SecuritySection extends ConsumerWidget {
                   .setCloseToTray(value),
             ),
           ),
-        SwitchListTile(
-          secondary: const Icon(Icons.keyboard_outlined),
-          title: Text(l10n.settingsSecureKeyboard),
-          subtitle: Text(l10n.featureComingSoon),
-          value: false,
-          onChanged: null, // TODO: Заглушка: отдельная сессия по secure-input.
-        ),
+        if (PlatformExtensions.isMobile)
+          SwitchListTile(
+            secondary: const Icon(Icons.keyboard_outlined),
+            title: Text(l10n.settingsSecureKeyboard),
+            subtitle: Text(l10n.settingsSecureKeyboardHint),
+            value: settings.secureKeyboardEnabled,
+            onChanged: (value) => saveSetting(
+              context,
+              () => ref
+                  .read(settingsControllerProvider.notifier)
+                  .setSecureKeyboardEnabled(value),
+            ),
+          ),
         SwitchListTile(
           title: Text(l10n.settingsHibpCheck),
           subtitle: Text(l10n.settingsHibpCheckDescription),

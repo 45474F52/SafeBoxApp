@@ -149,10 +149,10 @@ class _PasswordFormState extends ConsumerState<PasswordForm> {
           },
         ),
         const SizedBox(height: 16),
-        AppTextField(
+        AppSecureField(
           controller: _totpCtl,
           label: s.passwordsFieldTotpSeed,
-          suffixIcon: PlatformExtensions.isMobile
+          extraSuffix: PlatformExtensions.isMobile
               ? IconButton(
                   icon: const Icon(Icons.qr_code_scanner),
                   onPressed: () => _scanTotpQr(context),

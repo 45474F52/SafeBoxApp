@@ -4464,4 +4464,65 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get otpQrInvalidParams => 'Неверные параметры OTP';
+
+  @override
+  String get settingsBackupExport => 'Экспорт настроек';
+
+  @override
+  String get settingsBackupExportSubtitle =>
+      'Тема, таймауты, генератор — без секретов';
+
+  @override
+  String get settingsBackupImport => 'Импорт настроек';
+
+  @override
+  String get settingsBackupImportSubtitle =>
+      'Восстановить из файла копии настроек';
+
+  @override
+  String get settingsBackupExportSuccess => 'Настройки экспортированы';
+
+  @override
+  String get settingsBackupExportFailed =>
+      'Не удалось экспортировать настройки';
+
+  @override
+  String get settingsBackupImportSuccess =>
+      'Настройки восстановлены. Биометрия и состояние синхронизации сброшены для этого устройства.';
+
+  @override
+  String get settingsBackupImportSuccessOlder =>
+      'Настройки восстановлены из старого формата копии. Отсутствующие значения заменены дефолтами.';
+
+  @override
+  String get settingsBackupImportUnsupported =>
+      'Файл создан более новой версией SafeBox. Обновите приложение для импорта.';
+
+  @override
+  String get settingsBackupImportInvalid =>
+      'Файл повреждён или не является копией настроек';
+
+  @override
+  String get settingsBackupImportIoError =>
+      'Не удалось прочитать или записать файл';
+
+  @override
+  String get settingsBackupImportConfirmTitle => 'Заменить текущие настройки?';
+
+  @override
+  String get settingsBackupImportConfirmMessage =>
+      'Текущие тема, таймауты и настройки генератора будут перезаписаны. Биометрия и состояние синхронизации не переносятся.';
+
+  @override
+  String get settingsBackupImportConfirmAction => 'Восстановить';
+
+  @override
+  String get settingsBackupSaveDialogTitle => 'Сохранить копию настроек';
+
+  @override
+  String get settingsBackupPickDialogTitle => 'Выберите файл копии настроек';
+
+  @override
+  String get settingsSecureKeyboardHint =>
+      'Своя клавиатура приложения для секретных полей вместо системной. Системная клавиатура не видит ввод.';
 }

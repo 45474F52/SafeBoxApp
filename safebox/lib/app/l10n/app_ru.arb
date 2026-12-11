@@ -1446,5 +1446,22 @@
     "otpQrInvalidUri": "Неверный QR-код. Ожидается otpauth://",
     "otpQrUnsupportedType": "Неподдерживаемый тип OTP. Поддерживается только TOTP",
     "otpQrNoSecret": "QR-код не содержит секрета",
-    "otpQrInvalidParams": "Неверные параметры OTP"
+    "otpQrInvalidParams": "Неверные параметры OTP",
+    "settingsBackupExport": "Экспорт настроек",
+    "settingsBackupExportSubtitle": "Тема, таймауты, генератор — без секретов",
+    "settingsBackupImport": "Импорт настроек",
+    "settingsBackupImportSubtitle": "Восстановить из файла копии настроек",
+    "settingsBackupExportSuccess": "Настройки экспортированы",
+    "settingsBackupExportFailed": "Не удалось экспортировать настройки",
+    "settingsBackupImportSuccess": "Настройки восстановлены. Биометрия и состояние синхронизации сброшены для этого устройства.",
+    "settingsBackupImportSuccessOlder": "Настройки восстановлены из старого формата копии. Отсутствующие значения заменены дефолтами.",
+    "settingsBackupImportUnsupported": "Файл создан более новой версией SafeBox. Обновите приложение для импорта.",
+    "settingsBackupImportInvalid": "Файл повреждён или не является копией настроек",
+    "settingsBackupImportIoError": "Не удалось прочитать или записать файл",
+    "settingsBackupImportConfirmTitle": "Заменить текущие настройки?",
+    "settingsBackupImportConfirmMessage": "Текущие тема, таймауты и настройки генератора будут перезаписаны. Биометрия и состояние синхронизации не переносятся.",
+    "settingsBackupImportConfirmAction": "Восстановить",
+    "settingsBackupSaveDialogTitle": "Сохранить копию настроек",
+    "settingsBackupPickDialogTitle": "Выберите файл копии настроек",
+    "settingsSecureKeyboardHint": "Своя клавиатура приложения для секретных полей вместо системной. Системная клавиатура не видит ввод."
 }

@@ -72,6 +72,9 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
   Future<bool> setScreenshotProtection(bool value) =>
       _save((s) => s.copyWith(screenshotProtectionEnabled: value));
 
+  Future<bool> setSecureKeyboardEnabled(bool value) =>
+      _save((s) => s.copyWith(secureKeyboardEnabled: value));
+
   Future<bool> setMasterPasswordStrength(MasterPasswordStrength? strength) =>
       _save((s) => s.copyWith(masterPasswordStrength: strength));
 

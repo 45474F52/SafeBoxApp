@@ -7,7 +7,6 @@ import 'package:safebox/features/recovery/presentation/widgets/new_mnemonic_step
 import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_card.dart';
 import 'package:safebox/shared/widgets/app_secure_field.dart';
-import 'package:safebox/shared/widgets/app_text_field.dart';
 
 class ResetPasswordScreen extends ConsumerStatefulWidget {
   const ResetPasswordScreen({super.key});
@@ -70,11 +69,14 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    AppTextField(
+                    AppSecureField(
                       controller: _mnemonic,
                       label: l10n.recoveryPhrase,
                       hint: l10n.recoveryPhraseHint,
                       maxLines: 3,
+                      obscure: false,
+                      showToggle: false,
+                      keyboardType: TextInputType.multiline,
                       errorText: state.mnemonicError == null
                           ? null
                           : _msg(l10n, state.mnemonicError!),

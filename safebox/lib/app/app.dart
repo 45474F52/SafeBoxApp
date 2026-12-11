@@ -13,6 +13,8 @@ import 'package:safebox/app/providers/theme_mode_provider.dart';
 import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/domain/session/session_state.dart';
 import 'package:safebox/features/auth/presentation/inactivity_shell.dart';
+import 'package:safebox/features/settings/application/settings_controller.dart';
+import 'package:safebox/shared/widgets/secure_keyboard_scope.dart';
 
 final class SafeBoxApp extends ConsumerWidget {
   const SafeBoxApp({super.key});
@@ -47,7 +49,16 @@ final class SafeBoxApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       builder: (context, child) {
         return InactivityShell(
-          child: DesktopHotkeys(child: child ?? const SizedBox.shrink()),
+          child: DesktopHotkeys(
+            child: SecureKeyboardScope(
+              enabled: ref.watch(
+                settingsControllerProvider.select(
+                  (v) => v.value?.secureKeyboardEnabled ?? true,
+                ),
+              ),
+              child: child ?? const SizedBox.shrink(),
+            ),
+          ),
         );
       },
     );

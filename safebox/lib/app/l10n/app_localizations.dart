@@ -7746,6 +7746,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Invalid OTP parameters'**
   String get otpQrInvalidParams;
+
+  /// No description provided for @settingsBackupExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export settings'**
+  String get settingsBackupExport;
+
+  /// No description provided for @settingsBackupExportSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme, timeouts, generator defaults — no secrets included'**
+  String get settingsBackupExportSubtitle;
+
+  /// No description provided for @settingsBackupImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import settings'**
+  String get settingsBackupImport;
+
+  /// No description provided for @settingsBackupImportSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from a settings backup file'**
+  String get settingsBackupImportSubtitle;
+
+  /// No description provided for @settingsBackupExportSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings exported'**
+  String get settingsBackupExportSuccess;
+
+  /// No description provided for @settingsBackupExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not export settings'**
+  String get settingsBackupExportFailed;
+
+  /// No description provided for @settingsBackupImportSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings restored. Biometrics and sync state were reset for this device.'**
+  String get settingsBackupImportSuccess;
+
+  /// No description provided for @settingsBackupImportSuccessOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings restored from an older backup format. Missing values were set to defaults.'**
+  String get settingsBackupImportSuccessOlder;
+
+  /// No description provided for @settingsBackupImportUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This file was created by a newer version of SafeBox. Update the app to import it.'**
+  String get settingsBackupImportUnsupported;
+
+  /// No description provided for @settingsBackupImportInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid settings backup file'**
+  String get settingsBackupImportInvalid;
+
+  /// No description provided for @settingsBackupImportIoError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read or write the file'**
+  String get settingsBackupImportIoError;
+
+  /// No description provided for @settingsBackupImportConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace current settings?'**
+  String get settingsBackupImportConfirmTitle;
+
+  /// No description provided for @settingsBackupImportConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Current theme, timeouts and generator defaults will be overwritten. Biometrics and sync state are not transferred.'**
+  String get settingsBackupImportConfirmMessage;
+
+  /// No description provided for @settingsBackupImportConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get settingsBackupImportConfirmAction;
+
+  /// No description provided for @settingsBackupSaveDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save settings backup'**
+  String get settingsBackupSaveDialogTitle;
+
+  /// No description provided for @settingsBackupPickDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select settings backup file'**
+  String get settingsBackupPickDialogTitle;
+
+  /// No description provided for @settingsSecureKeyboardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the in-app keyboard for secret fields instead of the system keyboard. The system keyboard never sees your input.'**
+  String get settingsSecureKeyboardHint;
 }
 
 class _AppLocalizationsDelegate
