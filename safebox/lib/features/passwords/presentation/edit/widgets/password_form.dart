@@ -1,8 +1,11 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/core/utils/sensitive.dart';
+import 'package:safebox/domain/otp/otp_uri_parser.dart';
 import 'package:safebox/features/passwords/presentation/edit/passwords_edit_controller.dart';
 import 'package:safebox/features/passwords/presentation/edit/passwords_edit_view_state.dart';
 import 'package:safebox/shared/widgets/app_secure_field.dart';
@@ -149,12 +152,12 @@ class _PasswordFormState extends ConsumerState<PasswordForm> {
         AppTextField(
           controller: _totpCtl,
           label: s.passwordsFieldTotpSeed,
-          suffixIcon: IconButton(
-            icon: const Icon(Icons.qr_code_scanner),
-            onPressed: () {
-              // TODO: Заглушка: сканер QR — отдельная фича.
-            },
-          ),
+          suffixIcon: PlatformExtensions.isMobile
+              ? IconButton(
+                  icon: const Icon(Icons.qr_code_scanner),
+                  onPressed: () => _scanTotpQr(context),
+                )
+              : null,
           onChanged: (value) {
             widget.controller.setTotpSeed(Sensitive(value));
           },
@@ -195,5 +198,66 @@ class _PasswordFormState extends ConsumerState<PasswordForm> {
       text: value,
       selection: TextSelection.collapsed(offset: value.length),
     );
+  }
+
+  Future<void> _scanTotpQr(BuildContext context) async {
+    if (!PlatformExtensions.isMobile) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).qrScanDesktopUnavailable),
+        ),
+      );
+      return;
+    }
+
+    final raw = await context.push<String>('/vault/otp/scan');
+    if (!context.mounted || raw == null || raw.isEmpty) return;
+
+    final result = OtpUriParser.parse(raw);
+    if (result.data == null) {
+      final s = AppLocalizations.of(context);
+      final errorKey = switch (result.error!) {
+        OtpUriParseError.invalidUri => s.otpQrInvalidUri,
+        OtpUriParseError.unsupportedType => s.otpQrUnsupportedType,
+        OtpUriParseError.missingSecret => s.otpQrNoSecret,
+        OtpUriParseError.invalidAlgorithm => s.otpQrInvalidParams,
+        OtpUriParseError.invalidDigits => s.otpQrInvalidParams,
+        OtpUriParseError.invalidPeriod => s.otpQrInvalidParams,
+        OtpUriParseError.invalidSecret => s.otpQrInvalidSecret,
+      };
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(errorKey)));
+      return;
+    }
+
+    final secret = result.data!.secret;
+    final currentSeed = widget.state.draft.totpSeed;
+
+    if (currentSeed != null && currentSeed.value.isNotEmpty) {
+      final overwrite = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(AppLocalizations.of(ctx).passwordsTotpOverwriteTitle),
+          content: Text(AppLocalizations.of(ctx).passwordsTotpOverwriteMessage),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: Text(AppLocalizations.of(ctx).cancel),
+            ),
+            FilledButton.tonal(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: Text(
+                AppLocalizations.of(ctx).passwordsTotpOverwriteConfirm,
+              ),
+            ),
+          ],
+        ),
+      );
+      if (!context.mounted || overwrite != true) return;
+    }
+
+    widget.controller.setTotpSeed(secret);
   }
 }

@@ -7,6 +7,7 @@ import 'package:safebox/features/otp/application/otp_list_controller.dart';
 import 'package:safebox/features/otp/application/otp_list_state.dart';
 import 'package:safebox/features/otp/application/otp_scan_controller.dart';
 import 'package:safebox/features/otp/presentation/edit/otp_edit_controller.dart';
+import 'package:safebox/features/otp/presentation/list/otp_active_chips.dart';
 import 'package:safebox/features/otp/presentation/list/otp_detail_pane.dart';
 import 'package:safebox/features/otp/presentation/scan/otp_scan_flow.dart';
 import 'package:safebox/features/otp/presentation/scan/otp_scan_messages.dart';
@@ -315,14 +316,22 @@ class _OtpBody extends ConsumerWidget {
             onChanged: controller.setQuery,
           ),
         ),
+        OtpActiveChips(
+          filters: data.filters,
+          onClearIssuer: () => controller.setIssuer(null),
+          onClearAlgorithm: () => controller.setAlgorithm(null),
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
           child: OtpFilterBar(
             filters: data.filters,
             availableTags: data.availableTags,
+            availableIssuers: data.availableIssuers,
             onTagChanged: controller.setTag,
             onFavoritesToggle: controller.toggleFavoritesOnly,
             onSortChanged: controller.setSort,
+            onIssuerChanged: controller.setIssuer,
+            onAlgorithmChanged: controller.setAlgorithm,
           ),
         ),
         Expanded(

@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$IdentitiesListFilters {
 
- String get query; String? get selectedTag; bool get favoritesOnly; IdentitiesSortBy get sortBy;
+ String get query; String? get selectedTag; bool get favoritesOnly; IdentitiesSortBy get sortBy; bool? get hasEmail; bool? get hasPhone;
 /// Create a copy of IdentitiesListFilters
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $IdentitiesListFiltersCopyWith<IdentitiesListFilters> get copyWith => _$Identiti
 @override
 bool operator ==(Object other) {
   final _this = this as IdentitiesListFilters;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is IdentitiesListFilters&&(identical(other.query, _this.query) || other.query == _this.query)&&(identical(other.selectedTag, _this.selectedTag) || other.selectedTag == _this.selectedTag)&&(identical(other.favoritesOnly, _this.favoritesOnly) || other.favoritesOnly == _this.favoritesOnly)&&(identical(other.sortBy, _this.sortBy) || other.sortBy == _this.sortBy));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is IdentitiesListFilters&&(identical(other.query, _this.query) || other.query == _this.query)&&(identical(other.selectedTag, _this.selectedTag) || other.selectedTag == _this.selectedTag)&&(identical(other.favoritesOnly, _this.favoritesOnly) || other.favoritesOnly == _this.favoritesOnly)&&(identical(other.sortBy, _this.sortBy) || other.sortBy == _this.sortBy)&&(identical(other.hasEmail, _this.hasEmail) || other.hasEmail == _this.hasEmail)&&(identical(other.hasPhone, _this.hasPhone) || other.hasPhone == _this.hasPhone));
 }
 
 
 @override
 int get hashCode {
   final _this = this as IdentitiesListFilters;
-  return Object.hash(runtimeType,_this.query,_this.selectedTag,_this.favoritesOnly,_this.sortBy);
+  return Object.hash(runtimeType,_this.query,_this.selectedTag,_this.favoritesOnly,_this.sortBy,_this.hasEmail,_this.hasPhone);
 }
 
 @override
 String toString() {
   final _this = this as IdentitiesListFilters;
-  return 'IdentitiesListFilters(query: ${_this.query}, selectedTag: ${_this.selectedTag}, favoritesOnly: ${_this.favoritesOnly}, sortBy: ${_this.sortBy})';
+  return 'IdentitiesListFilters(query: ${_this.query}, selectedTag: ${_this.selectedTag}, favoritesOnly: ${_this.favoritesOnly}, sortBy: ${_this.sortBy}, hasEmail: ${_this.hasEmail}, hasPhone: ${_this.hasPhone})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $IdentitiesListFiltersCopyWith<$Res>  {
   factory $IdentitiesListFiltersCopyWith(IdentitiesListFilters value, $Res Function(IdentitiesListFilters) _then) = _$IdentitiesListFiltersCopyWithImpl;
 @useResult
 $Res call({
- String query, String? selectedTag, bool favoritesOnly, IdentitiesSortBy sortBy
+ String query, String? selectedTag, bool favoritesOnly, IdentitiesSortBy sortBy, bool? hasEmail, bool? hasPhone
 });
 
 
@@ -68,13 +68,15 @@ class _$IdentitiesListFiltersCopyWithImpl<$Res>
 
 /// Create a copy of IdentitiesListFilters
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? query = null,Object? selectedTag = freezed,Object? favoritesOnly = null,Object? sortBy = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? query = null,Object? selectedTag = freezed,Object? favoritesOnly = null,Object? sortBy = null,Object? hasEmail = freezed,Object? hasPhone = freezed,}) {
   return _then(IdentitiesListFilters(
 query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
 as String,selectedTag: freezed == selectedTag ? _self.selectedTag : selectedTag // ignore: cast_nullable_to_non_nullable
 as String?,favoritesOnly: null == favoritesOnly ? _self.favoritesOnly : favoritesOnly // ignore: cast_nullable_to_non_nullable
 as bool,sortBy: null == sortBy ? _self.sortBy : sortBy // ignore: cast_nullable_to_non_nullable
-as IdentitiesSortBy,
+as IdentitiesSortBy,hasEmail: freezed == hasEmail ? _self.hasEmail : hasEmail // ignore: cast_nullable_to_non_nullable
+as bool?,hasPhone: freezed == hasPhone ? _self.hasPhone : hasPhone // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 
@@ -159,10 +161,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String query,  String? selectedTag,  bool favoritesOnly,  IdentitiesSortBy sortBy)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String query,  String? selectedTag,  bool favoritesOnly,  IdentitiesSortBy sortBy,  bool? hasEmail,  bool? hasPhone)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _IdentitiesListFilters() when $default != null:
-return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy);case _:
+return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy,_that.hasEmail,_that.hasPhone);case _:
   return orElse();
 
 }
@@ -180,10 +182,10 @@ return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy);
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String query,  String? selectedTag,  bool favoritesOnly,  IdentitiesSortBy sortBy)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String query,  String? selectedTag,  bool favoritesOnly,  IdentitiesSortBy sortBy,  bool? hasEmail,  bool? hasPhone)  $default,) {final _that = this;
 switch (_that) {
 case _IdentitiesListFilters():
-return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy);case _:
+return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy,_that.hasEmail,_that.hasPhone);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -200,10 +202,10 @@ return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy);
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String query,  String? selectedTag,  bool favoritesOnly,  IdentitiesSortBy sortBy)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String query,  String? selectedTag,  bool favoritesOnly,  IdentitiesSortBy sortBy,  bool? hasEmail,  bool? hasPhone)?  $default,) {final _that = this;
 switch (_that) {
 case _IdentitiesListFilters() when $default != null:
-return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy);case _:
+return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy,_that.hasEmail,_that.hasPhone);case _:
   return null;
 
 }
@@ -215,13 +217,15 @@ return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy);
 
 
 class _IdentitiesListFilters implements IdentitiesListFilters {
-  const _IdentitiesListFilters({this.query = '', this.selectedTag, this.favoritesOnly = false, this.sortBy = IdentitiesSortBy.updatedAtDesc});
+  const _IdentitiesListFilters({this.query = '', this.selectedTag, this.favoritesOnly = false, this.sortBy = IdentitiesSortBy.updatedAtDesc, this.hasEmail, this.hasPhone});
   
 
 @override@JsonKey() final  String query;
 @override final  String? selectedTag;
 @override@JsonKey() final  bool favoritesOnly;
 @override@JsonKey() final  IdentitiesSortBy sortBy;
+@override final  bool? hasEmail;
+@override final  bool? hasPhone;
 
 /// Create a copy of IdentitiesListFilters
 /// with the given fields replaced by the non-null parameter values.
@@ -233,18 +237,18 @@ _$IdentitiesListFiltersCopyWith<_IdentitiesListFilters> get copyWith => __$Ident
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _IdentitiesListFilters&&(identical(other.query, query) || other.query == query)&&(identical(other.selectedTag, selectedTag) || other.selectedTag == selectedTag)&&(identical(other.favoritesOnly, favoritesOnly) || other.favoritesOnly == favoritesOnly)&&(identical(other.sortBy, sortBy) || other.sortBy == sortBy));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _IdentitiesListFilters&&(identical(other.query, query) || other.query == query)&&(identical(other.selectedTag, selectedTag) || other.selectedTag == selectedTag)&&(identical(other.favoritesOnly, favoritesOnly) || other.favoritesOnly == favoritesOnly)&&(identical(other.sortBy, sortBy) || other.sortBy == sortBy)&&(identical(other.hasEmail, hasEmail) || other.hasEmail == hasEmail)&&(identical(other.hasPhone, hasPhone) || other.hasPhone == hasPhone));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,query,selectedTag,favoritesOnly,sortBy);
+    return Object.hash(runtimeType,query,selectedTag,favoritesOnly,sortBy,hasEmail,hasPhone);
 }
 
 @override
 String toString() {
-    return 'IdentitiesListFilters(query: $query, selectedTag: $selectedTag, favoritesOnly: $favoritesOnly, sortBy: $sortBy)';
+    return 'IdentitiesListFilters(query: $query, selectedTag: $selectedTag, favoritesOnly: $favoritesOnly, sortBy: $sortBy, hasEmail: $hasEmail, hasPhone: $hasPhone)';
 }
 
 
@@ -255,7 +259,7 @@ abstract mixin class _$IdentitiesListFiltersCopyWith<$Res> implements $Identitie
   factory _$IdentitiesListFiltersCopyWith(_IdentitiesListFilters value, $Res Function(_IdentitiesListFilters) _then) = __$IdentitiesListFiltersCopyWithImpl;
 @override @useResult
 $Res call({
- String query, String? selectedTag, bool favoritesOnly, IdentitiesSortBy sortBy
+ String query, String? selectedTag, bool favoritesOnly, IdentitiesSortBy sortBy, bool? hasEmail, bool? hasPhone
 });
 
 
@@ -272,13 +276,15 @@ class __$IdentitiesListFiltersCopyWithImpl<$Res>
 
 /// Create a copy of IdentitiesListFilters
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? query = null,Object? selectedTag = freezed,Object? favoritesOnly = null,Object? sortBy = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? query = null,Object? selectedTag = freezed,Object? favoritesOnly = null,Object? sortBy = null,Object? hasEmail = freezed,Object? hasPhone = freezed,}) {
   return _then(_IdentitiesListFilters(
 query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
 as String,selectedTag: freezed == selectedTag ? _self.selectedTag : selectedTag // ignore: cast_nullable_to_non_nullable
 as String?,favoritesOnly: null == favoritesOnly ? _self.favoritesOnly : favoritesOnly // ignore: cast_nullable_to_non_nullable
 as bool,sortBy: null == sortBy ? _self.sortBy : sortBy // ignore: cast_nullable_to_non_nullable
-as IdentitiesSortBy,
+as IdentitiesSortBy,hasEmail: freezed == hasEmail ? _self.hasEmail : hasEmail // ignore: cast_nullable_to_non_nullable
+as bool?,hasPhone: freezed == hasPhone ? _self.hasPhone : hasPhone // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 

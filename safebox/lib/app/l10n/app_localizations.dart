@@ -5671,18 +5671,6 @@ abstract class AppLocalizations {
   /// **'Add this account?'**
   String get otpQrConfirmTitle;
 
-  /// No description provided for @otpQrInvalidUri.
-  ///
-  /// In en, this message translates to:
-  /// **'This is not an otpauth QR code'**
-  String get otpQrInvalidUri;
-
-  /// No description provided for @otpQrUnsupportedType.
-  ///
-  /// In en, this message translates to:
-  /// **'Only TOTP is supported (HOTP is not)'**
-  String get otpQrUnsupportedType;
-
   /// No description provided for @otpQrNoSecret.
   ///
   /// In en, this message translates to:
@@ -5694,12 +5682,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The secret in the QR code is invalid'**
   String get otpQrInvalidSecret;
-
-  /// No description provided for @otpQrInvalidParams.
-  ///
-  /// In en, this message translates to:
-  /// **'Invalid parameters in the QR code'**
-  String get otpQrInvalidParams;
 
   /// No description provided for @otpQrAdded.
   ///
@@ -7596,6 +7578,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Synchronization error'**
   String get auditEventSyncFailed;
+
+  /// No description provided for @passwordsFilterAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get passwordsFilterAdvanced;
+
+  /// No description provided for @passwordsFilterDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Date range'**
+  String get passwordsFilterDateRange;
+
+  /// No description provided for @passwordsFilterCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get passwordsFilterCreated;
+
+  /// No description provided for @passwordsFilterUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated'**
+  String get passwordsFilterUpdated;
+
+  /// No description provided for @passwordsFilterHasTotp.
+  ///
+  /// In en, this message translates to:
+  /// **'With TOTP only'**
+  String get passwordsFilterHasTotp;
+
+  /// No description provided for @passwordsFilterStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Password strength'**
+  String get passwordsFilterStrength;
+
+  /// No description provided for @passwordsFilterStrengthAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get passwordsFilterStrengthAll;
+
+  /// No description provided for @passwordsFilterStrengthWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak'**
+  String get passwordsFilterStrengthWeak;
+
+  /// No description provided for @passwordsFilterStrengthMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get passwordsFilterStrengthMedium;
+
+  /// No description provided for @passwordsFilterStrengthStrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong'**
+  String get passwordsFilterStrengthStrong;
+
+  /// No description provided for @cardsFilterExpiring.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiring'**
+  String get cardsFilterExpiring;
+
+  /// No description provided for @cardsFilterAllBanks.
+  ///
+  /// In en, this message translates to:
+  /// **'All banks'**
+  String get cardsFilterAllBanks;
+
+  /// No description provided for @notesFilterNonEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Non-empty'**
+  String get notesFilterNonEmpty;
+
+  /// No description provided for @notesFilterLengthAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All lengths'**
+  String get notesFilterLengthAll;
+
+  /// No description provided for @notesFilterLengthShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Short'**
+  String get notesFilterLengthShort;
+
+  /// No description provided for @notesFilterLengthLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Long'**
+  String get notesFilterLengthLong;
+
+  /// No description provided for @identitiesFilterHasEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'With email'**
+  String get identitiesFilterHasEmail;
+
+  /// No description provided for @identitiesFilterHasPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'With phone'**
+  String get identitiesFilterHasPhone;
+
+  /// No description provided for @identitiesFilterHasPassport.
+  ///
+  /// In en, this message translates to:
+  /// **'With passport'**
+  String get identitiesFilterHasPassport;
+
+  /// No description provided for @otpFilterAllIssuers.
+  ///
+  /// In en, this message translates to:
+  /// **'All issuers'**
+  String get otpFilterAllIssuers;
+
+  /// No description provided for @otpFilterAlgorithmAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All algorithms'**
+  String get otpFilterAlgorithmAll;
+
+  /// No description provided for @passwordsTotpOverwriteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Overwrite TOTP secret?'**
+  String get passwordsTotpOverwriteTitle;
+
+  /// No description provided for @passwordsTotpOverwriteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'A TOTP secret is already set. Do you want to replace it with the scanned value?'**
+  String get passwordsTotpOverwriteMessage;
+
+  /// No description provided for @passwordsTotpOverwriteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Overwrite'**
+  String get passwordsTotpOverwriteConfirm;
+
+  /// No description provided for @qrScanDesktopUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'QR scanning is only available on mobile devices'**
+  String get qrScanDesktopUnavailable;
+
+  /// No description provided for @otpQrInvalidUri.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid QR code. Expected otpauth://'**
+  String get otpQrInvalidUri;
+
+  /// No description provided for @otpQrUnsupportedType.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported OTP type. Only TOTP is supported'**
+  String get otpQrUnsupportedType;
+
+  /// No description provided for @otpQrInvalidParams.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid OTP parameters'**
+  String get otpQrInvalidParams;
 }
 
 class _AppLocalizationsDelegate

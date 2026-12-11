@@ -10,6 +10,7 @@ class PasswordsFilterBar extends StatelessWidget {
     required this.onTagChanged,
     required this.onFavoritesToggle,
     required this.onSortChanged,
+    required this.onOpenFilters,
   });
 
   final PasswordsListFilters filters;
@@ -17,10 +18,15 @@ class PasswordsFilterBar extends StatelessWidget {
   final ValueChanged<String?> onTagChanged;
   final VoidCallback onFavoritesToggle;
   final ValueChanged<PasswordsSortBy> onSortChanged;
+  final VoidCallback onOpenFilters;
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
+    final hasAdvanced =
+        filters.dateRange != null ||
+        filters.hasTotp != null ||
+        filters.strengthFilter != PasswordsStrengthFilter.all;
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -47,6 +53,17 @@ class PasswordsFilterBar extends StatelessWidget {
               updatedAtDesc: strings.passwordsSortUpdated,
               strengthDesc: strings.passwordsSortStrength,
             ),
+          ),
+          const SizedBox(width: 8),
+          FilterChip(
+            avatar: Icon(
+              Icons.tune,
+              size: 18,
+              color: hasAdvanced ? Theme.of(context).colorScheme.primary : null,
+            ),
+            label: Text(strings.passwordsFilterAdvanced),
+            selected: hasAdvanced,
+            onSelected: (_) => onOpenFilters(),
           ),
         ],
       ),
@@ -78,7 +95,7 @@ class _TagMenu extends StatelessWidget {
       itemBuilder: (context) => [
         PopupMenuItem<String?>(
           value: null,
-          onTap: () => onSelected(null), // TODO
+          onTap: () => onSelected(null),
           child: Text(allLabel),
         ),
         ...tags.map(
@@ -111,7 +128,7 @@ class _SortMenu extends StatelessWidget {
       child: FilterChip(
         label: Text(_currentLabel()),
         selected: false,
-        onSelected: (_) {}, // TODO
+        onSelected: (_) {},
       ),
       itemBuilder: (context) => [
         PopupMenuItem(

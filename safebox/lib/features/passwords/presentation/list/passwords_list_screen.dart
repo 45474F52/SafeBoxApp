@@ -5,7 +5,9 @@ import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/features/passwords/application/passwords_list_controller.dart';
 import 'package:safebox/features/passwords/application/passwords_list_state.dart';
 import 'package:safebox/features/passwords/presentation/edit/passwords_edit_controller.dart';
+import 'package:safebox/features/passwords/presentation/list/passwords_active_chips.dart';
 import 'package:safebox/features/passwords/presentation/list/passwords_detail_pane.dart';
+import 'package:safebox/features/passwords/presentation/list/passwords_filter_sheet.dart';
 import 'package:safebox/shared/hotkeys/new_entry_request.dart';
 import 'package:safebox/shared/layout/breakpoints.dart';
 import 'package:safebox/shared/layout/master_detail_scaffold.dart';
@@ -287,6 +289,7 @@ class _PasswordsBody extends ConsumerWidget {
     final controller = ref.read(passwordsListControllerProvider.notifier);
     final strings = AppLocalizations.of(context);
     final filtered = data.hasActiveFilters;
+
     ref.listen(
       passwordsListControllerProvider.select(
         (s) => (s.value is PasswordsListLoaded)
@@ -300,6 +303,7 @@ class _PasswordsBody extends ConsumerWidget {
         ).showSnackBar(SnackBar(content: Text(strings.passwordsRefreshFailed)));
       },
     );
+
     return Column(
       children: [
         Padding(
@@ -309,6 +313,13 @@ class _PasswordsBody extends ConsumerWidget {
             onChanged: controller.setQuery,
           ),
         ),
+        PasswordsActiveChips(
+          filters: data.filters,
+          onClearDateRange: () => controller.setDateRange(null),
+          onClearHasTotp: () => controller.setHasTotp(null),
+          onClearStrength: () =>
+              controller.setStrengthFilter(PasswordsStrengthFilter.all),
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
           child: PasswordsFilterBar(
@@ -317,6 +328,7 @@ class _PasswordsBody extends ConsumerWidget {
             onTagChanged: controller.setTag,
             onFavoritesToggle: controller.toggleFavoritesOnly,
             onSortChanged: controller.setSort,
+            onOpenFilters: () => _openFilterSheet(context, ref, data.filters),
           ),
         ),
         Expanded(
@@ -337,6 +349,36 @@ class _PasswordsBody extends ConsumerWidget {
               : _PasswordsListView(data: data, onOpen: onOpen),
         ),
       ],
+    );
+  }
+
+  void _openFilterSheet(
+    BuildContext context,
+    WidgetRef ref,
+    PasswordsListFilters filters,
+  ) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => PasswordsFilterSheet(
+        filters: filters,
+        onApply: (newFilters) {
+          ref
+              .read(passwordsListControllerProvider.notifier)
+              .setDateRange(newFilters.dateRange);
+          ref
+              .read(passwordsListControllerProvider.notifier)
+              .setDateField(newFilters.dateField);
+          ref
+              .read(passwordsListControllerProvider.notifier)
+              .setHasTotp(newFilters.hasTotp);
+          ref
+              .read(passwordsListControllerProvider.notifier)
+              .setStrengthFilter(newFilters.strengthFilter);
+        },
+        onReset: () =>
+            ref.read(passwordsListControllerProvider.notifier).resetFilters(),
+      ),
     );
   }
 }

@@ -10,6 +10,8 @@ class IdentitiesFilterBar extends StatelessWidget {
     required this.onTagChanged,
     required this.onFavoritesToggle,
     required this.onSortChanged,
+    required this.onHasEmailToggle,
+    required this.onHasPhoneToggle,
   });
 
   final IdentitiesListFilters filters;
@@ -17,6 +19,8 @@ class IdentitiesFilterBar extends StatelessWidget {
   final ValueChanged<String?> onTagChanged;
   final VoidCallback onFavoritesToggle;
   final ValueChanged<IdentitiesSortBy> onSortChanged;
+  final VoidCallback onHasEmailToggle;
+  final VoidCallback onHasPhoneToggle;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +34,18 @@ class IdentitiesFilterBar extends StatelessWidget {
             label: Text(strings.identitiesFilterFavorites),
             selected: filters.favoritesOnly,
             onSelected: (_) => onFavoritesToggle(),
+          ),
+          const SizedBox(width: 8),
+          FilterChip(
+            label: Text(strings.identitiesFilterHasEmail),
+            selected: filters.hasEmail == true,
+            onSelected: (_) => onHasEmailToggle(),
+          ),
+          const SizedBox(width: 8),
+          FilterChip(
+            label: Text(strings.identitiesFilterHasPhone),
+            selected: filters.hasPhone == true,
+            onSelected: (_) => onHasPhoneToggle(),
           ),
           const SizedBox(width: 8),
           _TagMenu(

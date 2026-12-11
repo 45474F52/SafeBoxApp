@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$OtpListFilters {
 
- String get query; String? get selectedTag; bool get favoritesOnly; OtpSortBy get sortBy;
+ String get query; String? get selectedTag; bool get favoritesOnly; OtpSortBy get sortBy; String? get selectedIssuer; OtpAlgorithm? get algorithm;
 /// Create a copy of OtpListFilters
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $OtpListFiltersCopyWith<OtpListFilters> get copyWith => _$OtpListFiltersCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as OtpListFilters;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OtpListFilters&&(identical(other.query, _this.query) || other.query == _this.query)&&(identical(other.selectedTag, _this.selectedTag) || other.selectedTag == _this.selectedTag)&&(identical(other.favoritesOnly, _this.favoritesOnly) || other.favoritesOnly == _this.favoritesOnly)&&(identical(other.sortBy, _this.sortBy) || other.sortBy == _this.sortBy));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OtpListFilters&&(identical(other.query, _this.query) || other.query == _this.query)&&(identical(other.selectedTag, _this.selectedTag) || other.selectedTag == _this.selectedTag)&&(identical(other.favoritesOnly, _this.favoritesOnly) || other.favoritesOnly == _this.favoritesOnly)&&(identical(other.sortBy, _this.sortBy) || other.sortBy == _this.sortBy)&&(identical(other.selectedIssuer, _this.selectedIssuer) || other.selectedIssuer == _this.selectedIssuer)&&(identical(other.algorithm, _this.algorithm) || other.algorithm == _this.algorithm));
 }
 
 
 @override
 int get hashCode {
   final _this = this as OtpListFilters;
-  return Object.hash(runtimeType,_this.query,_this.selectedTag,_this.favoritesOnly,_this.sortBy);
+  return Object.hash(runtimeType,_this.query,_this.selectedTag,_this.favoritesOnly,_this.sortBy,_this.selectedIssuer,_this.algorithm);
 }
 
 @override
 String toString() {
   final _this = this as OtpListFilters;
-  return 'OtpListFilters(query: ${_this.query}, selectedTag: ${_this.selectedTag}, favoritesOnly: ${_this.favoritesOnly}, sortBy: ${_this.sortBy})';
+  return 'OtpListFilters(query: ${_this.query}, selectedTag: ${_this.selectedTag}, favoritesOnly: ${_this.favoritesOnly}, sortBy: ${_this.sortBy}, selectedIssuer: ${_this.selectedIssuer}, algorithm: ${_this.algorithm})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $OtpListFiltersCopyWith<$Res>  {
   factory $OtpListFiltersCopyWith(OtpListFilters value, $Res Function(OtpListFilters) _then) = _$OtpListFiltersCopyWithImpl;
 @useResult
 $Res call({
- String query, String? selectedTag, bool favoritesOnly, OtpSortBy sortBy
+ String query, String? selectedTag, bool favoritesOnly, OtpSortBy sortBy, String? selectedIssuer, OtpAlgorithm? algorithm
 });
 
 
@@ -68,13 +68,15 @@ class _$OtpListFiltersCopyWithImpl<$Res>
 
 /// Create a copy of OtpListFilters
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? query = null,Object? selectedTag = freezed,Object? favoritesOnly = null,Object? sortBy = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? query = null,Object? selectedTag = freezed,Object? favoritesOnly = null,Object? sortBy = null,Object? selectedIssuer = freezed,Object? algorithm = freezed,}) {
   return _then(OtpListFilters(
 query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
 as String,selectedTag: freezed == selectedTag ? _self.selectedTag : selectedTag // ignore: cast_nullable_to_non_nullable
 as String?,favoritesOnly: null == favoritesOnly ? _self.favoritesOnly : favoritesOnly // ignore: cast_nullable_to_non_nullable
 as bool,sortBy: null == sortBy ? _self.sortBy : sortBy // ignore: cast_nullable_to_non_nullable
-as OtpSortBy,
+as OtpSortBy,selectedIssuer: freezed == selectedIssuer ? _self.selectedIssuer : selectedIssuer // ignore: cast_nullable_to_non_nullable
+as String?,algorithm: freezed == algorithm ? _self.algorithm : algorithm // ignore: cast_nullable_to_non_nullable
+as OtpAlgorithm?,
   ));
 }
 
@@ -159,10 +161,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String query,  String? selectedTag,  bool favoritesOnly,  OtpSortBy sortBy)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String query,  String? selectedTag,  bool favoritesOnly,  OtpSortBy sortBy,  String? selectedIssuer,  OtpAlgorithm? algorithm)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OtpListFilters() when $default != null:
-return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy);case _:
+return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy,_that.selectedIssuer,_that.algorithm);case _:
   return orElse();
 
 }
@@ -180,10 +182,10 @@ return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy);
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String query,  String? selectedTag,  bool favoritesOnly,  OtpSortBy sortBy)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String query,  String? selectedTag,  bool favoritesOnly,  OtpSortBy sortBy,  String? selectedIssuer,  OtpAlgorithm? algorithm)  $default,) {final _that = this;
 switch (_that) {
 case _OtpListFilters():
-return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy);case _:
+return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy,_that.selectedIssuer,_that.algorithm);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -200,10 +202,10 @@ return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy);
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String query,  String? selectedTag,  bool favoritesOnly,  OtpSortBy sortBy)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String query,  String? selectedTag,  bool favoritesOnly,  OtpSortBy sortBy,  String? selectedIssuer,  OtpAlgorithm? algorithm)?  $default,) {final _that = this;
 switch (_that) {
 case _OtpListFilters() when $default != null:
-return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy);case _:
+return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy,_that.selectedIssuer,_that.algorithm);case _:
   return null;
 
 }
@@ -215,13 +217,15 @@ return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy);
 
 
 class _OtpListFilters implements OtpListFilters {
-  const _OtpListFilters({this.query = '', this.selectedTag, this.favoritesOnly = false, this.sortBy = OtpSortBy.updatedAtDesc});
+  const _OtpListFilters({this.query = '', this.selectedTag, this.favoritesOnly = false, this.sortBy = OtpSortBy.updatedAtDesc, this.selectedIssuer, this.algorithm});
   
 
 @override@JsonKey() final  String query;
 @override final  String? selectedTag;
 @override@JsonKey() final  bool favoritesOnly;
 @override@JsonKey() final  OtpSortBy sortBy;
+@override final  String? selectedIssuer;
+@override final  OtpAlgorithm? algorithm;
 
 /// Create a copy of OtpListFilters
 /// with the given fields replaced by the non-null parameter values.
@@ -233,18 +237,18 @@ _$OtpListFiltersCopyWith<_OtpListFilters> get copyWith => __$OtpListFiltersCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OtpListFilters&&(identical(other.query, query) || other.query == query)&&(identical(other.selectedTag, selectedTag) || other.selectedTag == selectedTag)&&(identical(other.favoritesOnly, favoritesOnly) || other.favoritesOnly == favoritesOnly)&&(identical(other.sortBy, sortBy) || other.sortBy == sortBy));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OtpListFilters&&(identical(other.query, query) || other.query == query)&&(identical(other.selectedTag, selectedTag) || other.selectedTag == selectedTag)&&(identical(other.favoritesOnly, favoritesOnly) || other.favoritesOnly == favoritesOnly)&&(identical(other.sortBy, sortBy) || other.sortBy == sortBy)&&(identical(other.selectedIssuer, selectedIssuer) || other.selectedIssuer == selectedIssuer)&&(identical(other.algorithm, algorithm) || other.algorithm == algorithm));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,query,selectedTag,favoritesOnly,sortBy);
+    return Object.hash(runtimeType,query,selectedTag,favoritesOnly,sortBy,selectedIssuer,algorithm);
 }
 
 @override
 String toString() {
-    return 'OtpListFilters(query: $query, selectedTag: $selectedTag, favoritesOnly: $favoritesOnly, sortBy: $sortBy)';
+    return 'OtpListFilters(query: $query, selectedTag: $selectedTag, favoritesOnly: $favoritesOnly, sortBy: $sortBy, selectedIssuer: $selectedIssuer, algorithm: $algorithm)';
 }
 
 
@@ -255,7 +259,7 @@ abstract mixin class _$OtpListFiltersCopyWith<$Res> implements $OtpListFiltersCo
   factory _$OtpListFiltersCopyWith(_OtpListFilters value, $Res Function(_OtpListFilters) _then) = __$OtpListFiltersCopyWithImpl;
 @override @useResult
 $Res call({
- String query, String? selectedTag, bool favoritesOnly, OtpSortBy sortBy
+ String query, String? selectedTag, bool favoritesOnly, OtpSortBy sortBy, String? selectedIssuer, OtpAlgorithm? algorithm
 });
 
 
@@ -272,13 +276,15 @@ class __$OtpListFiltersCopyWithImpl<$Res>
 
 /// Create a copy of OtpListFilters
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? query = null,Object? selectedTag = freezed,Object? favoritesOnly = null,Object? sortBy = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? query = null,Object? selectedTag = freezed,Object? favoritesOnly = null,Object? sortBy = null,Object? selectedIssuer = freezed,Object? algorithm = freezed,}) {
   return _then(_OtpListFilters(
 query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
 as String,selectedTag: freezed == selectedTag ? _self.selectedTag : selectedTag // ignore: cast_nullable_to_non_nullable
 as String?,favoritesOnly: null == favoritesOnly ? _self.favoritesOnly : favoritesOnly // ignore: cast_nullable_to_non_nullable
 as bool,sortBy: null == sortBy ? _self.sortBy : sortBy // ignore: cast_nullable_to_non_nullable
-as OtpSortBy,
+as OtpSortBy,selectedIssuer: freezed == selectedIssuer ? _self.selectedIssuer : selectedIssuer // ignore: cast_nullable_to_non_nullable
+as String?,algorithm: freezed == algorithm ? _self.algorithm : algorithm // ignore: cast_nullable_to_non_nullable
+as OtpAlgorithm?,
   ));
 }
 
@@ -396,11 +402,11 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<OtpAccount> items,  int totalCount,  List<String> availableTags,  OtpListFilters filters,  bool isRefreshing,  String? refreshErrorKey,  bool isSelectionMode,  Set<String> selectedIds)?  loaded,TResult Function( String messageKey)?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( List<OtpAccount> items,  int totalCount,  List<String> availableTags,  List<String> availableIssuers,  OtpListFilters filters,  bool isRefreshing,  String? refreshErrorKey,  bool isSelectionMode,  Set<String> selectedIds)?  loaded,TResult Function( String messageKey)?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case OtpListLoading() when loading != null:
 return loading();case OtpListLoaded() when loaded != null:
-return loaded(_that.items,_that.totalCount,_that.availableTags,_that.filters,_that.isRefreshing,_that.refreshErrorKey,_that.isSelectionMode,_that.selectedIds);case OtpListError() when error != null:
+return loaded(_that.items,_that.totalCount,_that.availableTags,_that.availableIssuers,_that.filters,_that.isRefreshing,_that.refreshErrorKey,_that.isSelectionMode,_that.selectedIds);case OtpListError() when error != null:
 return error(_that.messageKey);case _:
   return orElse();
 
@@ -419,11 +425,11 @@ return error(_that.messageKey);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<OtpAccount> items,  int totalCount,  List<String> availableTags,  OtpListFilters filters,  bool isRefreshing,  String? refreshErrorKey,  bool isSelectionMode,  Set<String> selectedIds)  loaded,required TResult Function( String messageKey)  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( List<OtpAccount> items,  int totalCount,  List<String> availableTags,  List<String> availableIssuers,  OtpListFilters filters,  bool isRefreshing,  String? refreshErrorKey,  bool isSelectionMode,  Set<String> selectedIds)  loaded,required TResult Function( String messageKey)  error,}) {final _that = this;
 switch (_that) {
 case OtpListLoading():
 return loading();case OtpListLoaded():
-return loaded(_that.items,_that.totalCount,_that.availableTags,_that.filters,_that.isRefreshing,_that.refreshErrorKey,_that.isSelectionMode,_that.selectedIds);case OtpListError():
+return loaded(_that.items,_that.totalCount,_that.availableTags,_that.availableIssuers,_that.filters,_that.isRefreshing,_that.refreshErrorKey,_that.isSelectionMode,_that.selectedIds);case OtpListError():
 return error(_that.messageKey);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -438,11 +444,11 @@ return error(_that.messageKey);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<OtpAccount> items,  int totalCount,  List<String> availableTags,  OtpListFilters filters,  bool isRefreshing,  String? refreshErrorKey,  bool isSelectionMode,  Set<String> selectedIds)?  loaded,TResult? Function( String messageKey)?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( List<OtpAccount> items,  int totalCount,  List<String> availableTags,  List<String> availableIssuers,  OtpListFilters filters,  bool isRefreshing,  String? refreshErrorKey,  bool isSelectionMode,  Set<String> selectedIds)?  loaded,TResult? Function( String messageKey)?  error,}) {final _that = this;
 switch (_that) {
 case OtpListLoading() when loading != null:
 return loading();case OtpListLoaded() when loaded != null:
-return loaded(_that.items,_that.totalCount,_that.availableTags,_that.filters,_that.isRefreshing,_that.refreshErrorKey,_that.isSelectionMode,_that.selectedIds);case OtpListError() when error != null:
+return loaded(_that.items,_that.totalCount,_that.availableTags,_that.availableIssuers,_that.filters,_that.isRefreshing,_that.refreshErrorKey,_that.isSelectionMode,_that.selectedIds);case OtpListError() when error != null:
 return error(_that.messageKey);case _:
   return null;
 
@@ -487,7 +493,7 @@ String toString() {
 
 
 class OtpListLoaded extends OtpListViewState {
-  const OtpListLoaded({required  List<OtpAccount> items, required this.totalCount, required  List<String> availableTags, required this.filters, required this.isRefreshing, this.refreshErrorKey, this.isSelectionMode = false,  Set<String> selectedIds = const {}}): _items = items,_availableTags = availableTags,_selectedIds = selectedIds,super._();
+  const OtpListLoaded({required  List<OtpAccount> items, required this.totalCount, required  List<String> availableTags, required  List<String> availableIssuers, required this.filters, required this.isRefreshing, this.refreshErrorKey, this.isSelectionMode = false,  Set<String> selectedIds = const {}}): _items = items,_availableTags = availableTags,_availableIssuers = availableIssuers,_selectedIds = selectedIds,super._();
   
 
  final  List<OtpAccount> _items;
@@ -503,6 +509,13 @@ class OtpListLoaded extends OtpListViewState {
   if (_availableTags is EqualUnmodifiableListView) return _availableTags;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_availableTags);
+}
+
+ final  List<String> _availableIssuers;
+ List<String> get availableIssuers {
+  if (_availableIssuers is EqualUnmodifiableListView) return _availableIssuers;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_availableIssuers);
 }
 
  final  OtpListFilters filters;
@@ -527,18 +540,18 @@ $OtpListLoadedCopyWith<OtpListLoaded> get copyWith => _$OtpListLoadedCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is OtpListLoaded&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.totalCount, totalCount) || other.totalCount == totalCount)&&const DeepCollectionEquality().equals(other.availableTags, _availableTags)&&(identical(other.filters, filters) || other.filters == filters)&&(identical(other.isRefreshing, isRefreshing) || other.isRefreshing == isRefreshing)&&(identical(other.refreshErrorKey, refreshErrorKey) || other.refreshErrorKey == refreshErrorKey)&&(identical(other.isSelectionMode, isSelectionMode) || other.isSelectionMode == isSelectionMode)&&const DeepCollectionEquality().equals(other.selectedIds, _selectedIds));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is OtpListLoaded&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.totalCount, totalCount) || other.totalCount == totalCount)&&const DeepCollectionEquality().equals(other.availableTags, _availableTags)&&const DeepCollectionEquality().equals(other.availableIssuers, _availableIssuers)&&(identical(other.filters, filters) || other.filters == filters)&&(identical(other.isRefreshing, isRefreshing) || other.isRefreshing == isRefreshing)&&(identical(other.refreshErrorKey, refreshErrorKey) || other.refreshErrorKey == refreshErrorKey)&&(identical(other.isSelectionMode, isSelectionMode) || other.isSelectionMode == isSelectionMode)&&const DeepCollectionEquality().equals(other.selectedIds, _selectedIds));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),totalCount,const DeepCollectionEquality().hash(_availableTags),filters,isRefreshing,refreshErrorKey,isSelectionMode,const DeepCollectionEquality().hash(_selectedIds));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),totalCount,const DeepCollectionEquality().hash(_availableTags),const DeepCollectionEquality().hash(_availableIssuers),filters,isRefreshing,refreshErrorKey,isSelectionMode,const DeepCollectionEquality().hash(_selectedIds));
 }
 
 @override
 String toString() {
-    return 'OtpListViewState.loaded(items: $items, totalCount: $totalCount, availableTags: $availableTags, filters: $filters, isRefreshing: $isRefreshing, refreshErrorKey: $refreshErrorKey, isSelectionMode: $isSelectionMode, selectedIds: $selectedIds)';
+    return 'OtpListViewState.loaded(items: $items, totalCount: $totalCount, availableTags: $availableTags, availableIssuers: $availableIssuers, filters: $filters, isRefreshing: $isRefreshing, refreshErrorKey: $refreshErrorKey, isSelectionMode: $isSelectionMode, selectedIds: $selectedIds)';
 }
 
 
@@ -549,7 +562,7 @@ abstract mixin class $OtpListLoadedCopyWith<$Res> implements $OtpListViewStateCo
   factory $OtpListLoadedCopyWith(OtpListLoaded value, $Res Function(OtpListLoaded) _then) = _$OtpListLoadedCopyWithImpl;
 @useResult
 $Res call({
- List<OtpAccount> items, int totalCount, List<String> availableTags, OtpListFilters filters, bool isRefreshing, String? refreshErrorKey, bool isSelectionMode, Set<String> selectedIds
+ List<OtpAccount> items, int totalCount, List<String> availableTags, List<String> availableIssuers, OtpListFilters filters, bool isRefreshing, String? refreshErrorKey, bool isSelectionMode, Set<String> selectedIds
 });
 
 
@@ -566,11 +579,12 @@ class _$OtpListLoadedCopyWithImpl<$Res>
 
 /// Create a copy of OtpListViewState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? items = null,Object? totalCount = null,Object? availableTags = null,Object? filters = null,Object? isRefreshing = null,Object? refreshErrorKey = freezed,Object? isSelectionMode = null,Object? selectedIds = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? items = null,Object? totalCount = null,Object? availableTags = null,Object? availableIssuers = null,Object? filters = null,Object? isRefreshing = null,Object? refreshErrorKey = freezed,Object? isSelectionMode = null,Object? selectedIds = null,}) {
   return _then(OtpListLoaded(
 items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
 as List<OtpAccount>,totalCount: null == totalCount ? _self.totalCount : totalCount // ignore: cast_nullable_to_non_nullable
 as int,availableTags: null == availableTags ? _self._availableTags : availableTags // ignore: cast_nullable_to_non_nullable
+as List<String>,availableIssuers: null == availableIssuers ? _self._availableIssuers : availableIssuers // ignore: cast_nullable_to_non_nullable
 as List<String>,filters: null == filters ? _self.filters : filters // ignore: cast_nullable_to_non_nullable
 as OtpListFilters,isRefreshing: null == isRefreshing ? _self.isRefreshing : isRefreshing // ignore: cast_nullable_to_non_nullable
 as bool,refreshErrorKey: freezed == refreshErrorKey ? _self.refreshErrorKey : refreshErrorKey // ignore: cast_nullable_to_non_nullable

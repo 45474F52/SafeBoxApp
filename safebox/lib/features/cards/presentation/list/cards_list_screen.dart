@@ -5,6 +5,7 @@ import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/features/cards/application/cards_list_controller.dart';
 import 'package:safebox/features/cards/application/cards_list_state.dart';
 import 'package:safebox/features/cards/presentation/edit/cards_edit_controller.dart';
+import 'package:safebox/features/cards/presentation/list/cards_active_chips.dart';
 import 'package:safebox/features/cards/presentation/list/cards_detail_pane.dart';
 import 'package:safebox/shared/hotkeys/new_entry_request.dart';
 import 'package:safebox/shared/layout/breakpoints.dart';
@@ -287,14 +288,22 @@ class _CardsBody extends ConsumerWidget {
             onChanged: controller.setQuery,
           ),
         ),
+        CardsActiveChips(
+          filters: data.filters,
+          onClearBank: () => controller.setBank(null),
+          onClearExpiring: controller.toggleExpiringOnly,
+        ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
           child: CardsFilterBar(
             filters: data.filters,
             availableTags: data.availableTags,
+            availableBanks: data.availableBanks,
             onTagChanged: controller.setTag,
             onFavoritesToggle: controller.toggleFavoritesOnly,
             onSortChanged: controller.setSort,
+            onBankChanged: controller.setBank,
+            onExpiringToggle: controller.toggleExpiringOnly,
           ),
         ),
         Expanded(

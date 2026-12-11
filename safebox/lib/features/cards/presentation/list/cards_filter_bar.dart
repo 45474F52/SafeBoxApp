@@ -7,16 +7,22 @@ class CardsFilterBar extends StatelessWidget {
     super.key,
     required this.filters,
     required this.availableTags,
+    required this.availableBanks,
     required this.onTagChanged,
     required this.onFavoritesToggle,
     required this.onSortChanged,
+    required this.onBankChanged,
+    required this.onExpiringToggle,
   });
 
   final CardsListFilters filters;
   final List<String> availableTags;
+  final List<String> availableBanks;
   final ValueChanged<String?> onTagChanged;
   final VoidCallback onFavoritesToggle;
   final ValueChanged<CardsSortBy> onSortChanged;
+  final ValueChanged<String?> onBankChanged;
+  final VoidCallback onExpiringToggle;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +36,19 @@ class CardsFilterBar extends StatelessWidget {
             label: Text(strings.cardsFilterFavorites),
             selected: filters.favoritesOnly,
             onSelected: (_) => onFavoritesToggle(),
+          ),
+          const SizedBox(width: 8),
+          FilterChip(
+            label: Text(strings.cardsFilterExpiring),
+            selected: filters.expiringOnly,
+            onSelected: (_) => onExpiringToggle(),
+          ),
+          const SizedBox(width: 8),
+          _BankMenu(
+            selected: filters.selectedBank,
+            banks: availableBanks,
+            allLabel: strings.cardsFilterAllBanks,
+            onSelected: onBankChanged,
           ),
           const SizedBox(width: 8),
           _TagMenu(
@@ -49,6 +68,45 @@ class CardsFilterBar extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _BankMenu extends StatelessWidget {
+  const _BankMenu({
+    required this.selected,
+    required this.banks,
+    required this.allLabel,
+    required this.onSelected,
+  });
+
+  final String? selected;
+  final List<String> banks;
+  final String allLabel;
+  final ValueChanged<String?> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<String?>(
+      child: FilterChip(
+        label: Text(selected ?? allLabel),
+        selected: selected != null,
+        onSelected: (_) {},
+      ),
+      itemBuilder: (context) => [
+        PopupMenuItem<String?>(
+          value: null,
+          onTap: () => onSelected(null),
+          child: Text(allLabel),
+        ),
+        ...banks.map(
+          (b) => PopupMenuItem<String?>(
+            value: b,
+            onTap: () => onSelected(b),
+            child: Text(b),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -3230,19 +3230,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get otpQrConfirmTitle => 'Add this account?';
 
   @override
-  String get otpQrInvalidUri => 'This is not an otpauth QR code';
-
-  @override
-  String get otpQrUnsupportedType => 'Only TOTP is supported (HOTP is not)';
-
-  @override
   String get otpQrNoSecret => 'The QR code has no secret';
 
   @override
   String get otpQrInvalidSecret => 'The secret in the QR code is invalid';
-
-  @override
-  String get otpQrInvalidParams => 'Invalid parameters in the QR code';
 
   @override
   String get otpQrAdded => 'Account added';
@@ -4319,4 +4310,91 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get auditEventSyncFailed => 'Synchronization error';
+
+  @override
+  String get passwordsFilterAdvanced => 'Filters';
+
+  @override
+  String get passwordsFilterDateRange => 'Date range';
+
+  @override
+  String get passwordsFilterCreated => 'Created';
+
+  @override
+  String get passwordsFilterUpdated => 'Updated';
+
+  @override
+  String get passwordsFilterHasTotp => 'With TOTP only';
+
+  @override
+  String get passwordsFilterStrength => 'Password strength';
+
+  @override
+  String get passwordsFilterStrengthAll => 'All';
+
+  @override
+  String get passwordsFilterStrengthWeak => 'Weak';
+
+  @override
+  String get passwordsFilterStrengthMedium => 'Medium';
+
+  @override
+  String get passwordsFilterStrengthStrong => 'Strong';
+
+  @override
+  String get cardsFilterExpiring => 'Expiring';
+
+  @override
+  String get cardsFilterAllBanks => 'All banks';
+
+  @override
+  String get notesFilterNonEmpty => 'Non-empty';
+
+  @override
+  String get notesFilterLengthAll => 'All lengths';
+
+  @override
+  String get notesFilterLengthShort => 'Short';
+
+  @override
+  String get notesFilterLengthLong => 'Long';
+
+  @override
+  String get identitiesFilterHasEmail => 'With email';
+
+  @override
+  String get identitiesFilterHasPhone => 'With phone';
+
+  @override
+  String get identitiesFilterHasPassport => 'With passport';
+
+  @override
+  String get otpFilterAllIssuers => 'All issuers';
+
+  @override
+  String get otpFilterAlgorithmAll => 'All algorithms';
+
+  @override
+  String get passwordsTotpOverwriteTitle => 'Overwrite TOTP secret?';
+
+  @override
+  String get passwordsTotpOverwriteMessage =>
+      'A TOTP secret is already set. Do you want to replace it with the scanned value?';
+
+  @override
+  String get passwordsTotpOverwriteConfirm => 'Overwrite';
+
+  @override
+  String get qrScanDesktopUnavailable =>
+      'QR scanning is only available on mobile devices';
+
+  @override
+  String get otpQrInvalidUri => 'Invalid QR code. Expected otpauth://';
+
+  @override
+  String get otpQrUnsupportedType =>
+      'Unsupported OTP type. Only TOTP is supported';
+
+  @override
+  String get otpQrInvalidParams => 'Invalid OTP parameters';
 }

@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$NotesListFilters {
 
- String get query; String? get selectedTag; bool get favoritesOnly; NotesSortBy get sortBy;
+ String get query; String? get selectedTag; bool get favoritesOnly; NotesSortBy get sortBy; bool get nonEmptyOnly; NotesLengthFilter get lengthFilter;
 /// Create a copy of NotesListFilters
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $NotesListFiltersCopyWith<NotesListFilters> get copyWith => _$NotesListFiltersCo
 @override
 bool operator ==(Object other) {
   final _this = this as NotesListFilters;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotesListFilters&&(identical(other.query, _this.query) || other.query == _this.query)&&(identical(other.selectedTag, _this.selectedTag) || other.selectedTag == _this.selectedTag)&&(identical(other.favoritesOnly, _this.favoritesOnly) || other.favoritesOnly == _this.favoritesOnly)&&(identical(other.sortBy, _this.sortBy) || other.sortBy == _this.sortBy));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotesListFilters&&(identical(other.query, _this.query) || other.query == _this.query)&&(identical(other.selectedTag, _this.selectedTag) || other.selectedTag == _this.selectedTag)&&(identical(other.favoritesOnly, _this.favoritesOnly) || other.favoritesOnly == _this.favoritesOnly)&&(identical(other.sortBy, _this.sortBy) || other.sortBy == _this.sortBy)&&(identical(other.nonEmptyOnly, _this.nonEmptyOnly) || other.nonEmptyOnly == _this.nonEmptyOnly)&&(identical(other.lengthFilter, _this.lengthFilter) || other.lengthFilter == _this.lengthFilter));
 }
 
 
 @override
 int get hashCode {
   final _this = this as NotesListFilters;
-  return Object.hash(runtimeType,_this.query,_this.selectedTag,_this.favoritesOnly,_this.sortBy);
+  return Object.hash(runtimeType,_this.query,_this.selectedTag,_this.favoritesOnly,_this.sortBy,_this.nonEmptyOnly,_this.lengthFilter);
 }
 
 @override
 String toString() {
   final _this = this as NotesListFilters;
-  return 'NotesListFilters(query: ${_this.query}, selectedTag: ${_this.selectedTag}, favoritesOnly: ${_this.favoritesOnly}, sortBy: ${_this.sortBy})';
+  return 'NotesListFilters(query: ${_this.query}, selectedTag: ${_this.selectedTag}, favoritesOnly: ${_this.favoritesOnly}, sortBy: ${_this.sortBy}, nonEmptyOnly: ${_this.nonEmptyOnly}, lengthFilter: ${_this.lengthFilter})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $NotesListFiltersCopyWith<$Res>  {
   factory $NotesListFiltersCopyWith(NotesListFilters value, $Res Function(NotesListFilters) _then) = _$NotesListFiltersCopyWithImpl;
 @useResult
 $Res call({
- String query, String? selectedTag, bool favoritesOnly, NotesSortBy sortBy
+ String query, String? selectedTag, bool favoritesOnly, NotesSortBy sortBy, bool nonEmptyOnly, NotesLengthFilter lengthFilter
 });
 
 
@@ -68,13 +68,15 @@ class _$NotesListFiltersCopyWithImpl<$Res>
 
 /// Create a copy of NotesListFilters
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? query = null,Object? selectedTag = freezed,Object? favoritesOnly = null,Object? sortBy = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? query = null,Object? selectedTag = freezed,Object? favoritesOnly = null,Object? sortBy = null,Object? nonEmptyOnly = null,Object? lengthFilter = null,}) {
   return _then(NotesListFilters(
 query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
 as String,selectedTag: freezed == selectedTag ? _self.selectedTag : selectedTag // ignore: cast_nullable_to_non_nullable
 as String?,favoritesOnly: null == favoritesOnly ? _self.favoritesOnly : favoritesOnly // ignore: cast_nullable_to_non_nullable
 as bool,sortBy: null == sortBy ? _self.sortBy : sortBy // ignore: cast_nullable_to_non_nullable
-as NotesSortBy,
+as NotesSortBy,nonEmptyOnly: null == nonEmptyOnly ? _self.nonEmptyOnly : nonEmptyOnly // ignore: cast_nullable_to_non_nullable
+as bool,lengthFilter: null == lengthFilter ? _self.lengthFilter : lengthFilter // ignore: cast_nullable_to_non_nullable
+as NotesLengthFilter,
   ));
 }
 
@@ -159,10 +161,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String query,  String? selectedTag,  bool favoritesOnly,  NotesSortBy sortBy)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String query,  String? selectedTag,  bool favoritesOnly,  NotesSortBy sortBy,  bool nonEmptyOnly,  NotesLengthFilter lengthFilter)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _NotesListFilters() when $default != null:
-return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy);case _:
+return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy,_that.nonEmptyOnly,_that.lengthFilter);case _:
   return orElse();
 
 }
@@ -180,10 +182,10 @@ return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy);
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String query,  String? selectedTag,  bool favoritesOnly,  NotesSortBy sortBy)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String query,  String? selectedTag,  bool favoritesOnly,  NotesSortBy sortBy,  bool nonEmptyOnly,  NotesLengthFilter lengthFilter)  $default,) {final _that = this;
 switch (_that) {
 case _NotesListFilters():
-return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy);case _:
+return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy,_that.nonEmptyOnly,_that.lengthFilter);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -200,10 +202,10 @@ return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy);
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String query,  String? selectedTag,  bool favoritesOnly,  NotesSortBy sortBy)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String query,  String? selectedTag,  bool favoritesOnly,  NotesSortBy sortBy,  bool nonEmptyOnly,  NotesLengthFilter lengthFilter)?  $default,) {final _that = this;
 switch (_that) {
 case _NotesListFilters() when $default != null:
-return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy);case _:
+return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy,_that.nonEmptyOnly,_that.lengthFilter);case _:
   return null;
 
 }
@@ -215,13 +217,15 @@ return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy);
 
 
 class _NotesListFilters implements NotesListFilters {
-  const _NotesListFilters({this.query = '', this.selectedTag, this.favoritesOnly = false, this.sortBy = NotesSortBy.updatedAtDesc});
+  const _NotesListFilters({this.query = '', this.selectedTag, this.favoritesOnly = false, this.sortBy = NotesSortBy.updatedAtDesc, this.nonEmptyOnly = false, this.lengthFilter = NotesLengthFilter.all});
   
 
 @override@JsonKey() final  String query;
 @override final  String? selectedTag;
 @override@JsonKey() final  bool favoritesOnly;
 @override@JsonKey() final  NotesSortBy sortBy;
+@override@JsonKey() final  bool nonEmptyOnly;
+@override@JsonKey() final  NotesLengthFilter lengthFilter;
 
 /// Create a copy of NotesListFilters
 /// with the given fields replaced by the non-null parameter values.
@@ -233,18 +237,18 @@ _$NotesListFiltersCopyWith<_NotesListFilters> get copyWith => __$NotesListFilter
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NotesListFilters&&(identical(other.query, query) || other.query == query)&&(identical(other.selectedTag, selectedTag) || other.selectedTag == selectedTag)&&(identical(other.favoritesOnly, favoritesOnly) || other.favoritesOnly == favoritesOnly)&&(identical(other.sortBy, sortBy) || other.sortBy == sortBy));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NotesListFilters&&(identical(other.query, query) || other.query == query)&&(identical(other.selectedTag, selectedTag) || other.selectedTag == selectedTag)&&(identical(other.favoritesOnly, favoritesOnly) || other.favoritesOnly == favoritesOnly)&&(identical(other.sortBy, sortBy) || other.sortBy == sortBy)&&(identical(other.nonEmptyOnly, nonEmptyOnly) || other.nonEmptyOnly == nonEmptyOnly)&&(identical(other.lengthFilter, lengthFilter) || other.lengthFilter == lengthFilter));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,query,selectedTag,favoritesOnly,sortBy);
+    return Object.hash(runtimeType,query,selectedTag,favoritesOnly,sortBy,nonEmptyOnly,lengthFilter);
 }
 
 @override
 String toString() {
-    return 'NotesListFilters(query: $query, selectedTag: $selectedTag, favoritesOnly: $favoritesOnly, sortBy: $sortBy)';
+    return 'NotesListFilters(query: $query, selectedTag: $selectedTag, favoritesOnly: $favoritesOnly, sortBy: $sortBy, nonEmptyOnly: $nonEmptyOnly, lengthFilter: $lengthFilter)';
 }
 
 
@@ -255,7 +259,7 @@ abstract mixin class _$NotesListFiltersCopyWith<$Res> implements $NotesListFilte
   factory _$NotesListFiltersCopyWith(_NotesListFilters value, $Res Function(_NotesListFilters) _then) = __$NotesListFiltersCopyWithImpl;
 @override @useResult
 $Res call({
- String query, String? selectedTag, bool favoritesOnly, NotesSortBy sortBy
+ String query, String? selectedTag, bool favoritesOnly, NotesSortBy sortBy, bool nonEmptyOnly, NotesLengthFilter lengthFilter
 });
 
 
@@ -272,13 +276,15 @@ class __$NotesListFiltersCopyWithImpl<$Res>
 
 /// Create a copy of NotesListFilters
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? query = null,Object? selectedTag = freezed,Object? favoritesOnly = null,Object? sortBy = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? query = null,Object? selectedTag = freezed,Object? favoritesOnly = null,Object? sortBy = null,Object? nonEmptyOnly = null,Object? lengthFilter = null,}) {
   return _then(_NotesListFilters(
 query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
 as String,selectedTag: freezed == selectedTag ? _self.selectedTag : selectedTag // ignore: cast_nullable_to_non_nullable
 as String?,favoritesOnly: null == favoritesOnly ? _self.favoritesOnly : favoritesOnly // ignore: cast_nullable_to_non_nullable
 as bool,sortBy: null == sortBy ? _self.sortBy : sortBy // ignore: cast_nullable_to_non_nullable
-as NotesSortBy,
+as NotesSortBy,nonEmptyOnly: null == nonEmptyOnly ? _self.nonEmptyOnly : nonEmptyOnly // ignore: cast_nullable_to_non_nullable
+as bool,lengthFilter: null == lengthFilter ? _self.lengthFilter : lengthFilter // ignore: cast_nullable_to_non_nullable
+as NotesLengthFilter,
   ));
 }
 

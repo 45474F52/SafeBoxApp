@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/core/utils/vault_item_titles.dart';
 import 'package:safebox/domain/entities/otp_account.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/domain/repositories/otp_repository.dart';
@@ -23,6 +24,7 @@ class OtpListController extends AsyncNotifier<OtpListViewState> {
   final Set<String> _pendingDeletes = {};
   Timer? _searchTimer;
   List<OtpAccount> _allItems = const [];
+  List<String> _availableIssuers = const [];
   bool _disposed = false;
 
   OtpRepository get _repo => ref.read(otpRepositoryProvider);
@@ -121,6 +123,12 @@ class OtpListController extends AsyncNotifier<OtpListViewState> {
 
   void setSort(OtpSortBy sortBy) =>
       _updateFilters((f) => f.copyWith(sortBy: sortBy));
+
+  void setIssuer(String? issuer) =>
+      _updateFilters((f) => f.copyWith(selectedIssuer: issuer));
+
+  void setAlgorithm(OtpAlgorithm? algorithm) =>
+      _updateFilters((f) => f.copyWith(algorithm: algorithm));
 
   void resetFilters() => _updateFilters((_) => const OtpListFilters());
 
@@ -350,10 +358,12 @@ class OtpListController extends AsyncNotifier<OtpListViewState> {
         .where((e) => !_pendingDeletes.contains(e.id))
         .toList(growable: false);
     _allItems = all;
+    _availableIssuers = _collectIssuers(all);
     return OtpListLoaded(
       items: _applyAll(filters),
       totalCount: all.length,
       availableTags: _collectTags(all),
+      availableIssuers: _availableIssuers,
       filters: filters,
       isRefreshing: !isInitial,
     );
@@ -361,18 +371,28 @@ class OtpListController extends AsyncNotifier<OtpListViewState> {
 
   List<OtpAccount> _applyAll(OtpListFilters f) {
     Iterable<OtpAccount> it = _allItems;
+
     if (f.favoritesOnly) it = it.where((e) => e.favorite);
     if (f.selectedTag != null) {
       it = it.where((e) => e.tags.contains(f.selectedTag));
     }
+
     if (f.query.isNotEmpty) {
       final q = f.query.toLowerCase();
       it = it.where((e) => _matchesQuery(e, q));
     }
+
+    if (f.selectedIssuer != null) {
+      it = it.where((e) => e.issuer == f.selectedIssuer);
+    }
+
+    if (f.algorithm != null) {
+      it = it.where((e) => e.algorithm == f.algorithm);
+    }
+
     return _sort(it.toList(growable: false), f.sortBy);
   }
 
-  /// Secret не участвует в поиске никогда.
   bool _matchesQuery(OtpAccount e, String q) {
     if (e.issuer.toLowerCase().contains(q)) return true;
     if (e.account.toLowerCase().contains(q)) return true;
@@ -395,16 +415,20 @@ class OtpListController extends AsyncNotifier<OtpListViewState> {
     return copy;
   }
 
-  String _titleOf(OtpAccount e) {
-    if (e.issuer.isNotEmpty) return e.issuer;
-    if (e.account.isNotEmpty) return e.account;
-    return e.id;
-  }
+  String _titleOf(OtpAccount e) => VaultItemTitles.titleOf(e);
 
   List<String> _collectTags(List<OtpAccount> items) {
     final set = <String>{};
     for (final e in items) {
       set.addAll(e.tags);
+    }
+    return set.toList()..sort();
+  }
+
+  List<String> _collectIssuers(List<OtpAccount> items) {
+    final set = <String>{};
+    for (final e in items) {
+      if (e.issuer.isNotEmpty) set.add(e.issuer);
     }
     return set.toList()..sort();
   }

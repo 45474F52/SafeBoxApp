@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/core/utils/vault_item_titles.dart';
 import 'package:safebox/domain/entities/secure_note.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/domain/repositories/notes_repository.dart';
@@ -18,6 +19,7 @@ final notesListControllerProvider =
 
 class NotesListController extends AsyncNotifier<NotesListViewState> {
   static const _searchDebounce = Duration(milliseconds: 300);
+  static const _shortThreshold = 200;
 
   final Set<String> _pendingDeletes = {};
 
@@ -127,6 +129,12 @@ class NotesListController extends AsyncNotifier<NotesListViewState> {
 
   void toggleFavoritesOnly() =>
       _updateFilters((f) => f.copyWith(favoritesOnly: !f.favoritesOnly));
+
+  void toggleNonEmptyOnly() =>
+      _updateFilters((f) => f.copyWith(nonEmptyOnly: !f.nonEmptyOnly));
+
+  void setLengthFilter(NotesLengthFilter filter) =>
+      _updateFilters((f) => f.copyWith(lengthFilter: filter));
 
   void setSort(NotesSortBy sortBy) =>
       _updateFilters((f) => f.copyWith(sortBy: sortBy));
@@ -381,29 +389,35 @@ class NotesListController extends AsyncNotifier<NotesListViewState> {
 
   List<SecureNote> _applyAll(NotesListFilters f) {
     Iterable<SecureNote> it = _allItems;
-
     if (f.favoritesOnly) it = it.where((e) => e.favorite);
-
     if (f.selectedTag != null) {
       it = it.where((e) => e.tags.contains(f.selectedTag));
     }
-
     if (f.query.isNotEmpty) {
       final q = f.query.toLowerCase();
       it = it.where((e) => _matchesQuery(e, q));
     }
-
+    if (f.nonEmptyOnly) {
+      it = it.where((e) => e.content.value.isNotEmpty);
+    }
+    if (f.lengthFilter != NotesLengthFilter.all) {
+      it = it.where((e) {
+        final len = e.content.value.length;
+        return switch (f.lengthFilter) {
+          NotesLengthFilter.short => len <= _shortThreshold,
+          NotesLengthFilter.long => len > _shortThreshold,
+          NotesLengthFilter.all => true,
+        };
+      });
+    }
     return _sort(it.toList(growable: false), f.sortBy);
   }
 
-  /// content — секрет: в поиске не участвует никогда.
   bool _matchesQuery(SecureNote e, String q) {
     if (e.title.toLowerCase().contains(q)) return true;
-
     for (final tag in e.tags) {
       if (tag.toLowerCase().contains(q)) return true;
     }
-
     return false;
   }
 
@@ -420,10 +434,7 @@ class NotesListController extends AsyncNotifier<NotesListViewState> {
     return copy;
   }
 
-  String _titleOf(SecureNote e) {
-    if (e.title.isNotEmpty) return e.title;
-    return e.id;
-  }
+  String _titleOf(SecureNote e) => VaultItemTitles.titleOf(e);
 
   List<String> _collectTags(List<SecureNote> items) {
     final set = <String>{};

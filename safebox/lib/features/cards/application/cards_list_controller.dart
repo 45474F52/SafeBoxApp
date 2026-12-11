@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/core/utils/vault_item_titles.dart';
 import 'package:safebox/domain/entities/bank_card.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/domain/repositories/cards_repository.dart';
@@ -18,11 +19,14 @@ final cardsListControllerProvider =
 
 class CardsListController extends AsyncNotifier<CardsListViewState> {
   static const _searchDebounce = Duration(milliseconds: 300);
+  static const _expiringWindow = Duration(days: 90);
 
   final Set<String> _pendingDeletes = {};
 
   Timer? _searchTimer;
+
   List<BankCard> _allItems = const [];
+  List<String> _availableBanks = const [];
 
   bool _disposed = false;
 
@@ -130,6 +134,12 @@ class CardsListController extends AsyncNotifier<CardsListViewState> {
 
   void setSort(CardsSortBy sortBy) =>
       _updateFilters((f) => f.copyWith(sortBy: sortBy));
+
+  void setBank(String? bank) =>
+      _updateFilters((f) => f.copyWith(selectedBank: bank));
+
+  void toggleExpiringOnly() =>
+      _updateFilters((f) => f.copyWith(expiringOnly: !f.expiringOnly));
 
   void resetFilters() => _updateFilters((_) => const CardsListFilters());
 
@@ -369,6 +379,7 @@ class CardsListController extends AsyncNotifier<CardsListViewState> {
         .toList(growable: false);
 
     _allItems = all;
+    _availableBanks = _collectBanks(all);
 
     return CardsListLoaded(
       items: _applyAll(filters),
@@ -376,42 +387,47 @@ class CardsListController extends AsyncNotifier<CardsListViewState> {
       availableTags: _collectTags(all),
       filters: filters,
       isRefreshing: !isInitial,
+      availableBanks: _availableBanks,
     );
   }
 
   List<BankCard> _applyAll(CardsListFilters f) {
     Iterable<BankCard> it = _allItems;
-
-    if (f.favoritesOnly) {
-      it = it.where((e) => e.favorite);
-    }
-
+    if (f.favoritesOnly) it = it.where((e) => e.favorite);
     if (f.selectedTag != null) {
       it = it.where((e) => e.tags.contains(f.selectedTag));
     }
-
     if (f.query.isNotEmpty) {
       final q = f.query.toLowerCase();
       it = it.where((e) => _matchesQuery(e, q));
     }
-
+    if (f.selectedBank != null) {
+      it = it.where((e) => e.bank == f.selectedBank);
+    }
+    if (f.expiringOnly) {
+      final now = DateTime.now();
+      final deadline = now.add(_expiringWindow);
+      it = it.where((e) {
+        final expiry = _expiryDate(e);
+        return !expiry.isAfter(deadline);
+      });
+    }
     return _sort(it.toList(growable: false), f.sortBy);
   }
 
+  DateTime _expiryDate(BankCard c) {
+    final nextMonth = c.expiryMonth == 12
+        ? DateTime(c.expiryYear + 1, 1, 1)
+        : DateTime(c.expiryYear, c.expiryMonth + 1, 1);
+    return nextMonth.subtract(const Duration(days: 1));
+  }
+
   bool _matchesQuery(BankCard e, String q) {
-    if (e.bank.toLowerCase().contains(q)) return true;
     if (e.holderName.toLowerCase().contains(q)) return true;
-
-    final masked = _maskedNumber(e).toLowerCase();
-    if (masked.isNotEmpty && masked.contains(q)) return true;
-
-    final digits = _digits(e.number.value);
-    if (digits.isNotEmpty && digits.endsWith(q)) return true;
-
+    if (e.bank.toLowerCase().contains(q)) return true;
     for (final tag in e.tags) {
       if (tag.toLowerCase().contains(q)) return true;
     }
-
     return false;
   }
 
@@ -428,26 +444,15 @@ class CardsListController extends AsyncNotifier<CardsListViewState> {
     return copy;
   }
 
-  String _titleOf(BankCard e) {
-    if (e.bank.isNotEmpty) return e.bank;
-    if (e.holderName.isNotEmpty) return e.holderName;
+  String _titleOf(BankCard e) => VaultItemTitles.titleOf(e);
 
-    final masked = _maskedNumber(e);
-    if (masked.isNotEmpty) return masked;
-
-    return e.id;
+  List<String> _collectBanks(List<BankCard> items) {
+    final set = <String>{};
+    for (final e in items) {
+      if (e.bank.isNotEmpty) set.add(e.bank);
+    }
+    return set.toList()..sort();
   }
-
-  String _maskedNumber(BankCard e) {
-    final digits = _digits(e.number.value);
-
-    if (digits.isEmpty) return '';
-    if (digits.length < 4) return '****';
-
-    return '**** ${digits.substring(digits.length - 4)}';
-  }
-
-  String _digits(String value) => value.replaceAll(RegExp(r'\D'), '');
 
   List<String> _collectTags(List<BankCard> items) {
     final set = <String>{};

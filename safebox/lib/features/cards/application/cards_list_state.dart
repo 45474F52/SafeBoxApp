@@ -12,6 +12,8 @@ abstract class CardsListFilters with _$CardsListFilters {
     String? selectedTag,
     @Default(false) bool favoritesOnly,
     @Default(CardsSortBy.updatedAtDesc) CardsSortBy sortBy,
+    String? selectedBank,
+    @Default(false) bool expiringOnly,
   }) = _CardsListFilters;
 }
 
@@ -25,10 +27,9 @@ sealed class CardsListViewState with _$CardsListViewState {
     required List<BankCard> items,
     required int totalCount,
     required List<String> availableTags,
+    required List<String> availableBanks,
     required CardsListFilters filters,
     required bool isRefreshing,
-
-    /// Ошибка refresh: данные остаются (stale-while-revalidate).
     String? refreshErrorKey,
     @Default(false) bool isSelectionMode,
     @Default({}) Set<String> selectedIds,
@@ -43,9 +44,12 @@ sealed class CardsListViewState with _$CardsListViewState {
   bool get hasActiveFilters {
     final self = this;
     if (self is! CardsListLoaded) return false;
-
     final f = self.filters;
-    return f.query.isNotEmpty || f.selectedTag != null || f.favoritesOnly;
+    return f.query.isNotEmpty ||
+        f.selectedTag != null ||
+        f.favoritesOnly ||
+        f.selectedBank != null ||
+        f.expiringOnly;
   }
 
   bool get isAllSelected {

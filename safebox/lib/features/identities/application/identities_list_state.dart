@@ -12,6 +12,8 @@ abstract class IdentitiesListFilters with _$IdentitiesListFilters {
     String? selectedTag,
     @Default(false) bool favoritesOnly,
     @Default(IdentitiesSortBy.updatedAtDesc) IdentitiesSortBy sortBy,
+    bool? hasEmail,
+    bool? hasPhone,
   }) = _IdentitiesListFilters;
 }
 
@@ -44,9 +46,12 @@ sealed class IdentitiesListViewState with _$IdentitiesListViewState {
   bool get hasActiveFilters {
     final self = this;
     if (self is! IdentitiesListLoaded) return false;
-
     final f = self.filters;
-    return f.query.isNotEmpty || f.selectedTag != null || f.favoritesOnly;
+    return f.query.isNotEmpty ||
+        f.selectedTag != null ||
+        f.favoritesOnly ||
+        f.hasEmail != null ||
+        f.hasPhone != null;
   }
 
   bool get isAllSelected {

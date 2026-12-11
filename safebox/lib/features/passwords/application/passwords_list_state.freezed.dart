@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PasswordsListFilters {
 
- String get query; String? get selectedTag; bool get favoritesOnly; PasswordsSortBy get sortBy;
+ String get query; String? get selectedTag; bool get favoritesOnly; PasswordsSortBy get sortBy; DateTimeRange<DateTime>? get dateRange; PasswordsDateField get dateField; bool? get hasTotp; PasswordsStrengthFilter get strengthFilter;
 /// Create a copy of PasswordsListFilters
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $PasswordsListFiltersCopyWith<PasswordsListFilters> get copyWith => _$PasswordsL
 @override
 bool operator ==(Object other) {
   final _this = this as PasswordsListFilters;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PasswordsListFilters&&(identical(other.query, _this.query) || other.query == _this.query)&&(identical(other.selectedTag, _this.selectedTag) || other.selectedTag == _this.selectedTag)&&(identical(other.favoritesOnly, _this.favoritesOnly) || other.favoritesOnly == _this.favoritesOnly)&&(identical(other.sortBy, _this.sortBy) || other.sortBy == _this.sortBy));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PasswordsListFilters&&(identical(other.query, _this.query) || other.query == _this.query)&&(identical(other.selectedTag, _this.selectedTag) || other.selectedTag == _this.selectedTag)&&(identical(other.favoritesOnly, _this.favoritesOnly) || other.favoritesOnly == _this.favoritesOnly)&&(identical(other.sortBy, _this.sortBy) || other.sortBy == _this.sortBy)&&(identical(other.dateRange, _this.dateRange) || other.dateRange == _this.dateRange)&&(identical(other.dateField, _this.dateField) || other.dateField == _this.dateField)&&(identical(other.hasTotp, _this.hasTotp) || other.hasTotp == _this.hasTotp)&&(identical(other.strengthFilter, _this.strengthFilter) || other.strengthFilter == _this.strengthFilter));
 }
 
 
 @override
 int get hashCode {
   final _this = this as PasswordsListFilters;
-  return Object.hash(runtimeType,_this.query,_this.selectedTag,_this.favoritesOnly,_this.sortBy);
+  return Object.hash(runtimeType,_this.query,_this.selectedTag,_this.favoritesOnly,_this.sortBy,_this.dateRange,_this.dateField,_this.hasTotp,_this.strengthFilter);
 }
 
 @override
 String toString() {
   final _this = this as PasswordsListFilters;
-  return 'PasswordsListFilters(query: ${_this.query}, selectedTag: ${_this.selectedTag}, favoritesOnly: ${_this.favoritesOnly}, sortBy: ${_this.sortBy})';
+  return 'PasswordsListFilters(query: ${_this.query}, selectedTag: ${_this.selectedTag}, favoritesOnly: ${_this.favoritesOnly}, sortBy: ${_this.sortBy}, dateRange: ${_this.dateRange}, dateField: ${_this.dateField}, hasTotp: ${_this.hasTotp}, strengthFilter: ${_this.strengthFilter})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $PasswordsListFiltersCopyWith<$Res>  {
   factory $PasswordsListFiltersCopyWith(PasswordsListFilters value, $Res Function(PasswordsListFilters) _then) = _$PasswordsListFiltersCopyWithImpl;
 @useResult
 $Res call({
- String query, String? selectedTag, bool favoritesOnly, PasswordsSortBy sortBy
+ String query, String? selectedTag, bool favoritesOnly, PasswordsSortBy sortBy, DateTimeRange<DateTime>? dateRange, PasswordsDateField dateField, bool? hasTotp, PasswordsStrengthFilter strengthFilter
 });
 
 
@@ -68,13 +68,17 @@ class _$PasswordsListFiltersCopyWithImpl<$Res>
 
 /// Create a copy of PasswordsListFilters
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? query = null,Object? selectedTag = freezed,Object? favoritesOnly = null,Object? sortBy = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? query = null,Object? selectedTag = freezed,Object? favoritesOnly = null,Object? sortBy = null,Object? dateRange = freezed,Object? dateField = null,Object? hasTotp = freezed,Object? strengthFilter = null,}) {
   return _then(PasswordsListFilters(
 query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
 as String,selectedTag: freezed == selectedTag ? _self.selectedTag : selectedTag // ignore: cast_nullable_to_non_nullable
 as String?,favoritesOnly: null == favoritesOnly ? _self.favoritesOnly : favoritesOnly // ignore: cast_nullable_to_non_nullable
 as bool,sortBy: null == sortBy ? _self.sortBy : sortBy // ignore: cast_nullable_to_non_nullable
-as PasswordsSortBy,
+as PasswordsSortBy,dateRange: freezed == dateRange ? _self.dateRange : dateRange // ignore: cast_nullable_to_non_nullable
+as DateTimeRange<DateTime>?,dateField: null == dateField ? _self.dateField : dateField // ignore: cast_nullable_to_non_nullable
+as PasswordsDateField,hasTotp: freezed == hasTotp ? _self.hasTotp : hasTotp // ignore: cast_nullable_to_non_nullable
+as bool?,strengthFilter: null == strengthFilter ? _self.strengthFilter : strengthFilter // ignore: cast_nullable_to_non_nullable
+as PasswordsStrengthFilter,
   ));
 }
 
@@ -159,10 +163,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String query,  String? selectedTag,  bool favoritesOnly,  PasswordsSortBy sortBy)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String query,  String? selectedTag,  bool favoritesOnly,  PasswordsSortBy sortBy,  DateTimeRange<DateTime>? dateRange,  PasswordsDateField dateField,  bool? hasTotp,  PasswordsStrengthFilter strengthFilter)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PasswordsListFilters() when $default != null:
-return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy);case _:
+return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy,_that.dateRange,_that.dateField,_that.hasTotp,_that.strengthFilter);case _:
   return orElse();
 
 }
@@ -180,10 +184,10 @@ return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy);
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String query,  String? selectedTag,  bool favoritesOnly,  PasswordsSortBy sortBy)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String query,  String? selectedTag,  bool favoritesOnly,  PasswordsSortBy sortBy,  DateTimeRange<DateTime>? dateRange,  PasswordsDateField dateField,  bool? hasTotp,  PasswordsStrengthFilter strengthFilter)  $default,) {final _that = this;
 switch (_that) {
 case _PasswordsListFilters():
-return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy);case _:
+return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy,_that.dateRange,_that.dateField,_that.hasTotp,_that.strengthFilter);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -200,10 +204,10 @@ return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy);
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String query,  String? selectedTag,  bool favoritesOnly,  PasswordsSortBy sortBy)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String query,  String? selectedTag,  bool favoritesOnly,  PasswordsSortBy sortBy,  DateTimeRange<DateTime>? dateRange,  PasswordsDateField dateField,  bool? hasTotp,  PasswordsStrengthFilter strengthFilter)?  $default,) {final _that = this;
 switch (_that) {
 case _PasswordsListFilters() when $default != null:
-return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy);case _:
+return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy,_that.dateRange,_that.dateField,_that.hasTotp,_that.strengthFilter);case _:
   return null;
 
 }
@@ -215,13 +219,17 @@ return $default(_that.query,_that.selectedTag,_that.favoritesOnly,_that.sortBy);
 
 
 class _PasswordsListFilters implements PasswordsListFilters {
-  const _PasswordsListFilters({this.query = '', this.selectedTag, this.favoritesOnly = false, this.sortBy = PasswordsSortBy.updatedAtDesc});
+  const _PasswordsListFilters({this.query = '', this.selectedTag, this.favoritesOnly = false, this.sortBy = PasswordsSortBy.updatedAtDesc, this.dateRange, this.dateField = PasswordsDateField.createdAt, this.hasTotp, this.strengthFilter = PasswordsStrengthFilter.all});
   
 
 @override@JsonKey() final  String query;
 @override final  String? selectedTag;
 @override@JsonKey() final  bool favoritesOnly;
 @override@JsonKey() final  PasswordsSortBy sortBy;
+@override final  DateTimeRange<DateTime>? dateRange;
+@override@JsonKey() final  PasswordsDateField dateField;
+@override final  bool? hasTotp;
+@override@JsonKey() final  PasswordsStrengthFilter strengthFilter;
 
 /// Create a copy of PasswordsListFilters
 /// with the given fields replaced by the non-null parameter values.
@@ -233,18 +241,18 @@ _$PasswordsListFiltersCopyWith<_PasswordsListFilters> get copyWith => __$Passwor
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PasswordsListFilters&&(identical(other.query, query) || other.query == query)&&(identical(other.selectedTag, selectedTag) || other.selectedTag == selectedTag)&&(identical(other.favoritesOnly, favoritesOnly) || other.favoritesOnly == favoritesOnly)&&(identical(other.sortBy, sortBy) || other.sortBy == sortBy));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PasswordsListFilters&&(identical(other.query, query) || other.query == query)&&(identical(other.selectedTag, selectedTag) || other.selectedTag == selectedTag)&&(identical(other.favoritesOnly, favoritesOnly) || other.favoritesOnly == favoritesOnly)&&(identical(other.sortBy, sortBy) || other.sortBy == sortBy)&&(identical(other.dateRange, dateRange) || other.dateRange == dateRange)&&(identical(other.dateField, dateField) || other.dateField == dateField)&&(identical(other.hasTotp, hasTotp) || other.hasTotp == hasTotp)&&(identical(other.strengthFilter, strengthFilter) || other.strengthFilter == strengthFilter));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,query,selectedTag,favoritesOnly,sortBy);
+    return Object.hash(runtimeType,query,selectedTag,favoritesOnly,sortBy,dateRange,dateField,hasTotp,strengthFilter);
 }
 
 @override
 String toString() {
-    return 'PasswordsListFilters(query: $query, selectedTag: $selectedTag, favoritesOnly: $favoritesOnly, sortBy: $sortBy)';
+    return 'PasswordsListFilters(query: $query, selectedTag: $selectedTag, favoritesOnly: $favoritesOnly, sortBy: $sortBy, dateRange: $dateRange, dateField: $dateField, hasTotp: $hasTotp, strengthFilter: $strengthFilter)';
 }
 
 
@@ -255,7 +263,7 @@ abstract mixin class _$PasswordsListFiltersCopyWith<$Res> implements $PasswordsL
   factory _$PasswordsListFiltersCopyWith(_PasswordsListFilters value, $Res Function(_PasswordsListFilters) _then) = __$PasswordsListFiltersCopyWithImpl;
 @override @useResult
 $Res call({
- String query, String? selectedTag, bool favoritesOnly, PasswordsSortBy sortBy
+ String query, String? selectedTag, bool favoritesOnly, PasswordsSortBy sortBy, DateTimeRange<DateTime>? dateRange, PasswordsDateField dateField, bool? hasTotp, PasswordsStrengthFilter strengthFilter
 });
 
 
@@ -272,13 +280,17 @@ class __$PasswordsListFiltersCopyWithImpl<$Res>
 
 /// Create a copy of PasswordsListFilters
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? query = null,Object? selectedTag = freezed,Object? favoritesOnly = null,Object? sortBy = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? query = null,Object? selectedTag = freezed,Object? favoritesOnly = null,Object? sortBy = null,Object? dateRange = freezed,Object? dateField = null,Object? hasTotp = freezed,Object? strengthFilter = null,}) {
   return _then(_PasswordsListFilters(
 query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
 as String,selectedTag: freezed == selectedTag ? _self.selectedTag : selectedTag // ignore: cast_nullable_to_non_nullable
 as String?,favoritesOnly: null == favoritesOnly ? _self.favoritesOnly : favoritesOnly // ignore: cast_nullable_to_non_nullable
 as bool,sortBy: null == sortBy ? _self.sortBy : sortBy // ignore: cast_nullable_to_non_nullable
-as PasswordsSortBy,
+as PasswordsSortBy,dateRange: freezed == dateRange ? _self.dateRange : dateRange // ignore: cast_nullable_to_non_nullable
+as DateTimeRange<DateTime>?,dateField: null == dateField ? _self.dateField : dateField // ignore: cast_nullable_to_non_nullable
+as PasswordsDateField,hasTotp: freezed == hasTotp ? _self.hasTotp : hasTotp // ignore: cast_nullable_to_non_nullable
+as bool?,strengthFilter: null == strengthFilter ? _self.strengthFilter : strengthFilter // ignore: cast_nullable_to_non_nullable
+as PasswordsStrengthFilter,
   ));
 }
 

@@ -12,6 +12,8 @@ abstract class OtpListFilters with _$OtpListFilters {
     String? selectedTag,
     @Default(false) bool favoritesOnly,
     @Default(OtpSortBy.updatedAtDesc) OtpSortBy sortBy,
+    String? selectedIssuer,
+    OtpAlgorithm? algorithm,
   }) = _OtpListFilters;
 }
 
@@ -25,6 +27,7 @@ sealed class OtpListViewState with _$OtpListViewState {
     required List<OtpAccount> items,
     required int totalCount,
     required List<String> availableTags,
+    required List<String> availableIssuers,
     required OtpListFilters filters,
     required bool isRefreshing,
     String? refreshErrorKey,
@@ -38,15 +41,17 @@ sealed class OtpListViewState with _$OtpListViewState {
   bool get isEmpty =>
       this is OtpListLoaded && (this as OtpListLoaded).items.isEmpty;
 
-  /// Есть активные фильтры (кроме сортировки).
   bool get hasActiveFilters {
     final self = this;
     if (self is! OtpListLoaded) return false;
     final f = self.filters;
-    return f.query.isNotEmpty || f.selectedTag != null || f.favoritesOnly;
+    return f.query.isNotEmpty ||
+        f.selectedTag != null ||
+        f.favoritesOnly ||
+        f.selectedIssuer != null ||
+        f.algorithm != null;
   }
 
-  /// Выделены все видимые записи.
   bool get isAllSelected {
     final self = this;
     return self is OtpListLoaded &&

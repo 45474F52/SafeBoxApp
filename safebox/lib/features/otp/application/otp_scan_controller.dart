@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/core/error/otp_auth_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/domain/entities/otp_account.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/domain/otp/otp_auth_uri.dart';
+import 'package:safebox/domain/otp/otp_uri_parser.dart';
 import 'package:safebox/domain/repositories/otp_repository.dart';
 import 'package:safebox/domain/session/vault_busy.dart';
 import 'package:safebox/domain/vault/vault_revision.dart';
@@ -23,29 +23,37 @@ final class OtpScanController extends Notifier<bool> {
 
   /// Разбор + нормализация/валидация Base32. Ошибка — ключ ARB.
   OtpScanParse parse(String raw) {
-    try {
-      final parsed = OtpauthUri.parse(raw);
-      final secret = OtpSecret.normalize(parsed.secret.value);
-      if (!OtpSecret.isValid(secret)) {
-        return (params: null, errorKey: 'otpQrInvalidSecret');
-      }
-      return (
-        params: OtpAuthParams(
-          secret: Sensitive(secret),
-          issuer: parsed.issuer,
-          account: parsed.account,
-          algorithm: parsed.algorithm,
-          digits: parsed.digits,
-          periodSeconds: parsed.periodSeconds,
-        ),
-        errorKey: null,
-      );
-    } on OtpAuthException catch (e) {
-      return (params: null, errorKey: _errorKey(e.reason));
-    } catch (e) {
-      AppLogger.error('otpauth parse failed (${e.runtimeType})');
-      return (params: null, errorKey: 'otpQrInvalidUri');
+    final result = OtpUriParser.parse(raw);
+    if (result.data == null) {
+      final errorKey = switch (result.error!) {
+        OtpUriParseError.invalidUri => 'otpQrInvalidUri',
+        OtpUriParseError.unsupportedType => 'otpQrUnsupportedType',
+        OtpUriParseError.missingSecret => 'otpQrNoSecret',
+        OtpUriParseError.invalidAlgorithm => 'otpQrInvalidParams',
+        OtpUriParseError.invalidDigits => 'otpQrInvalidParams',
+        OtpUriParseError.invalidPeriod => 'otpQrInvalidParams',
+        OtpUriParseError.invalidSecret => 'otpQrInvalidSecret',
+      };
+      return (params: null, errorKey: errorKey);
     }
+
+    final data = result.data!;
+    final secret = OtpSecret.normalize(data.secret.value);
+    if (!OtpSecret.isValid(secret)) {
+      return (params: null, errorKey: 'otpQrInvalidSecret');
+    }
+
+    return (
+      params: OtpAuthParams(
+        secret: Sensitive(secret),
+        issuer: data.issuer,
+        account: data.account,
+        algorithm: data.algorithm,
+        digits: data.digits,
+        periodSeconds: data.periodSeconds,
+      ),
+      errorKey: null,
+    );
   }
 
   /// Создание записи из подтверждённого QR. null = успех.
@@ -76,13 +84,4 @@ final class OtpScanController extends Notifier<bool> {
       state = false;
     }
   }
-
-  static String _errorKey(OtpAuthError reason) => switch (reason) {
-    OtpAuthError.invalidUri => 'otpQrInvalidUri',
-    OtpAuthError.unsupportedType => 'otpQrUnsupportedType',
-    OtpAuthError.missingSecret => 'otpQrNoSecret',
-    OtpAuthError.invalidAlgorithm => 'otpQrInvalidParams',
-    OtpAuthError.invalidDigits => 'otpQrInvalidParams',
-    OtpAuthError.invalidPeriod => 'otpQrInvalidParams',
-  };
 }

@@ -5,6 +5,8 @@ part 'notes_list_state.freezed.dart';
 
 enum NotesSortBy { nameAsc, updatedAtDesc }
 
+enum NotesLengthFilter { all, short, long }
+
 @freezed
 abstract class NotesListFilters with _$NotesListFilters {
   const factory NotesListFilters({
@@ -12,6 +14,8 @@ abstract class NotesListFilters with _$NotesListFilters {
     String? selectedTag,
     @Default(false) bool favoritesOnly,
     @Default(NotesSortBy.updatedAtDesc) NotesSortBy sortBy,
+    @Default(false) bool nonEmptyOnly,
+    @Default(NotesLengthFilter.all) NotesLengthFilter lengthFilter,
   }) = _NotesListFilters;
 }
 
@@ -43,9 +47,12 @@ sealed class NotesListViewState with _$NotesListViewState {
   bool get hasActiveFilters {
     final self = this;
     if (self is! NotesListLoaded) return false;
-
     final f = self.filters;
-    return f.query.isNotEmpty || f.selectedTag != null || f.favoritesOnly;
+    return f.query.isNotEmpty ||
+        f.selectedTag != null ||
+        f.favoritesOnly ||
+        f.nonEmptyOnly ||
+        f.lengthFilter != NotesLengthFilter.all;
   }
 
   bool get isAllSelected {

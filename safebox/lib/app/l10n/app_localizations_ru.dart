@@ -3290,19 +3290,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get otpQrConfirmTitle => 'Добавить аккаунт?';
 
   @override
-  String get otpQrInvalidUri => 'Это не QR-код otpauth';
-
-  @override
-  String get otpQrUnsupportedType => 'Поддерживается только TOTP (не HOTP)';
-
-  @override
-  String get otpQrNoSecret => 'В QR-коде нет секрета';
+  String get otpQrNoSecret => 'QR-код не содержит секрета';
 
   @override
   String get otpQrInvalidSecret => 'Секрет в QR-коде некорректен';
-
-  @override
-  String get otpQrInvalidParams => 'Некорректные параметры в QR-коде';
 
   @override
   String get otpQrAdded => 'Аккаунт добавлен';
@@ -4386,4 +4377,91 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get auditEventSyncFailed => 'Ошибка синхронизации';
+
+  @override
+  String get passwordsFilterAdvanced => 'Фильтры';
+
+  @override
+  String get passwordsFilterDateRange => 'Диапазон дат';
+
+  @override
+  String get passwordsFilterCreated => 'Создан';
+
+  @override
+  String get passwordsFilterUpdated => 'Изменён';
+
+  @override
+  String get passwordsFilterHasTotp => 'Только с TOTP';
+
+  @override
+  String get passwordsFilterStrength => 'Надёжность пароля';
+
+  @override
+  String get passwordsFilterStrengthAll => 'Все';
+
+  @override
+  String get passwordsFilterStrengthWeak => 'Слабые';
+
+  @override
+  String get passwordsFilterStrengthMedium => 'Средние';
+
+  @override
+  String get passwordsFilterStrengthStrong => 'Сильные';
+
+  @override
+  String get cardsFilterExpiring => 'Истекающие';
+
+  @override
+  String get cardsFilterAllBanks => 'Все банки';
+
+  @override
+  String get notesFilterNonEmpty => 'Непустые';
+
+  @override
+  String get notesFilterLengthAll => 'Все длины';
+
+  @override
+  String get notesFilterLengthShort => 'Короткие';
+
+  @override
+  String get notesFilterLengthLong => 'Длинные';
+
+  @override
+  String get identitiesFilterHasEmail => 'С email';
+
+  @override
+  String get identitiesFilterHasPhone => 'С телефоном';
+
+  @override
+  String get identitiesFilterHasPassport => 'С паспортом';
+
+  @override
+  String get otpFilterAllIssuers => 'Все эмитенты';
+
+  @override
+  String get otpFilterAlgorithmAll => 'Все алгоритмы';
+
+  @override
+  String get passwordsTotpOverwriteTitle => 'Перезаписать TOTP-секрет?';
+
+  @override
+  String get passwordsTotpOverwriteMessage =>
+      'TOTP-секрет уже установлен. Заменить его на отсканированный?';
+
+  @override
+  String get passwordsTotpOverwriteConfirm => 'Перезаписать';
+
+  @override
+  String get qrScanDesktopUnavailable =>
+      'Сканирование QR доступно только на мобильных устройствах';
+
+  @override
+  String get otpQrInvalidUri => 'Неверный QR-код. Ожидается otpauth://';
+
+  @override
+  String get otpQrUnsupportedType =>
+      'Неподдерживаемый тип OTP. Поддерживается только TOTP';
+
+  @override
+  String get otpQrInvalidParams => 'Неверные параметры OTP';
 }

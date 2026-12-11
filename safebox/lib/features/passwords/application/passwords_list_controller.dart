@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:safebox/core/utils/vault_item_titles.dart';
 import 'package:safebox/domain/entities/password_item.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/domain/repositories/passwords_repository.dart';
@@ -246,6 +248,18 @@ class PasswordsListController extends AsyncNotifier<PasswordsListViewState> {
     _deleteBatch(s.items);
   }
 
+  void setDateRange(DateTimeRange? range) =>
+      _updateFilters((f) => f.copyWith(dateRange: range));
+
+  void setDateField(PasswordsDateField field) =>
+      _updateFilters((f) => f.copyWith(dateField: field));
+
+  void setHasTotp(bool? value) =>
+      _updateFilters((f) => f.copyWith(hasTotp: value));
+
+  void setStrengthFilter(PasswordsStrengthFilter filter) =>
+      _updateFilters((f) => f.copyWith(strengthFilter: filter));
+
   /// Одна undo-операция на всю пачку.
   void _deleteBatch(List<PasswordItem> items) {
     final s = state.value;
@@ -373,6 +387,38 @@ class PasswordsListController extends AsyncNotifier<PasswordsListViewState> {
       final q = f.query.toLowerCase();
       it = it.where((e) => _matchesQuery(e, q));
     }
+    if (f.dateRange != null) {
+      final start = f.dateRange!.start;
+      final end = DateTime(
+        f.dateRange!.end.year,
+        f.dateRange!.end.month,
+        f.dateRange!.end.day,
+        23,
+        59,
+        59,
+        999,
+      );
+      it = it.where((e) {
+        final date = f.dateField == PasswordsDateField.createdAt
+            ? e.createdAt
+            : e.updatedAt;
+        return !date.isBefore(start) && !date.isAfter(end);
+      });
+    }
+    if (f.hasTotp != null) {
+      it = it.where((e) => (e.totpSeed != null) == f.hasTotp!);
+    }
+    if (f.strengthFilter != PasswordsStrengthFilter.all) {
+      it = it.where((e) {
+        final score = e.strengthScore;
+        return switch (f.strengthFilter) {
+          PasswordsStrengthFilter.weak => score < 0.4,
+          PasswordsStrengthFilter.medium => score >= 0.4 && score <= 0.7,
+          PasswordsStrengthFilter.strong => score > 0.7,
+          PasswordsStrengthFilter.all => true,
+        };
+      });
+    }
     return _sort(it.toList(growable: false), f.sortBy);
   }
 
@@ -399,12 +445,7 @@ class PasswordsListController extends AsyncNotifier<PasswordsListViewState> {
     return copy;
   }
 
-  String _titleOf(PasswordItem e) {
-    if (e.title.isNotEmpty) return e.title;
-    if (e.url.isNotEmpty) return e.url;
-    if (e.login.isNotEmpty) return e.login;
-    return e.id;
-  }
+  String _titleOf(PasswordItem e) => VaultItemTitles.titleOf(e);
 
   List<String> _collectTags(List<PasswordItem> items) {
     final set = <String>{};

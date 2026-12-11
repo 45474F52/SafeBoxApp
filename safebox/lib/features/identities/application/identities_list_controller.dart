@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/core/utils/vault_item_titles.dart';
 import 'package:safebox/domain/entities/identity.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/domain/repositories/identities_repository.dart';
@@ -132,8 +133,22 @@ class IdentitiesListController extends AsyncNotifier<IdentitiesListViewState> {
   void toggleFavoritesOnly() =>
       _updateFilters((f) => f.copyWith(favoritesOnly: !f.favoritesOnly));
 
+  void toggleHasEmail() => _updateFilters(
+    (f) => f.copyWith(hasEmail: f.hasEmail == true ? null : true),
+  );
+
+  void toggleHasPhone() => _updateFilters(
+    (f) => f.copyWith(hasPhone: f.hasPhone == true ? null : true),
+  );
+
   void setSort(IdentitiesSortBy sortBy) =>
       _updateFilters((f) => f.copyWith(sortBy: sortBy));
+
+  void setHasEmail(bool? value) =>
+      _updateFilters((f) => f.copyWith(hasEmail: value));
+
+  void setHasPhone(bool? value) =>
+      _updateFilters((f) => f.copyWith(hasPhone: value));
 
   void resetFilters() => _updateFilters((_) => const IdentitiesListFilters());
 
@@ -412,19 +427,24 @@ class IdentitiesListController extends AsyncNotifier<IdentitiesListViewState> {
       it = it.where((e) => _matchesQuery(e, q));
     }
 
+    if (f.hasEmail != null) {
+      it = it.where((e) => (e.email.isNotEmpty) == f.hasEmail!);
+    }
+
+    if (f.hasPhone != null) {
+      it = it.where((e) => (e.phone.isNotEmpty) == f.hasPhone!);
+    }
+
     return _sort(it.toList(growable: false), f.sortBy);
   }
 
-  /// notes и номера документов — секреты: в поиске не участвуют никогда.
   bool _matchesQuery(Identity e, String q) {
     if (_fullName(e).toLowerCase().contains(q)) return true;
     if (e.email.toLowerCase().contains(q)) return true;
     if (e.phone.toLowerCase().contains(q)) return true;
-
     for (final tag in e.tags) {
       if (tag.toLowerCase().contains(q)) return true;
     }
-
     return false;
   }
 
@@ -441,12 +461,7 @@ class IdentitiesListController extends AsyncNotifier<IdentitiesListViewState> {
     return copy;
   }
 
-  String _titleOf(Identity e) {
-    final name = _fullName(e);
-    if (name.isNotEmpty) return name;
-    if (e.email.isNotEmpty) return e.email;
-    return e.id;
-  }
+  String _titleOf(Identity e) => VaultItemTitles.titleOf(e);
 
   String _fullName(Identity e) {
     final parts = <String>[

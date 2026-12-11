@@ -10,6 +10,8 @@ class NotesFilterBar extends StatelessWidget {
     required this.onTagChanged,
     required this.onFavoritesToggle,
     required this.onSortChanged,
+    required this.onNonEmptyToggle,
+    required this.onLengthChanged,
   });
 
   final NotesListFilters filters;
@@ -17,6 +19,8 @@ class NotesFilterBar extends StatelessWidget {
   final ValueChanged<String?> onTagChanged;
   final VoidCallback onFavoritesToggle;
   final ValueChanged<NotesSortBy> onSortChanged;
+  final VoidCallback onNonEmptyToggle;
+  final ValueChanged<NotesLengthFilter> onLengthChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +34,37 @@ class NotesFilterBar extends StatelessWidget {
             label: Text(strings.notesFilterFavorites),
             selected: filters.favoritesOnly,
             onSelected: (_) => onFavoritesToggle(),
+          ),
+          const SizedBox(width: 8),
+          FilterChip(
+            label: Text(strings.notesFilterNonEmpty),
+            selected: filters.nonEmptyOnly,
+            onSelected: (_) => onNonEmptyToggle(),
+          ),
+          const SizedBox(width: 8),
+          PopupMenuButton<NotesLengthFilter>(
+            child: FilterChip(
+              label: Text(_lengthLabel(strings, filters.lengthFilter)),
+              selected: filters.lengthFilter != NotesLengthFilter.all,
+              onSelected: (_) {},
+            ),
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                value: NotesLengthFilter.all,
+                onTap: () => onLengthChanged(NotesLengthFilter.all),
+                child: Text(strings.notesFilterLengthAll),
+              ),
+              PopupMenuItem(
+                value: NotesLengthFilter.short,
+                onTap: () => onLengthChanged(NotesLengthFilter.short),
+                child: Text(strings.notesFilterLengthShort),
+              ),
+              PopupMenuItem(
+                value: NotesLengthFilter.long,
+                onTap: () => onLengthChanged(NotesLengthFilter.long),
+                child: Text(strings.notesFilterLengthLong),
+              ),
+            ],
           ),
           const SizedBox(width: 8),
           _TagMenu(
@@ -50,6 +85,14 @@ class NotesFilterBar extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  String _lengthLabel(AppLocalizations s, NotesLengthFilter f) {
+    return switch (f) {
+      NotesLengthFilter.all => s.notesFilterLengthAll,
+      NotesLengthFilter.short => s.notesFilterLengthShort,
+      NotesLengthFilter.long => s.notesFilterLengthLong,
+    };
   }
 }
 
