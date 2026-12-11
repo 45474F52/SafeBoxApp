@@ -73,7 +73,7 @@ final class DiscoveryServiceImpl implements DiscoveryService {
     }
 
     socket.broadcastEnabled = true;
-    socket.multicastHops = 1;
+    socket.multicastHops = 4;
     socket.multicastLoopback = true;
 
     final group = InternetAddress(SyncProtocol.multicastGroup);
@@ -145,16 +145,25 @@ final class DiscoveryServiceImpl implements DiscoveryService {
 
   void _onEvent(RawSocketEvent event) {
     if (event != RawSocketEvent.read) return;
-    final datagram = _socket?.receive();
-    if (datagram == null) return;
-    if (datagram.data.length > SyncProtocol.maxDatagramBytes) return;
 
+    final socket = _socket;
+    if (socket == null) return;
+
+    for (Datagram? d = socket.receive(); d != null; d = socket.receive()) {
+      if (d.data.length > SyncProtocol.maxDatagramBytes) continue;
+      _handleDatagram(d);
+    }
+  }
+
+  void _handleDatagram(Datagram datagram) {
     try {
       final dto = DiscoveryAnnouncementDto.fromJson(
         syncJsonMap(jsonDecode(utf8.decode(datagram.data))),
       );
+
       final self = _identity;
       if (self == null) return;
+
       if (dto.fingerprint == self.fingerprint) return;
       if (!SyncProtocol.isValidFingerprint(dto.fingerprint)) return;
       if (!SyncProtocol.isValidPort(dto.port)) return;
@@ -190,15 +199,17 @@ final class DiscoveryServiceImpl implements DiscoveryService {
   void _sweep() {
     final now = DateTime.now();
     final dead = <String>[];
+
     _entries.forEach((key, entry) {
       if (now.difference(entry.lastSeen) > SyncProtocol.peerTimeout) {
         dead.add(key);
       }
     });
+
     for (final key in dead) {
       _entries.remove(key);
     }
-    // Всегда публикуем: обновляется isPaired после сопряжения.
+
     _emit();
   }
 
@@ -206,6 +217,7 @@ final class DiscoveryServiceImpl implements DiscoveryService {
     final socket = _socket;
     final identity = _identity;
     final port = _port();
+
     if (socket == null || identity == null) return;
     if (!SyncProtocol.isValidPort(port)) return;
 

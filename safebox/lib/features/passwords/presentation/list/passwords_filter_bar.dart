@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
-
-import '../../application/passwords_list_state.dart';
+import 'package:safebox/features/passwords/application/passwords_list_state.dart';
 
 class PasswordsFilterBar extends StatelessWidget {
   const PasswordsFilterBar({

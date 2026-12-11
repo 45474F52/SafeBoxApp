@@ -10,6 +10,7 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             "safebox/sync_multicast"
@@ -19,12 +20,17 @@ class MainActivity : FlutterFragmentActivity() {
                     try {
                         if (multicastLock == null) {
                             val wifi = applicationContext
-                                .getSystemService(WIFI_SERVICE) as WifiManager
+                                .getSystemService(WIFI_SERVICE) as? WifiManager
+                                ?: return@setMethodCallHandler result.error(
+                                    "multicast_lock",
+                                    "no_wifi_service",
+                                    null
+                                )
                             multicastLock = wifi.createMulticastLock("safebox-sync").apply {
                                 setReferenceCounted(false)
                             }
                         }
-                        multicastLock?.acquire()
+                        multicastLock!!.acquire()
                         result.success(true)
                     } catch (_: Exception) {
                         result.error(

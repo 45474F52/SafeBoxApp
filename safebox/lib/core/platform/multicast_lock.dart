@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:safebox/core/logging/app_logger.dart';
 
 /// Android Wi-Fi драйвер фильтрует multicast без WifiManager.MulticastLock.
 /// На desktop — no-op. Ошибки канала не роняют discovery (degraded mode).
@@ -16,10 +17,11 @@ final class MulticastLock {
     try {
       await _channel.invokeMethod<bool>('acquire');
       _held = true;
-    } on PlatformException {
-      // Без лока работаем через broadcast-fallback.
+    } on PlatformException catch (e) {
+      // Без лока работаем через broadcast-fallback (degraded).
+      AppLogger.warning('MulticastLock acquire failed (${e.code})');
     } on MissingPluginException {
-      // Платформа без реализации.
+      AppLogger.warning('MulticastLock: native handler missing');
     }
   }
 
