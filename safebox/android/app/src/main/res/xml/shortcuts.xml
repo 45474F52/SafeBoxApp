@@ -1,5 +1,5 @@
 <?xml version ="1.0" encoding="utf-8"?>
-<shortcuts>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Add shortcuts that launch your app to a specific screen or task. -->
     <!-- Learn more at https://developer.android.com/guide/topics/ui/shortcuts/creating-shortcuts -->
     <!-- <shortcut android:shortcutId="SHORTCUT_ID" -->
@@ -19,4 +19,44 @@
     <!--     Provide query fulfillment instructions for this capability, or bind it to a shortcut. -->
     <!--     Learn more at: https://developers.google.com/assistant/app/action-schema -->
     <!-- </capability> -->
+
+    <shortcut
+        android:shortcutId="new_password"
+        android:enabled="true"
+        android:icon="@drawable/add_box_24px"
+        android:shortcutShortLabel="@string/shortcutNewPasswordShort"
+        android:shortcutLongLabel="@string/shortcutNewPasswordLong">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.aes.safebox"
+            android:targetClass="com.aes.safebox.MainActivity"
+            android:data="safebox://new-password" />
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="open_sync"
+        android:enabled="true"
+        android:icon="@drawable/sync_24px"
+        android:shortcutShortLabel="@string/shortcutSyncShort"
+        android:shortcutLongLabel="@string/shortcutSyncLong">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.aes.safebox"
+            android:targetClass="com.aes.safebox.MainActivity"
+            android:data="safebox://sync" />
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="smart_scan"
+        android:enabled="true"
+        android:icon="@drawable/qr_code_scanner_24px"
+        android:shortcutShortLabel="@string/shortcutScanQrShort"
+        android:shortcutLongLabel="@string/shortcutScanQrLong">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.aes.safebox"
+            android:targetClass="com.aes.safebox.MainActivity"
+            android:data="safebox://scan" />
+    </shortcut>
+
 </shortcuts>

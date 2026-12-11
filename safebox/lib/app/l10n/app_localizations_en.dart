@@ -4455,4 +4455,39 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsSecureKeyboardHint =>
       'Use the in-app keyboard for secret fields instead of the system keyboard. The system keyboard never sees your input.';
+
+  @override
+  String get scanTitle => 'Scan QR';
+
+  @override
+  String get scanImportImage => 'Select image with QR';
+
+  @override
+  String get scanTorch => 'Flash';
+
+  @override
+  String get scanSwitchCamera => 'Switch camera';
+
+  @override
+  String get scanTorchUnavailable => 'Flash is unavailable';
+
+  @override
+  String get scanCameraError => 'Failed to open camera';
+
+  @override
+  String get scanUnrecognized => 'QR is not recognized as SafeBox data';
+
+  @override
+  String get scanConfirmSyncTitle => 'Sync request';
+
+  @override
+  String get scanConfirmSyncBody =>
+      'QR contains a pairing request with another device. Start pairing?';
+
+  @override
+  String get scanConfirmShareTitle => 'Receiving a record';
+
+  @override
+  String get scanConfirmShareBody =>
+      'The QR contains a record from another storage. Accept it?';
 }

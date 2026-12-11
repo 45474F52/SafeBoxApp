@@ -16,13 +16,57 @@ import 'package:safebox/features/sync/presentation/widgets/sync_report_card.dart
 import 'package:safebox/shared/layout/responsive_builder.dart';
 
 class SyncScreen extends ConsumerStatefulWidget {
-  const SyncScreen({super.key});
+  final String? initialPairingPayload;
+
+  const SyncScreen({super.key, this.initialPairingPayload});
 
   @override
   ConsumerState<SyncScreen> createState() => _SyncScreenState();
 }
 
 class _SyncScreenState extends ConsumerState<SyncScreen> {
+  @override
+  void initState() {
+    super.initState();
+    final raw = widget.initialPairingPayload;
+    if (raw == null || raw.isEmpty) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _consumePairingPayload(raw);
+    });
+  }
+
+  void _consumePairingPayload(String raw) {
+    final payload = QrPairingPayload.tryParse(raw);
+    if (payload == null) return;
+    final peer = Peer(
+      alias: payload.alias,
+      ip: payload.ip,
+      port: payload.port,
+      fingerprint: payload.fingerprint,
+      isPaired: false,
+    );
+    // reuse той же логики, что и в _scanQr
+    ref
+        .read(syncControllerProvider.notifier)
+        .pairFromQr(peer, publicKey: payload.publicKey)
+        .then((paired) {
+          if (!mounted || paired == null) return;
+          final l10n = AppLocalizations.of(context);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(l10n.syncQrAlreadyPaired(paired.alias)),
+              duration: const Duration(seconds: 6),
+              action: SnackBarAction(
+                label: l10n.syncSync,
+                onPressed: () =>
+                    ref.read(syncControllerProvider.notifier).syncWith(paired),
+              ),
+            ),
+          );
+        });
+  }
+
   Future<void> _scanQr() async {
     final payload = await context.push<QrPairingPayload>('/vault/sync/scan');
     if (!mounted || payload == null) return;

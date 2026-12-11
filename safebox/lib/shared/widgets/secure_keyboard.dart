@@ -128,7 +128,7 @@ class _SecureKeyboardState extends State<SecureKeyboard> {
         row([
           key(
             flex: 3,
-            icon: Icons.filter_tilt_shift,
+            icon: Icons.keyboard_capslock,
             active: _shift,
             onTap: () => setState(() => _shift = !_shift),
           ),

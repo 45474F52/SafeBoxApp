@@ -2277,5 +2277,16 @@
     "settingsBackupImportConfirmAction": "Restore",
     "settingsBackupSaveDialogTitle": "Save settings backup",
     "settingsBackupPickDialogTitle": "Select settings backup file",
-    "settingsSecureKeyboardHint": "Use the in-app keyboard for secret fields instead of the system keyboard. The system keyboard never sees your input."
+    "settingsSecureKeyboardHint": "Use the in-app keyboard for secret fields instead of the system keyboard. The system keyboard never sees your input.",
+    "scanTitle": "Scan QR",
+    "scanImportImage": "Select image with QR",
+    "scanTorch": "Flash",
+    "scanSwitchCamera": "Switch camera",
+    "scanTorchUnavailable": "Flash is unavailable",
+    "scanCameraError": "Failed to open camera",
+    "scanUnrecognized": "QR is not recognized as SafeBox data",
+    "scanConfirmSyncTitle": "Sync request",
+    "scanConfirmSyncBody": "QR contains a pairing request with another device. Start pairing?",
+    "scanConfirmShareTitle": "Receiving a record",
+    "scanConfirmShareBody": "The QR contains a record from another storage. Accept it?"
 }

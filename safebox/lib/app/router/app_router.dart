@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:safebox/app/router/app_shell.dart';
+import 'package:safebox/domain/scanner/qr_payload.dart';
 import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/domain/session/session_state.dart';
 import 'package:safebox/features/auth/presentation/create_master_password_screen.dart';
@@ -24,6 +25,7 @@ import 'package:safebox/features/recovery/presentation/emergency_recovery_screen
 import 'package:safebox/features/recovery/presentation/emergency_setup_screen.dart';
 import 'package:safebox/features/recovery/presentation/reset_password_screen.dart';
 import 'package:safebox/features/recovery/presentation/shares_screen.dart';
+import 'package:safebox/features/scanner/presentation/smart_scan_screen.dart';
 import 'package:safebox/features/search/presentation/command_palette_screen.dart';
 import 'package:safebox/features/security_analysis/presentation/security_analysis_screen.dart';
 import 'package:safebox/features/settings/presentation/audit_log_screen.dart';
@@ -135,7 +137,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/vault/share/receive',
-        builder: (context, state) => const ShareReceiveScreen(),
+        builder: (context, state) => ShareReceiveScreen(
+          initialPayload: switch (state.extra) {
+            final QrShareImport p => p.raw,
+            _ => null,
+          },
+        ),
       ),
       GoRoute(
         path: '/vault/share/scan',
@@ -156,6 +163,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/vault/search',
         builder: (context, state) => const CommandPaletteScreen(),
+      ),
+      GoRoute(
+        path: '/vault/scan',
+        builder: (context, state) => const SmartScanScreen(),
       ),
 
       StatefulShellRoute.indexedStack(
@@ -190,7 +201,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     path: 'edit',
                     builder: (context, state) {
                       final id = state.uri.queryParameters['id'];
-                      return OtpEditScreen(id: id);
+                      return OtpEditScreen(
+                        id: id,
+                        otpUri: switch (state.extra) {
+                          final QrOtpAuth p => p.raw,
+                          _ => null,
+                        },
+                      );
                     },
                   ),
                 ],
@@ -278,7 +295,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/vault/sync',
-                builder: (context, state) => const SyncScreen(),
+                builder: (context, state) => SyncScreen(
+                  initialPairingPayload: switch (state.extra) {
+                    final QrSyncPairing p => p.raw,
+                    _ => null,
+                  },
+                ),
               ),
             ],
           ),

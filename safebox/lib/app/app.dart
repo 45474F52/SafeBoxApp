@@ -8,6 +8,7 @@ import 'package:safebox/app/providers/sync_providers.dart';
 import 'package:safebox/app/router/app_router.dart';
 import 'package:safebox/app/providers/locale_provider.dart';
 import 'package:safebox/app/providers/accent_color_provider.dart';
+import 'package:safebox/app/shortcuts/shortcut_bootstrap.dart';
 import 'package:safebox/app/theme/app_theme.dart';
 import 'package:safebox/app/providers/theme_mode_provider.dart';
 import 'package:safebox/domain/session/session_providers.dart';
@@ -34,33 +35,35 @@ final class SafeBoxApp extends ConsumerWidget {
       }
     });
 
-    return MaterialApp.router(
-      routerConfig: router,
-      onGenerateTitle: (context) => AppLocalizations.of(context).appName,
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
-      locale: locale,
-      themeMode: themeMode,
-      theme: AppTheme.getLightTheme(accentColor),
-      darkTheme: AppTheme.getDarkTheme(accentColor),
-      debugShowCheckedModeBanner: false,
-      builder: (context, child) {
-        return InactivityShell(
-          child: DesktopHotkeys(
-            child: SecureKeyboardScope(
-              enabled: ref.watch(
-                settingsControllerProvider.select(
-                  (v) => v.value?.secureKeyboardEnabled ?? true,
+    return ShortcutBootstrap(
+      child: MaterialApp.router(
+        routerConfig: router,
+        onGenerateTitle: (context) => AppLocalizations.of(context).appName,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        locale: locale,
+        themeMode: themeMode,
+        theme: AppTheme.getLightTheme(accentColor),
+        darkTheme: AppTheme.getDarkTheme(accentColor),
+        debugShowCheckedModeBanner: false,
+        builder: (context, child) {
+          return InactivityShell(
+            child: DesktopHotkeys(
+              child: SecureKeyboardScope(
+                enabled: ref.watch(
+                  settingsControllerProvider.select(
+                    (v) => v.value?.secureKeyboardEnabled ?? true,
+                  ),
                 ),
+                child: child ?? const SizedBox.shrink(),
               ),
-              child: child ?? const SizedBox.shrink(),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/domain/entities/generator_result.dart';
-//import 'package:safebox/features/generator/presentation/generator_dialog.dart';
 import 'package:safebox/features/passwords/presentation/edit/passwords_edit_controller.dart';
 import 'package:safebox/features/passwords/presentation/edit/passwords_edit_view_state.dart';
 import 'package:safebox/features/passwords/presentation/edit/widgets/password_form.dart';
@@ -120,7 +119,7 @@ class _PasswordsEditScreenState extends ConsumerState<PasswordsEditScreen> {
         appBar: AppBar(
           title: Text(title),
           actions: [
-            if (state.mode == PasswordsEditMode.edit && !state.isLoading) ...[
+            if (!state.isLoading) ...[
               IconButton(
                 icon: const Icon(Icons.qr_code),
                 tooltip: s.shareAction,

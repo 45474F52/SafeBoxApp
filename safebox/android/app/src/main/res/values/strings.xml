@@ -1,26 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Autofill Unlock -->
-    <string name="autofill_vault_locked">SafeBox is locked</string>
-    <string name="autofill_tap_to_unlock">Tap to unlock</string>
-    <string name="autofill_unlock_button">Unlock</string>
-
-    <!-- Biometric prompt -->
-    <string name="biometric_title">Unlock SafeBox</string>
-    <string name="biometric_subtitle">Use biometrics to access your passwords</string>
-    <string name="biometric_cancel">Cancel</string>
-
-    <!-- Autofill UI -->
-    <string name="autofill_no_url">No URL</string>
-    <string name="autofill_generate_password">🔐 Generate password</string>
-    <string name="autofill_create_new">➕ Create new password</string>
-    <string name="autofill_totp">TOTP code</string>
-
-    <!-- App -->
     <string name="app_name">SafeBox</string>
-    <string name="autofill_service_label">SafeBox Autofill</string>
-
-    <!-- Errors -->
-    <string name="error_vault_locked">Vault is locked</string>
-    <string name="error_extraction_failed">Failed to extract data</string>
+    <string name="shortcutScanQrShort">Scan QR</string>
+    <string name="shortcutScanQrLong">Scan QR code</string>
+    <string name="shortcutNewPasswordShort">Password</string>
+    <string name="shortcutNewPasswordLong">New password</string>
+    <string name="shortcutSyncShort">Sync</string>
+    <string name="shortcutSyncLong">Open sync</string>
 </resources>

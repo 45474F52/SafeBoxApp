@@ -11,7 +11,9 @@ import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_secure_field.dart';
 
 class ShareReceiveScreen extends ConsumerStatefulWidget {
-  const ShareReceiveScreen({super.key});
+  final String? initialPayload;
+
+  const ShareReceiveScreen({super.key, this.initialPayload});
 
   @override
   ConsumerState<ShareReceiveScreen> createState() => _ShareReceiveScreenState();
@@ -27,6 +29,13 @@ class _ShareReceiveScreenState extends ConsumerState<ShareReceiveScreen> {
     _keyCtl.addListener(() {
       final has = _keyCtl.text.trim().isNotEmpty;
       if (has != _keyPresent) setState(() => _keyPresent = has);
+    });
+
+    final raw = widget.initialPayload;
+    if (raw == null || raw.isEmpty) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(shareReceiveControllerProvider.notifier).setQrData(raw);
     });
   }
 

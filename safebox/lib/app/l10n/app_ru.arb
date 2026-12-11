@@ -1463,5 +1463,16 @@
     "settingsBackupImportConfirmAction": "Восстановить",
     "settingsBackupSaveDialogTitle": "Сохранить копию настроек",
     "settingsBackupPickDialogTitle": "Выберите файл копии настроек",
-    "settingsSecureKeyboardHint": "Своя клавиатура приложения для секретных полей вместо системной. Системная клавиатура не видит ввод."
+    "settingsSecureKeyboardHint": "Своя клавиатура приложения для секретных полей вместо системной. Системная клавиатура не видит ввод.",
+    "scanTitle": "Сканировать QR",
+    "scanImportImage": "Выбрать изображение с QR",
+    "scanTorch": "Вспышка",
+    "scanSwitchCamera": "Сменить камеру",
+    "scanTorchUnavailable": "Вспышка недоступна",
+    "scanCameraError": "Не удалось открыть камеру",
+    "scanUnrecognized": "QR не распознан как данные SafeBox",
+    "scanConfirmSyncTitle": "Запрос на синхронизацию",
+    "scanConfirmSyncBody": "QR содержит запрос сопряжения с другим устройством. Начать сопряжение?",
+    "scanConfirmShareTitle": "Приём записи",
+    "scanConfirmShareBody": "QR содержит запись из другого хранилища. Принять её?"
 }

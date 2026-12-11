@@ -7848,6 +7848,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use the in-app keyboard for secret fields instead of the system keyboard. The system keyboard never sees your input.'**
   String get settingsSecureKeyboardHint;
+
+  /// No description provided for @scanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR'**
+  String get scanTitle;
+
+  /// No description provided for @scanImportImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Select image with QR'**
+  String get scanImportImage;
+
+  /// No description provided for @scanTorch.
+  ///
+  /// In en, this message translates to:
+  /// **'Flash'**
+  String get scanTorch;
+
+  /// No description provided for @scanSwitchCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch camera'**
+  String get scanSwitchCamera;
+
+  /// No description provided for @scanTorchUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Flash is unavailable'**
+  String get scanTorchUnavailable;
+
+  /// No description provided for @scanCameraError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to open camera'**
+  String get scanCameraError;
+
+  /// No description provided for @scanUnrecognized.
+  ///
+  /// In en, this message translates to:
+  /// **'QR is not recognized as SafeBox data'**
+  String get scanUnrecognized;
+
+  /// No description provided for @scanConfirmSyncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync request'**
+  String get scanConfirmSyncTitle;
+
+  /// No description provided for @scanConfirmSyncBody.
+  ///
+  /// In en, this message translates to:
+  /// **'QR contains a pairing request with another device. Start pairing?'**
+  String get scanConfirmSyncBody;
+
+  /// No description provided for @scanConfirmShareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiving a record'**
+  String get scanConfirmShareTitle;
+
+  /// No description provided for @scanConfirmShareBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The QR contains a record from another storage. Accept it?'**
+  String get scanConfirmShareBody;
 }
 
 class _AppLocalizationsDelegate

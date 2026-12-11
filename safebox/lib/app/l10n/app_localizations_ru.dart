@@ -4525,4 +4525,39 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get settingsSecureKeyboardHint =>
       'Своя клавиатура приложения для секретных полей вместо системной. Системная клавиатура не видит ввод.';
+
+  @override
+  String get scanTitle => 'Сканировать QR';
+
+  @override
+  String get scanImportImage => 'Выбрать изображение с QR';
+
+  @override
+  String get scanTorch => 'Вспышка';
+
+  @override
+  String get scanSwitchCamera => 'Сменить камеру';
+
+  @override
+  String get scanTorchUnavailable => 'Вспышка недоступна';
+
+  @override
+  String get scanCameraError => 'Не удалось открыть камеру';
+
+  @override
+  String get scanUnrecognized => 'QR не распознан как данные SafeBox';
+
+  @override
+  String get scanConfirmSyncTitle => 'Запрос на синхронизацию';
+
+  @override
+  String get scanConfirmSyncBody =>
+      'QR содержит запрос сопряжения с другим устройством. Начать сопряжение?';
+
+  @override
+  String get scanConfirmShareTitle => 'Приём записи';
+
+  @override
+  String get scanConfirmShareBody =>
+      'QR содержит запись из другого хранилища. Принять её?';
 }

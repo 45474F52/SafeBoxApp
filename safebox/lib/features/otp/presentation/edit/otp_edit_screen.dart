@@ -2,24 +2,61 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/features/otp/application/otp_scan_controller.dart';
 import 'package:safebox/features/otp/presentation/edit/otp_edit_controller.dart';
 import 'package:safebox/features/otp/presentation/edit/otp_edit_view_state.dart';
 import 'package:safebox/features/otp/presentation/edit/widgets/otp_form.dart';
 import 'package:safebox/features/otp/presentation/scan/otp_scan_flow.dart';
+import 'package:safebox/features/otp/presentation/scan/otp_scan_messages.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/unsaved_changes_dialog.dart';
 
 class OtpEditScreen extends ConsumerStatefulWidget {
-  const OtpEditScreen({super.key, this.id});
+  const OtpEditScreen({super.key, this.id, this.otpUri});
 
   /// null = create, non-null = edit.
   final String? id;
+
+  /// Сырой otpauth://... из сканера.
+  final String? otpUri;
 
   @override
   ConsumerState<OtpEditScreen> createState() => _OtpEditScreenState();
 }
 
 class _OtpEditScreenState extends ConsumerState<OtpEditScreen> {
+  @override
+  void initState() {
+    super.initState();
+    final uri = widget.otpUri;
+    if (uri == null || uri.isEmpty) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _consumeOtpUri(uri);
+    });
+  }
+
+  void _consumeOtpUri(String uri) {
+    final ctl = ref.read(otpEditControllerProvider(widget.id).notifier);
+    final result = ref.read(otpScanControllerProvider.notifier).parse(uri);
+    final params = result.params;
+    if (params == null) {
+      // Ошибка разбора — показываем snackbar, но остаёмся на экране создания
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            otpScanErrorMessage(
+              AppLocalizations.of(context),
+              result.errorKey ?? 'otpQrInvalidUri',
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+    ctl.applyScanned(params);
+  }
+
   void _handleStateChange(OtpEditViewState? prev, OtpEditViewState next) {
     if (!mounted) return;
     if (next.errorMessageKey != null &&
