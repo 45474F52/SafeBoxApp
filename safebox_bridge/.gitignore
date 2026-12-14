@@ -9,7 +9,7 @@
 .history
 .svn/
 migrate_working_dir/
-com.safebox.bridge.json
+*.bridge.json
 
 # IntelliJ related
 *.iml
