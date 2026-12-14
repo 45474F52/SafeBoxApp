@@ -1474,5 +1474,20 @@
     "scanConfirmSyncTitle": "Запрос на синхронизацию",
     "scanConfirmSyncBody": "QR содержит запрос сопряжения с другим устройством. Начать сопряжение?",
     "scanConfirmShareTitle": "Приём записи",
-    "scanConfirmShareBody": "QR содержит запись из другого хранилища. Принять её?"
+    "scanConfirmShareBody": "QR содержит запись из другого хранилища. Принять её?",
+    "autofillSection": "Автозаполнение",
+    "autofillEnable": "Включить сервер автозаполнения",
+    "autofillEnableHint": "Разрешить расширению браузера запрашивать пароли, пока хранилище разблокировано",
+    "autofillStatusTitle": "Состояние",
+    "autofillStatusRunning": "Сервер автозаполнения запущен",
+    "autofillStatusLocked": "Хранилище заблокировано — автозаполнение приостановлено",
+    "autofillStatusDisabled": "Автозаполнение выключено",
+    "autofillStatusError": "Не удалось запустить сервер автозаполнения",
+    "autofillInstructions": "Установите расширение SafeBox для Chrome, скачайте safebox_bridge и запустите скрипт регистрации (register_host.ps1 на Windows, register_host.sh на Linux). Замените <EXTENSION_ID> на ID из chrome://extensions.",
+    "autofillOpenFolder": "Открыть папку bridge",
+    "autofillFolderError": "Не удалось открыть папку",
+    "autofillCopyCommand": "Скопировать команду регистрации",
+    "autofillCommandCopied": "Команда скопирована",
+    "autostartEnable": "Запускать SafeBox при старте системы",
+    "autostartEnableHint": "Стартует в трее — автозаполнение работает без открытия приложения"
 }

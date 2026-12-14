@@ -22,6 +22,8 @@ abstract class AppSettings with _$AppSettings {
     @Default(true) bool closeToTray,
     @Default(true) bool screenshotProtectionEnabled,
     @Default(true) bool secureKeyboardEnabled,
+    @Default(false) bool autofillEnabled,
+    @Default(false) bool autostartEnabled,
     @Default(GeneratorDefaults()) GeneratorDefaults generatorDefaults,
     @Default(PassphraseDefaults()) PassphraseDefaults passphraseDefaults,
     @Default(false) bool isBackupCompleted,

@@ -63,7 +63,6 @@ final class DiscoveryServiceImpl implements DiscoveryService {
         InternetAddress.anyIPv4,
         SyncProtocol.discoveryPort,
         reuseAddress: true,
-        // reusePort на Windows не поддерживается.
         reusePort: false,
       );
     } on SocketException catch (e) {
@@ -76,26 +75,36 @@ final class DiscoveryServiceImpl implements DiscoveryService {
     socket.multicastHops = 4;
     socket.multicastLoopback = true;
 
+    final interfaces = await NetworkInterface.list(
+      type: InternetAddressType.IPv4,
+      includeLoopback: false,
+      includeLinkLocal: false,
+    );
+
+    // Диагностика: логируем все активные IPv4 интерфейсы для понимания топологии
+    final StringBuffer ipLog = StringBuffer('Active IPv4 interfaces:');
+    for (final iface in interfaces) {
+      for (final addr in iface.addresses) {
+        ipLog.write(' [${iface.name}: ${addr.address}]');
+      }
+    }
+    AppLogger.info(ipLog.toString());
+
     final group = InternetAddress(SyncProtocol.multicastGroup);
     try {
       socket.joinMulticast(group);
+      AppLogger.debug('Joined default multicast ${group.address}');
     } catch (e) {
       AppLogger.warning('Discovery: default join failed (${e.runtimeType})');
     }
-    try {
-      final interfaces = await NetworkInterface.list(
-        type: InternetAddressType.IPv4,
-        includeLinkLocal: false,
-      );
-      for (final iface in interfaces) {
-        try {
-          socket.joinMulticast(group, iface);
-        } catch (_) {
-          // Интерфейс без multicast (VPN/loopback) — пропускаем.
-        }
+
+    for (final iface in interfaces) {
+      try {
+        socket.joinMulticast(group, iface);
+        AppLogger.debug('Joined multicast on ${iface.name}');
+      } catch (_) {
+        // Интерфейс без поддержки multicast (некоторые VPN/loopback) — пропускаем.
       }
-    } catch (e) {
-      AppLogger.warning('Discovery: interface list failed (${e.runtimeType})');
     }
 
     _socket = socket;

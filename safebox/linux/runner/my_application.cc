@@ -78,7 +78,15 @@ static void my_application_activate(GApplication *application)
   GdkRGBA background_color;
   gdk_rgba_parse(&background_color, "#000000");
   fl_view_set_background_color(view, &background_color);
-  gtk_widget_show(GTK_WIDGET(view));
+    gboolean start_in_tray = FALSE;
+  if (self->dart_entrypoint_arguments != nullptr) {
+    for (gchar** a = self->dart_entrypoint_arguments; *a != nullptr; ++a) {
+      if (g_strcmp0(*a, "--tray") == 0) { start_in_tray = TRUE; break; }
+    }
+  }
+    if (!start_in_tray) {
+    gtk_widget_show(GTK_WIDGET(window));
+  }
   gtk_container_add(GTK_CONTAINER(window), GTK_WIDGET(view));
 
   // Show the window when Flutter renders.

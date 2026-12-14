@@ -1,0 +1,9 @@
+﻿{
+    "name":  "com.safebox.bridge",
+    "description":  "SafeBox Autofill Bridge",
+    "path":  "C:\\Development\\Flutter\\SafeBoxApp\\safebox_bridge\\build\\safebox_bridge.exe",
+    "type":  "stdio",
+    "allowed_origins":  [
+                            "chrome-extension://ddaajgcppjgicbghlkhgplclbfiebpel/"
+                        ]
+}

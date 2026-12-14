@@ -2288,5 +2288,20 @@
     "scanConfirmSyncTitle": "Sync request",
     "scanConfirmSyncBody": "QR contains a pairing request with another device. Start pairing?",
     "scanConfirmShareTitle": "Receiving a record",
-    "scanConfirmShareBody": "The QR contains a record from another storage. Accept it?"
+    "scanConfirmShareBody": "The QR contains a record from another storage. Accept it?",
+    "autofillSection": "Autofill",
+    "autofillEnable": "Enable autofill server",
+    "autofillEnableHint": "Allow the browser extension to request passwords while the vault is unlocked",
+    "autofillStatusTitle": "Status",
+    "autofillStatusRunning": "Autofill server is running",
+    "autofillStatusLocked": "Vault is locked — autofill is paused",
+    "autofillStatusDisabled": "Autofill is off",
+    "autofillStatusError": "Autofill server failed to start",
+    "autofillInstructions": "Install the SafeBox extension for Chrome, download safebox_bridge and run the registration script (register_host.ps1 on Windows, register_host.sh on Linux). Replace <EXTENSION_ID> with the ID shown in chrome://extensions.",
+    "autofillOpenFolder": "Open bridge folder",
+    "autofillFolderError": "Could not open the folder",
+    "autofillCopyCommand": "Copy registration command",
+    "autofillCommandCopied": "Command copied",
+    "autostartEnable": "Launch SafeBox at system startup",
+    "autostartEnableHint": "Starts in tray, so autofill works without opening the app"
 }

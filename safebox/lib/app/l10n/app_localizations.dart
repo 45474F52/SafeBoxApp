@@ -7914,6 +7914,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The QR contains a record from another storage. Accept it?'**
   String get scanConfirmShareBody;
+
+  /// No description provided for @autofillSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Autofill'**
+  String get autofillSection;
+
+  /// No description provided for @autofillEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable autofill server'**
+  String get autofillEnable;
+
+  /// No description provided for @autofillEnableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow the browser extension to request passwords while the vault is unlocked'**
+  String get autofillEnableHint;
+
+  /// No description provided for @autofillStatusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get autofillStatusTitle;
+
+  /// No description provided for @autofillStatusRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Autofill server is running'**
+  String get autofillStatusRunning;
+
+  /// No description provided for @autofillStatusLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault is locked — autofill is paused'**
+  String get autofillStatusLocked;
+
+  /// No description provided for @autofillStatusDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Autofill is off'**
+  String get autofillStatusDisabled;
+
+  /// No description provided for @autofillStatusError.
+  ///
+  /// In en, this message translates to:
+  /// **'Autofill server failed to start'**
+  String get autofillStatusError;
+
+  /// No description provided for @autofillInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Install the SafeBox extension for Chrome, download safebox_bridge and run the registration script (register_host.ps1 on Windows, register_host.sh on Linux). Replace <EXTENSION_ID> with the ID shown in chrome://extensions.'**
+  String get autofillInstructions;
+
+  /// No description provided for @autofillOpenFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Open bridge folder'**
+  String get autofillOpenFolder;
+
+  /// No description provided for @autofillFolderError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the folder'**
+  String get autofillFolderError;
+
+  /// No description provided for @autofillCopyCommand.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy registration command'**
+  String get autofillCopyCommand;
+
+  /// No description provided for @autofillCommandCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Command copied'**
+  String get autofillCommandCopied;
+
+  /// No description provided for @autostartEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Launch SafeBox at system startup'**
+  String get autostartEnable;
+
+  /// No description provided for @autostartEnableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts in tray, so autofill works without opening the app'**
+  String get autostartEnableHint;
 }
 
 class _AppLocalizationsDelegate

@@ -25,6 +25,8 @@ final class AppSettingsDto {
     this.closeToTray,
     this.screenshotProtectionEnabled,
     this.secureKeyboardEnabled,
+    this.autofillEnabled,
+    this.autostartEnabled,
     this.isBackupCompleted = false,
     this.lastSyncedRevision,
     this.peerSyncCursors,
@@ -49,6 +51,8 @@ final class AppSettingsDto {
   final bool? closeToTray;
   final bool? screenshotProtectionEnabled;
   final bool? secureKeyboardEnabled;
+  final bool? autofillEnabled;
+  final bool? autostartEnabled;
   final bool isBackupCompleted;
   final int? lastSyncedRevision;
   final Map<String, int>? peerSyncCursors;
@@ -86,6 +90,8 @@ abstract final class AppSettingsMapper {
         dto.screenshotProtectionEnabled ?? PlatformExtensions.isMobile,
     secureKeyboardEnabled:
         dto.secureKeyboardEnabled ?? PlatformExtensions.isMobile,
+    autofillEnabled: dto.autofillEnabled ?? false,
+    autostartEnabled: dto.autostartEnabled ?? false,
     isBackupCompleted: dto.isBackupCompleted,
     lastSyncedRevision: dto.lastSyncedRevision ?? 0,
     peerSyncCursors: dto.peerSyncCursors ?? const {},
@@ -114,6 +120,8 @@ abstract final class AppSettingsMapper {
     closeToTray: settings.closeToTray,
     screenshotProtectionEnabled: settings.screenshotProtectionEnabled,
     secureKeyboardEnabled: settings.secureKeyboardEnabled,
+    autofillEnabled: settings.autofillEnabled,
+    autostartEnabled: settings.autostartEnabled,
     isBackupCompleted: settings.isBackupCompleted,
     lastSyncedRevision: settings.lastSyncedRevision,
     peerSyncCursors: settings.peerSyncCursors,

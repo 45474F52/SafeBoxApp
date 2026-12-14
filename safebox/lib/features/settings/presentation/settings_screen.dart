@@ -5,6 +5,7 @@ import 'package:safebox/features/auth/application/lock_controller.dart';
 import 'package:safebox/features/settings/application/settings_controller.dart';
 import 'package:safebox/features/settings/presentation/widgets/about_section.dart';
 import 'package:safebox/features/settings/presentation/widgets/appearance_section.dart';
+import 'package:safebox/features/settings/presentation/widgets/autofill_section.dart';
 import 'package:safebox/features/settings/presentation/widgets/data_section.dart';
 import 'package:safebox/features/settings/presentation/widgets/security_section.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
@@ -38,6 +39,7 @@ class SettingsScreen extends ConsumerWidget {
               SecuritySection(settings: settings),
               AppearanceSection(settings: settings),
               DataSection(settings: settings),
+              AutofillSection(settings: settings),
               const AboutSection(),
               const SizedBox(height: 24),
               const _LockVaultButton(),

@@ -1,15 +1,15 @@
 name: safebox_bridge
-description: Background service for SafeBox autofill (desktop only)
-
+description: SafeBox native messaging host (Chrome <-> SafeBox app).
+version: 2.0.1
 publish_to: 'none'
-version: 1.5.0
-
-platforms:
-  windows:
-  linux:
 
 environment:
-  sdk: ^3.11.5
+  sdk: ^3.14.0
+
+dependencies:
+  ffi: ^2.2.0
+  flutter:
+    sdk: flutter
 
 dev_dependencies:
-  lints: ^6.0.0
+  flutter_lints: ^6.0.0

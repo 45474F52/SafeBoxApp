@@ -1,8 +1,10 @@
 {
     "manifest_version": 3,
     "name": "SafeBox Autofill",
-    "version": "3.0.6",
+    "version": "2.0.1",
+    "description": "SafeBox autofill via native messaging.",
     "permissions": [
+        "nativeMessaging",
         "activeTab",
         "scripting",
         "storage",
@@ -13,9 +15,6 @@
     ],
     "content_security_policy": {
         "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'self' http://127.0.0.1:1104 ws://127.0.0.1:1104"
-    },
-    "action": {
-        "default_popup": "popup.html"
     },
     "background": {
         "service_worker": "background.js"
@@ -28,6 +27,9 @@
             ],
             "js": [
                 "content.js"
+            ],
+            "css": [
+                "styles.css"
             ],
             "run_at": "document_idle",
             "all_frames": true

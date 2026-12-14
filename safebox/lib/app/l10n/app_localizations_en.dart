@@ -4490,4 +4490,52 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get scanConfirmShareBody =>
       'The QR contains a record from another storage. Accept it?';
+
+  @override
+  String get autofillSection => 'Autofill';
+
+  @override
+  String get autofillEnable => 'Enable autofill server';
+
+  @override
+  String get autofillEnableHint =>
+      'Allow the browser extension to request passwords while the vault is unlocked';
+
+  @override
+  String get autofillStatusTitle => 'Status';
+
+  @override
+  String get autofillStatusRunning => 'Autofill server is running';
+
+  @override
+  String get autofillStatusLocked => 'Vault is locked — autofill is paused';
+
+  @override
+  String get autofillStatusDisabled => 'Autofill is off';
+
+  @override
+  String get autofillStatusError => 'Autofill server failed to start';
+
+  @override
+  String get autofillInstructions =>
+      'Install the SafeBox extension for Chrome, download safebox_bridge and run the registration script (register_host.ps1 on Windows, register_host.sh on Linux). Replace <EXTENSION_ID> with the ID shown in chrome://extensions.';
+
+  @override
+  String get autofillOpenFolder => 'Open bridge folder';
+
+  @override
+  String get autofillFolderError => 'Could not open the folder';
+
+  @override
+  String get autofillCopyCommand => 'Copy registration command';
+
+  @override
+  String get autofillCommandCopied => 'Command copied';
+
+  @override
+  String get autostartEnable => 'Launch SafeBox at system startup';
+
+  @override
+  String get autostartEnableHint =>
+      'Starts in tray, so autofill works without opening the app';
 }

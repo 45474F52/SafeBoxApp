@@ -15,6 +15,7 @@ migrate_working_dir/
 /assets/icons/
 .env
 generate_licenses.dart
+*.ps1
 
 # IntelliJ related
 *.iml

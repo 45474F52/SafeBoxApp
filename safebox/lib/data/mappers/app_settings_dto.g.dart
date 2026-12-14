@@ -28,6 +28,8 @@ AppSettingsDto _$AppSettingsDtoFromJson(Map<String, dynamic> json) =>
       closeToTray: json['closeToTray'] as bool?,
       screenshotProtectionEnabled: json['screenshotProtectionEnabled'] as bool?,
       secureKeyboardEnabled: json['secureKeyboardEnabled'] as bool?,
+      autofillEnabled: json['autofillEnabled'] as bool?,
+      autostartEnabled: json['autostartEnabled'] as bool?,
       isBackupCompleted: json['isBackupCompleted'] as bool? ?? false,
       lastSyncedRevision: (json['lastSyncedRevision'] as num?)?.toInt(),
       peerSyncCursors: (json['peerSyncCursors'] as Map<String, dynamic>?)?.map(
@@ -55,6 +57,8 @@ Map<String, dynamic> _$AppSettingsDtoToJson(AppSettingsDto instance) =>
       'closeToTray': ?instance.closeToTray,
       'screenshotProtectionEnabled': ?instance.screenshotProtectionEnabled,
       'secureKeyboardEnabled': ?instance.secureKeyboardEnabled,
+      'autofillEnabled': ?instance.autofillEnabled,
+      'autostartEnabled': ?instance.autostartEnabled,
       'isBackupCompleted': instance.isBackupCompleted,
       'lastSyncedRevision': ?instance.lastSyncedRevision,
       'peerSyncCursors': ?instance.peerSyncCursors,

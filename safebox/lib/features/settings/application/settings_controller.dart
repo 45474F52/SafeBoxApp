@@ -3,6 +3,7 @@ import 'package:local_auth_android/local_auth_android.dart';
 import 'package:safebox/core/crypto/vault_key.dart';
 import 'package:safebox/core/error/biometrics_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
+import 'package:safebox/data/platform/autostart_service.dart';
 import 'package:safebox/domain/entities/app_settings.dart';
 import 'package:safebox/domain/repositories/biometrics_repository.dart';
 import 'package:safebox/domain/repositories/settings_repository.dart';
@@ -74,6 +75,19 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
 
   Future<bool> setSecureKeyboardEnabled(bool value) =>
       _save((s) => s.copyWith(secureKeyboardEnabled: value));
+
+  Future<bool> setAutofillEnabled(bool value) =>
+      _save((s) => s.copyWith(autofillEnabled: value));
+
+  Future<bool> setAutostartEnabled(bool value) async {
+    try {
+      await ref.read(autostartServiceProvider).setEnabled(value);
+    } catch (e) {
+      AppLogger.error('Autostart update failed (${e.runtimeType})');
+      return false;
+    }
+    return _save((s) => s.copyWith(autostartEnabled: value));
+  }
 
   Future<bool> setMasterPasswordStrength(MasterPasswordStrength? strength) =>
       _save((s) => s.copyWith(masterPasswordStrength: strength));

@@ -16,8 +16,10 @@ import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/core/platform/notification_l10n.dart';
 import 'package:safebox/core/platform/screenshot_protection.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
+import 'package:safebox/data/autofill/instance_lock.dart';
 import 'package:safebox/data/platform/notification_service.dart';
 import 'package:safebox/domain/repositories/settings_repository.dart';
+import 'package:safebox/features/autofill/application/autofill_controller.dart';
 import 'package:safebox/features/settings/application/settings_controller.dart';
 import 'package:window_manager/window_manager.dart' as native;
 
@@ -32,6 +34,7 @@ Future<void> _setMinWindowSize() async {
 
 Future<void> main(List<String> args) async {
   final binding = WidgetsFlutterBinding.ensureInitialized();
+  final startInTray = args.contains('--tray');
 
   final instance = Platform.environment['SAFEBOX_INSTANCE'] ?? '';
   final base = await getApplicationSupportDirectory();
@@ -39,6 +42,13 @@ Future<void> main(List<String> args) async {
       ? base
       : Directory('${base.path}${Platform.pathSeparator}$instance');
   if (!await supportDir.exists()) await supportDir.create(recursive: true);
+
+  if (PlatformExtensions.isDesktop) {
+    if (!await acquireInstanceLock(supportDir)) {
+      await wakeExistingInstance();
+      exit(0);
+    }
+  }
 
   final container = ProviderContainer(
     overrides: [
@@ -83,7 +93,18 @@ Future<void> main(List<String> args) async {
     }
 
     await _setMinWindowSize();
+
+    if (startInTray) {
+      try {
+        final window = native.WindowManager.instance.getCurrent();
+        window?.hide();
+      } catch (e) {
+        AppLogger.warning('Start in tray failed ($e)');
+      }
+    }
   }
+
+  container.listen(autofillControllerProvider, (_, _) {});
 
   final locale = container.read(settingsControllerProvider).value?.locale;
 

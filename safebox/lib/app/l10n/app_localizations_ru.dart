@@ -4560,4 +4560,54 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get scanConfirmShareBody =>
       'QR содержит запись из другого хранилища. Принять её?';
+
+  @override
+  String get autofillSection => 'Автозаполнение';
+
+  @override
+  String get autofillEnable => 'Включить сервер автозаполнения';
+
+  @override
+  String get autofillEnableHint =>
+      'Разрешить расширению браузера запрашивать пароли, пока хранилище разблокировано';
+
+  @override
+  String get autofillStatusTitle => 'Состояние';
+
+  @override
+  String get autofillStatusRunning => 'Сервер автозаполнения запущен';
+
+  @override
+  String get autofillStatusLocked =>
+      'Хранилище заблокировано — автозаполнение приостановлено';
+
+  @override
+  String get autofillStatusDisabled => 'Автозаполнение выключено';
+
+  @override
+  String get autofillStatusError =>
+      'Не удалось запустить сервер автозаполнения';
+
+  @override
+  String get autofillInstructions =>
+      'Установите расширение SafeBox для Chrome, скачайте safebox_bridge и запустите скрипт регистрации (register_host.ps1 на Windows, register_host.sh на Linux). Замените <EXTENSION_ID> на ID из chrome://extensions.';
+
+  @override
+  String get autofillOpenFolder => 'Открыть папку bridge';
+
+  @override
+  String get autofillFolderError => 'Не удалось открыть папку';
+
+  @override
+  String get autofillCopyCommand => 'Скопировать команду регистрации';
+
+  @override
+  String get autofillCommandCopied => 'Команда скопирована';
+
+  @override
+  String get autostartEnable => 'Запускать SafeBox при старте системы';
+
+  @override
+  String get autostartEnableHint =>
+      'Стартует в трее — автозаполнение работает без открытия приложения';
 }
