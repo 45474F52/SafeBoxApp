@@ -19,11 +19,13 @@ abstract base class VaultItemRepositoryBase<T extends VaultItem>
   VaultItemRepositoryBase({
     required EncryptedFileStorage storage,
     required HistoryRepository history,
+    this.onMutated,
   }) : _storage = storage,
        _history = history;
 
   final EncryptedFileStorage _storage;
   final HistoryRepository _history;
+  final void Function()? onMutated;
   List<T>? _cache;
 
   VaultEntityType get entityType;
@@ -224,6 +226,7 @@ abstract base class VaultItemRepositoryBase<T extends VaultItem>
       rethrow;
     }
     _cache = next;
+    onMutated?.call();
   }
 
   Future<void> _persistMany(List<T> next, List<HistoryEntry> entries) async {
@@ -245,6 +248,7 @@ abstract base class VaultItemRepositoryBase<T extends VaultItem>
       rethrow;
     }
     _cache = next;
+    onMutated?.call();
   }
 
   HistoryEntry _entry(T item, HistoryAction action, {T? previous}) =>

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/core/utils/sensitive.dart';
+import 'package:safebox/data/platform/autofill_sync_channel.dart';
 import 'package:safebox/domain/entities/password_item.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/domain/repositories/passwords_repository.dart';
@@ -190,6 +191,9 @@ final class PasswordsEditController extends Notifier<PasswordsEditViewState> {
         isSaved: true,
         original: state.draft,
       );
+
+      // Инвалидируем кэш autofill
+      await ref.read(autofillSyncProvider).invalidateCache();
     } catch (_) {
       state = state.copyWith(
         isSaving: false,
@@ -219,6 +223,9 @@ final class PasswordsEditController extends Notifier<PasswordsEditViewState> {
         await repo.delete(id);
         _revision.touch(VaultEntityType.password, withHistory: true);
       }
+
+      // Инвалидируем кэш autofill
+      await ref.read(autofillSyncProvider).invalidateCache();
     } catch (_) {
       state = state.copyWith(errorMessageKey: 'passwordDeleteFailed');
       state = state.copyWith(isDeleted: true);

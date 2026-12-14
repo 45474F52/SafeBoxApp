@@ -12,6 +12,8 @@
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.BIND_AUTOFILL_SERVICE"
+        tools:ignore="ProtectedPermissions" />
 
     <application
         android:label="SafeBox"
@@ -52,6 +54,16 @@
                 <data android:scheme="safebox" />
             </intent-filter>
         </activity>
+
+        <service android:name=".autofill.SafeBoxAutofillService"
+            android:permission="android.permission.BIND_AUTOFILL_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.autofill.AutofillService" />
+            </intent-filter>
+            <meta-data android:name="android.autofill"
+                android:resource="@xml/autofill_service_config" />
+        </service>
 
         <meta-data
             android:name="flutterEmbedding"

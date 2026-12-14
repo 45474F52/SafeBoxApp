@@ -1,10 +1,16 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/app/providers/app_dirs_provider.dart';
+import 'package:safebox/app/router/app_router.dart';
+import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/data/autofill/named_pipe_server.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
+import 'package:safebox/data/platform/autofill_sync_channel.dart';
+import 'package:safebox/domain/entities/password_item.dart';
 import 'package:safebox/domain/repositories/passwords_repository.dart';
 import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/domain/session/session_state.dart';
@@ -21,6 +27,8 @@ final autofillControllerProvider =
 
 final class AutofillController extends Notifier<AutofillStatus> {
   AutofillIpcServer? _server;
+  StreamSubscription<AutofillSaveRequest>? _saveSub;
+  StreamSubscription<void>? _unlockSub;
   DateTime? _lastUnlockAttempt;
   bool _syncing = false;
   bool _pending = false;
@@ -30,13 +38,64 @@ final class AutofillController extends Notifier<AutofillStatus> {
     ref.onDispose(() {
       _server?.stop();
       _deleteDiscovery();
+      _saveSub?.cancel();
+      _unlockSub?.cancel();
     });
-    if (!PlatformExtensions.isDesktop) return AutofillStatus.disabled;
+
+    if (PlatformExtensions.isMobile) {
+      _setupMobileSync();
+      return AutofillStatus.disabled;
+    }
 
     ref.listen(settingsControllerProvider, (_, _) => _sync());
     ref.listen(sessionControllerProvider, (_, _) => _sync());
     Future.microtask(_sync);
     return AutofillStatus.stopped;
+  }
+
+  void _setupMobileSync() {
+    final sync = ref.read(autofillSyncProvider);
+    final vaultDir = ref.read(appSupportDirProvider).path;
+
+    // Слушаем запросы сохранения от autofill-сервиса
+    _saveSub = sync.saveRequests.listen((req) {
+      _handleSaveRequest(req);
+    });
+
+    // Слушаем запросы разблокировки
+    _unlockSub = sync.unlockRequests.listen((_) {
+      // Перенаправляем на экран логина (через router)
+      ref.read(appRouterProvider).go('/login');
+    });
+
+    // При unlock — отправляем VaultKey в native
+    ref.listen(sessionControllerProvider, (prev, next) async {
+      if (next is SessionUnlocked) {
+        await sync.updateVaultKey(next.key, vaultDir: vaultDir);
+      } else if (prev is SessionUnlocked) {
+        await sync.clearVaultKey();
+      }
+    });
+  }
+
+  Future<void> _handleSaveRequest(AutofillSaveRequest req) async {
+    if (ref.read(sessionControllerProvider) is! SessionUnlocked) {
+      ref.read(appRouterProvider).go('/login'); // locked — не сохраняем
+      return;
+    }
+    if (req.password.isEmpty) return;
+
+    final item = PasswordItem.create(
+      login: req.username,
+      password: Sensitive(req.password),
+      url: req.webDomain,
+      title: req.webDomain.isNotEmpty ? req.webDomain : req.username,
+    );
+    try {
+      await ref.read(passwordsRepositoryProvider).add(item);
+    } catch (e) {
+      AppLogger.error('Autofill save failed (${e.runtimeType})');
+    }
   }
 
   Future<void> _sync() async {

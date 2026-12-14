@@ -2,6 +2,7 @@ package com.aes.safebox
 
 import android.content.Intent
 import android.os.Bundle
+import com.aes.safebox.autofill.AutofillBridge
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -31,6 +32,7 @@ class MainActivity : FlutterFragmentActivity() {
         setupMulticastChannel(flutterEngine)
         shortcutBridge.setup(flutterEngine)
         shortcutBridge.flushPending()
+        AutofillBridge.attach(flutterEngine) {}
     }
 
     private fun setupMulticastChannel(flutterEngine: FlutterEngine) {

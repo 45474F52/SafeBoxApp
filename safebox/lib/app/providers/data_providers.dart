@@ -6,6 +6,7 @@ import 'package:safebox/app/providers/crypto_providers.dart';
 import 'package:safebox/app/providers/sync_decorators.dart';
 import 'package:safebox/core/crypto/crypto_purpose.dart';
 import 'package:safebox/core/services/file_save_service.dart';
+import 'package:safebox/data/autofill/autofill_mutation_provider.dart';
 import 'package:safebox/data/repositories/cards_repository_impl.dart';
 import 'package:safebox/data/repositories/history_repository_impl.dart';
 import 'package:safebox/data/repositories/identities_repository_impl.dart';
@@ -67,6 +68,7 @@ PasswordsRepository _passwordsFactory(Ref ref) => SyncAwarePasswordsRepository(
       CryptoPurpose.vaultPasswords,
     ),
     history: ref.watch(historyRepositoryProvider),
+    onMutated: ref.read(autofillMutationProvider),
   ),
   state: ref.watch(syncStateRepositoryProvider),
   history: ref.watch(historyRepositoryProvider),

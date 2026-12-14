@@ -8,7 +8,11 @@ import 'package:safebox/domain/repositories/passwords_repository.dart';
 final class PasswordsRepositoryImpl
     extends VaultItemRepositoryBase<PasswordItem>
     implements PasswordsRepository {
-  PasswordsRepositoryImpl({required super.storage, required super.history});
+  PasswordsRepositoryImpl({
+    required super.storage,
+    required super.history,
+    super.onMutated,
+  });
 
   @override
   VaultEntityType get entityType => VaultEntityType.password;
