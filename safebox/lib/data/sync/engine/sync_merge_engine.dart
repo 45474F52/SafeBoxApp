@@ -131,6 +131,21 @@ final class SyncMergeEngine {
     }
     if (remote.id != change.entityId) throw const SyncProtocolException();
     final remoteClock = change.vectorClock;
+
+    final tombKey = SyncKeys.of(
+      SyncChangeKind.item,
+      change.entityType,
+      change.entityId,
+    );
+    final tomb = await _state.tombstoneFor(tombKey);
+    if (tomb != null) {
+      final cmp = VectorClock.compare(tomb.vectorClock, remoteClock);
+      if (cmp == VectorClockOrder.after || cmp == VectorClockOrder.equal) {
+        return const _ItemOutcome(skippedDuplicate: 1);
+      }
+      await _state.removeTombstones([tombKey]);
+    }
+
     final local = await adapter.byId(change.entityId);
 
     if (local == null) {

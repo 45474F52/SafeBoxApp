@@ -159,16 +159,11 @@ final class PairingServiceImpl implements PairingService {
         response.fingerprint,
         response.publicKey,
       );
-      record.remoteApproved = response.status == 'paired';
+      record.remoteApproved = false;
       _registry.dropByFingerprint(response.fingerprint);
       _registry.put(record);
 
-      if (record.remoteApproved) {
-        await _finalize(record);
-        record.requiresApproval = false;
-      } else {
-        record.requiresApproval = true;
-      }
+      record.requiresApproval = true;
     } catch (_) {
       _terminate(record, SyncSessionState.rejected);
       rethrow;
@@ -194,11 +189,7 @@ final class PairingServiceImpl implements PairingService {
     if (known == null) throw const SyncNotTrustedException();
 
     final request = await requestPairing(peer);
-    if (request.requiresApproval) {
-      await reject(request.sessionId);
-      await forget(peer.fingerprint);
-      throw const SyncTrustRevokedException();
-    }
+
     return approve(request.sessionId);
   }
 
@@ -331,17 +322,11 @@ final class PairingServiceImpl implements PairingService {
     try {
       final trusted = await _isTrusted(dto.fingerprint, dto.publicKey);
       record.localApproved = trusted;
+      record.remoteApproved = false;
       _registry.dropByFingerprint(dto.fingerprint);
       _registry.put(record);
 
-      if (trusted) {
-        // Пир уже доверен и доказал владение ключом (initiator сессии).
-        record.remoteApproved = true;
-        await _finalize(record);
-        record.requiresApproval = false;
-      } else {
-        record.requiresApproval = true;
-      }
+      record.requiresApproval = !trusted;
     } catch (_) {
       _terminate(record, SyncSessionState.rejected);
       rethrow;
