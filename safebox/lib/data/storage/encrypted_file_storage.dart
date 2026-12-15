@@ -59,9 +59,7 @@ final class EncryptedFileStorage {
         backup,
       ); // VaultException, если и bak битый
       try {
-        await _writeAtomicRaw(
-          backup,
-        ); // ciphertext валиден — не перешифровываем
+        await _restoreCurrentRaw(backup);
         AppLogger.warning('Vault <$purpose>: restored from backup');
       } on StorageException {
         AppLogger.warning('Vault <$purpose>: backup ok, restore write failed');
@@ -209,6 +207,23 @@ final class EncryptedFileStorage {
         'Vault <$purpose>: write failed (${e.osError?.errorCode})',
       );
       throw StorageException('Vault <$purpose>: write failed');
+    }
+  }
+
+  /// Restore current из валидного backup: tmp(flush) → tmp→current → chmod.
+  /// В отличие от _writeAtomicRaw НЕ делает current→bak: current в этот
+  /// момент битый, а валидный .bak остаётся нетронутым.
+  Future<void> _restoreCurrentRaw(String data) async {
+    try {
+      final tmp = _tmp;
+      await tmp.writeAsString(data, flush: true);
+      await tmp.rename(_file.path);
+      await _applySecurePermissions();
+    } on FileSystemException catch (e) {
+      AppLogger.error(
+        'Vault <$purpose>: restore failed (${e.osError?.errorCode})',
+      );
+      throw StorageException('Vault <$purpose>: restore failed');
     }
   }
 

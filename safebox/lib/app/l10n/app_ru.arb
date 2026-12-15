@@ -428,13 +428,6 @@
     "validityPeriod": "Срок действия",
     "invalidMonth": "Неверный месяц",
     "lastUpdate": "Последнее обновление: {date}",
-    "@lastUpdate": {
-        "placeholders": {
-            "date": {
-                "type": "String"
-            }
-        }
-    },
     "alreadyShared": "Я уже поделился",
     "copyLogin": "Копировать Логин",
     "copyPassword": "Копировать Пароль",
@@ -443,21 +436,11 @@
     "unpin": "Открепить",
     "remove": "Удалить",
     "undoPasswordDeleted": "Пароль удалён",
-    "@undoPasswordDeleted": {
-        "description": "Плашка undo: пароль удалён (отложенно)"
-    },
     "undoCancel": "Отменить",
     "undoDeleteNow": "Удалить сейчас",
     "undoApplyNow": "Выполнить сейчас",
     "undoRetry": "Повторить",
     "undoMore": "ещё {n}",
-    "@undoMore": {
-        "placeholders": {
-            "n": {
-                "type": "int"
-            }
-        }
-    },
     "undoCommitFailed": "Не удалось выполнить операцию",
     "undoUndoFailed": "Не удалось отменить операцию",
     "undoGenericMessage": "Изменение применено",
@@ -531,41 +514,13 @@
     "import_pick_file": "Выбрать файл",
     "import_parsing": "Импортируем…",
     "import_success": "Импортировано: {count}",
-    "@import_success": {
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "import_skipped": "Пропущено: {count}",
-    "@import_skipped": {
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "import_errors_count": "Ошибок: {count}",
-    "@import_errors_count": {
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "import_failed": "Не удалось импортировать файл",
     "import_empty": "Файл пуст или не содержит строк данных",
     "import_retry": "Повторить",
     "passwordsDeleteAllConfirmTitle": "Удалить все пароли?",
     "passwordsDeleteAllConfirmMessage": "Будет удалено записей: {count}. Отменить можно в течение 5 секунд.",
-    "@passwordsDeleteAllConfirmMessage": {
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "historyTitle": "История",
     "historyLoadError": "Не удалось загрузить историю",
     "historyEmptyTitle": "История пуста",
@@ -576,58 +531,16 @@
     "historyTypeNote": "Заметка",
     "historyTypeIdentity": "Личные данные",
     "historyBatchDeleted": "Удалено записей: {count}",
-    "@historyBatchDeleted": {
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "historyBatchRestored": "Восстановлено записей: {count}",
-    "@historyBatchRestored": {
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "historySingleDeleted": "Удаление: {type}",
-    "@historySingleDeleted": {
-        "placeholders": {
-            "type": {
-                "type": "String"
-            }
-        }
-    },
     "historySingleCreated": "Создание: {type}",
-    "@historySingleCreated": {
-        "placeholders": {
-            "type": {
-                "type": "String"
-            }
-        }
-    },
     "historySingleRestored": "Восстановление: {type}",
-    "@historySingleRestored": {
-        "placeholders": {
-            "type": {
-                "type": "String"
-            }
-        }
-    },
     "historySelectedCount": "Выбрано: {count}",
     "historySelectAll": "Выбрать всё",
     "historyRestore": "Откатить",
     "historyDelete": "Удалить",
     "historySelect": "Выделить",
     "historySingleUpdated": "Изменение: {type}",
-    "@historySingleUpdated": {
-        "placeholders": {
-            "type": {
-                "type": "String"
-            }
-        }
-    },
     "commonClose": "Закрыть",
     "syncTab": "Синхронизация",
     "cardsTab": "Карты",
@@ -641,13 +554,6 @@
     "cardsDelete": "Удалить",
     "cardsDeleteAllConfirmTitle": "Удалить все карты?",
     "cardsDeleteAllConfirmMessage": "{count, plural, =0{Удалить все карты?} one{Удалить {count} карту?} few{Удалить {count} карты?} many{Удалить {count} карт?} other{Удалить {count} карты?}}",
-    "@cardsDeleteAllConfirmMessage": {
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "cardsLoadError": "Не удалось загрузить карты",
     "cardsFilterFavorites": "Избранные",
     "cardsFilterAllTags": "Все теги",
@@ -690,13 +596,6 @@
     "notesDelete": "Удалить",
     "notesDeleteAllConfirmTitle": "Удалить все заметки?",
     "notesDeleteAllConfirmMessage": "{count, plural, =0{Удалить все заметки?} one{Удалить {count} заметку?} few{Удалить {count} заметки?} many{Удалить {count} заметок?} other{Удалить {count} заметки?}}",
-    "@notesDeleteAllConfirmMessage": {
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "notesLoadError": "Не удалось загрузить заметки",
     "notesFilterFavorites": "Избранные",
     "notesFilterAllTags": "Все теги",
@@ -789,13 +688,6 @@
     "otpResetFilters": "Сбросить фильтры",
     "otpDeleteAllConfirmTitle": "Удалить аккаунты?",
     "otpDeleteAllConfirmMessage": "Будет удалено аккаунтов: {count}",
-    "@otpDeleteAllConfirmMessage": {
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "otpEditTitleNew": "Новый OTP-аккаунт",
     "otpEditTitleEdit": "Изменить OTP-аккаунт",
     "otpFieldIssuer": "Сервис",
@@ -816,13 +708,6 @@
     "otpCopyAccount": "Копировать логин",
     "otpCodeUnavailable": "Неверный секрет",
     "otpSecondsLeft": "Осталось секунд: {count}",
-    "@otpSecondsLeft": {
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "otpScanQr": "Сканировать QR",
     "otpScanQrSoon": "В разработке",
     "otpNotFound": "Аккаунт не найден",
@@ -872,13 +757,6 @@
     "settingsExportPasswords": "Экспорт паролей",
     "settingsExportPasswordsHint": "CSV-файл без шифрования",
     "settingsVersion": "Версия {version}",
-    "@settingsVersion": {
-        "placeholders": {
-            "version": {
-                "type": "String"
-            }
-        }
-    },
     "settingsLoadError": "Не удалось загрузить настройки",
     "settingsSaveFailed": "Не удалось сохранить настройку",
     "changeMasterPasswordTitle": "Смена мастер-пароля",
@@ -905,13 +783,6 @@
     "exportUtf8BomHint": "Для корректного открытия в Excel",
     "exportConfirm": "Экспортировать",
     "exportDone": "{count, plural, =0{Экспортировано 0 записей} one{Экспортирована {count} запись} few{Экспортированы {count} записи} many{Экспортированы {count} записей} other{Экспортировано {count} записей}}",
-    "@exportDone": {
-        "placeholders": {
-            "count": {
-                "type": "int"
-            }
-        }
-    },
     "exportEmpty": "Нет записей для экспорта",
     "exportFailed": "Не удалось экспортировать данные",
     "recovery_invalid_mnemonic": "Некорректная восстановительная фраза.",
@@ -940,62 +811,18 @@
     "emergencyAccessSetup": "Экстренный доступ",
     "emergencyInactivityPeriod": "Период бездействия (дней)",
     "emergencyDaysLabel": "{days} дней",
-    "@emergencyDaysLabel": {
-        "placeholders": {
-            "days": {
-                "type": "int"
-            }
-        }
-    },
     "emergencyNumberOfShares": "Количество шар",
     "emergencyThreshold": "Порог (количество шар, необходимое для восстановления)",
     "emergencySharesExplanation": "Соберите {threshold} из {total} шар, чтобы восстановить доступ.",
-    "@emergencySharesExplanation": {
-        "placeholders": {
-            "threshold": {
-                "type": "int"
-            },
-            "total": {
-                "type": "int"
-            }
-        }
-    },
     "emergencyGenerateAction": "Настроить и сгенерировать",
     "emergencyGenerateFailed": "Не удалось сгенерировать аварийные доли",
     "sharesWarning": "Для восстановления необходимо собрать {threshold} из {total} долей.",
-    "@sharesWarning": {
-        "placeholders": {
-            "threshold": {
-                "type": "int"
-            },
-            "total": {
-                "type": "int"
-            }
-        }
-    },
     "sharesShareAll": "Поделиться всеми",
     "sharesShareAllText": "Аварийные доли SafeBox ({count} всего, требуется {threshold}). Храните каждую долю в отдельном безопасном месте.",
-    "@sharesShareAllText": {
-        "placeholders": {
-            "count": {
-                "type": "int"
-            },
-            "threshold": {
-                "type": "int"
-            }
-        }
-    },
     "emergencyRecoveryTitle": "Экстренное восстановление",
     "emergencyConfigLoadFailed": "Не удалось загрузить аварийную конфигурацию",
     "emergencyNotConfigured": "Аварийный доступ не настроен",
     "emergencyShareIndex": "Поделиться #{index}",
-    "@emergencyShareIndex": {
-        "placeholders": {
-            "index": {
-                "type": "int"
-            }
-        }
-    },
     "emergencyShareHint": "Вставьте или отсканируйте QR-код",
     "emergencyAddShare": "Добавить",
     "emergencyRestoreAction": "Восстановить доступ",

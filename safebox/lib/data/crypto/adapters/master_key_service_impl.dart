@@ -13,6 +13,8 @@ import 'package:safebox/core/crypto/vault_key.dart';
 import 'package:safebox/core/crypto/vault_metadata.dart';
 import 'package:safebox/core/error/auth_exception.dart';
 import 'package:safebox/core/error/storage_exception.dart';
+import 'package:safebox/core/error/vault_exception.dart';
+import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/data/crypto/brute_force_protector.dart';
 import 'package:safebox/domain/entities/audit_event.dart';
@@ -57,6 +59,7 @@ final class MasterKeyServiceImpl implements MasterKeyService {
 
   VaultMetadata? _cachedMetadata;
   VaultMetadata? _pendingMetadata;
+  bool _metadataRecoveryChecked = false;
 
   Future<File> get _metaFile async {
     final dir = _appSupportDir;
@@ -68,7 +71,11 @@ final class MasterKeyServiceImpl implements MasterKeyService {
 
   @override
   Future<bool> hasMasterPassword() async {
-    return await (await _metaFile).exists();
+    await _recoverMetadataOnce();
+    final meta = await _metaFile;
+    if (await meta.exists()) return true;
+    if (await File('${meta.path}.bak').exists()) return true;
+    return File('${meta.path}.new').exists();
   }
 
   @override
@@ -133,13 +140,13 @@ final class MasterKeyServiceImpl implements MasterKeyService {
   Future<void> _purgeStaleVaultFiles() async {
     final dir = _appSupportDir;
     if (!await dir.exists()) return;
+    final currentValid = await _isValidMetadata(await _metaFile);
     await for (final entity in dir.list()) {
       if (entity is! File) continue;
       final name = entity.uri.pathSegments.last;
-      if (name.startsWith('vault-') ||
-          name.endsWith('.bak') ||
-          name.endsWith('.new') ||
-          name.endsWith('.tmp')) {
+      final recoverable = name.endsWith('.bak') || name.endsWith('.new');
+      if (recoverable && !currentValid) continue;
+      if (name.startsWith('vault-') || recoverable || name.endsWith('.tmp')) {
         try {
           await entity.delete();
         } catch (_) {}
@@ -347,15 +354,19 @@ final class MasterKeyServiceImpl implements MasterKeyService {
     final meta = await _metaFile;
     final staged = File('${meta.path}.new');
     final bak = File('${meta.path}.bak');
+    final journal = await _journalFile;
 
     try {
       if (!await staged.exists()) {
         throw const StorageException('staged master key missing');
       }
+      await _writeJournal(journal, 'rename_bak');
       if (await bak.exists()) await bak.delete();
       if (await meta.exists()) await meta.rename(bak.path);
+      await _writeJournal(journal, 'promote_new');
       await staged.rename(meta.path);
     } on FileSystemException {
+      _metadataRecoveryChecked = false;
       try {
         if (!await meta.exists() && await bak.exists()) {
           await bak.rename(meta.path);
@@ -364,9 +375,8 @@ final class MasterKeyServiceImpl implements MasterKeyService {
       throw const StorageException('master key commit failed');
     }
 
-    try {
-      if (await bak.exists()) await bak.delete();
-    } catch (_) {}
+    await _deleteQuiet(bak);
+    await _deleteQuiet(journal);
 
     _cachedMetadata = pending;
     _pendingMetadata = null;
@@ -396,18 +406,141 @@ final class MasterKeyServiceImpl implements MasterKeyService {
   void lock() {
     _cachedMetadata = null;
     _pendingMetadata = null;
+    _metadataRecoveryChecked = false;
   }
 
   // --- Internals ---
+
+  Future<File> get _journalFile async {
+    final meta = await _metaFile;
+    return File(
+      '${meta.parent.path}${Platform.pathSeparator}vault_meta.journal',
+    );
+  }
+
+  /// Startup-recovery: лениво при первом hasMasterPassword() (auth-gate).
+  /// Решение принимается по состоянию файлов; journal.step — для лога.
+  Future<void> _recoverMetadataOnce() async {
+    if (_metadataRecoveryChecked) return;
+    _metadataRecoveryChecked = true;
+
+    final meta = await _metaFile;
+    final bak = File('${meta.path}.bak');
+    final staged = File('${meta.path}.new');
+    final journal = await _journalFile;
+    final step = await _journalStep(journal);
+
+    if (await _isValidMetadata(meta)) {
+      // current цел: брошенный staging / прерванный commit → откат к current
+      // (старый пароль гарантированно рабочий).
+      if (step != null || await staged.exists()) {
+        AppLogger.warning(
+          'MasterKey: rolled back to current (journal: ${step ?? '-'})',
+        );
+        await _deleteQuiet(staged);
+        await _deleteQuiet(journal);
+      }
+      return;
+    }
+
+    // current отсутствует/битый: сначала завершаем commit из .new...
+    if (await _isValidMetadata(staged)) {
+      try {
+        await staged.rename(meta.path);
+        _cachedMetadata = null;
+        await _deleteQuiet(journal);
+        AppLogger.warning(
+          'MasterKey: commit completed from .new (journal: ${step ?? '-'})',
+        );
+      } on FileSystemException {
+        AppLogger.error('MasterKey: promote .new failed');
+      }
+      return;
+    }
+
+    // ...иначе restore из .bak: copy через tmp, .bak НЕ трогаем.
+    if (await _isValidMetadata(bak)) {
+      try {
+        await _atomicWrite(meta, await bak.readAsString());
+        _cachedMetadata = null;
+        await _deleteQuiet(journal);
+        AppLogger.warning(
+          'MasterKey: metadata restored from .bak (journal: ${step ?? '-'})',
+        );
+      } on FileSystemException {
+        AppLogger.error('MasterKey: restore from .bak failed');
+      }
+      return;
+    }
+
+    if (step != null ||
+        await meta.exists() ||
+        await bak.exists() ||
+        await staged.exists()) {
+      // Все копии невалидны: артефакты сохраняем, новый vault не создаём.
+      AppLogger.error('MasterKey: metadata unrecoverable, artifacts preserved');
+    }
+  }
+
+  /// Структурная валидность (JSON → VaultMetadata). Крипто-verifier — на unlock.
+  Future<bool> _isValidMetadata(File file) async {
+    try {
+      if (!await file.exists()) return false;
+      VaultMetadata.fromJson(
+        jsonDecode(await file.readAsString()) as Map<String, dynamic>,
+      );
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<String?> _journalStep(File journal) async {
+    try {
+      if (!await journal.exists()) return null;
+      final map =
+          jsonDecode(await journal.readAsString()) as Map<String, dynamic>;
+      return (map['step'] as String?) ?? 'unknown';
+    } catch (_) {
+      return 'unknown'; // журнал есть, но нечитаем
+    }
+  }
+
+  Future<void> _writeJournal(File journal, String step) async {
+    await _atomicWrite(
+      journal,
+      jsonEncode({
+        'step': step,
+        'timestamp': DateTime.now().toUtc().toIso8601String(),
+      }),
+    );
+  }
+
+  Future<void> _deleteQuiet(File file) async {
+    try {
+      if (await file.exists()) await file.delete();
+    } catch (_) {}
+  }
 
   Future<VaultMetadata> _requireMetadata() async {
     if (!await hasMasterPassword()) throw const AuthException('no vault');
     final cached = _cachedMetadata;
     if (cached != null) return cached;
-    final content = await (await _metaFile).readAsString();
-    final meta = VaultMetadata.fromJson(
-      jsonDecode(content) as Map<String, dynamic>,
-    );
+
+    final VaultMetadata meta;
+    try {
+      final content = await (await _metaFile).readAsString();
+      meta = VaultMetadata.fromJson(
+        jsonDecode(content) as Map<String, dynamic>,
+      );
+    } on FileSystemException {
+      throw const StorageException('vault metadata read failed');
+    } on FormatException {
+      throw VaultException('vault metadata corrupt');
+    } on TypeError {
+      throw VaultException('vault metadata corrupt');
+    }
+
     _cachedMetadata = meta;
     return meta;
   }

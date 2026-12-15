@@ -17,7 +17,7 @@ import 'package:safebox/data/sync/engine/sync_exchange_handler.dart';
 import 'package:safebox/data/sync/engine/sync_item_adapter.dart';
 import 'package:safebox/data/sync/engine/sync_item_adapters.dart';
 import 'package:safebox/data/sync/engine/sync_merge_engine.dart';
-import 'package:safebox/data/sync/paired_services_repository_impl.dart';
+import 'package:safebox/data/sync/paired_devices_repository_impl.dart';
 import 'package:safebox/data/sync/pairing/pairing_service_impl.dart';
 import 'package:safebox/data/sync/repositories/sync_aware_history_repository.dart';
 import 'package:safebox/data/sync/repositories/sync_aware_repositories.dart';
