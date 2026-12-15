@@ -2303,5 +2303,18 @@
     "autofillCopyCommand": "Copy registration command",
     "autofillCommandCopied": "Command copied",
     "autostartEnable": "Launch SafeBox at system startup",
-    "autostartEnableHint": "Starts in tray, so autofill works without opening the app"
+    "autostartEnableHint": "Starts in tray, so autofill works without opening the app",
+    "legacyDisabledWarningTitle": "No recovery",
+    "legacyWarningOk": "Understood",
+    "legacyKitNewSharesTitle": "New Digital Legacy kit",
+    "legacyKitNewSharesHint": "Save the new shares and distribute them to trusted contacts. Old shares no longer work.",
+    "legacyKitDone": "Done",
+    "emergencyNotActive": "Emergency recovery is unavailable: the inactivity period has not expired.",
+    "legacyDecisionTitle": "Update Digital Legacy?",
+    "legacyDecisionMessage": "Master password changed; old shares no longer work. Generate a new kit or disable Digital Legacy?",
+    "legacyRegenerateKit": "New kit",
+    "legacyDisableKit": "Disable",
+    "legacyDisabledNoRecovery": "Digital Legacy disabled. You are left without emergency recovery.",
+    "kitRegenerationFailed": "Failed to generate a new kit. Try again.",
+    "kitDisableFailed": "Failed to disable Digital Legacy. Try again."
 }

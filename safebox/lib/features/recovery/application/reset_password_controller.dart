@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/providers/crypto_providers.dart';
-import 'package:safebox/app/providers/recovery_providers.dart';
 import 'package:safebox/core/crypto/vault_key.dart';
 import 'package:safebox/core/error/auth_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/core/utils/sensitive.dart';
+import 'package:safebox/domain/entities/emergency_access_config.dart';
 import 'package:safebox/domain/repositories/biometrics_repository.dart';
 import 'package:safebox/domain/repositories/emergency_access_repository.dart';
 import 'package:safebox/domain/repositories/vault_repository.dart';
@@ -15,52 +15,30 @@ import 'package:safebox/features/settings/application/settings_controller.dart';
 
 final class ResetPasswordState {
   const ResetPasswordState({
-    this.step = 0,
+    required this.step,
+    required this.isSubmitting,
     this.mnemonicError,
     this.passwordError,
     this.submitError,
-    this.isSubmitting = false,
     this.isMnemonicTouched = false,
     this.isPasswordTouched = false,
     this.newMnemonic,
+    this.legacyDecisionRequired = false,
+    this.newShares = const [],
   });
 
   final int step;
+  final bool isSubmitting;
   final String? mnemonicError;
   final String? passwordError;
   final String? submitError;
-  final bool isSubmitting;
   final bool isMnemonicTouched;
   final bool isPasswordTouched;
   final Sensitive<String>? newMnemonic;
 
-  ResetPasswordState copyWith({
-    int? step,
-    String? mnemonicError,
-    String? passwordError,
-    String? submitError,
-    bool? isSubmitting,
-    bool? isMnemonicTouched,
-    bool? isPasswordTouched,
-    Sensitive<String>? newMnemonic,
-    bool clearMnemonicError = false,
-    bool clearPasswordError = false,
-    bool clearSubmitError = false,
-    bool clearNewMnemonic = false,
-  }) => ResetPasswordState(
-    step: step ?? this.step,
-    mnemonicError: clearMnemonicError
-        ? null
-        : (mnemonicError ?? this.mnemonicError),
-    passwordError: clearPasswordError
-        ? null
-        : (passwordError ?? this.passwordError),
-    submitError: clearSubmitError ? null : (submitError ?? this.submitError),
-    isSubmitting: isSubmitting ?? this.isSubmitting,
-    isMnemonicTouched: isMnemonicTouched ?? this.isMnemonicTouched,
-    isPasswordTouched: isPasswordTouched ?? this.isPasswordTouched,
-    newMnemonic: clearNewMnemonic ? null : (newMnemonic ?? this.newMnemonic),
-  );
+  final bool legacyDecisionRequired;
+
+  final List<Sensitive<String>> newShares;
 
   bool get canSubmit =>
       !isSubmitting &&
@@ -68,6 +46,39 @@ final class ResetPasswordState {
       isPasswordTouched &&
       mnemonicError == null &&
       passwordError == null;
+
+  ResetPasswordState copyWith({
+    int? step,
+    bool? isSubmitting,
+    String? mnemonicError,
+    String? passwordError,
+    String? submitError,
+    bool? isMnemonicTouched,
+    bool? isPasswordTouched,
+    Sensitive<String>? newMnemonic,
+    bool? legacyDecisionRequired,
+    List<Sensitive<String>>? newShares,
+    bool clearMnemonicError = false,
+    bool clearPasswordError = false,
+    bool clearSubmitError = false,
+    bool clearNewMnemonic = false,
+  }) => ResetPasswordState(
+    step: step ?? this.step,
+    isSubmitting: isSubmitting ?? this.isSubmitting,
+    mnemonicError: clearMnemonicError
+        ? null
+        : (mnemonicError ?? this.mnemonicError),
+    passwordError: clearPasswordError
+        ? null
+        : (passwordError ?? this.passwordError),
+    submitError: clearSubmitError ? null : (submitError ?? this.submitError),
+    isMnemonicTouched: isMnemonicTouched ?? this.isMnemonicTouched,
+    isPasswordTouched: isPasswordTouched ?? this.isPasswordTouched,
+    newMnemonic: clearNewMnemonic ? null : (newMnemonic ?? this.newMnemonic),
+    legacyDecisionRequired:
+        legacyDecisionRequired ?? this.legacyDecisionRequired,
+    newShares: newShares ?? this.newShares,
+  );
 }
 
 final resetPasswordControllerProvider =
@@ -76,6 +87,8 @@ final resetPasswordControllerProvider =
     );
 
 class ResetPasswordController extends Notifier<ResetPasswordState> {
+  static const _validWordCounts = {12, 15, 18, 21, 24};
+
   bool _disposed = false;
   VaultKey? _pendingNewKey;
 
@@ -86,14 +99,28 @@ class ResetPasswordController extends Notifier<ResetPasswordState> {
       _pendingNewKey?.zeroize();
       _pendingNewKey = null;
     });
-    return const ResetPasswordState();
+
+    return const ResetPasswordState(step: 0, isSubmitting: false);
   }
 
-  String? validateMnemonic(String value) {
-    final trimmed = value.trim();
-    if (trimmed.isEmpty) return 'fieldRequired';
-    final words = trimmed.split(RegExp(r'\s+'));
-    if (words.length != 12 && words.length != 24) {
+  void onMnemonicChanged(String next) {
+    if (_disposed) return;
+
+    final error = _validateMnemonic(next);
+    state = state.copyWith(
+      mnemonicError: error,
+      clearMnemonicError: error == null,
+      isMnemonicTouched: true,
+      clearSubmitError: true,
+    );
+  }
+
+  String? _validateMnemonic(String raw) {
+    final text = raw.trim();
+    if (text.isEmpty) return 'fieldRequired';
+
+    final words = text.split(RegExp(r'\s+'));
+    if (!_validWordCounts.contains(words.length)) {
       return 'recoveryInvalidMnemonic';
     }
     return null;
@@ -106,25 +133,15 @@ class ResetPasswordController extends Notifier<ResetPasswordState> {
     return null;
   }
 
-  void onMnemonicChanged(String value) {
-    if (_disposed) return;
-    final error = validateMnemonic(value);
-    state = state.copyWith(
-      mnemonicError: error,
-      clearMnemonicError: error == null,
-      clearSubmitError: true,
-      isMnemonicTouched: true,
-    );
-  }
-
   void onPasswordChanged(String next, String repeat) {
     if (_disposed) return;
+
     final error = validatePasswords(next, repeat);
     state = state.copyWith(
       passwordError: error,
       clearPasswordError: error == null,
-      clearSubmitError: true,
       isPasswordTouched: true,
+      clearSubmitError: true,
     );
   }
 
@@ -132,54 +149,74 @@ class ResetPasswordController extends Notifier<ResetPasswordState> {
     required String mnemonic,
     required String newPassword,
   }) async {
-    if (state.isSubmitting || _disposed) return null;
+    if (_disposed || state.isSubmitting) return null;
 
-    final mnemonicErr = validateMnemonic(mnemonic);
-    if (mnemonicErr != null) {
-      state = state.copyWith(mnemonicError: mnemonicErr);
-      return mnemonicErr;
+    final mError = _validateMnemonic(mnemonic);
+    if (mError != null) {
+      state = state.copyWith(mnemonicError: mError, isMnemonicTouched: true);
+      return mError;
     }
 
-    final passwordErr = validatePasswords(newPassword, newPassword);
-    if (passwordErr != null) {
-      state = state.copyWith(passwordError: passwordErr);
-      return passwordErr;
-    }
+    final pError = state.passwordError;
+    if (pError != null) return pError;
+    if (!state.canSubmit) return 'resetPasswordFailed';
 
     state = state.copyWith(isSubmitting: true, clearSubmitError: true);
     final busy = ref.read(vaultBusyProvider.notifier)..begin();
     VaultKey? oldKey;
 
     try {
-      oldKey = await ref
-          .read(restoreFromMnemonicProvider)
-          .call(Sensitive(mnemonic.trim()));
+      // P0 №4: fail fast до деривации ключа (Argon2).
+      if (!await ref
+          .read(emergencyAccessRepositoryProvider)
+          .isEmergencyModeActive()) {
+        return _fail('emergencyNotActive');
+      }
+
+      final crypto = ref.read(recoveryCryptoProvider);
+      if (!await crypto.validateMnemonic(Sensitive(mnemonic.trim()))) {
+        return _fail('recoveryInvalidMnemonic');
+      }
+
+      oldKey = await crypto.deriveKeyFromMnemonic(Sensitive(mnemonic.trim()));
 
       final useCase = ResetMasterPassword(
         masterKey: ref.read(sessionMasterKeyProvider),
         vault: ref.read(vaultRepositoryProvider),
-        recoveryCrypto: ref.read(recoveryCryptoProvider),
+        recoveryCrypto: crypto,
         cipher: ref.read(vaultCipherProvider),
         emergencyAccess: ref.read(emergencyAccessRepositoryProvider),
         biometrics: ref.read(biometricsRepositoryProvider),
       );
 
-      final result = await useCase(oldKey: oldKey, newPassword: newPassword);
+      final result = await useCase(
+        oldKey: oldKey,
+        newPassword: newPassword,
+        mode: ResetPasswordMode.emergencyRecovery,
+      );
 
       switch (result.status) {
         case ResetMasterPasswordStatus.success:
           _pendingNewKey = result.newKey;
           if (!_disposed) {
-            state = state.copyWith(step: 1, newMnemonic: result.newMnemonic);
+            state = state.copyWith(
+              step: 1,
+              newMnemonic: result.newMnemonic,
+              legacyDecisionRequired: result.legacyDecisionRequired,
+              clearSubmitError: true,
+            );
           }
           return null;
         case ResetMasterPasswordStatus.failed:
-          return 'resetPasswordFailed';
+          return _fail('resetPasswordFailed');
       }
     } on AuthException catch (e) {
-      return e.message;
-    } catch (_) {
-      return 'resetPasswordFailed';
+      return _fail(
+        e.message == 'emergency_not_active' ? 'emergencyNotActive' : e.message,
+      );
+    } catch (e) {
+      AppLogger.error('mnemonic reset failed (${e.runtimeType})');
+      return _fail('resetPasswordFailed');
     } finally {
       oldKey?.zeroize();
       busy.end();
@@ -187,6 +224,13 @@ class ResetPasswordController extends Notifier<ResetPasswordState> {
         state = state.copyWith(isSubmitting: false);
       }
     }
+  }
+
+  String _fail(String key) {
+    if (!_disposed) {
+      state = state.copyWith(submitError: key);
+    }
+    return key;
   }
 
   Future<String?> confirmNewMnemonic() async {
@@ -210,15 +254,93 @@ class ResetPasswordController extends Notifier<ResetPasswordState> {
           .setBackupCompleted(true);
 
       await ref.read(sessionControllerProvider.notifier).lock();
-      _pendingNewKey = null;
 
-      return ok ? null : 'backupSaveFailed';
-    } catch (_) {
+      if (!ok) {
+        _finalizeKey();
+        return 'resetPasswordCritical';
+      }
+
+      if (!state.legacyDecisionRequired) {
+        _finalizeKey();
+      }
+      return null;
+    } catch (e) {
+      AppLogger.error('mnemonic reset confirm failed (${e.runtimeType})');
       try {
         await ref.read(sessionControllerProvider.notifier).lock();
       } catch (_) {}
-      _pendingNewKey = null;
-      return 'backupSaveFailed';
+      _finalizeKey();
+      return 'resetPasswordCritical';
+    } finally {
+      busy.end();
+      if (!_disposed) {
+        state = state.copyWith(isSubmitting: false);
+      }
+    }
+  }
+
+  void _finalizeKey() {
+    _pendingNewKey?.zeroize();
+    _pendingNewKey = null;
+  }
+
+  Future<String?> regenerateLegacyKit() async {
+    final key = _pendingNewKey;
+    if (_disposed || state.isSubmitting) return 'kitRegenerationFailed';
+    if (key == null) return 'kitRegenerationFailed';
+
+    state = state.copyWith(isSubmitting: true);
+    final busy = ref.read(vaultBusyProvider.notifier)..begin();
+    try {
+      final repo = ref.read(emergencyAccessRepositoryProvider);
+      final EmergencyAccessConfig? config = await repo.getConfig();
+      if (config == null || !config.isEnabled) return 'kitRegenerationFailed';
+
+      final shares = await ref
+          .read(recoveryCryptoProvider)
+          .splitKey(
+            key,
+            total: config.totalShares,
+            threshold: config.threshold,
+          );
+
+      await repo.updateLastActivity();
+
+      _finalizeKey();
+      if (!_disposed) {
+        state = state.copyWith(
+          newShares: shares,
+          legacyDecisionRequired: false,
+          step: 2,
+        );
+      }
+      return null;
+    } catch (e) {
+      AppLogger.error('legacy kit regeneration failed (${e.runtimeType})');
+      return 'kitRegenerationFailed';
+    } finally {
+      busy.end();
+      if (!_disposed) {
+        state = state.copyWith(isSubmitting: false);
+      }
+    }
+  }
+
+  Future<String?> disableLegacyKit() async {
+    if (_disposed || state.isSubmitting) return 'kitDisableFailed';
+
+    state = state.copyWith(isSubmitting: true);
+    final busy = ref.read(vaultBusyProvider.notifier)..begin();
+    try {
+      await ref.read(emergencyAccessRepositoryProvider).disable();
+      _finalizeKey();
+      if (!_disposed) {
+        state = state.copyWith(legacyDecisionRequired: false);
+      }
+      return 'legacyDisabledNoRecovery';
+    } catch (e) {
+      AppLogger.error('legacy kit disable failed (${e.runtimeType})');
+      return 'kitDisableFailed';
     } finally {
       busy.end();
       if (!_disposed) {

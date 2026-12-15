@@ -3,20 +3,36 @@ import 'package:safebox/core/crypto/master_key_service.dart';
 import 'package:safebox/core/crypto/recovery_crypto.dart';
 import 'package:safebox/core/crypto/vault_cipher.dart';
 import 'package:safebox/core/crypto/vault_key.dart';
+import 'package:safebox/core/error/auth_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/core/utils/sensitive.dart';
+import 'package:safebox/domain/entities/emergency_access_config.dart';
 import 'package:safebox/domain/repositories/biometrics_repository.dart';
 import 'package:safebox/domain/repositories/emergency_access_repository.dart';
 import 'package:safebox/domain/repositories/vault_repository.dart';
 
 enum ResetMasterPasswordStatus { success, failed }
 
+/// Происхождение oldKey.
+/// [knownPassword] — пользователь знает текущий пароль, guard не нужен.
+/// [emergencyRecovery] — reset без знания пароля (shares/мнемоника),
+/// разрешён только при активном emergency mode.
+enum ResetPasswordMode { knownPassword, emergencyRecovery }
+
 final class ResetMasterPasswordResult {
-  const ResetMasterPasswordResult(this.status, {this.newMnemonic, this.newKey});
+  const ResetMasterPasswordResult(
+    this.status, {
+    this.newMnemonic,
+    this.newKey,
+    this.legacyDecisionRequired = false,
+  });
 
   final ResetMasterPasswordStatus status;
   final Sensitive<String>? newMnemonic;
   final VaultKey? newKey;
+
+  /// Digital Legacy был включён до reset: нужен новый kit или явное отключение.
+  final bool legacyDecisionRequired;
 }
 
 final class ResetMasterPassword {
@@ -44,7 +60,20 @@ final class ResetMasterPassword {
   Future<ResetMasterPasswordResult> call({
     required VaultKey oldKey,
     required String newPassword,
+    required ResetPasswordMode mode,
   }) async {
+    if (mode == ResetPasswordMode.emergencyRecovery &&
+        !await _emergencyAccess.isEmergencyModeActive()) {
+      throw AuthException('emergency_not_active');
+    }
+
+    EmergencyAccessConfig? legacyConfig;
+    try {
+      legacyConfig = await _emergencyAccess.getConfig();
+    } catch (e) {
+      AppLogger.warning('emergency config read failed (${e.runtimeType})');
+    }
+
     VaultKey? newKey;
     var filesCommitted = false;
 
@@ -82,15 +111,16 @@ final class ResetMasterPassword {
       } catch (_) {}
 
       try {
-        await _emergencyAccess.disable();
+        await _emergencyAccess.updateLastActivity();
       } catch (e) {
-        AppLogger.warning('emergency disable failed (${e.runtimeType})');
+        AppLogger.warning('emergency activity bump failed (${e.runtimeType})');
       }
 
       return ResetMasterPasswordResult(
         ResetMasterPasswordStatus.success,
         newMnemonic: newMnemonic,
         newKey: newKey,
+        legacyDecisionRequired: legacyConfig?.isEnabled ?? false,
       );
     } catch (e) {
       AppLogger.error('master reset failed (${e.runtimeType})');

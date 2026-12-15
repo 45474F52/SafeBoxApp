@@ -24,16 +24,27 @@ final class EmergencyRecoveryState {
     this.passwordError,
     this.isPasswordTouched = false,
     this.newMnemonic,
+    this.legacyDecisionRequired = false,
+    this.newShares = const [],
   });
 
   final List<Sensitive<String>> shares;
   final AsyncValue<EmergencyAccessConfig?> config;
+
+  /// 0 — ввод shares, 1 — новая мнемоника, 2 — новый kit (newShares).
   final int step;
   final bool isSubmitting;
   final String? errorKey;
   final String? passwordError;
   final bool isPasswordTouched;
   final Sensitive<String>? newMnemonic;
+
+  /// Kit был настроен до reset: после confirmNewMnemonic нужен выбор
+  /// regenerateLegacyKit() / disableLegacyKit().
+  final bool legacyDecisionRequired;
+
+  /// Новые shares после перегенерации (step 2).
+  final List<Sensitive<String>> newShares;
 
   int get threshold => config.value?.threshold ?? 0;
 
@@ -53,6 +64,8 @@ final class EmergencyRecoveryState {
     String? passwordError,
     bool? isPasswordTouched,
     Sensitive<String>? newMnemonic,
+    bool? legacyDecisionRequired,
+    List<Sensitive<String>>? newShares,
     bool clearError = false,
     bool clearPasswordError = false,
     bool clearNewMnemonic = false,
@@ -67,6 +80,9 @@ final class EmergencyRecoveryState {
         : (passwordError ?? this.passwordError),
     isPasswordTouched: isPasswordTouched ?? this.isPasswordTouched,
     newMnemonic: clearNewMnemonic ? null : (newMnemonic ?? this.newMnemonic),
+    legacyDecisionRequired:
+        legacyDecisionRequired ?? this.legacyDecisionRequired,
+    newShares: newShares ?? this.newShares,
   );
 }
 
@@ -189,6 +205,14 @@ class EmergencyRecoveryController extends Notifier<EmergencyRecoveryState> {
     VaultKey? recoveredKey;
 
     try {
+      // P0 №4: fail fast до деривации ключа (Argon2).
+      // Авторитетный guard — в use-case, здесь только UX.
+      if (!await ref
+          .read(emergencyAccessRepositoryProvider)
+          .isEmergencyModeActive()) {
+        return 'emergencyNotActive';
+      }
+
       recoveredKey = await ref
           .read(restoreFromSharesProvider)
           .call(state.shares);
@@ -205,20 +229,27 @@ class EmergencyRecoveryController extends Notifier<EmergencyRecoveryState> {
       final result = await useCase(
         oldKey: recoveredKey,
         newPassword: newPassword,
+        mode: ResetPasswordMode.emergencyRecovery,
       );
 
       switch (result.status) {
         case ResetMasterPasswordStatus.success:
           _pendingNewKey = result.newKey;
           if (!_disposed) {
-            state = state.copyWith(step: 1, newMnemonic: result.newMnemonic);
+            state = state.copyWith(
+              step: 1,
+              newMnemonic: result.newMnemonic,
+              legacyDecisionRequired: result.legacyDecisionRequired,
+            );
           }
           return null;
         case ResetMasterPasswordStatus.failed:
           return 'resetPasswordFailed';
       }
     } on AuthException catch (e) {
-      return e.message;
+      return e.message == 'emergency_not_active'
+          ? 'emergencyNotActive'
+          : e.message;
     } catch (e) {
       AppLogger.error('emergency recovery failed (${e.runtimeType})');
       return 'resetPasswordFailed';
@@ -252,15 +283,95 @@ class EmergencyRecoveryController extends Notifier<EmergencyRecoveryState> {
           .setBackupCompleted(true);
 
       await ref.read(sessionControllerProvider.notifier).lock();
-      _pendingNewKey = null;
 
-      return ok ? null : 'backupSaveFailed';
+      if (!ok) {
+        _finalizeKey();
+        return 'backupSaveFailed';
+      }
+
+      // P0 №5: ключ жив до решения по kit — splitKey требует newKey.
+      if (!state.legacyDecisionRequired) {
+        _finalizeKey();
+      }
+      return null;
     } catch (_) {
       try {
         await ref.read(sessionControllerProvider.notifier).lock();
       } catch (_) {}
-      _pendingNewKey = null;
+      _finalizeKey();
       return 'backupSaveFailed';
+    } finally {
+      busy.end();
+      if (!_disposed) {
+        state = state.copyWith(isSubmitting: false);
+      }
+    }
+  }
+
+  void _finalizeKey() {
+    _pendingNewKey?.zeroize();
+    _pendingNewKey = null;
+  }
+
+  /// P0 №5: новый kit под новый ключ. null — успех, иначе ключ ошибки.
+  Future<String?> regenerateLegacyKit() async {
+    final key = _pendingNewKey;
+    if (_disposed || state.isSubmitting) return 'kitRegenerationFailed';
+    if (key == null) return 'kitRegenerationFailed';
+
+    state = state.copyWith(isSubmitting: true, clearError: true);
+    final busy = ref.read(vaultBusyProvider.notifier)..begin();
+    try {
+      final repo = ref.read(emergencyAccessRepositoryProvider);
+      final config = state.config.value ?? await repo.getConfig();
+      if (config == null || !config.isEnabled) return 'kitRegenerationFailed';
+
+      final shares = await ref
+          .read(recoveryCryptoProvider)
+          .splitKey(
+            key,
+            total: config.totalShares,
+            threshold: config.threshold,
+          );
+      // Таймер сбрасываем только после успешной генерации — иначе retry.
+      await repo.updateLastActivity();
+
+      _finalizeKey();
+      if (!_disposed) {
+        state = state.copyWith(
+          newShares: shares,
+          legacyDecisionRequired: false,
+          step: 2,
+        );
+      }
+      return null;
+    } catch (e) {
+      AppLogger.error('legacy kit regeneration failed (${e.runtimeType})');
+      return 'kitRegenerationFailed';
+    } finally {
+      busy.end();
+      if (!_disposed) {
+        state = state.copyWith(isSubmitting: false);
+      }
+    }
+  }
+
+  /// P0 №5: явное отключение. Возвращает ключ ПРЕДУПРЕЖДЕНИЯ (не ошибки).
+  Future<String?> disableLegacyKit() async {
+    if (_disposed || state.isSubmitting) return 'kitDisableFailed';
+
+    state = state.copyWith(isSubmitting: true, clearError: true);
+    final busy = ref.read(vaultBusyProvider.notifier)..begin();
+    try {
+      await ref.read(emergencyAccessRepositoryProvider).disable();
+      _finalizeKey();
+      if (!_disposed) {
+        state = state.copyWith(legacyDecisionRequired: false);
+      }
+      return 'legacyDisabledNoRecovery';
+    } catch (e) {
+      AppLogger.error('legacy kit disable failed (${e.runtimeType})');
+      return 'kitDisableFailed';
     } finally {
       busy.end();
       if (!_disposed) {

@@ -4610,4 +4610,49 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get autostartEnableHint =>
       'Стартует в трее — автозаполнение работает без открытия приложения';
+
+  @override
+  String get legacyDisabledWarningTitle => 'Без восстановления';
+
+  @override
+  String get legacyWarningOk => 'Понятно';
+
+  @override
+  String get legacyKitNewSharesTitle => 'Новый комплект Digital Legacy';
+
+  @override
+  String get legacyKitNewSharesHint =>
+      'Сохраните новые фрагменты и передайте их доверенным лицам. Старые фрагменты больше не действуют.';
+
+  @override
+  String get legacyKitDone => 'Готово';
+
+  @override
+  String get emergencyNotActive =>
+      'Аварийное восстановление недоступно: период неактивности не истёк.';
+
+  @override
+  String get legacyDecisionTitle => 'Обновить Digital Legacy?';
+
+  @override
+  String get legacyDecisionMessage =>
+      'Мастер-пароль изменён, старые фрагменты больше не подходят. Сгенерировать новый комплект или отключить Digital Legacy?';
+
+  @override
+  String get legacyRegenerateKit => 'Новый комплект';
+
+  @override
+  String get legacyDisableKit => 'Отключить';
+
+  @override
+  String get legacyDisabledNoRecovery =>
+      'Digital Legacy отключён. Вы остались без аварийного восстановления.';
+
+  @override
+  String get kitRegenerationFailed =>
+      'Не удалось сгенерировать новый комплект. Попробуйте ещё раз.';
+
+  @override
+  String get kitDisableFailed =>
+      'Не удалось отключить Digital Legacy. Попробуйте ещё раз.';
 }

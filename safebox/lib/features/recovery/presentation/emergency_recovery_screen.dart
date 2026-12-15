@@ -10,6 +10,8 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/features/recovery/application/emergency_recovery_controller.dart';
+import 'package:safebox/features/recovery/presentation/widgets/legacy_kit_flow.dart';
+import 'package:safebox/features/recovery/presentation/widgets/legacy_kit_shares_step.dart';
 import 'package:safebox/features/recovery/presentation/widgets/new_mnemonic_step.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_card.dart';
@@ -58,27 +60,39 @@ class _EmergencyRecoveryScreenState
   Widget build(BuildContext context) {
     final state = ref.watch(emergencyRecoveryControllerProvider);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.emergencyRecoveryTitle)),
-      body: state.config.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) =>
-            Center(child: Text(context.l10n.emergencyConfigLoadFailed)),
-        data: (config) {
-          if (config == null || !config.isEnabled) {
-            return Center(child: Text(context.l10n.emergencyNotConfigured));
-          }
+    // «Назад» запрещён во время операций и до решения по kit:
+    // dispose занулит ключ, незавершённый reset оставит пользователя без recovery.
+    return PopScope(
+      canPop: !state.isSubmitting && !state.legacyDecisionRequired,
+      child: Scaffold(
+        appBar: AppBar(title: Text(context.l10n.emergencyRecoveryTitle)),
+        body: state.config.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (_, _) =>
+              Center(child: Text(context.l10n.emergencyConfigLoadFailed)),
+          data: (config) {
+            if (state.step == 2 && state.newShares.isNotEmpty) {
+              return LegacyKitSharesStep(
+                shares: state.newShares,
+                onDone: () => context.go('/login'),
+              );
+            }
 
-          if (state.step == 1 && state.newMnemonic != null) {
-            return NewMnemonicStep(
-              mnemonic: state.newMnemonic!,
-              isSubmitting: state.isSubmitting,
-              onConfirm: () => _confirmNewMnemonic(),
-            );
-          }
+            if (state.step == 1 && state.newMnemonic != null) {
+              return NewMnemonicStep(
+                mnemonic: state.newMnemonic!,
+                isSubmitting: state.isSubmitting,
+                onConfirm: () => _confirmNewMnemonic(),
+              );
+            }
 
-          return _buildForm(state);
-        },
+            if (config == null || !config.isEnabled) {
+              return Center(child: Text(context.l10n.emergencyNotConfigured));
+            }
+
+            return _buildForm(state);
+          },
+        ),
       ),
     );
   }
@@ -491,29 +505,52 @@ class _EmergencyRecoveryScreenState
   }
 
   Future<void> _confirmNewMnemonic() async {
-    final errorKey = await ref
-        .read(emergencyRecoveryControllerProvider.notifier)
-        .confirmNewMnemonic();
+    final c = ref.read(emergencyRecoveryControllerProvider.notifier);
+    final errorKey = await c.confirmNewMnemonic();
 
     if (!mounted) return;
 
-    if (errorKey == null) {
-      context.go('/login');
-    } else {
+    if (errorKey != null) {
       _toast(_msg(errorKey), isError: true);
+      return;
+    }
+
+    final state = ref.read(emergencyRecoveryControllerProvider);
+    if (!state.legacyDecisionRequired) {
+      context.go('/login');
+      return;
+    }
+
+    // P0 №5: kit был настроен — выбор regen/disable до закрытия flow.
+    final outcome = await runLegacyKitDecisionFlow(
+      context,
+      regenerate: c.regenerateLegacyKit,
+      disable: c.disableLegacyKit,
+    );
+    if (!mounted) return;
+
+    switch (outcome) {
+      case LegacyKitFlowOutcome.disabled:
+        context.go('/login');
+      case LegacyKitFlowOutcome.regenerated:
+        break; // step 2 отрендерится через state.step
+      case LegacyKitFlowOutcome.aborted:
+        break;
     }
   }
 
   void _toast(String message, {bool isError = false}) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: isError
-            ? Theme.of(context).colorScheme.errorContainer
-            : Theme.of(context).colorScheme.primaryContainer,
-        duration: const Duration(seconds: 2),
-      ),
-    );
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: isError
+              ? Theme.of(context).colorScheme.errorContainer
+              : Theme.of(context).colorScheme.primaryContainer,
+          duration: const Duration(seconds: 2),
+        ),
+      );
   }
 
   String _msg(String key) => switch (key) {
@@ -527,6 +564,11 @@ class _EmergencyRecoveryScreenState
     'recovery_invalid_key' => context.l10n.recoveryInvalidKey,
     'resetPasswordFailed' => context.l10n.resetPasswordFailed,
     'backupSaveFailed' => context.l10n.backupSaveFailed,
+    'emergencyNotActive' => context.l10n.emergencyNotActive,
+    'emergency_not_active' => context.l10n.emergencyNotActive,
+    'kitRegenerationFailed' => context.l10n.kitRegenerationFailed,
+    'kitDisableFailed' => context.l10n.kitDisableFailed,
+    'legacyDisabledNoRecovery' => context.l10n.legacyDisabledNoRecovery,
     _ => context.l10n.resetPasswordFailed,
   };
 }

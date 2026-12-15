@@ -4538,4 +4538,48 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get autostartEnableHint =>
       'Starts in tray, so autofill works without opening the app';
+
+  @override
+  String get legacyDisabledWarningTitle => 'No recovery';
+
+  @override
+  String get legacyWarningOk => 'Understood';
+
+  @override
+  String get legacyKitNewSharesTitle => 'New Digital Legacy kit';
+
+  @override
+  String get legacyKitNewSharesHint =>
+      'Save the new shares and distribute them to trusted contacts. Old shares no longer work.';
+
+  @override
+  String get legacyKitDone => 'Done';
+
+  @override
+  String get emergencyNotActive =>
+      'Emergency recovery is unavailable: the inactivity period has not expired.';
+
+  @override
+  String get legacyDecisionTitle => 'Update Digital Legacy?';
+
+  @override
+  String get legacyDecisionMessage =>
+      'Master password changed; old shares no longer work. Generate a new kit or disable Digital Legacy?';
+
+  @override
+  String get legacyRegenerateKit => 'New kit';
+
+  @override
+  String get legacyDisableKit => 'Disable';
+
+  @override
+  String get legacyDisabledNoRecovery =>
+      'Digital Legacy disabled. You are left without emergency recovery.';
+
+  @override
+  String get kitRegenerationFailed =>
+      'Failed to generate a new kit. Try again.';
+
+  @override
+  String get kitDisableFailed => 'Failed to disable Digital Legacy. Try again.';
 }

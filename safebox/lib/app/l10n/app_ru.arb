@@ -1316,5 +1316,18 @@
     "autofillCopyCommand": "Скопировать команду регистрации",
     "autofillCommandCopied": "Команда скопирована",
     "autostartEnable": "Запускать SafeBox при старте системы",
-    "autostartEnableHint": "Стартует в трее — автозаполнение работает без открытия приложения"
+    "autostartEnableHint": "Стартует в трее — автозаполнение работает без открытия приложения",
+    "legacyDisabledWarningTitle": "Без восстановления",
+    "legacyWarningOk": "Понятно",
+    "legacyKitNewSharesTitle": "Новый комплект Digital Legacy",
+    "legacyKitNewSharesHint": "Сохраните новые фрагменты и передайте их доверенным лицам. Старые фрагменты больше не действуют.",
+    "legacyKitDone": "Готово",
+    "emergencyNotActive": "Аварийное восстановление недоступно: период неактивности не истёк.",
+    "legacyDecisionTitle": "Обновить Digital Legacy?",
+    "legacyDecisionMessage": "Мастер-пароль изменён, старые фрагменты больше не подходят. Сгенерировать новый комплект или отключить Digital Legacy?",
+    "legacyRegenerateKit": "Новый комплект",
+    "legacyDisableKit": "Отключить",
+    "legacyDisabledNoRecovery": "Digital Legacy отключён. Вы остались без аварийного восстановления.",
+    "kitRegenerationFailed": "Не удалось сгенерировать новый комплект. Попробуйте ещё раз.",
+    "kitDisableFailed": "Не удалось отключить Digital Legacy. Попробуйте ещё раз."
 }

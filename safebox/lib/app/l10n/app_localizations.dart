@@ -8004,6 +8004,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Starts in tray, so autofill works without opening the app'**
   String get autostartEnableHint;
+
+  /// No description provided for @legacyDisabledWarningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No recovery'**
+  String get legacyDisabledWarningTitle;
+
+  /// No description provided for @legacyWarningOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Understood'**
+  String get legacyWarningOk;
+
+  /// No description provided for @legacyKitNewSharesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New Digital Legacy kit'**
+  String get legacyKitNewSharesTitle;
+
+  /// No description provided for @legacyKitNewSharesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the new shares and distribute them to trusted contacts. Old shares no longer work.'**
+  String get legacyKitNewSharesHint;
+
+  /// No description provided for @legacyKitDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get legacyKitDone;
+
+  /// No description provided for @emergencyNotActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency recovery is unavailable: the inactivity period has not expired.'**
+  String get emergencyNotActive;
+
+  /// No description provided for @legacyDecisionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Digital Legacy?'**
+  String get legacyDecisionTitle;
+
+  /// No description provided for @legacyDecisionMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Master password changed; old shares no longer work. Generate a new kit or disable Digital Legacy?'**
+  String get legacyDecisionMessage;
+
+  /// No description provided for @legacyRegenerateKit.
+  ///
+  /// In en, this message translates to:
+  /// **'New kit'**
+  String get legacyRegenerateKit;
+
+  /// No description provided for @legacyDisableKit.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable'**
+  String get legacyDisableKit;
+
+  /// No description provided for @legacyDisabledNoRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital Legacy disabled. You are left without emergency recovery.'**
+  String get legacyDisabledNoRecovery;
+
+  /// No description provided for @kitRegenerationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to generate a new kit. Try again.'**
+  String get kitRegenerationFailed;
+
+  /// No description provided for @kitDisableFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to disable Digital Legacy. Try again.'**
+  String get kitDisableFailed;
 }
 
 class _AppLocalizationsDelegate
