@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 
 class CardsSearchBar extends StatefulWidget {
   const CardsSearchBar({
@@ -49,8 +49,6 @@ class _CardsSearchBarState extends State<CardsSearchBar> {
 
   @override
   Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
-
     return TextField(
       controller: _ctl,
       textInputAction: TextInputAction.search,
@@ -66,7 +64,7 @@ class _CardsSearchBarState extends State<CardsSearchBar> {
                   widget.onChanged('');
                 },
               ),
-        hintText: strings.cardsSearchHint,
+        hintText: context.l10n.cardsSearchHint,
         border: const OutlineInputBorder(),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,

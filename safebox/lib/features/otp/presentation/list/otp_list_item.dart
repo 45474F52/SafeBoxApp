@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/entities/otp_account.dart';
 import 'package:safebox/features/otp/application/otp_code_generator.dart';
 import 'package:safebox/features/otp/presentation/list/widgets/otp_list_display.dart';
@@ -37,7 +37,6 @@ class OtpListItem extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final strings = AppLocalizations.of(context);
     final title = _displayTitle();
     final subtitle = item.account.isNotEmpty && item.account != title
         ? item.account
@@ -52,7 +51,7 @@ class OtpListItem extends ConsumerWidget {
         borderRadius: _rowRadius,
         onTap: onTap,
         onLongPress: onLongPress,
-        onSecondaryTap: () => _showContextMenu(context, ref, strings),
+        onSecondaryTap: () => _showContextMenu(context, ref),
         child: Container(
           height: _rowContentHeight,
           padding: _rowPadding,
@@ -101,11 +100,7 @@ class OtpListItem extends ConsumerWidget {
     return String.fromCharCode(source.runes.first).toUpperCase();
   }
 
-  void _showContextMenu(
-    BuildContext context,
-    WidgetRef ref,
-    AppLocalizations strings,
-  ) {
+  void _showContextMenu(BuildContext context, WidgetRef ref) {
     final messenger = ScaffoldMessenger.of(context);
     showModalBottomSheet<void>(
       context: context,
@@ -115,25 +110,27 @@ class OtpListItem extends ConsumerWidget {
           children: [
             ListTile(
               leading: const Icon(Icons.security),
-              title: Text(strings.otpCopyCode),
+              title: Text(context.l10n.otpCopyCode),
               onTap: () async {
                 Navigator.of(ctx).pop();
                 final code = OtpCodeGenerator.generate(item);
                 if (code == null) return;
-                await Clipboard.setData(ClipboardData(text: code));
                 messenger.showSnackBar(
-                  SnackBar(content: Text(strings.otpCopied)),
+                  SnackBar(content: Text(context.l10n.otpCopied)),
                 );
+                await Clipboard.setData(ClipboardData(text: code));
               },
             ),
             ListTile(
               leading: const Icon(Icons.person_outline),
-              title: Text(strings.otpCopyAccount),
+              title: Text(context.l10n.otpCopyAccount),
               onTap: () async {
                 Navigator.of(ctx).pop();
                 if (item.account.isEmpty) return;
+                messenger.showSnackBar(
+                  SnackBar(content: Text(context.l10n.copied)),
+                );
                 await Clipboard.setData(ClipboardData(text: item.account));
-                messenger.showSnackBar(SnackBar(content: Text(strings.copied)));
               },
             ),
             const Divider(height: 1),
@@ -142,7 +139,7 @@ class OtpListItem extends ConsumerWidget {
                 Icons.delete_outline,
                 color: Theme.of(ctx).colorScheme.error,
               ),
-              title: Text(strings.otpDelete),
+              title: Text(context.l10n.otpDelete),
               onTap: () {
                 Navigator.of(ctx).pop();
                 onDelete();

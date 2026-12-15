@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/otp/presentation/edit/otp_edit_controller.dart';
 import 'package:safebox/features/otp/presentation/edit/otp_edit_view_state.dart';
 import 'package:safebox/features/otp/presentation/edit/widgets/otp_form.dart';
@@ -41,19 +41,18 @@ class _OtpDetailPaneState extends ConsumerState<OtpDetailPane> {
 
     if (next.errorMessageKey != null &&
         prev?.errorMessageKey != next.errorMessageKey) {
-      final s = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_resolveError(s, next.errorMessageKey!))),
+        SnackBar(content: Text(_resolveError(next.errorMessageKey!))),
       );
       ref.read(otpEditControllerProvider(widget.id).notifier).dismissError();
     }
   }
 
-  String _resolveError(AppLocalizations s, String key) => switch (key) {
-    'otpNotFound' => s.otpNotFound,
-    'otpLoadFailed' => s.otpLoadFailed,
-    'otpSaveFailed' => s.otpSaveFailed,
-    'otpDeleteFailed' => s.otpDeleteFailed,
+  String _resolveError(String key) => switch (key) {
+    'otpNotFound' => context.l10n.otpNotFound,
+    'otpLoadFailed' => context.l10n.otpLoadFailed,
+    'otpSaveFailed' => context.l10n.otpSaveFailed,
+    'otpDeleteFailed' => context.l10n.otpDeleteFailed,
     _ => key,
   };
 
@@ -73,16 +72,17 @@ class _OtpDetailPaneState extends ConsumerState<OtpDetailPane> {
     );
     final state = ref.watch(otpEditControllerProvider(widget.id));
     final ctl = ref.read(otpEditControllerProvider(widget.id).notifier);
-    final s = AppLocalizations.of(context);
     if (state.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
     final d = state.draft;
     final title = state.mode == OtpEditMode.create
-        ? s.otpEditTitleNew
+        ? context.l10n.otpEditTitleNew
         : (d.issuer.isNotEmpty
               ? d.issuer
-              : (d.account.isNotEmpty ? d.account : s.otpEditTitleEdit));
+              : (d.account.isNotEmpty
+                    ? d.account
+                    : context.l10n.otpEditTitleEdit));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -102,7 +102,7 @@ class _OtpDetailPaneState extends ConsumerState<OtpDetailPane> {
               if (state.mode == OtpEditMode.edit) ...[
                 IconButton(
                   icon: const Icon(Icons.qr_code),
-                  tooltip: s.shareAction,
+                  tooltip: context.l10n.shareAction,
                   onPressed: state.isDirty
                       ? null
                       : () {
@@ -124,13 +124,13 @@ class _OtpDetailPaneState extends ConsumerState<OtpDetailPane> {
                 IconButton(
                   icon: const Icon(Icons.delete_outline),
                   color: Theme.of(context).colorScheme.error,
-                  tooltip: s.otpDelete,
+                  tooltip: context.l10n.otpDelete,
                   onPressed: ctl.delete,
                 ),
               ],
               IconButton(
                 icon: const Icon(Icons.close),
-                tooltip: s.close,
+                tooltip: context.l10n.close,
                 onPressed: widget.onClose,
               ),
             ],
@@ -153,7 +153,7 @@ class _OtpDetailPaneState extends ConsumerState<OtpDetailPane> {
                       height: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : Text(s.otpSave),
+                  : Text(context.l10n.otpSave),
             ),
           ),
         ),

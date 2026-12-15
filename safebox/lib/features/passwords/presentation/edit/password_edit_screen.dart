@@ -1,7 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/entities/generator_result.dart';
 import 'package:safebox/features/passwords/presentation/edit/passwords_edit_controller.dart';
 import 'package:safebox/features/passwords/presentation/edit/passwords_edit_view_state.dart';
@@ -29,9 +29,8 @@ class _PasswordsEditScreenState extends ConsumerState<PasswordsEditScreen> {
 
     if (next.errorMessageKey != null &&
         (prev?.errorMessageKey != next.errorMessageKey)) {
-      final s = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_resolveError(s, next.errorMessageKey!))),
+        SnackBar(content: Text(_resolveError(next.errorMessageKey!))),
       );
       ref
           .read(passwordsEditControllerProvider(widget.id).notifier)
@@ -47,16 +46,16 @@ class _PasswordsEditScreenState extends ConsumerState<PasswordsEditScreen> {
     }
   }
 
-  String _resolveError(AppLocalizations s, String key) {
+  String _resolveError(String key) {
     switch (key) {
       case 'passwordNotFound':
-        return s.passwordNotFound;
+        return context.l10n.passwordNotFound;
       case 'passwordLoadFailed':
-        return s.passwordLoadFailed;
+        return context.l10n.passwordLoadFailed;
       case 'passwordSaveFailed':
-        return s.passwordSaveFailed;
+        return context.l10n.passwordSaveFailed;
       case 'passwordDeleteFailed':
-        return s.passwordDeleteFailed;
+        return context.l10n.passwordDeleteFailed;
       default:
         return key;
     }
@@ -72,14 +71,13 @@ class _PasswordsEditScreenState extends ConsumerState<PasswordsEditScreen> {
       return;
     }
 
-    final s = AppLocalizations.of(context);
     final choice = await showUnsavedChangesDialog(
       context,
-      title: s.passwordsUnsavedTitle,
-      message: s.passwordsUnsavedMessage,
-      saveLabel: s.passwordsUnsavedSave,
-      discardLabel: s.passwordsUnsavedDiscard,
-      cancelLabel: s.passwordsUnsavedCancel,
+      title: context.l10n.passwordsUnsavedTitle,
+      message: context.l10n.passwordsUnsavedMessage,
+      saveLabel: context.l10n.passwordsUnsavedSave,
+      discardLabel: context.l10n.passwordsUnsavedDiscard,
+      cancelLabel: context.l10n.passwordsUnsavedCancel,
     );
 
     if (!mounted) return;
@@ -103,11 +101,10 @@ class _PasswordsEditScreenState extends ConsumerState<PasswordsEditScreen> {
     );
     final state = ref.watch(passwordsEditControllerProvider(widget.id));
     final ctl = ref.read(passwordsEditControllerProvider(widget.id).notifier);
-    final s = AppLocalizations.of(context);
 
     final title = state.mode == PasswordsEditMode.create
-        ? s.passwordsEditTitleNew
-        : s.passwordsEditTitleEdit;
+        ? context.l10n.passwordsEditTitleNew
+        : context.l10n.passwordsEditTitleEdit;
 
     return PopScope(
       canPop: !state.isDirty || state.isSaved || state.isDeleted,
@@ -122,7 +119,7 @@ class _PasswordsEditScreenState extends ConsumerState<PasswordsEditScreen> {
             if (!state.isLoading) ...[
               IconButton(
                 icon: const Icon(Icons.qr_code),
-                tooltip: s.shareAction,
+                tooltip: context.l10n.shareAction,
                 onPressed: state.isDirty
                     ? null
                     : () => context.push(
@@ -133,7 +130,7 @@ class _PasswordsEditScreenState extends ConsumerState<PasswordsEditScreen> {
               IconButton(
                 icon: const Icon(Icons.delete_outline),
                 color: Theme.of(context).colorScheme.error,
-                tooltip: s.passwordsDelete,
+                tooltip: context.l10n.passwordsDelete,
                 onPressed: ctl.delete,
               ),
             ],
@@ -177,7 +174,7 @@ class _PasswordsEditScreenState extends ConsumerState<PasswordsEditScreen> {
                             height: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : Text(s.passwordsSave),
+                        : Text(context.l10n.passwordsSave),
                   ),
                 ),
               ),

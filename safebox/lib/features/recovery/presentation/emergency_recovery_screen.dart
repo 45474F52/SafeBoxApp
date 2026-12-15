@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/features/recovery/application/emergency_recovery_controller.dart';
 import 'package:safebox/features/recovery/presentation/widgets/new_mnemonic_step.dart';
@@ -56,34 +56,34 @@ class _EmergencyRecoveryScreenState
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final state = ref.watch(emergencyRecoveryControllerProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.emergencyRecoveryTitle)),
+      appBar: AppBar(title: Text(context.l10n.emergencyRecoveryTitle)),
       body: state.config.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => Center(child: Text(l10n.emergencyConfigLoadFailed)),
+        error: (_, _) =>
+            Center(child: Text(context.l10n.emergencyConfigLoadFailed)),
         data: (config) {
           if (config == null || !config.isEnabled) {
-            return Center(child: Text(l10n.emergencyNotConfigured));
+            return Center(child: Text(context.l10n.emergencyNotConfigured));
           }
 
           if (state.step == 1 && state.newMnemonic != null) {
             return NewMnemonicStep(
               mnemonic: state.newMnemonic!,
               isSubmitting: state.isSubmitting,
-              onConfirm: () => _confirmNewMnemonic(l10n),
+              onConfirm: () => _confirmNewMnemonic(),
             );
           }
 
-          return _buildForm(l10n, state);
+          return _buildForm(state);
         },
       ),
     );
   }
 
-  Widget _buildForm(AppLocalizations l10n, EmergencyRecoveryState state) {
+  Widget _buildForm(EmergencyRecoveryState state) {
     final controller = ref.read(emergencyRecoveryControllerProvider.notifier);
     final progress = state.threshold > 0
         ? (state.shares.length / state.threshold).clamp(0.0, 1.0)
@@ -108,7 +108,7 @@ class _EmergencyRecoveryScreenState
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        l10n.emergencyRecoveryHelp,
+                        context.l10n.emergencyRecoveryHelp,
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                     ),
@@ -124,12 +124,12 @@ class _EmergencyRecoveryScreenState
                   segments: [
                     ButtonSegment(
                       value: true,
-                      label: Text(l10n.qrScanning),
+                      label: Text(context.l10n.qrScanning),
                       icon: const Icon(Icons.qr_code_scanner),
                     ),
                     ButtonSegment(
                       value: false,
-                      label: Text(l10n.loadFile),
+                      label: Text(context.l10n.loadFile),
                       icon: const Icon(Icons.upload_file),
                     ),
                   ],
@@ -148,7 +148,7 @@ class _EmergencyRecoveryScreenState
                   LinearProgressIndicator(value: progress),
                   const SizedBox(height: 8),
                   Text(
-                    l10n.sharesLoadingProgress(
+                    context.l10n.sharesLoadingProgress(
                       state.shares.length,
                       state.threshold,
                     ),
@@ -166,18 +166,18 @@ class _EmergencyRecoveryScreenState
                   Expanded(
                     child: AppTextField(
                       controller: _manualShare,
-                      label: l10n.manualShare,
-                      hint: l10n.manualShareHint,
+                      label: context.l10n.manualShare,
+                      hint: context.l10n.manualShareHint,
                       onChanged: (_) {},
-                      onSubmitted: (_) => _addManualShare(l10n, controller),
+                      onSubmitted: (_) => _addManualShare(controller),
                       textInputAction: TextInputAction.done,
                     ),
                   ),
                   const SizedBox(width: 8),
                   IconButton.filledTonal(
-                    onPressed: () => _addManualShare(l10n, controller),
+                    onPressed: () => _addManualShare(controller),
                     icon: const Icon(Icons.add),
-                    tooltip: l10n.addShare,
+                    tooltip: context.l10n.addShare,
                   ),
                 ],
               ),
@@ -191,8 +191,8 @@ class _EmergencyRecoveryScreenState
                     SizedBox(
                       height: 240,
                       child: _useScanner && _scanner != null
-                          ? _buildScanner(l10n, controller)
-                          : _buildFileLoader(l10n, controller),
+                          ? _buildScanner(controller)
+                          : _buildFileLoader(controller),
                     ),
 
                     if (state.shares.isNotEmpty)
@@ -207,7 +207,7 @@ class _EmergencyRecoveryScreenState
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                l10n.loadedShares,
+                                context.l10n.loadedShares,
                                 style: Theme.of(context).textTheme.titleSmall,
                               ),
                               const SizedBox(height: 8),
@@ -229,7 +229,9 @@ class _EmergencyRecoveryScreenState
                                         ).colorScheme.primary,
                                       ),
                                       title: Text(
-                                        l10n.emergencyShareItem(index + 1),
+                                        context.l10n.emergencyShareItem(
+                                          index + 1,
+                                        ),
                                       ),
                                       subtitle: Text(
                                         share.value,
@@ -265,10 +267,10 @@ class _EmergencyRecoveryScreenState
                         children: [
                           AppPasswordField(
                             controller: _newPassword,
-                            label: l10n.newPassword,
+                            label: context.l10n.newPassword,
                             errorText: state.passwordError == null
                                 ? null
-                                : _msg(l10n, state.passwordError!),
+                                : _msg(state.passwordError!),
                             onChanged: (_) => controller.onPasswordChanged(
                               _newPassword.text,
                               _repeatPassword.text,
@@ -278,7 +280,7 @@ class _EmergencyRecoveryScreenState
                           const SizedBox(height: 12),
                           AppPasswordField(
                             controller: _repeatPassword,
-                            label: l10n.repeatNewPassword,
+                            label: context.l10n.repeatNewPassword,
                             onChanged: (_) => controller.onPasswordChanged(
                               _newPassword.text,
                               _repeatPassword.text,
@@ -288,7 +290,7 @@ class _EmergencyRecoveryScreenState
                           if (state.errorKey != null) ...[
                             const SizedBox(height: 12),
                             Text(
-                              _msg(l10n, state.errorKey!),
+                              _msg(state.errorKey!),
                               style: TextStyle(
                                 color: Theme.of(context).colorScheme.error,
                               ),
@@ -296,9 +298,7 @@ class _EmergencyRecoveryScreenState
                           ],
                           const SizedBox(height: 16),
                           FilledButton.icon(
-                            onPressed: state.canSubmit
-                                ? () => _submit(l10n)
-                                : null,
+                            onPressed: state.canSubmit ? () => _submit() : null,
                             icon: state.isSubmitting
                                 ? const SizedBox(
                                     width: 18,
@@ -308,7 +308,7 @@ class _EmergencyRecoveryScreenState
                                     ),
                                   )
                                 : const Icon(Icons.restore),
-                            label: Text(l10n.emergencyRestoreAction),
+                            label: Text(context.l10n.emergencyRestoreAction),
                           ),
                         ],
                       ),
@@ -323,13 +323,13 @@ class _EmergencyRecoveryScreenState
     );
   }
 
-  Widget _buildScanner(AppLocalizations l10n, EmergencyRecoveryController c) {
+  Widget _buildScanner(EmergencyRecoveryController c) {
     return MobileScanner(
       controller: _scanner,
       onDetect: (capture) {
         final code = capture.barcodes.first.rawValue;
         if (code == null || code.isEmpty) return;
-        _handleShare(l10n, c, code);
+        _handleShare(c, code);
       },
     );
   }
@@ -345,10 +345,7 @@ class _EmergencyRecoveryScreenState
     }
   }
 
-  Widget _buildFileLoader(
-    AppLocalizations l10n,
-    EmergencyRecoveryController c,
-  ) {
+  Widget _buildFileLoader(EmergencyRecoveryController c) {
     return SingleChildScrollView(
       child: Center(
         child: Padding(
@@ -363,12 +360,12 @@ class _EmergencyRecoveryScreenState
               ),
               const SizedBox(height: 16),
               Text(
-                l10n.loadShareFile,
+                context.l10n.loadShareFile,
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
               Text(
-                l10n.selectShareFileHint,
+                context.l10n.selectShareFileHint,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -376,9 +373,9 @@ class _EmergencyRecoveryScreenState
               ),
               const SizedBox(height: 24),
               FilledButton.tonalIcon(
-                onPressed: () => _loadFiles(l10n, c),
+                onPressed: () => _loadFiles(c),
                 icon: const Icon(Icons.file_open_outlined),
-                label: Text(l10n.selectFiles),
+                label: Text(context.l10n.selectFiles),
               ),
               if (_scanner != null)
                 TextButton.icon(
@@ -387,7 +384,7 @@ class _EmergencyRecoveryScreenState
                     _syncScannerState();
                   },
                   icon: const Icon(Icons.qr_code_scanner),
-                  label: Text(l10n.switchToScanner),
+                  label: Text(context.l10n.switchToScanner),
                 ),
             ],
           ),
@@ -396,30 +393,27 @@ class _EmergencyRecoveryScreenState
     );
   }
 
-  void _addManualShare(AppLocalizations l10n, EmergencyRecoveryController c) {
+  void _addManualShare(EmergencyRecoveryController c) {
     final raw = _manualShare.text.trim();
     if (raw.isEmpty) return;
 
     final error = c.addShare(raw);
     if (error != null) {
-      _toast(l10n, _msg(l10n, error), isError: true);
+      _toast(_msg(error), isError: true);
       return;
     }
 
     _manualShare.clear();
     final count = ref.read(emergencyRecoveryControllerProvider).shares.length;
-    _toast(l10n, l10n.shareLoaded(count));
+    _toast(context.l10n.shareLoaded(count));
   }
 
-  Future<void> _loadFiles(
-    AppLocalizations l10n,
-    EmergencyRecoveryController c,
-  ) async {
+  Future<void> _loadFiles(EmergencyRecoveryController c) async {
     try {
       final result = await FilePickerPlatform.instance.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['txt'],
-        dialogTitle: l10n.selectShareFiles,
+        dialogTitle: context.l10n.selectShareFiles,
       );
 
       if (result.isEmpty) return;
@@ -441,27 +435,25 @@ class _EmergencyRecoveryScreenState
         for (final line in lines) {
           final trimmed = line.trim();
           if (trimmed.isEmpty) continue;
-          _handleShare(l10n, c, trimmed);
+          _handleShare(c, trimmed);
         }
       }
     } catch (_) {
-      _toast(l10n, l10n.failedToLoadFile, isError: true);
+      if (mounted) {
+        _toast(context.l10n.failedToLoadFile, isError: true);
+      }
     }
   }
 
-  void _handleShare(
-    AppLocalizations l10n,
-    EmergencyRecoveryController c,
-    String raw,
-  ) {
+  void _handleShare(EmergencyRecoveryController c, String raw) {
     final error = c.addShare(raw);
     if (error != null) {
-      _toast(l10n, _msg(l10n, error), isError: true);
+      _toast(_msg(error), isError: true);
       return;
     }
 
     final count = ref.read(emergencyRecoveryControllerProvider).shares.length;
-    _toast(l10n, l10n.shareLoaded(count));
+    _toast(context.l10n.shareLoaded(count));
 
     if (_useScanner && _scanner != null) {
       _scannerPaused = true;
@@ -479,7 +471,7 @@ class _EmergencyRecoveryScreenState
     }
   }
 
-  Future<void> _submit(AppLocalizations l10n) async {
+  Future<void> _submit() async {
     final c = ref.read(emergencyRecoveryControllerProvider.notifier);
     final errorKey = await c.submit(
       newPassword: _newPassword.text,
@@ -495,10 +487,10 @@ class _EmergencyRecoveryScreenState
       return;
     }
 
-    _toast(l10n, _msg(l10n, errorKey), isError: true);
+    _toast(_msg(errorKey), isError: true);
   }
 
-  Future<void> _confirmNewMnemonic(AppLocalizations l10n) async {
+  Future<void> _confirmNewMnemonic() async {
     final errorKey = await ref
         .read(emergencyRecoveryControllerProvider.notifier)
         .confirmNewMnemonic();
@@ -508,11 +500,11 @@ class _EmergencyRecoveryScreenState
     if (errorKey == null) {
       context.go('/login');
     } else {
-      _toast(l10n, _msg(l10n, errorKey), isError: true);
+      _toast(_msg(errorKey), isError: true);
     }
   }
 
-  void _toast(AppLocalizations l10n, String message, {bool isError = false}) {
+  void _toast(String message, {bool isError = false}) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
@@ -524,17 +516,17 @@ class _EmergencyRecoveryScreenState
     );
   }
 
-  String _msg(AppLocalizations s, String key) => switch (key) {
-    'fieldRequired' => s.fieldRequired,
-    'passwordTooShort' => s.passwordTooShort,
-    'passwordsDoNotMatch' => s.passwordsDoNotMatch,
-    'invalidShareFormat' => s.invalidShareFormat,
-    'shareHasBeenLoaded' => s.shareHasBeenLoaded,
-    'duplicateShareIndex' => s.duplicateShareIndex,
-    'recoveryNotEnoughShares' => s.recoveryNotEnoughShares,
-    'recovery_invalid_key' => s.recoveryInvalidKey,
-    'resetPasswordFailed' => s.resetPasswordFailed,
-    'backupSaveFailed' => s.backupSaveFailed,
-    _ => s.resetPasswordFailed,
+  String _msg(String key) => switch (key) {
+    'fieldRequired' => context.l10n.fieldRequired,
+    'passwordTooShort' => context.l10n.passwordTooShort,
+    'passwordsDoNotMatch' => context.l10n.passwordsDoNotMatch,
+    'invalidShareFormat' => context.l10n.invalidShareFormat,
+    'shareHasBeenLoaded' => context.l10n.shareHasBeenLoaded,
+    'duplicateShareIndex' => context.l10n.duplicateShareIndex,
+    'recoveryNotEnoughShares' => context.l10n.recoveryNotEnoughShares,
+    'recovery_invalid_key' => context.l10n.recoveryInvalidKey,
+    'resetPasswordFailed' => context.l10n.resetPasswordFailed,
+    'backupSaveFailed' => context.l10n.backupSaveFailed,
+    _ => context.l10n.resetPasswordFailed,
   };
 }

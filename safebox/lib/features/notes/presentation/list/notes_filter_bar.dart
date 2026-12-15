@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/notes/application/notes_list_state.dart';
 
 class NotesFilterBar extends StatelessWidget {
@@ -24,27 +25,25 @@ class NotesFilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
-
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
           FilterChip(
-            label: Text(strings.notesFilterFavorites),
+            label: Text(context.l10n.notesFilterFavorites),
             selected: filters.favoritesOnly,
             onSelected: (_) => onFavoritesToggle(),
           ),
           const SizedBox(width: 8),
           FilterChip(
-            label: Text(strings.notesFilterNonEmpty),
+            label: Text(context.l10n.notesFilterNonEmpty),
             selected: filters.nonEmptyOnly,
             onSelected: (_) => onNonEmptyToggle(),
           ),
           const SizedBox(width: 8),
           PopupMenuButton<NotesLengthFilter>(
             child: FilterChip(
-              label: Text(_lengthLabel(strings, filters.lengthFilter)),
+              label: Text(_lengthLabel(context.l10n, filters.lengthFilter)),
               selected: filters.lengthFilter != NotesLengthFilter.all,
               onSelected: (_) {},
             ),
@@ -52,17 +51,17 @@ class NotesFilterBar extends StatelessWidget {
               PopupMenuItem(
                 value: NotesLengthFilter.all,
                 onTap: () => onLengthChanged(NotesLengthFilter.all),
-                child: Text(strings.notesFilterLengthAll),
+                child: Text(context.l10n.notesFilterLengthAll),
               ),
               PopupMenuItem(
                 value: NotesLengthFilter.short,
                 onTap: () => onLengthChanged(NotesLengthFilter.short),
-                child: Text(strings.notesFilterLengthShort),
+                child: Text(context.l10n.notesFilterLengthShort),
               ),
               PopupMenuItem(
                 value: NotesLengthFilter.long,
                 onTap: () => onLengthChanged(NotesLengthFilter.long),
-                child: Text(strings.notesFilterLengthLong),
+                child: Text(context.l10n.notesFilterLengthLong),
               ),
             ],
           ),
@@ -70,7 +69,7 @@ class NotesFilterBar extends StatelessWidget {
           _TagMenu(
             selected: filters.selectedTag,
             tags: availableTags,
-            allLabel: strings.notesFilterAllTags,
+            allLabel: context.l10n.notesFilterAllTags,
             onSelected: onTagChanged,
           ),
           const SizedBox(width: 8),
@@ -78,8 +77,8 @@ class NotesFilterBar extends StatelessWidget {
             selected: filters.sortBy,
             onSelected: onSortChanged,
             labels: (
-              nameAsc: strings.notesSortName,
-              updatedAtDesc: strings.notesSortUpdated,
+              nameAsc: context.l10n.notesSortName,
+              updatedAtDesc: context.l10n.notesSortUpdated,
             ),
           ),
         ],

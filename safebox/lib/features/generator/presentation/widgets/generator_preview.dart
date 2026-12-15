@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 
 class GeneratorPreview extends ConsumerWidget {
   const GeneratorPreview({
@@ -17,7 +17,6 @@ class GeneratorPreview extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final s = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(16),
@@ -39,12 +38,12 @@ class GeneratorPreview extends ConsumerWidget {
           Row(
             children: [
               IconButton(
-                tooltip: s.generatorRegenerate,
+                tooltip: context.l10n.generatorRegenerate,
                 icon: const Icon(Icons.refresh),
                 onPressed: onRegenerate,
               ),
               IconButton(
-                tooltip: s.generatorCopy,
+                tooltip: context.l10n.generatorCopy,
                 icon: const Icon(Icons.copy),
                 onPressed: value.isEmpty
                     ? null
@@ -52,7 +51,7 @@ class GeneratorPreview extends ConsumerWidget {
                         await Clipboard.setData(ClipboardData(text: value));
                         if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(s.passwordsCopied)),
+                          SnackBar(content: Text(context.l10n.passwordsCopied)),
                         );
                       },
               ),
@@ -60,7 +59,7 @@ class GeneratorPreview extends ConsumerWidget {
               if (onUse != null)
                 FilledButton(
                   onPressed: value.isEmpty ? null : onUse,
-                  child: Text(s.generatorUse),
+                  child: Text(context.l10n.generatorUse),
                 ),
             ],
           ),

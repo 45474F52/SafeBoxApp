@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 
 /// Прицел + подсказка поверх превью. Жесты не перехватывает.
 class QrScanOverlay extends StatelessWidget {
@@ -11,7 +11,6 @@ class QrScanOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     return IgnorePointer(
       child: Center(
@@ -40,7 +39,7 @@ class QrScanOverlay extends StatelessWidget {
                     vertical: 8,
                   ),
                   child: Text(
-                    l10n.syncQrScanHint,
+                    context.l10n.syncQrScanHint,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: scheme.onInverseSurface,

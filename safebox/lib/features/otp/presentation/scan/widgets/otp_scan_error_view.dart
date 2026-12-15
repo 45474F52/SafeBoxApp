@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 
 class OtpScanErrorView extends StatelessWidget {
   const OtpScanErrorView({super.key, required this.error});
@@ -9,12 +9,12 @@ class OtpScanErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final message = switch (error.errorCode) {
-      MobileScannerErrorCode.permissionDenied => s.otpScanPermissionDenied,
-      MobileScannerErrorCode.unsupported => s.otpScanUnsupported,
-      _ => s.otpScanCameraError,
+      MobileScannerErrorCode.permissionDenied =>
+        context.l10n.otpScanPermissionDenied,
+      MobileScannerErrorCode.unsupported => context.l10n.otpScanUnsupported,
+      _ => context.l10n.otpScanCameraError,
     };
 
     return Center(
@@ -29,7 +29,7 @@ class OtpScanErrorView extends StatelessWidget {
             const SizedBox(height: 24),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: Text(s.close),
+              child: Text(context.l10n.close),
             ),
           ],
         ),

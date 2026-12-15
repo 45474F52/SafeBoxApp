@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/entities/pairing_request.dart';
 
 /// Чистый UI: возвращает true (совпало) / false (отклонить).
@@ -42,22 +42,25 @@ class _PairingSasDialogState extends State<PairingSasDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final request = widget.request;
     final incoming = request.role == PairingRole.responder;
     return AlertDialog(
       scrollable: true,
-      title: Text(l10n.syncPairingTitle),
+      title: Text(context.l10n.syncPairingTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(incoming ? l10n.syncPairingIncoming : l10n.syncPairingOutgoing),
+          Text(
+            incoming
+                ? context.l10n.syncPairingIncoming
+                : context.l10n.syncPairingOutgoing,
+          ),
           const SizedBox(height: 8),
           Text(request.alias, style: Theme.of(context).textTheme.titleMedium),
           Text('${request.ip}:${request.port}'),
           const SizedBox(height: 16),
-          Text(l10n.syncPairingCode),
+          Text(context.l10n.syncPairingCode),
           const SizedBox(height: 4),
           SelectableText(
             request.sas,
@@ -68,23 +71,23 @@ class _PairingSasDialogState extends State<PairingSasDialog> {
           ),
           const SizedBox(height: 12),
           Text(
-            l10n.syncPairingTimeLeft(_remaining),
+            context.l10n.syncPairingTimeLeft(_remaining),
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 6),
-          Text(l10n.syncPairingCompare),
+          Text(context.l10n.syncPairingCompare),
         ],
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: Text(l10n.syncPairingReject),
+          child: Text(context.l10n.syncPairingReject),
         ),
         FilledButton(
           onPressed: _remaining > 0
               ? () => Navigator.of(context).pop(true)
               : null,
-          child: Text(l10n.syncPairingApprove),
+          child: Text(context.l10n.syncPairingApprove),
         ),
       ],
     );

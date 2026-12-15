@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/entities/app_settings.dart';
 import 'package:safebox/features/settings/application/settings_controller.dart';
 import 'package:safebox/features/settings/presentation/widgets/accent_color_tile.dart';
@@ -36,29 +37,28 @@ class AppearanceSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
     final controller = ref.read(settingsControllerProvider.notifier);
 
     return SettingsSection(
-      title: l10n.settingsAppearanceSection,
+      title: context.l10n.settingsAppearanceSection,
       children: [
         ListTile(
           leading: const Icon(Icons.brightness_6_outlined),
-          title: Text(l10n.settingsTheme),
+          title: Text(context.l10n.settingsTheme),
           trailing: AppDropdown<AppThemeMode>(
             value: settings.theme,
             options: [
               AppDropdownOption(
                 value: AppThemeMode.system,
-                label: l10n.themeSystem,
+                label: context.l10n.themeSystem,
               ),
               AppDropdownOption(
                 value: AppThemeMode.light,
-                label: l10n.themeLight,
+                label: context.l10n.themeLight,
               ),
               AppDropdownOption(
                 value: AppThemeMode.dark,
-                label: l10n.themeDark,
+                label: context.l10n.themeDark,
               ),
             ],
             onChanged: (value) =>
@@ -67,12 +67,15 @@ class AppearanceSection extends ConsumerWidget {
         ),
         ListTile(
           leading: const Icon(Icons.language_outlined),
-          title: Text(l10n.settingsLanguage),
+          title: Text(context.l10n.settingsLanguage),
           trailing: AppDropdown<_Language>(
             value: _Language.fromTag(settings.locale),
             options: [
               for (final option in _Language.values)
-                AppDropdownOption(value: option, label: option.label(l10n)),
+                AppDropdownOption(
+                  value: option,
+                  label: option.label(context.l10n),
+                ),
             ],
             onChanged: (value) =>
                 saveSetting(context, () => controller.setLocale(value.tag)),

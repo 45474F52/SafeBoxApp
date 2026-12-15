@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/features/search/application/command_palette_controller.dart';
 import 'package:safebox/shared/widgets/app_error_retry.dart';
@@ -51,7 +51,6 @@ class _CommandPaletteScreenState extends ConsumerState<CommandPaletteScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
     final async = ref.watch(commandPaletteControllerProvider);
     final state = async.value;
     final results = state?.results ?? const <CommandPaletteEntry>[];
@@ -74,7 +73,7 @@ class _CommandPaletteScreenState extends ConsumerState<CommandPaletteScreen> {
             autofocus: true,
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
-              hintText: strings.commandPaletteHint,
+              hintText: context.l10n.commandPaletteHint,
               border: InputBorder.none,
             ),
             onChanged: ref
@@ -93,8 +92,8 @@ class _CommandPaletteScreenState extends ConsumerState<CommandPaletteScreen> {
                 padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               ),
               error: (_, _) => AppErrorRetry(
-                message: strings.commandPaletteLoadError,
-                retryLabel: strings.commonRetry,
+                message: context.l10n.commandPaletteLoadError,
+                retryLabel: context.l10n.commonRetry,
                 onRetry: () => ref.invalidate(commandPaletteControllerProvider),
               ),
               data: (data) => switch ((
@@ -104,8 +103,8 @@ class _CommandPaletteScreenState extends ConsumerState<CommandPaletteScreen> {
               )) {
                 (true, _, _) => _Hint(
                   icon: Icons.search,
-                  title: strings.commandPaletteEmptyQueryTitle,
-                  description: strings.commandPaletteEmptyQueryDescription,
+                  title: context.l10n.commandPaletteEmptyQueryTitle,
+                  description: context.l10n.commandPaletteEmptyQueryDescription,
                 ),
                 (_, true, _) => const AppSkeletonList(
                   itemCount: 4,
@@ -113,8 +112,8 @@ class _CommandPaletteScreenState extends ConsumerState<CommandPaletteScreen> {
                 ),
                 (_, _, true) => _Hint(
                   icon: Icons.search_off,
-                  title: strings.commandPaletteNoResultsTitle,
-                  description: strings.commandPaletteNoResultsDescription,
+                  title: context.l10n.commandPaletteNoResultsTitle,
+                  description: context.l10n.commandPaletteNoResultsDescription,
                 ),
                 _ => ListView.builder(
                   padding: _Tokens.listPadding,
@@ -149,7 +148,6 @@ class _PaletteTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final subtitle = entry.subtitle.isNotEmpty
         ? entry.subtitle
@@ -170,11 +168,11 @@ class _PaletteTile extends StatelessWidget {
       title: Text(entry.title, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
       trailing: Text(switch (entry.type) {
-        VaultEntityType.password => strings.vaultTypePassword,
-        VaultEntityType.card => strings.vaultTypeCard,
-        VaultEntityType.note => strings.vaultTypeNote,
-        VaultEntityType.identity => strings.vaultTypeIdentity,
-        VaultEntityType.otp => strings.vaultTypeOtp,
+        VaultEntityType.password => context.l10n.vaultTypePassword,
+        VaultEntityType.card => context.l10n.vaultTypeCard,
+        VaultEntityType.note => context.l10n.vaultTypeNote,
+        VaultEntityType.identity => context.l10n.vaultTypeIdentity,
+        VaultEntityType.otp => context.l10n.vaultTypeOtp,
       }, style: Theme.of(context).textTheme.labelSmall),
       onTap: onTap,
     );

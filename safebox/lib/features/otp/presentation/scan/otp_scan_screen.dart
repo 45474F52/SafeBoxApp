@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/domain/session/vault_busy.dart';
 import 'package:safebox/features/otp/presentation/scan/widgets/otp_scan_error_view.dart';
@@ -66,7 +66,7 @@ class _OtpScanScreenState extends ConsumerState<OtpScanScreen> {
 
   Future<void> _toggleTorch() async {
     final messenger = ScaffoldMessenger.of(context);
-    final message = AppLocalizations.of(context).otpScanTorchUnavailable;
+    final message = context.l10n.otpScanTorchUnavailable;
     try {
       await _scanner.toggleTorch();
       if (!mounted) return;
@@ -81,18 +81,15 @@ class _OtpScanScreenState extends ConsumerState<OtpScanScreen> {
       await _scanner.switchCamera();
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context).otpScanCameraError),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.otpScanCameraError)));
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context);
-    final title = Text(s.otpScanTitle);
+    final title = Text(context.l10n.otpScanTitle);
 
     if (!PlatformExtensions.isMobile) {
       return Scaffold(
@@ -101,7 +98,7 @@ class _OtpScanScreenState extends ConsumerState<OtpScanScreen> {
           child: Padding(
             padding: const EdgeInsets.all(32),
             child: Text(
-              s.otpScanDesktopUnavailable,
+              context.l10n.otpScanDesktopUnavailable,
               textAlign: TextAlign.center,
             ),
           ),
@@ -114,12 +111,12 @@ class _OtpScanScreenState extends ConsumerState<OtpScanScreen> {
         title: title,
         actions: [
           IconButton(
-            tooltip: s.otpScanTorch,
+            tooltip: context.l10n.otpScanTorch,
             icon: Icon(_torchOn ? Icons.flash_on : Icons.flash_off),
             onPressed: _toggleTorch,
           ),
           IconButton(
-            tooltip: s.otpScanSwitchCamera,
+            tooltip: context.l10n.otpScanSwitchCamera,
             icon: const Icon(Icons.cameraswitch_outlined),
             onPressed: _switchCamera,
           ),

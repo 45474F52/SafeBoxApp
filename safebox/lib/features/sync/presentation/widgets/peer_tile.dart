@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/entities/peer.dart';
 
 class PeerTile extends StatelessWidget {
@@ -22,14 +22,13 @@ class PeerTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return ListTile(
       leading: Icon(peer.isPaired ? Icons.verified_user : Icons.devices_other),
       title: Text(peer.alias),
       subtitle: Text(
         '${peer.ip}:${peer.port}\n'
         '${peer.fingerprint.substring(0, 12)} · '
-        '${peer.isPaired ? l10n.syncPaired : l10n.syncNotPaired}',
+        '${peer.isPaired ? context.l10n.syncPaired : context.l10n.syncNotPaired}',
       ),
       isThreeLine: true,
       trailing: Row(
@@ -38,12 +37,12 @@ class PeerTile extends StatelessWidget {
           if (peer.isPaired)
             FilledButton(
               onPressed: busy ? null : onSync,
-              child: Text(l10n.syncSync),
+              child: Text(context.l10n.syncSync),
             )
           else
             FilledButton.tonal(
               onPressed: busy ? null : onPair,
-              child: Text(l10n.syncPair),
+              child: Text(context.l10n.syncPair),
             ),
           PopupMenuButton<VoidCallback>(
             enabled: !busy,
@@ -52,10 +51,13 @@ class PeerTile extends StatelessWidget {
               if (peer.isPaired)
                 PopupMenuItem(
                   value: onSendOnly,
-                  child: Text(l10n.syncSendOnly),
+                  child: Text(context.l10n.syncSendOnly),
                 ),
               if (peer.isPaired)
-                PopupMenuItem(value: onForget, child: Text(l10n.syncForget)),
+                PopupMenuItem(
+                  value: onForget,
+                  child: Text(context.l10n.syncForget),
+                ),
             ],
           ),
         ],

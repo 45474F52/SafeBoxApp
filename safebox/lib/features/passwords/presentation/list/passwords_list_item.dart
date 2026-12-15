@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/entities/password_item.dart';
 import 'package:safebox/shared/widgets/app_strength_indicator.dart';
 
@@ -37,7 +37,6 @@ class PasswordsListItem extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final strings = AppLocalizations.of(context);
     final title = _displayTitle();
     final subtitle = item.login.isNotEmpty && item.login != title
         ? item.login
@@ -52,7 +51,7 @@ class PasswordsListItem extends ConsumerWidget {
         borderRadius: _rowRadius,
         onTap: onTap,
         onLongPress: onLongPress,
-        onSecondaryTap: () => _showContextMenu(context, ref, strings),
+        onSecondaryTap: () => _showContextMenu(context, ref),
         child: Container(
           height: _rowContentHeight,
           padding: _rowPadding,
@@ -109,11 +108,7 @@ class PasswordsListItem extends ConsumerWidget {
     return String.fromCharCode(source.runes.first).toUpperCase();
   }
 
-  void _showContextMenu(
-    BuildContext context,
-    WidgetRef ref,
-    AppLocalizations strings,
-  ) {
+  void _showContextMenu(BuildContext context, WidgetRef ref) {
     final messenger = ScaffoldMessenger.of(context);
 
     showModalBottomSheet<void>(
@@ -124,22 +119,22 @@ class PasswordsListItem extends ConsumerWidget {
           children: [
             ListTile(
               leading: const Icon(Icons.person_outline),
-              title: Text(strings.passwordsCopyLogin),
+              title: Text(ctx.l10n.passwordsCopyLogin),
               onTap: () async {
                 Navigator.of(ctx).pop();
                 if (item.login.isEmpty) return;
-                final text = strings.copied;
+                final text = context.l10n.copied;
                 await Clipboard.setData(ClipboardData(text: item.login));
                 messenger.showSnackBar(SnackBar(content: Text(text)));
               },
             ),
             ListTile(
               leading: const Icon(Icons.key),
-              title: Text(strings.passwordsCopyPassword),
+              title: Text(ctx.l10n.passwordsCopyPassword),
               onTap: () async {
                 Navigator.of(ctx).pop();
                 if (item.password.value.isEmpty) return;
-                final text = strings.passwordCopied;
+                final text = context.l10n.passwordCopied;
                 await Clipboard.setData(
                   ClipboardData(text: item.password.value),
                 );
@@ -152,7 +147,7 @@ class PasswordsListItem extends ConsumerWidget {
                 Icons.delete_outline,
                 color: Theme.of(ctx).colorScheme.error,
               ),
-              title: Text(strings.passwordsDelete),
+              title: Text(ctx.l10n.passwordsDelete),
               onTap: () {
                 Navigator.of(ctx).pop();
                 onDelete();

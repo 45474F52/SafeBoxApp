@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 
 class OtpSearchBar extends StatefulWidget {
   const OtpSearchBar({
@@ -48,7 +48,6 @@ class _OtpSearchBarState extends State<OtpSearchBar> {
 
   @override
   Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
     return TextField(
       controller: _ctl,
       textInputAction: TextInputAction.search,
@@ -64,7 +63,7 @@ class _OtpSearchBarState extends State<OtpSearchBar> {
                   widget.onChanged('');
                 },
               ),
-        hintText: strings.otpSearchHint,
+        hintText: context.l10n.otpSearchHint,
         border: const OutlineInputBorder(),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,

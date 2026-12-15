@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/entities/bank_card.dart';
 
 const double kCardRowExtent = _rowContentHeight + 8;
@@ -36,8 +36,6 @@ class CardsListItem extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final strings = AppLocalizations.of(context);
-
     final title = _displayTitle();
     final subtitle = _subtitle(title);
 
@@ -50,7 +48,7 @@ class CardsListItem extends ConsumerWidget {
         borderRadius: _rowRadius,
         onTap: onTap,
         onLongPress: onLongPress,
-        onSecondaryTap: () => _showContextMenu(context, ref, strings),
+        onSecondaryTap: () => _showContextMenu(context, ref),
         child: Container(
           height: _rowContentHeight,
           padding: _rowPadding,
@@ -121,7 +119,6 @@ class CardsListItem extends ConsumerWidget {
   void _showContextMenu(
     BuildContext context,
     WidgetRef ref,
-    AppLocalizations strings,
   ) {
     final messenger = ScaffoldMessenger.of(context);
 
@@ -133,14 +130,14 @@ class CardsListItem extends ConsumerWidget {
           children: [
             ListTile(
               leading: const Icon(Icons.credit_card),
-              title: Text(strings.cardsCopyNumber),
+              title: Text(context.l10n.cardsCopyNumber),
               onTap: () async {
                 Navigator.of(ctx).pop();
 
                 final number = item.number.value;
                 if (number.isEmpty) return;
 
-                final text = strings.cardsNumberCopied;
+                final text = context.l10n.cardsNumberCopied;
                 await Clipboard.setData(ClipboardData(text: number));
 
                 messenger.showSnackBar(SnackBar(content: Text(text)));
@@ -152,7 +149,7 @@ class CardsListItem extends ConsumerWidget {
                 Icons.delete_outline,
                 color: Theme.of(ctx).colorScheme.error,
               ),
-              title: Text(strings.cardsDelete),
+              title: Text(context.l10n.cardsDelete),
               onTap: () {
                 Navigator.of(ctx).pop();
                 onDelete();

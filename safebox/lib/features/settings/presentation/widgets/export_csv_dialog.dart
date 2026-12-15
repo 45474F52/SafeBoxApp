@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/features/settings/application/entity_labels.dart';
 
@@ -52,22 +52,21 @@ class _ExportCsvDialogState extends State<ExportCsvDialog> {
         !v.contains('\n');
   }
 
-  String _label(AppLocalizations l10n, _Separator s) => switch (s) {
-    _Separator.comma => l10n.exportSeparatorComma,
-    _Separator.semicolon => l10n.exportSeparatorSemicolon,
-    _Separator.pipe => l10n.exportSeparatorPipe,
-    _Separator.tab => l10n.exportSeparatorTab,
-    _Separator.custom => l10n.exportSeparatorCustom,
+  String _label(_Separator s) => switch (s) {
+    _Separator.comma => context.l10n.exportSeparatorComma,
+    _Separator.semicolon => context.l10n.exportSeparatorSemicolon,
+    _Separator.pipe => context.l10n.exportSeparatorPipe,
+    _Separator.tab => context.l10n.exportSeparatorTab,
+    _Separator.custom => context.l10n.exportSeparatorCustom,
   };
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final value = _value;
     return AlertDialog(
       scrollable: true,
-      title: Text(l10n.exportCsvTitle),
+      title: Text(context.l10n.exportCsvTitle),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
         child: Column(
@@ -77,13 +76,15 @@ class _ExportCsvDialogState extends State<ExportCsvDialog> {
             DropdownButtonFormField<VaultEntityType>(
               initialValue: _entityType,
               isExpanded: true,
-              decoration: InputDecoration(labelText: l10n.exportEntityType),
+              decoration: InputDecoration(
+                labelText: context.l10n.exportEntityType,
+              ),
               onChanged: (v) => setState(() => _entityType = v ?? _entityType),
               items: [
                 for (final t in VaultEntityType.values)
                   DropdownMenuItem(
                     value: t,
-                    child: Text(entityTypeLabel(l10n, t)),
+                    child: Text(entityTypeLabel(context.l10n, t)),
                   ),
               ],
             ),
@@ -92,21 +93,23 @@ class _ExportCsvDialogState extends State<ExportCsvDialog> {
               children: [
                 Icon(Icons.warning_amber_rounded, color: scheme.error),
                 const SizedBox(width: 12),
-                Expanded(child: Text(l10n.exportCsvWarning)),
+                Expanded(child: Text(context.l10n.exportCsvWarning)),
               ],
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<_Separator>(
               initialValue: _separator,
               isExpanded: true,
-              decoration: InputDecoration(labelText: l10n.exportFieldSeparator),
+              decoration: InputDecoration(
+                labelText: context.l10n.exportFieldSeparator,
+              ),
               onChanged: (v) => setState(() => _separator = v ?? _separator),
               items: [
                 for (final s in _Separator.values)
                   DropdownMenuItem<_Separator>(
                     value: s,
                     child: Text(
-                      _label(l10n, s),
+                      _label(s),
                       overflow: TextOverflow.ellipsis,
                       maxLines: 1,
                     ),
@@ -120,9 +123,9 @@ class _ExportCsvDialogState extends State<ExportCsvDialog> {
                   controller: _custom,
                   maxLength: 3,
                   decoration: InputDecoration(
-                    labelText: l10n.exportSeparatorCustomLabel,
+                    labelText: context.l10n.exportSeparatorCustomLabel,
                     errorText: value.isNotEmpty && !_isValid
-                        ? l10n.exportSeparatorInvalid
+                        ? context.l10n.exportSeparatorInvalid
                         : null,
                   ),
                   onChanged: (_) => setState(() {}),
@@ -131,8 +134,8 @@ class _ExportCsvDialogState extends State<ExportCsvDialog> {
             const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text(l10n.exportUtf8Bom),
-              subtitle: Text(l10n.exportUtf8BomHint),
+              title: Text(context.l10n.exportUtf8Bom),
+              subtitle: Text(context.l10n.exportUtf8BomHint),
               value: _withBom,
               onChanged: (v) => setState(() => _withBom = v),
             ),
@@ -142,7 +145,7 @@ class _ExportCsvDialogState extends State<ExportCsvDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.cancel),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed: value.isEmpty
@@ -154,7 +157,7 @@ class _ExportCsvDialogState extends State<ExportCsvDialog> {
                     withBom: _withBom,
                   ),
                 ),
-          child: Text(l10n.exportConfirm),
+          child: Text(context.l10n.exportConfirm),
         ),
       ],
     );

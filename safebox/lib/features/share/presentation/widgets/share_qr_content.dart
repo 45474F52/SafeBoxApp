@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/entities/share_ticket.dart';
 
 class ShareQrContent extends StatelessWidget {
@@ -21,7 +21,6 @@ class ShareQrContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
@@ -42,11 +41,11 @@ class ShareQrContent extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            s.shareExpiresIn(_formatLeft(remaining)),
+            context.l10n.shareExpiresIn(_formatLeft(remaining)),
             style: theme.textTheme.bodySmall,
           ),
           const SizedBox(height: 24),
-          Text(s.shareKeyLabel, style: theme.textTheme.titleSmall),
+          Text(context.l10n.shareKeyLabel, style: theme.textTheme.titleSmall),
           const SizedBox(height: 8),
           SelectableText(
             ticket.decryptionKey,
@@ -60,7 +59,7 @@ class ShareQrContent extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: onCopyKey,
             icon: const Icon(Icons.copy_outlined),
-            label: Text(s.shareCopyKey),
+            label: Text(context.l10n.shareCopyKey),
           ),
           const SizedBox(height: 24),
           Container(
@@ -75,7 +74,7 @@ class ShareQrContent extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    s.shareWarning(_validMinutes),
+                    context.l10n.shareWarning(_validMinutes),
                     style: TextStyle(color: scheme.onErrorContainer),
                   ),
                 ),
@@ -85,7 +84,10 @@ class ShareQrContent extends StatelessWidget {
           const SizedBox(height: 24),
           SizedBox(
             width: double.infinity,
-            child: FilledButton(onPressed: onClose, child: Text(s.shareClose)),
+            child: FilledButton(
+              onPressed: onClose,
+              child: Text(context.l10n.shareClose),
+            ),
           ),
         ],
       ),

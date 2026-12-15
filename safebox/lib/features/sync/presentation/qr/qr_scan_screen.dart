@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/data/sync/pairing/qr_pairing_payload.dart';
 import 'package:safebox/data/sync/qr_image_decoder.dart';
@@ -98,14 +98,14 @@ class _QrScanScreenState extends ConsumerState<QrScanScreen> {
   }
 
   void _showInvalid() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppLocalizations.of(context).syncQrInvalid)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.l10n.syncQrInvalid)));
   }
 
   Future<void> _toggleTorch() async {
     final messenger = ScaffoldMessenger.of(context);
-    final message = AppLocalizations.of(context).syncQrTorchUnavailable;
+    final message = context.l10n.syncQrTorchUnavailable;
     try {
       await _scanner.toggleTorch();
       if (!mounted) return;
@@ -120,32 +120,31 @@ class _QrScanScreenState extends ConsumerState<QrScanScreen> {
       await _scanner.switchCamera();
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).syncQrCameraError)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.syncQrCameraError)));
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     if (!PlatformExtensions.isMobile) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.syncQrImportTitle)),
+        appBar: AppBar(title: Text(context.l10n.syncQrImportTitle)),
         body: QrImportView(busy: _decoding, onPick: _pickImage),
       );
     }
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.syncQrScanTitle),
+        title: Text(context.l10n.syncQrScanTitle),
         actions: [
           IconButton(
-            tooltip: l10n.syncQrTorch,
+            tooltip: context.l10n.syncQrTorch,
             icon: Icon(_torchOn ? Icons.flash_on : Icons.flash_off),
             onPressed: _toggleTorch,
           ),
           IconButton(
-            tooltip: l10n.syncQrSwitchCamera,
+            tooltip: context.l10n.syncQrSwitchCamera,
             icon: const Icon(Icons.cameraswitch_outlined),
             onPressed: _switchCamera,
           ),

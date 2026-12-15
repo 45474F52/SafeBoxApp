@@ -2,8 +2,8 @@ import 'package:go_router/go_router.dart';
 import 'package:local_auth_android/local_auth_android.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/l10n/biometrics_messages.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/domain/entities/app_settings.dart';
 import 'package:safebox/domain/security/master_password_strength.dart';
@@ -26,32 +26,31 @@ class SecuritySection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
     final availability = ref.watch(biometricsAvailabilityProvider);
     final supported = availability.value ?? false;
     final busy = ref.watch(vaultBusyProvider);
 
     return SettingsSection(
-      title: l10n.settingsSecuritySection,
+      title: context.l10n.settingsSecuritySection,
       children: [
         if (_masterPasswordIsWeak(settings)) ...[
           MasterPasswordWarningTile(strength: settings.masterPasswordStrength),
         ] else ...[
           ListTile(
             leading: const Icon(Icons.password_outlined),
-            title: Text(l10n.settingsChangeMasterPassword),
-            subtitle: Text(l10n.settingsChangeMasterPasswordHint),
+            title: Text(context.l10n.settingsChangeMasterPassword),
+            subtitle: Text(context.l10n.settingsChangeMasterPasswordHint),
             trailing: const Icon(Icons.chevron_right),
             onTap: busy ? null : () => _changeMasterPassword(context),
           ),
         ],
         SwitchListTile(
           secondary: const Icon(Icons.fingerprint),
-          title: Text(l10n.settingsBiometrics),
+          title: Text(context.l10n.settingsBiometrics),
           subtitle: Text(
             supported || availability.isLoading
-                ? l10n.settingsBiometricsHint
-                : l10n.biometricsUnavailable,
+                ? context.l10n.settingsBiometricsHint
+                : context.l10n.biometricsUnavailable,
           ),
           value: settings.biometricsEnabled && supported,
           onChanged: !supported || busy || availability.isLoading
@@ -69,16 +68,16 @@ class SecuritySection extends ConsumerWidget {
         ),
         ListTile(
           leading: const Icon(Icons.history),
-          title: Text(l10n.auditLogTitle),
-          subtitle: Text(l10n.auditLogSubtitle),
+          title: Text(context.l10n.auditLogTitle),
+          subtitle: Text(context.l10n.auditLogSubtitle),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => context.push('/vault/settings/audit-log'),
         ),
         if (PlatformExtensions.isMobile) ...[
           SwitchListTile(
             secondary: const Icon(Icons.phonelink_lock_outlined),
-            title: Text(l10n.settingsLockOnBackground),
-            subtitle: Text(l10n.settingsLockOnBackgroundHint),
+            title: Text(context.l10n.settingsLockOnBackground),
+            subtitle: Text(context.l10n.settingsLockOnBackgroundHint),
             value: settings.lockOnBackground,
             onChanged: (value) => saveSetting(
               context,
@@ -89,8 +88,8 @@ class SecuritySection extends ConsumerWidget {
           ),
           SwitchListTile(
             secondary: const Icon(Icons.screenshot_monitor_outlined),
-            title: Text(l10n.settingsScreenshotProtection),
-            subtitle: Text(l10n.settingsScreenshotProtectionHint),
+            title: Text(context.l10n.settingsScreenshotProtection),
+            subtitle: Text(context.l10n.settingsScreenshotProtectionHint),
             value: settings.screenshotProtectionEnabled,
             onChanged: (value) => ref
                 .read(settingsControllerProvider.notifier)
@@ -100,8 +99,8 @@ class SecuritySection extends ConsumerWidget {
         if (PlatformExtensions.isDesktop)
           SwitchListTile(
             secondary: const Icon(Icons.window_outlined),
-            title: Text(l10n.settingsCloseToTray),
-            subtitle: Text(l10n.settingsCloseToTrayHint),
+            title: Text(context.l10n.settingsCloseToTray),
+            subtitle: Text(context.l10n.settingsCloseToTrayHint),
             value: settings.closeToTray,
             onChanged: (value) => saveSetting(
               context,
@@ -113,8 +112,8 @@ class SecuritySection extends ConsumerWidget {
         if (PlatformExtensions.isMobile)
           SwitchListTile(
             secondary: const Icon(Icons.keyboard_outlined),
-            title: Text(l10n.settingsSecureKeyboard),
-            subtitle: Text(l10n.settingsSecureKeyboardHint),
+            title: Text(context.l10n.settingsSecureKeyboard),
+            subtitle: Text(context.l10n.settingsSecureKeyboardHint),
             value: settings.secureKeyboardEnabled,
             onChanged: (value) => saveSetting(
               context,
@@ -124,8 +123,8 @@ class SecuritySection extends ConsumerWidget {
             ),
           ),
         SwitchListTile(
-          title: Text(l10n.settingsHibpCheck),
-          subtitle: Text(l10n.settingsHibpCheckDescription),
+          title: Text(context.l10n.settingsHibpCheck),
+          subtitle: Text(context.l10n.settingsHibpCheckDescription),
           value: settings.enableHibpCheck,
           onChanged: (value) => saveSetting(
             context,
@@ -144,7 +143,6 @@ class SecuritySection extends ConsumerWidget {
     WidgetRef ref,
     bool enable,
   ) async {
-    final l10n = AppLocalizations.of(context);
     final controller = ref.read(settingsControllerProvider.notifier);
 
     if (!enable) {
@@ -153,8 +151,8 @@ class SecuritySection extends ConsumerWidget {
       showSettingsMessage(
         context,
         error == null
-            ? l10n.biometricsDisabledMsg
-            : biometricsMessage(l10n, error),
+            ? context.l10n.biometricsDisabledMsg
+            : biometricsMessage(context.l10n, error),
       );
       return;
     }
@@ -167,27 +165,26 @@ class SecuritySection extends ConsumerWidget {
     if (password == null || password.isEmpty || !context.mounted) return;
 
     final messages = AndroidAuthMessages(
-      signInTitle: l10n.biometricSignInTitle,
+      signInTitle: context.l10n.biometricSignInTitle,
       signInHint: '',
-      cancelButton: l10n.biometricCancelButton,
+      cancelButton: context.l10n.biometricCancelButton,
     );
 
     final error = await controller.enableBiometrics(
       password,
-      reason: l10n.biometricsPromptEnable,
+      reason: context.l10n.biometricsPromptEnable,
       messages: messages,
     );
     if (!context.mounted || error == 'biometricsCancelled') return;
     showSettingsMessage(
       context,
       error == null
-          ? l10n.biometricsEnabledMsg
-          : biometricsMessage(l10n, error),
+          ? context.l10n.biometricsEnabledMsg
+          : biometricsMessage(context.l10n, error),
     );
   }
 
   Future<void> _changeMasterPassword(BuildContext context) async {
-    final l10n = AppLocalizations.of(context);
     final hadBiometrics = settings.biometricsEnabled;
     final ok = await showDialog<bool>(
       context: context,
@@ -198,8 +195,8 @@ class SecuritySection extends ConsumerWidget {
     showSettingsMessage(
       context,
       hadBiometrics
-          ? l10n.masterPasswordChangedBiometricsOff
-          : l10n.masterPasswordChanged,
+          ? context.l10n.masterPasswordChangedBiometricsOff
+          : context.l10n.masterPasswordChanged,
     );
   }
 }

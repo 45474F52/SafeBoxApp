@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/entities/otp_account.dart';
 import 'package:safebox/features/otp/application/otp_list_state.dart';
 
@@ -27,13 +27,12 @@ class OtpFilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
           FilterChip(
-            label: Text(strings.otpFilterFavorites),
+            label: Text(context.l10n.otpFilterFavorites),
             selected: filters.favoritesOnly,
             onSelected: (_) => onFavoritesToggle(),
           ),
@@ -41,7 +40,7 @@ class OtpFilterBar extends StatelessWidget {
           _IssuerMenu(
             selected: filters.selectedIssuer,
             issuers: availableIssuers,
-            allLabel: strings.otpFilterAllIssuers,
+            allLabel: context.l10n.otpFilterAllIssuers,
             onSelected: onIssuerChanged,
           ),
           const SizedBox(width: 8),
@@ -49,7 +48,7 @@ class OtpFilterBar extends StatelessWidget {
             selected: filters.algorithm,
             onSelected: onAlgorithmChanged,
             labels: (
-              all: strings.otpFilterAlgorithmAll,
+              all: context.l10n.otpFilterAlgorithmAll,
               sha1: 'SHA-1',
               sha256: 'SHA-256',
               sha512: 'SHA-512',
@@ -59,7 +58,7 @@ class OtpFilterBar extends StatelessWidget {
           _TagMenu(
             selected: filters.selectedTag,
             tags: availableTags,
-            allLabel: strings.otpFilterAllTags,
+            allLabel: context.l10n.otpFilterAllTags,
             onSelected: onTagChanged,
           ),
           const SizedBox(width: 8),
@@ -67,9 +66,9 @@ class OtpFilterBar extends StatelessWidget {
             selected: filters.sortBy,
             onSelected: onSortChanged,
             labels: (
-              issuerAsc: strings.otpSortIssuer,
-              accountAsc: strings.otpSortAccount,
-              updatedAtDesc: strings.otpSortUpdated,
+              issuerAsc: context.l10n.otpSortIssuer,
+              accountAsc: context.l10n.otpSortAccount,
+              updatedAtDesc: context.l10n.otpSortUpdated,
             ),
           ),
         ],

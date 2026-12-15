@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 
 /// Прицел + подсказка поверх превью. Жесты не перехватывает.
 class OtpScanOverlay extends StatelessWidget {
@@ -12,7 +12,6 @@ class OtpScanOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     return IgnorePointer(
       child: Center(
@@ -38,7 +37,7 @@ class OtpScanOverlay extends StatelessWidget {
                 child: Padding(
                   padding: _hintPadding,
                   child: Text(
-                    s.otpScanHint,
+                    context.l10n.otpScanHint,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: scheme.onInverseSurface,

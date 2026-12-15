@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart' hide FilterChip;
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/identities/application/identities_list_state.dart';
 import 'package:safebox/shared/widgets/filter_chip.dart';
 
@@ -17,17 +17,22 @@ class IdentitiesActiveChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context);
     final chips = <Widget>[];
     if (filters.hasEmail == true) {
       chips.add(
-        FilterChip(label: s.identitiesFilterHasEmail, onDeleted: onClearEmail),
+        FilterChip(
+          label: context.l10n.identitiesFilterHasEmail,
+          onDeleted: onClearEmail,
+        ),
       );
     }
 
     if (filters.hasPhone == true) {
       chips.add(
-        FilterChip(label: s.identitiesFilterHasPhone, onDeleted: onClearPhone),
+        FilterChip(
+          label: context.l10n.identitiesFilterHasPhone,
+          onDeleted: onClearPhone,
+        ),
       );
     }
 

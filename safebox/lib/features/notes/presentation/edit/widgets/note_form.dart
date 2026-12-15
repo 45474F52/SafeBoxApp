@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/features/notes/presentation/edit/notes_edit_controller.dart';
 import 'package:safebox/features/notes/presentation/edit/notes_edit_view_state.dart';
@@ -50,7 +50,6 @@ class _NoteFormState extends ConsumerState<NoteForm> {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context);
     final errors = widget.state.errors;
 
     return SingleChildScrollView(
@@ -60,11 +59,11 @@ class _NoteFormState extends ConsumerState<NoteForm> {
         children: [
           AppTextField(
             controller: _titleCtl,
-            label: s.notesFieldTitle,
+            label: context.l10n.notesFieldTitle,
             textInputAction: TextInputAction.next,
             autofocus: widget.state.mode == NotesEditMode.create,
             errorText: errors[NoteEditField.title] != null
-                ? s.validationRequired
+                ? context.l10n.validationRequired
                 : null,
             onChanged: (value) {
               widget.controller.setTitle(value);
@@ -87,7 +86,7 @@ class _NoteFormState extends ConsumerState<NoteForm> {
               enableIMEPersonalizedLearning: false,
               autofillHints: const [],
               decoration: InputDecoration(
-                labelText: s.notesFieldContent,
+                labelText: context.l10n.notesFieldContent,
                 alignLabelWithHint: true,
                 border: const OutlineInputBorder(),
               ),
@@ -102,11 +101,11 @@ class _NoteFormState extends ConsumerState<NoteForm> {
             tags: widget.state.draft.tags,
             onAdd: widget.controller.addTag,
             onRemove: widget.controller.removeTag,
-            addLabel: s.notesFieldTag,
+            addLabel: context.l10n.notesFieldTag,
           ),
           const SizedBox(height: 16),
           SwitchListTile(
-            title: Text(s.notesFieldFavorite),
+            title: Text(context.l10n.notesFieldFavorite),
             value: widget.state.draft.favorite,
             onChanged: (_) => widget.controller.toggleFavorite(),
             contentPadding: EdgeInsets.zero,

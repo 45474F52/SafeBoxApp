@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/cards/application/cards_list_state.dart';
 
 class CardsFilterBar extends StatelessWidget {
@@ -26,20 +26,18 @@ class CardsFilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
-
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
           FilterChip(
-            label: Text(strings.cardsFilterFavorites),
+            label: Text(context.l10n.cardsFilterFavorites),
             selected: filters.favoritesOnly,
             onSelected: (_) => onFavoritesToggle(),
           ),
           const SizedBox(width: 8),
           FilterChip(
-            label: Text(strings.cardsFilterExpiring),
+            label: Text(context.l10n.cardsFilterExpiring),
             selected: filters.expiringOnly,
             onSelected: (_) => onExpiringToggle(),
           ),
@@ -47,14 +45,14 @@ class CardsFilterBar extends StatelessWidget {
           _BankMenu(
             selected: filters.selectedBank,
             banks: availableBanks,
-            allLabel: strings.cardsFilterAllBanks,
+            allLabel: context.l10n.cardsFilterAllBanks,
             onSelected: onBankChanged,
           ),
           const SizedBox(width: 8),
           _TagMenu(
             selected: filters.selectedTag,
             tags: availableTags,
-            allLabel: strings.cardsFilterAllTags,
+            allLabel: context.l10n.cardsFilterAllTags,
             onSelected: onTagChanged,
           ),
           const SizedBox(width: 8),
@@ -62,8 +60,8 @@ class CardsFilterBar extends StatelessWidget {
             selected: filters.sortBy,
             onSelected: onSortChanged,
             labels: (
-              nameAsc: strings.cardsSortName,
-              updatedAtDesc: strings.cardsSortUpdated,
+              nameAsc: context.l10n.cardsSortName,
+              updatedAtDesc: context.l10n.cardsSortUpdated,
             ),
           ),
         ],

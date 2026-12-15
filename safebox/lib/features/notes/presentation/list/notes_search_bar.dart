@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 
 class NotesSearchBar extends StatefulWidget {
   const NotesSearchBar({
@@ -49,8 +49,6 @@ class _NotesSearchBarState extends State<NotesSearchBar> {
 
   @override
   Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
-
     return TextField(
       controller: _ctl,
       textInputAction: TextInputAction.search,
@@ -66,7 +64,7 @@ class _NotesSearchBarState extends State<NotesSearchBar> {
                   widget.onChanged('');
                 },
               ),
-        hintText: strings.notesSearchHint,
+        hintText: context.l10n.notesSearchHint,
         border: const OutlineInputBorder(),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,

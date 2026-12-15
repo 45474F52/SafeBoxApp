@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 
 class ShareErrorView extends StatelessWidget {
   const ShareErrorView({
@@ -15,7 +15,6 @@ class ShareErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -24,9 +23,15 @@ class ShareErrorView extends StatelessWidget {
           children: [
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 16),
-            OutlinedButton(onPressed: onRetry, child: Text(s.shareRetry)),
+            OutlinedButton(
+              onPressed: onRetry,
+              child: Text(context.l10n.shareRetry),
+            ),
             const SizedBox(height: 8),
-            FilledButton(onPressed: onClose, child: Text(s.shareClose)),
+            FilledButton(
+              onPressed: onClose,
+              child: Text(context.l10n.shareClose),
+            ),
           ],
         ),
       ),

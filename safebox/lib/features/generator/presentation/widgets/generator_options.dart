@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/entities/generator_defaults.dart';
 
 class GeneratorOptions extends StatelessWidget {
@@ -26,13 +26,12 @@ class GeneratorOptions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           children: [
-            Text(s.generatorLength),
+            Text(context.l10n.generatorLength),
             const Spacer(),
             Text('${settings.length}'),
           ],
@@ -47,28 +46,28 @@ class GeneratorOptions extends StatelessWidget {
         CheckboxListTile(
           value: settings.lowercase,
           onChanged: (v) => onLowercaseChanged(v ?? false),
-          title: Text(s.generatorLowercase),
+          title: Text(context.l10n.generatorLowercase),
           contentPadding: EdgeInsets.zero,
           controlAffinity: ListTileControlAffinity.leading,
         ),
         CheckboxListTile(
           value: settings.uppercase,
           onChanged: (v) => onUppercaseChanged(v ?? false),
-          title: Text(s.generatorUppercase),
+          title: Text(context.l10n.generatorUppercase),
           contentPadding: EdgeInsets.zero,
           controlAffinity: ListTileControlAffinity.leading,
         ),
         CheckboxListTile(
           value: settings.digits,
           onChanged: (v) => onDigitsChanged(v ?? false),
-          title: Text(s.generatorDigits),
+          title: Text(context.l10n.generatorDigits),
           contentPadding: EdgeInsets.zero,
           controlAffinity: ListTileControlAffinity.leading,
         ),
         CheckboxListTile(
           value: settings.symbols,
           onChanged: (v) => onSymbolsChanged(v ?? false),
-          title: Text(s.generatorSymbols),
+          title: Text(context.l10n.generatorSymbols),
           contentPadding: EdgeInsets.zero,
           controlAffinity: ListTileControlAffinity.leading,
         ),
@@ -76,14 +75,14 @@ class GeneratorOptions extends StatelessWidget {
         CheckboxListTile(
           value: settings.excludeSimilar,
           onChanged: (v) => onExcludeSimilarChanged(v ?? false),
-          title: Text(s.generatorExcludeSimilar),
+          title: Text(context.l10n.generatorExcludeSimilar),
           contentPadding: EdgeInsets.zero,
           controlAffinity: ListTileControlAffinity.leading,
         ),
         CheckboxListTile(
           value: settings.excludeAmbiguous,
           onChanged: (v) => onExcludeAmbiguousChanged(v ?? false),
-          title: Text(s.generatorExcludeAmbiguous),
+          title: Text(context.l10n.generatorExcludeAmbiguous),
           contentPadding: EdgeInsets.zero,
           controlAffinity: ListTileControlAffinity.leading,
         ),

@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/app/providers/crypto_providers.dart';
 import 'package:safebox/app/theme/accent_color.dart';
 import 'package:safebox/app/providers/accent_color_provider.dart';
@@ -141,7 +141,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                   // Название с Shimmer эффектом
                   ShimmerWidget(
                     child: Text(
-                      AppLocalizations.of(context).appName,
+                      context.l10n.appName,
                       style: TextStyle(
                         fontSize: 36.0,
                         fontWeight: FontWeight.bold,
@@ -176,15 +176,14 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     return AnimatedBuilder(
       animation: _animationController,
       builder: (context, child) {
-        final l10n = AppLocalizations.of(context);
         // Меняем текст в зависимости от прогресса анимации
         String text;
         if (_animationController.value < 0.33) {
-          text = l10n.splashInitializing;
+          text = context.l10n.splashInitializing;
         } else if (_animationController.value < 0.66) {
-          text = l10n.splashSecuring;
+          text = context.l10n.splashSecuring;
         } else {
-          text = l10n.splashAlmostReady;
+          text = context.l10n.splashAlmostReady;
         }
 
         return Text(

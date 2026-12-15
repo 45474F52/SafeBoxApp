@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/settings/application/reset_all_data_controller.dart';
 
 /// Чистый UI: возвращает true при подтверждённой фразе. Сброс — снаружи.
@@ -22,10 +22,9 @@ class _ResetDataDialogState extends ConsumerState<ResetDataDialog> {
   }
 
   void _submit() {
-    final l10n = AppLocalizations.of(context);
     final invalid = ref
         .read(resetAllDataControllerProvider.notifier)
-        .validate(typed: _phrase.text, expected: l10n.resetDataPhrase);
+        .validate(typed: _phrase.text, expected: context.l10n.resetDataPhrase);
     if (invalid != null) {
       setState(() => _errorKey = invalid);
       return;
@@ -35,24 +34,23 @@ class _ResetDataDialogState extends ConsumerState<ResetDataDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final errorText = _errorKey == null ? null : _message(l10n, _errorKey!);
+    final errorText = _errorKey == null ? null : _message(_errorKey!);
 
     return AlertDialog(
       scrollable: true,
       icon: Icon(Icons.delete_forever_outlined, color: scheme.error),
-      title: Text(l10n.resetDataTitle),
+      title: Text(context.l10n.resetDataTitle),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 460),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.resetDataWarning),
+            Text(context.l10n.resetDataWarning),
             const SizedBox(height: 12),
             Text(
-              l10n.resetDataBackupHint,
+              context.l10n.resetDataBackupHint,
               style: TextStyle(color: scheme.error),
             ),
             const SizedBox(height: 16),
@@ -61,7 +59,9 @@ class _ResetDataDialogState extends ConsumerState<ResetDataDialog> {
               autofocus: true,
               textInputAction: TextInputAction.done,
               decoration: InputDecoration(
-                labelText: l10n.resetDataConfirmLabel(l10n.resetDataPhrase),
+                labelText: context.l10n.resetDataConfirmLabel(
+                  context.l10n.resetDataPhrase,
+                ),
                 errorText: errorText,
               ),
               onChanged: (_) {
@@ -75,7 +75,7 @@ class _ResetDataDialogState extends ConsumerState<ResetDataDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: Text(l10n.cancel),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           style: FilledButton.styleFrom(
@@ -83,14 +83,14 @@ class _ResetDataDialogState extends ConsumerState<ResetDataDialog> {
             foregroundColor: scheme.onError,
           ),
           onPressed: _submit,
-          child: Text(l10n.resetDataAction),
+          child: Text(context.l10n.resetDataAction),
         ),
       ],
     );
   }
 
-  String _message(AppLocalizations s, String key) => switch (key) {
-    'fieldRequired' => s.fieldRequired,
-    _ => s.resetDataPhraseMismatch,
+  String _message(String key) => switch (key) {
+    'fieldRequired' => context.l10n.fieldRequired,
+    _ => context.l10n.resetDataPhraseMismatch,
   };
 }

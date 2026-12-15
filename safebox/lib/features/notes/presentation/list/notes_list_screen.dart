@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/notes/application/notes_list_controller.dart';
 import 'package:safebox/features/notes/application/notes_list_state.dart';
 import 'package:safebox/features/notes/presentation/edit/notes_edit_controller.dart';
@@ -67,14 +67,13 @@ class _NotesListScreenState extends ConsumerState<NotesListScreen> {
       apply();
       return;
     }
-    final s = AppLocalizations.of(context);
     final choice = await showUnsavedChangesDialog(
       context,
-      title: s.notesUnsavedTitle,
-      message: s.notesUnsavedMessage,
-      saveLabel: s.notesUnsavedSave,
-      discardLabel: s.notesUnsavedDiscard,
-      cancelLabel: s.notesUnsavedCancel,
+      title: context.l10n.notesUnsavedTitle,
+      message: context.l10n.notesUnsavedMessage,
+      saveLabel: context.l10n.notesUnsavedSave,
+      discardLabel: context.l10n.notesUnsavedDiscard,
+      cancelLabel: context.l10n.notesUnsavedCancel,
     );
     if (!mounted) return;
     switch (choice) {
@@ -125,7 +124,6 @@ class _NotesListScreenState extends ConsumerState<NotesListScreen> {
         final wide = Breakpoints.isWide(constraints.maxWidth);
         final asyncState = ref.watch(notesListControllerProvider);
         final controller = ref.read(notesListControllerProvider.notifier);
-        final strings = AppLocalizations.of(context);
         final value = asyncState.value;
         final data = value is NotesListLoaded ? value : null;
         final selection = data?.isSelectionMode ?? false;
@@ -135,18 +133,18 @@ class _NotesListScreenState extends ConsumerState<NotesListScreen> {
             leading: selection
                 ? IconButton(
                     icon: const Icon(Icons.close),
-                    tooltip: strings.close,
+                    tooltip: context.l10n.close,
                     onPressed: controller.toggleSelectionMode,
                   )
                 : null,
             title: selection
-                ? Text(strings.selectedCount(selectedCount))
+                ? Text(context.l10n.selectedCount(selectedCount))
                 : null,
             actions: selection
                 ? [
                     IconButton(
                       icon: const Icon(Icons.select_all),
-                      tooltip: strings.checkAll,
+                      tooltip: context.l10n.checkAll,
                       onPressed: (data?.isAllSelected ?? false)
                           ? null
                           : controller.selectAll,
@@ -154,7 +152,7 @@ class _NotesListScreenState extends ConsumerState<NotesListScreen> {
                     IconButton(
                       icon: const Icon(Icons.delete_outline),
                       color: Theme.of(context).colorScheme.error,
-                      tooltip: strings.notesDelete,
+                      tooltip: context.l10n.notesDelete,
                       onPressed: selectedCount == 0
                           ? null
                           : controller.deleteSelected,
@@ -164,7 +162,7 @@ class _NotesListScreenState extends ConsumerState<NotesListScreen> {
                     IconButton(
                       icon: const Icon(Icons.delete_forever),
                       color: Theme.of(context).colorScheme.error,
-                      tooltip: strings.notesDelete,
+                      tooltip: context.l10n.notesDelete,
                       onPressed: data?.items.isNotEmpty == true
                           ? () => _confirmDeleteAll(
                               context,
@@ -179,7 +177,7 @@ class _NotesListScreenState extends ConsumerState<NotesListScreen> {
               (selection || data == null || data.items.isEmpty || _paneOpen)
               ? null
               : VaultFab(
-                  label: strings.vaultAddEntry,
+                  label: context.l10n.vaultAddEntry,
                   onPressed: () => _create(wide),
                 ),
           body: MasterDetailScaffold(
@@ -195,8 +193,8 @@ class _NotesListScreenState extends ConsumerState<NotesListScreen> {
                 padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               ),
               error: (error, stackTrace) => AppErrorRetry(
-                message: strings.notesLoadError,
-                retryLabel: strings.commonRetry,
+                message: context.l10n.notesLoadError,
+                retryLabel: context.l10n.commonRetry,
                 onRetry: controller.retry,
               ),
               data: (viewState) => switch (viewState) {
@@ -205,8 +203,8 @@ class _NotesListScreenState extends ConsumerState<NotesListScreen> {
                   padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 ),
                 NotesListError(messageKey: _) => AppErrorRetry(
-                  message: strings.notesLoadError,
-                  retryLabel: strings.commonRetry,
+                  message: context.l10n.notesLoadError,
+                  retryLabel: context.l10n.commonRetry,
                   onRetry: controller.retry,
                 ),
                 NotesListLoaded() => _NotesBody(
@@ -227,20 +225,19 @@ class _NotesListScreenState extends ConsumerState<NotesListScreen> {
     NotesListController controller,
     int count,
   ) async {
-    final strings = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(strings.notesDeleteAllConfirmTitle),
-        content: Text(strings.notesDeleteAllConfirmMessage(count)),
+        title: Text(context.l10n.notesDeleteAllConfirmTitle),
+        content: Text(context.l10n.notesDeleteAllConfirmMessage(count)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(strings.cancel),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton.tonal(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(strings.notesDelete),
+            child: Text(context.l10n.notesDelete),
           ),
         ],
       ),
@@ -264,7 +261,6 @@ class _NotesBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.read(notesListControllerProvider.notifier);
-    final strings = AppLocalizations.of(context);
     final filtered = data.hasActiveFilters;
     ref.listen(
       notesListControllerProvider.select(
@@ -274,9 +270,9 @@ class _NotesBody extends ConsumerWidget {
       ),
       (_, next) {
         if (next == null) return;
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(strings.notesRefreshFailed)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.notesRefreshFailed)),
+        );
       },
     );
     return Column(
@@ -311,14 +307,14 @@ class _NotesBody extends ConsumerWidget {
               ? AppEmptyState(
                   icon: filtered ? Icons.search_off : Icons.description,
                   title: filtered
-                      ? strings.notesSearchEmptyTitle
-                      : strings.notesEmptyTitle,
+                      ? context.l10n.notesSearchEmptyTitle
+                      : context.l10n.notesEmptyTitle,
                   description: filtered
-                      ? strings.notesSearchEmptyDescription
-                      : strings.notesEmptyDescription,
+                      ? context.l10n.notesSearchEmptyDescription
+                      : context.l10n.notesEmptyDescription,
                   ctaLabel: filtered
-                      ? strings.notesResetFilters
-                      : strings.notesAdd,
+                      ? context.l10n.notesResetFilters
+                      : context.l10n.notesAdd,
                   onCtaPressed: filtered ? controller.resetFilters : onCreate,
                 )
               : _NotesListView(data: data, onOpen: onOpen),

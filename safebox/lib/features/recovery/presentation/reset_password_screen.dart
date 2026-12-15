@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/recovery/application/reset_password_controller.dart';
 import 'package:safebox/features/recovery/presentation/widgets/new_mnemonic_step.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
@@ -30,17 +30,16 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final state = ref.watch(resetPasswordControllerProvider);
     final controller = ref.read(resetPasswordControllerProvider.notifier);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.resetPasswordTitle)),
+      appBar: AppBar(title: Text(context.l10n.resetPasswordTitle)),
       body: (state.step != 0 && state.newMnemonic != null)
           ? NewMnemonicStep(
               mnemonic: state.newMnemonic!,
               isSubmitting: state.isSubmitting,
-              onConfirm: () => _confirmNewMnemonic(l10n),
+              onConfirm: () => _confirmNewMnemonic(),
             )
           : AbsorbPointer(
               absorbing: state.isSubmitting,
@@ -61,7 +60,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              l10n.resetPasswordHelp,
+                              context.l10n.resetPasswordHelp,
                               style: Theme.of(context).textTheme.bodyMedium,
                             ),
                           ),
@@ -71,25 +70,25 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                     const SizedBox(height: 16),
                     AppSecureField(
                       controller: _mnemonic,
-                      label: l10n.recoveryPhrase,
-                      hint: l10n.recoveryPhraseHint,
+                      label: context.l10n.recoveryPhrase,
+                      hint: context.l10n.recoveryPhraseHint,
                       maxLines: 3,
                       obscure: false,
                       showToggle: false,
                       keyboardType: TextInputType.multiline,
                       errorText: state.mnemonicError == null
                           ? null
-                          : _msg(l10n, state.mnemonicError!),
+                          : _msg(state.mnemonicError!),
                       onChanged: controller.onMnemonicChanged,
                       textInputAction: TextInputAction.next,
                     ),
                     const SizedBox(height: 16),
                     AppSecureField(
                       controller: _next,
-                      label: l10n.newPassword,
+                      label: context.l10n.newPassword,
                       errorText: state.passwordError == null
                           ? null
-                          : _msg(l10n, state.passwordError!),
+                          : _msg(state.passwordError!),
                       onChanged: (_) => controller.onPasswordChanged(
                         _next.text,
                         _repeat.text,
@@ -99,7 +98,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                     const SizedBox(height: 16),
                     AppSecureField(
                       controller: _repeat,
-                      label: l10n.repeatNewPassword,
+                      label: context.l10n.repeatNewPassword,
                       onChanged: (_) => controller.onPasswordChanged(
                         _next.text,
                         _repeat.text,
@@ -109,7 +108,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                     if (state.submitError != null) ...[
                       const SizedBox(height: 12),
                       Text(
-                        _msg(l10n, state.submitError!),
+                        _msg(state.submitError!),
                         style: TextStyle(
                           color: Theme.of(context).colorScheme.error,
                         ),
@@ -126,7 +125,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                               height: 18,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : Text(l10n.resetPasswordAction),
+                          : Text(context.l10n.resetPasswordAction),
                     ),
                   ],
                 ),
@@ -146,26 +145,24 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     if (!context.mounted) return;
     if (errorKey == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context).resetPasswordSuccess),
-        ),
+        SnackBar(content: Text(context.l10n.resetPasswordSuccess)),
       );
       context.go('/login');
     }
   }
 
-  String _msg(AppLocalizations s, String key) => switch (key) {
-    'fieldRequired' => s.fieldRequired,
-    'passwordTooShort' => s.passwordTooShort,
-    'passwordsDoNotMatch' => s.passwordsDoNotMatch,
-    'recoveryInvalidMnemonic' => s.recoveryInvalidMnemonic,
-    'recovery_invalid_key' => s.recoveryInvalidKey,
-    'resetPasswordFailed' => s.resetPasswordFailed,
-    'resetPasswordCritical' => s.resetPasswordCritical,
-    _ => s.resetPasswordFailed,
+  String _msg(String key) => switch (key) {
+    'fieldRequired' => context.l10n.fieldRequired,
+    'passwordTooShort' => context.l10n.passwordTooShort,
+    'passwordsDoNotMatch' => context.l10n.passwordsDoNotMatch,
+    'recoveryInvalidMnemonic' => context.l10n.recoveryInvalidMnemonic,
+    'recovery_invalid_key' => context.l10n.recoveryInvalidKey,
+    'resetPasswordFailed' => context.l10n.resetPasswordFailed,
+    'resetPasswordCritical' => context.l10n.resetPasswordCritical,
+    _ => context.l10n.resetPasswordFailed,
   };
 
-  Future<void> _confirmNewMnemonic(AppLocalizations l10n) async {
+  Future<void> _confirmNewMnemonic() async {
     final errorKey = await ref
         .read(resetPasswordControllerProvider.notifier)
         .confirmNewMnemonic();
@@ -177,7 +174,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     } else {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(_msg(l10n, errorKey))));
+      ).showSnackBar(SnackBar(content: Text(_msg(errorKey))));
     }
   }
 }

@@ -1,7 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/notes/presentation/edit/notes_edit_controller.dart';
 import 'package:safebox/features/notes/presentation/edit/notes_edit_view_state.dart';
 import 'package:safebox/features/notes/presentation/edit/widgets/note_form.dart';
@@ -23,10 +23,8 @@ class _NotesEditScreenState extends ConsumerState<NotesEditScreen> {
 
     if (next.errorMessageKey != null &&
         prev?.errorMessageKey != next.errorMessageKey) {
-      final s = AppLocalizations.of(context);
-
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_resolveError(s, next.errorMessageKey!))),
+        SnackBar(content: Text(_resolveError(next.errorMessageKey!))),
       );
 
       ref.read(notesEditControllerProvider(widget.id).notifier).dismissError();
@@ -41,16 +39,16 @@ class _NotesEditScreenState extends ConsumerState<NotesEditScreen> {
     }
   }
 
-  String _resolveError(AppLocalizations s, String key) {
+  String _resolveError(String key) {
     switch (key) {
       case 'noteNotFound':
-        return s.noteNotFound;
+        return context.l10n.noteNotFound;
       case 'noteLoadFailed':
-        return s.noteLoadFailed;
+        return context.l10n.noteLoadFailed;
       case 'noteSaveFailed':
-        return s.noteSaveFailed;
+        return context.l10n.noteSaveFailed;
       case 'noteDeleteFailed':
-        return s.noteDeleteFailed;
+        return context.l10n.noteDeleteFailed;
       default:
         return key;
     }
@@ -66,15 +64,13 @@ class _NotesEditScreenState extends ConsumerState<NotesEditScreen> {
       return;
     }
 
-    final s = AppLocalizations.of(context);
-
     final choice = await showUnsavedChangesDialog(
       context,
-      title: s.notesUnsavedTitle,
-      message: s.notesUnsavedMessage,
-      saveLabel: s.notesUnsavedSave,
-      discardLabel: s.notesUnsavedDiscard,
-      cancelLabel: s.notesUnsavedCancel,
+      title: context.l10n.notesUnsavedTitle,
+      message: context.l10n.notesUnsavedMessage,
+      saveLabel: context.l10n.notesUnsavedSave,
+      discardLabel: context.l10n.notesUnsavedDiscard,
+      cancelLabel: context.l10n.notesUnsavedCancel,
     );
 
     if (!mounted) return;
@@ -99,11 +95,10 @@ class _NotesEditScreenState extends ConsumerState<NotesEditScreen> {
 
     final state = ref.watch(notesEditControllerProvider(widget.id));
     final ctl = ref.read(notesEditControllerProvider(widget.id).notifier);
-    final s = AppLocalizations.of(context);
 
     final title = state.mode == NotesEditMode.create
-        ? s.notesEditTitleNew
-        : s.notesEditTitleEdit;
+        ? context.l10n.notesEditTitleNew
+        : context.l10n.notesEditTitleEdit;
 
     return PopScope(
       canPop: !state.isDirty || state.isSaved || state.isDeleted,
@@ -118,7 +113,7 @@ class _NotesEditScreenState extends ConsumerState<NotesEditScreen> {
             if (state.mode == NotesEditMode.edit && !state.isLoading) ...[
               IconButton(
                 icon: const Icon(Icons.qr_code),
-                tooltip: s.shareAction,
+                tooltip: context.l10n.shareAction,
                 onPressed: state.isDirty
                     ? null
                     : () => context.push(
@@ -129,7 +124,7 @@ class _NotesEditScreenState extends ConsumerState<NotesEditScreen> {
               IconButton(
                 icon: const Icon(Icons.delete_outline),
                 color: Theme.of(context).colorScheme.error,
-                tooltip: s.notesDelete,
+                tooltip: context.l10n.notesDelete,
                 onPressed: ctl.delete,
               ),
             ],
@@ -154,7 +149,7 @@ class _NotesEditScreenState extends ConsumerState<NotesEditScreen> {
                             height: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : Text(s.notesSave),
+                        : Text(context.l10n.notesSave),
                   ),
                 ),
               ),

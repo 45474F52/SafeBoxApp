@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/security/master_password_strength.dart';
 import 'package:safebox/domain/security/master_password_strength_service.dart';
 import 'package:safebox/features/settings/application/change_master_password_controller.dart';
@@ -77,15 +77,14 @@ class _ChangeMasterPasswordDialogState
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final busy = ref.watch(changeMasterPasswordControllerProvider);
-    final errorText = _errorKey == null ? null : _message(l10n, _errorKey!);
+    final errorText = _errorKey == null ? null : _message(_errorKey!);
 
     return PopScope(
       canPop: !busy,
       child: AlertDialog(
         scrollable: true,
-        title: Text(l10n.changeMasterPasswordTitle),
+        title: Text(context.l10n.changeMasterPasswordTitle),
         content: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 420, maxWidth: 1024),
           child: AbsorbPointer(
@@ -95,14 +94,14 @@ class _ChangeMasterPasswordDialogState
               children: [
                 AppSecureField(
                   controller: _current,
-                  label: l10n.currentPassword,
+                  label: context.l10n.currentPassword,
                   onChanged: (_) {},
                   textInputAction: TextInputAction.next,
                 ),
                 const SizedBox(height: 12),
                 AppSecureField(
                   controller: _next,
-                  label: l10n.newPassword,
+                  label: context.l10n.newPassword,
                   onChanged: _onNextChanged,
                   textInputAction: TextInputAction.next,
                 ),
@@ -113,21 +112,21 @@ class _ChangeMasterPasswordDialogState
                       score: _strength!.indicatorScore,
                       label: switch (_strength!) {
                         MasterPasswordStrength.weak =>
-                          l10n.masterPasswordStrengthWeak,
+                          context.l10n.masterPasswordStrengthWeak,
                         MasterPasswordStrength.medium =>
-                          l10n.masterPasswordStrengthMedium,
+                          context.l10n.masterPasswordStrengthMedium,
                         MasterPasswordStrength.strong =>
-                          l10n.masterPasswordStrengthStrong,
+                          context.l10n.masterPasswordStrengthStrong,
                       },
                       warning: _strength == MasterPasswordStrength.weak
-                          ? l10n.masterPasswordWeakWarning
+                          ? context.l10n.masterPasswordWeakWarning
                           : null,
                     ),
                   ),
                 const SizedBox(height: 12),
                 AppSecureField(
                   controller: _repeat,
-                  label: l10n.repeatNewPassword,
+                  label: context.l10n.repeatNewPassword,
                   onChanged: (_) {},
                   textInputAction: TextInputAction.done,
                 ),
@@ -152,7 +151,9 @@ class _ChangeMasterPasswordDialogState
                           child: CircularProgressIndicator(strokeWidth: 2),
                         ),
                         const SizedBox(width: 12),
-                        Expanded(child: Text(l10n.changingMasterPassword)),
+                        Expanded(
+                          child: Text(context.l10n.changingMasterPassword),
+                        ),
                       ],
                     ),
                   ),
@@ -163,23 +164,24 @@ class _ChangeMasterPasswordDialogState
         actions: [
           TextButton(
             onPressed: busy ? null : () => Navigator.of(context).pop(false),
-            child: Text(l10n.cancel),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: busy ? null : _submit,
-            child: Text(l10n.changeMasterPasswordAction),
+            child: Text(context.l10n.changeMasterPasswordAction),
           ),
         ],
       ),
     );
   }
 
-  String _message(AppLocalizations s, String key) => switch (key) {
-    'fieldRequired' => s.fieldRequired,
-    'passwordTooShort' => s.passwordTooShort,
-    'passwordSameAsCurrent' => s.passwordSameAsCurrent,
-    'passwordsDoNotMatch' => s.passwordsDoNotMatch,
-    'changeMasterPasswordWrongCurrent' => s.changeMasterPasswordWrongCurrent,
-    _ => s.changeMasterPasswordFailed,
+  String _message(String key) => switch (key) {
+    'fieldRequired' => context.l10n.fieldRequired,
+    'passwordTooShort' => context.l10n.passwordTooShort,
+    'passwordSameAsCurrent' => context.l10n.passwordSameAsCurrent,
+    'passwordsDoNotMatch' => context.l10n.passwordsDoNotMatch,
+    'changeMasterPasswordWrongCurrent' =>
+      context.l10n.changeMasterPasswordWrongCurrent,
+    _ => context.l10n.changeMasterPasswordFailed,
   };
 }

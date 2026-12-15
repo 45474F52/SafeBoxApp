@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart' hide FilterChip;
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/passwords/application/passwords_list_state.dart';
 import 'package:safebox/shared/widgets/filter_chip.dart';
 
@@ -19,26 +19,31 @@ class PasswordsActiveChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context);
     final chips = <Widget>[];
 
     if (filters.dateRange != null) {
       final r = filters.dateRange!;
       final label =
           '${_fmt(r.start)} — ${_fmt(r.end)} '
-          '(${filters.dateField == PasswordsDateField.createdAt ? s.passwordsFilterCreated : s.passwordsFilterUpdated})';
+          '(${filters.dateField == PasswordsDateField.createdAt ? context.l10n.passwordsFilterCreated : context.l10n.passwordsFilterUpdated})';
       chips.add(FilterChip(label: label, onDeleted: onClearDateRange));
     }
     if (filters.hasTotp == true) {
       chips.add(
-        FilterChip(label: s.passwordsFilterHasTotp, onDeleted: onClearHasTotp),
+        FilterChip(
+          label: context.l10n.passwordsFilterHasTotp,
+          onDeleted: onClearHasTotp,
+        ),
       );
     }
     if (filters.strengthFilter != PasswordsStrengthFilter.all) {
       final label = switch (filters.strengthFilter) {
-        PasswordsStrengthFilter.weak => s.passwordsFilterStrengthWeak,
-        PasswordsStrengthFilter.medium => s.passwordsFilterStrengthMedium,
-        PasswordsStrengthFilter.strong => s.passwordsFilterStrengthStrong,
+        PasswordsStrengthFilter.weak =>
+          context.l10n.passwordsFilterStrengthWeak,
+        PasswordsStrengthFilter.medium =>
+          context.l10n.passwordsFilterStrengthMedium,
+        PasswordsStrengthFilter.strong =>
+          context.l10n.passwordsFilterStrengthStrong,
         PasswordsStrengthFilter.all => '',
       };
       chips.add(FilterChip(label: label, onDeleted: onClearStrength));

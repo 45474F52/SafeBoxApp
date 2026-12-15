@@ -1,7 +1,7 @@
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/domain/usecases/import_passwords.dart';
@@ -23,7 +23,6 @@ class _ImportCsvDialogState extends State<ImportCsvDialog> {
   Widget build(BuildContext context) {
     return Consumer(
       builder: (context, ref, _) {
-        final l10n = AppLocalizations.of(context);
         final async = ref.watch(importControllerProvider);
         final controller = ref.read(importControllerProvider.notifier);
         final busy = async.isLoading;
@@ -34,7 +33,7 @@ class _ImportCsvDialogState extends State<ImportCsvDialog> {
           canPop: !busy,
           child: AlertDialog(
             scrollable: true,
-            title: Text(l10n.import_title),
+            title: Text(context.l10n.import_title),
             content: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 480),
               child: Column(
@@ -45,7 +44,7 @@ class _ImportCsvDialogState extends State<ImportCsvDialog> {
                     initialValue: _entityType,
                     isExpanded: true,
                     decoration: InputDecoration(
-                      labelText: l10n.importEntityType,
+                      labelText: context.l10n.importEntityType,
                     ),
                     onChanged: locked
                         ? null
@@ -54,7 +53,7 @@ class _ImportCsvDialogState extends State<ImportCsvDialog> {
                       for (final t in VaultEntityType.values)
                         DropdownMenuItem(
                           value: t,
-                          child: Text(entityTypeLabel(l10n, t)),
+                          child: Text(entityTypeLabel(context.l10n, t)),
                         ),
                     ],
                   ),
@@ -86,35 +85,35 @@ class _ImportCsvDialogState extends State<ImportCsvDialog> {
               ImportSuccess() => [
                 TextButton(
                   onPressed: () => controller.pickAndImport(_entityType),
-                  child: Text(l10n.import_more),
+                  child: Text(context.l10n.import_more),
                 ),
                 FilledButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: Text(l10n.import_done),
+                  child: Text(context.l10n.import_done),
                 ),
               ],
               ImportFailure() => [
                 TextButton(
                   onPressed: busy ? null : () => Navigator.of(context).pop(),
-                  child: Text(l10n.cancel),
+                  child: Text(context.l10n.cancel),
                 ),
                 FilledButton(
                   onPressed: busy
                       ? null
                       : () => controller.pickAndImport(_entityType),
-                  child: Text(l10n.import_retry),
+                  child: Text(context.l10n.import_retry),
                 ),
               ],
               _ => [
                 TextButton(
                   onPressed: busy ? null : () => Navigator.of(context).pop(),
-                  child: Text(l10n.cancel),
+                  child: Text(context.l10n.cancel),
                 ),
                 FilledButton(
                   onPressed: busy
                       ? null
                       : () => controller.pickAndImport(_entityType),
-                  child: Text(l10n.import_pick_file),
+                  child: Text(context.l10n.import_pick_file),
                 ),
               ],
             },
@@ -130,7 +129,6 @@ class _ImportProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return Row(
       children: [
         const SizedBox(
@@ -139,7 +137,7 @@ class _ImportProgress extends StatelessWidget {
           child: CircularProgressIndicator(strokeWidth: 2),
         ),
         const SizedBox(width: 12),
-        Expanded(child: Text(l10n.import_parsing)),
+        Expanded(child: Text(context.l10n.import_parsing)),
       ],
     );
   }
@@ -150,7 +148,6 @@ class _ImportPickView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     return Container(
       width: double.infinity,
@@ -166,8 +163,8 @@ class _ImportPickView extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             PlatformExtensions.isDesktop
-                ? l10n.import_drag_drop
-                : l10n.import_pick_hint,
+                ? context.l10n.import_drag_drop
+                : context.l10n.import_pick_hint,
             textAlign: TextAlign.center,
           ),
         ],
@@ -183,11 +180,10 @@ class _ImportFailureText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final message = switch (messageKey) {
-      'import_empty' => l10n.import_empty,
-      _ => l10n.import_failed,
+      'import_empty' => context.l10n.import_empty,
+      _ => context.l10n.import_failed,
     };
     return Row(
       children: [
@@ -206,7 +202,6 @@ class _ImportReport extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -218,19 +213,19 @@ class _ImportReport extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                l10n.import_success(result.imported),
+                context.l10n.import_success(result.imported),
                 style: theme.textTheme.titleMedium,
               ),
             ),
           ],
         ),
         const SizedBox(height: 8),
-        Text(l10n.import_skipped(result.skipped)),
+        Text(context.l10n.import_skipped(result.skipped)),
         if (result.errors.isNotEmpty) ...[
           const SizedBox(height: 8),
           ExpansionTile(
             tilePadding: EdgeInsets.zero,
-            title: Text(l10n.import_errors_count(result.errors.length)),
+            title: Text(context.l10n.import_errors_count(result.errors.length)),
             children: [
               for (final error in result.errors)
                 Padding(

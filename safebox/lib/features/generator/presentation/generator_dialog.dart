@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/generator/application/generator_controller.dart';
 import 'package:safebox/features/generator/presentation/widgets/generator_options.dart';
 import 'package:safebox/features/generator/presentation/widgets/generator_preview.dart';
@@ -43,9 +43,8 @@ class _GeneratorDialogState extends ConsumerState<_GeneratorDialog> {
   Widget build(BuildContext context) {
     final state = ref.watch(generatorControllerProvider);
     final ctl = _controller;
-    final s = AppLocalizations.of(context);
     return AlertDialog(
-      title: Text(s.generatorTitle),
+      title: Text(context.l10n.generatorTitle),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
         child: SingleChildScrollView(
@@ -75,13 +74,13 @@ class _GeneratorDialogState extends ConsumerState<_GeneratorDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(s.cancel),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed: state.hasError || state.preview.isEmpty
               ? null
               : () => Navigator.of(context).pop(state.preview),
-          child: Text(s.generatorUse),
+          child: Text(context.l10n.generatorUse),
         ),
       ],
     );

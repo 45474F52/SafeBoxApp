@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/features/share/application/share_receive_controller.dart';
@@ -50,13 +51,12 @@ class _ShareReceiveScreenState extends ConsumerState<ShareReceiveScreen> {
     ShareReceiveViewState next,
   ) {
     if (!mounted) return;
-    final s = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
 
     if (next.errorMessageKey != null &&
         prev?.errorMessageKey != next.errorMessageKey) {
       messenger.showSnackBar(
-        SnackBar(content: Text(_resolveError(s, next.errorMessageKey!))),
+        SnackBar(content: Text(_resolveError(next.errorMessageKey!))),
       );
       ref.read(shareReceiveControllerProvider.notifier).dismissError();
     }
@@ -64,17 +64,17 @@ class _ShareReceiveScreenState extends ConsumerState<ShareReceiveScreen> {
       _keyCtl.clear();
     }
     if (next.isSaved && !(prev?.isSaved ?? false)) {
-      messenger.showSnackBar(SnackBar(content: Text(s.shareSaved)));
+      messenger.showSnackBar(SnackBar(content: Text(context.l10n.shareSaved)));
       Navigator.of(context).pop();
     }
   }
 
-  String _resolveError(AppLocalizations s, String key) => switch (key) {
-    'shareExpired' => s.shareExpired,
-    'shareWrongKey' => s.shareWrongKey,
-    'shareSaveFailed' => s.shareSaveFailed,
-    'shareQrDecodeFailed' => s.shareQrDecodeFailed,
-    _ => s.shareInvalidQr,
+  String _resolveError(String key) => switch (key) {
+    'shareExpired' => context.l10n.shareExpired,
+    'shareWrongKey' => context.l10n.shareWrongKey,
+    'shareSaveFailed' => context.l10n.shareSaveFailed,
+    'shareQrDecodeFailed' => context.l10n.shareQrDecodeFailed,
+    _ => context.l10n.shareInvalidQr,
   };
 
   Future<void> _scan() async {
@@ -100,9 +100,7 @@ class _ShareReceiveScreenState extends ConsumerState<ShareReceiveScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context).shareImagePickFailed),
-        ),
+        SnackBar(content: Text(context.l10n.shareImagePickFailed)),
       );
     }
   }
@@ -115,12 +113,11 @@ class _ShareReceiveScreenState extends ConsumerState<ShareReceiveScreen> {
     );
     final state = ref.watch(shareReceiveControllerProvider);
     final ctl = ref.read(shareReceiveControllerProvider.notifier);
-    final s = AppLocalizations.of(context);
     final received = state.received;
     final isMobile = PlatformExtensions.isMobile;
 
     return Scaffold(
-      appBar: AppBar(title: Text(s.shareReceiveTitle)),
+      appBar: AppBar(title: Text(context.l10n.shareReceiveTitle)),
       body: CenteredScrollLayout(
         maxWidth: 600,
         padding: const EdgeInsets.all(16),
@@ -128,7 +125,7 @@ class _ShareReceiveScreenState extends ConsumerState<ShareReceiveScreen> {
           children: [
             AppSecureField(
               controller: _keyCtl,
-              label: s.shareKeyField,
+              label: context.l10n.shareKeyField,
               onChanged: (_) {},
             ),
             const SizedBox(height: 16),
@@ -136,17 +133,17 @@ class _ShareReceiveScreenState extends ConsumerState<ShareReceiveScreen> {
               OutlinedButton.icon(
                 onPressed: state.isBusy ? null : _scan,
                 icon: const Icon(Icons.qr_code_scanner),
-                label: Text(s.shareScanQr),
+                label: Text(context.l10n.shareScanQr),
               )
             else ...[
               OutlinedButton.icon(
                 onPressed: state.isBusy ? null : _pickAndDecodeImage,
                 icon: const Icon(Icons.image_outlined),
-                label: Text(s.sharePickQrImage),
+                label: Text(context.l10n.sharePickQrImage),
               ),
               const SizedBox(height: 8),
               Text(
-                s.sharePickQrImageHint,
+                context.l10n.sharePickQrImageHint,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
@@ -156,7 +153,7 @@ class _ShareReceiveScreenState extends ConsumerState<ShareReceiveScreen> {
                 children: [
                   const Icon(Icons.check_circle, size: 18),
                   const SizedBox(width: 8),
-                  Text(s.shareQrCaptured),
+                  Text(context.l10n.shareQrCaptured),
                 ],
               ),
             ],
@@ -171,12 +168,12 @@ class _ShareReceiveScreenState extends ConsumerState<ShareReceiveScreen> {
                       height: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : Text(s.shareDecrypt),
+                  : Text(context.l10n.shareDecrypt),
             ),
             if (received != null) ...[
               const SizedBox(height: 24),
               Text(
-                s.sharePreviewTitle,
+                context.l10n.sharePreviewTitle,
                 style: Theme.of(context).textTheme.titleSmall,
               ),
               const SizedBox(height: 8),
@@ -185,7 +182,8 @@ class _ShareReceiveScreenState extends ConsumerState<ShareReceiveScreen> {
                   leading: Icon(_iconFor(received.entityType)),
                   title: Text(received.title),
                   subtitle: Text(
-                    received.subtitle ?? _typeLabel(s, received.entityType),
+                    received.subtitle ??
+                        _typeLabel(context.l10n, received.entityType),
                   ),
                 ),
               ),
@@ -198,7 +196,7 @@ class _ShareReceiveScreenState extends ConsumerState<ShareReceiveScreen> {
                         height: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : Text(s.shareSave),
+                    : Text(context.l10n.shareSave),
               ),
             ],
           ],

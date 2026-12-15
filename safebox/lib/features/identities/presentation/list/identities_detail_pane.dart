@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/identities/presentation/edit/identities_edit_controller.dart';
 import 'package:safebox/features/identities/presentation/edit/identities_edit_view_state.dart';
 import 'package:safebox/features/identities/presentation/edit/widget/identity_form.dart';
@@ -44,9 +44,8 @@ class _IdentitiesDetailPaneState extends ConsumerState<IdentitiesDetailPane> {
 
     if (next.errorMessageKey != null &&
         prev?.errorMessageKey != next.errorMessageKey) {
-      final s = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_resolveError(s, next.errorMessageKey!))),
+        SnackBar(content: Text(_resolveError(next.errorMessageKey!))),
       );
       ref
           .read(identitiesEditControllerProvider(widget.id).notifier)
@@ -54,11 +53,11 @@ class _IdentitiesDetailPaneState extends ConsumerState<IdentitiesDetailPane> {
     }
   }
 
-  String _resolveError(AppLocalizations s, String key) => switch (key) {
-    'identityNotFound' => s.identityNotFound,
-    'identityLoadFailed' => s.identityLoadFailed,
-    'identitySaveFailed' => s.identitySaveFailed,
-    'identityDeleteFailed' => s.identityDeleteFailed,
+  String _resolveError(String key) => switch (key) {
+    'identityNotFound' => context.l10n.identityNotFound,
+    'identityLoadFailed' => context.l10n.identityLoadFailed,
+    'identitySaveFailed' => context.l10n.identitySaveFailed,
+    'identityDeleteFailed' => context.l10n.identityDeleteFailed,
     _ => key,
   };
 
@@ -70,7 +69,6 @@ class _IdentitiesDetailPaneState extends ConsumerState<IdentitiesDetailPane> {
     );
     final state = ref.watch(identitiesEditControllerProvider(widget.id));
     final ctl = ref.read(identitiesEditControllerProvider(widget.id).notifier);
-    final s = AppLocalizations.of(context);
     if (state.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -81,8 +79,10 @@ class _IdentitiesDetailPaneState extends ConsumerState<IdentitiesDetailPane> {
       d.middleName,
     ].where((p) => p.trim().isNotEmpty).join(' ').trim();
     final title = state.mode == IdentitiesEditMode.create
-        ? s.identitiesEditTitleNew
-        : (fullName.isNotEmpty ? fullName : s.identitiesEditTitleEdit);
+        ? context.l10n.identitiesEditTitleNew
+        : (fullName.isNotEmpty
+              ? fullName
+              : context.l10n.identitiesEditTitleEdit);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -102,7 +102,7 @@ class _IdentitiesDetailPaneState extends ConsumerState<IdentitiesDetailPane> {
               if (state.mode == IdentitiesEditMode.edit) ...[
                 IconButton(
                   icon: const Icon(Icons.qr_code),
-                  tooltip: s.shareAction,
+                  tooltip: context.l10n.shareAction,
                   onPressed: state.isDirty
                       ? null
                       : () {
@@ -124,13 +124,13 @@ class _IdentitiesDetailPaneState extends ConsumerState<IdentitiesDetailPane> {
                 IconButton(
                   icon: const Icon(Icons.delete_outline),
                   color: Theme.of(context).colorScheme.error,
-                  tooltip: s.identitiesDelete,
+                  tooltip: context.l10n.identitiesDelete,
                   onPressed: ctl.delete,
                 ),
               ],
               IconButton(
                 icon: const Icon(Icons.close),
-                tooltip: s.close,
+                tooltip: context.l10n.close,
                 onPressed: widget.onClose,
               ),
             ],
@@ -153,7 +153,7 @@ class _IdentitiesDetailPaneState extends ConsumerState<IdentitiesDetailPane> {
                       height: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : Text(s.identitiesSave),
+                  : Text(context.l10n.identitiesSave),
             ),
           ),
         ),

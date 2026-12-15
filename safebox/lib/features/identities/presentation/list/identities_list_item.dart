@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/entities/identity.dart';
 
 const double kIdentityRowExtent = _rowContentHeight + 8;
@@ -36,8 +36,6 @@ class IdentitiesListItem extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final strings = AppLocalizations.of(context);
-
     final title = _displayTitle();
     final subtitle = _subtitle();
 
@@ -50,7 +48,7 @@ class IdentitiesListItem extends ConsumerWidget {
         borderRadius: _rowRadius,
         onTap: onTap,
         onLongPress: onLongPress,
-        onSecondaryTap: () => _showContextMenu(context, ref, strings),
+        onSecondaryTap: () => _showContextMenu(context, ref),
         child: Container(
           height: _rowContentHeight,
           padding: _rowPadding,
@@ -113,11 +111,7 @@ class IdentitiesListItem extends ConsumerWidget {
     return String.fromCharCode(title.runes.first).toUpperCase();
   }
 
-  void _showContextMenu(
-    BuildContext context,
-    WidgetRef ref,
-    AppLocalizations strings,
-  ) {
+  void _showContextMenu(BuildContext context, WidgetRef ref) {
     final messenger = ScaffoldMessenger.of(context);
 
     showModalBottomSheet<void>(
@@ -129,12 +123,12 @@ class IdentitiesListItem extends ConsumerWidget {
             if (item.email.isNotEmpty)
               ListTile(
                 leading: const Icon(Icons.alternate_email),
-                title: Text(strings.identitiesCopyEmail),
+                title: Text(context.l10n.identitiesCopyEmail),
                 onTap: () async {
                   Navigator.of(ctx).pop();
 
                   // Строки захвачены до pop: ctx после pop невалиден.
-                  final text = strings.copied;
+                  final text = context.l10n.copied;
                   await Clipboard.setData(ClipboardData(text: item.email));
 
                   messenger.showSnackBar(SnackBar(content: Text(text)));
@@ -143,11 +137,11 @@ class IdentitiesListItem extends ConsumerWidget {
             if (item.phone.isNotEmpty)
               ListTile(
                 leading: const Icon(Icons.phone_outlined),
-                title: Text(strings.identitiesCopyPhone),
+                title: Text(context.l10n.identitiesCopyPhone),
                 onTap: () async {
                   Navigator.of(ctx).pop();
 
-                  final text = strings.copied;
+                  final text = context.l10n.copied;
                   await Clipboard.setData(ClipboardData(text: item.phone));
 
                   messenger.showSnackBar(SnackBar(content: Text(text)));
@@ -159,7 +153,7 @@ class IdentitiesListItem extends ConsumerWidget {
                 Icons.delete_outline,
                 color: Theme.of(ctx).colorScheme.error,
               ),
-              title: Text(strings.identitiesDelete),
+              title: Text(context.l10n.identitiesDelete),
               onTap: () {
                 Navigator.of(ctx).pop();
                 onDelete();

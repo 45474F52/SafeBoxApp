@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_card.dart';
@@ -35,7 +35,6 @@ class _NewMnemonicStepState extends State<NewMnemonicStep> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final words = widget.mnemonic.value.split(' ');
 
     return AbsorbPointer(
@@ -56,7 +55,7 @@ class _NewMnemonicStepState extends State<NewMnemonicStep> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      l10n.recoveryNewMnemonicWarning,
+                      context.l10n.recoveryNewMnemonicWarning,
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
                   ),
@@ -83,7 +82,7 @@ class _NewMnemonicStepState extends State<NewMnemonicStep> {
             OutlinedButton.icon(
               onPressed: widget.isSubmitting ? null : _copy,
               icon: Icon(_copied ? Icons.check : Icons.copy),
-              label: Text(_copied ? l10n.copied : l10n.copy),
+              label: Text(_copied ? context.l10n.copied : context.l10n.copy),
             ),
             const SizedBox(height: 24),
             CheckboxListTile(
@@ -91,7 +90,7 @@ class _NewMnemonicStepState extends State<NewMnemonicStep> {
               onChanged: widget.isSubmitting
                   ? null
                   : (v) => setState(() => _confirmed = v ?? false),
-              title: Text(l10n.recoveryNewMnemonicConfirm),
+              title: Text(context.l10n.recoveryNewMnemonicConfirm),
               controlAffinity: ListTileControlAffinity.leading,
             ),
             const SizedBox(height: 16),
@@ -105,7 +104,7 @@ class _NewMnemonicStepState extends State<NewMnemonicStep> {
                       height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : Text(l10n.commonContinue),
+                  : Text(context.l10n.commonContinue),
             ),
           ],
         ),

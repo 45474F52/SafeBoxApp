@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/auth/application/lock_controller.dart';
 import 'package:safebox/features/settings/presentation/widgets/master_password_reminder_host.dart';
 import 'package:safebox/features/sync/presentation/widgets/pairing_dialog_host.dart';
@@ -18,7 +19,6 @@ class AppShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final strings = AppLocalizations.of(context);
     final currentIndex = navigationShell.currentIndex;
     return PairingDialogHost(
       child: MasterPasswordReminderHost(
@@ -29,14 +29,12 @@ class AppShell extends ConsumerWidget {
               return _CompactShell(
                 navigationShell: navigationShell,
                 currentIndex: currentIndex,
-                strings: strings,
                 ref: ref,
               );
             } else if (width < Breakpoints.wide) {
               return _RailShell(
                 navigationShell: navigationShell,
                 currentIndex: currentIndex,
-                strings: strings,
                 ref: ref,
                 extended: false,
               );
@@ -44,7 +42,6 @@ class AppShell extends ConsumerWidget {
               return _RailShell(
                 navigationShell: navigationShell,
                 currentIndex: currentIndex,
-                strings: strings,
                 ref: ref,
                 extended: true,
               );
@@ -59,12 +56,10 @@ class AppShell extends ConsumerWidget {
 class _CompactShell extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
   final int currentIndex;
-  final AppLocalizations strings;
   final WidgetRef ref;
   const _CompactShell({
     required this.navigationShell,
     required this.currentIndex,
-    required this.strings,
     required this.ref,
   });
 
@@ -74,26 +69,26 @@ class _CompactShell extends StatelessWidget {
     final navIndex = mapped < 0 ? 0 : mapped;
     return Scaffold(
       appBar: AppBar(
-        title: Text(_getTitle(currentIndex, strings)),
+        title: Text(_getTitle(currentIndex, context.l10n)),
         actions: [
           IconButton(
             icon: const Icon(Icons.search),
-            tooltip: strings.searchAction,
+            tooltip: context.l10n.searchAction,
             onPressed: () => context.push('/vault/search'),
           ),
           IconButton(
             icon: const Icon(Icons.sync),
-            tooltip: strings.syncTab,
+            tooltip: context.l10n.syncTab,
             onPressed: () => navigationShell.goBranch(7),
           ),
           IconButton(
             icon: const Icon(Icons.person_outline),
-            tooltip: strings.identitiesTab,
+            tooltip: context.l10n.identitiesTab,
             onPressed: () => navigationShell.goBranch(4),
           ),
           IconButton(
             icon: const Icon(Icons.lock_outline),
-            tooltip: strings.lock,
+            tooltip: context.l10n.lock,
             onPressed: () => ref.read(lockControllerProvider.notifier).lock(),
           ),
         ],
@@ -116,27 +111,27 @@ class _CompactShell extends StatelessWidget {
         destinations: [
           NavigationDestination(
             icon: const Icon(Icons.key),
-            label: strings.passwordsTab,
+            label: context.l10n.passwordsTab,
           ),
           NavigationDestination(
             icon: const Icon(Icons.security),
-            label: strings.otpTab,
+            label: context.l10n.otpTab,
           ),
           NavigationDestination(
             icon: const Icon(Icons.credit_card),
-            label: strings.cardsTab,
+            label: context.l10n.cardsTab,
           ),
           NavigationDestination(
             icon: const Icon(Icons.description),
-            label: strings.notesTab,
+            label: context.l10n.notesTab,
           ),
           NavigationDestination(
             icon: const Icon(Icons.history),
-            label: strings.historyTitle,
+            label: context.l10n.historyTitle,
           ),
           NavigationDestination(
             icon: const Icon(Icons.settings),
-            label: strings.settingsTab,
+            label: context.l10n.settingsTab,
           ),
         ],
       ),
@@ -147,13 +142,11 @@ class _CompactShell extends StatelessWidget {
 class _RailShell extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
   final int currentIndex;
-  final AppLocalizations strings;
   final WidgetRef ref;
   final bool extended;
   const _RailShell({
     required this.navigationShell,
     required this.currentIndex,
-    required this.strings,
     required this.ref,
     required this.extended,
   });
@@ -175,7 +168,7 @@ class _RailShell extends StatelessWidget {
                 const SizedBox(height: 8),
                 IconButton(
                   icon: const Icon(Icons.lock_outline),
-                  tooltip: strings.lock,
+                  tooltip: context.l10n.lock,
                   onPressed: () =>
                       ref.read(lockControllerProvider.notifier).lock(),
                 ),
@@ -184,35 +177,35 @@ class _RailShell extends StatelessWidget {
             destinations: [
               NavigationRailDestination(
                 icon: const Icon(Icons.key),
-                label: Text(strings.passwordsTab),
+                label: Text(context.l10n.passwordsTab),
               ),
               NavigationRailDestination(
                 icon: const Icon(Icons.security),
-                label: Text(strings.otpTab),
+                label: Text(context.l10n.otpTab),
               ),
               NavigationRailDestination(
                 icon: const Icon(Icons.credit_card),
-                label: Text(strings.cardsTab),
+                label: Text(context.l10n.cardsTab),
               ),
               NavigationRailDestination(
                 icon: const Icon(Icons.description),
-                label: Text(strings.notesTab),
+                label: Text(context.l10n.notesTab),
               ),
               NavigationRailDestination(
                 icon: const Icon(Icons.person_outline),
-                label: Text(strings.identitiesTab),
+                label: Text(context.l10n.identitiesTab),
               ),
               NavigationRailDestination(
                 icon: const Icon(Icons.history),
-                label: Text(strings.historyTitle),
+                label: Text(context.l10n.historyTitle),
               ),
               NavigationRailDestination(
                 icon: const Icon(Icons.settings),
-                label: Text(strings.settingsTab),
+                label: Text(context.l10n.settingsTab),
               ),
               NavigationRailDestination(
                 icon: const Icon(Icons.sync),
-                label: Text(strings.syncTab),
+                label: Text(context.l10n.syncTab),
               ),
             ],
           ),
@@ -220,11 +213,11 @@ class _RailShell extends StatelessWidget {
           Expanded(
             child: Scaffold(
               appBar: AppBar(
-                title: Text(_getTitle(currentIndex, strings)),
+                title: Text(_getTitle(currentIndex, context.l10n)),
                 actions: [
                   IconButton(
                     icon: const Icon(Icons.search),
-                    tooltip: strings.searchAction,
+                    tooltip: context.l10n.searchAction,
                     onPressed: () => context.push('/vault/search'),
                   ),
                 ],

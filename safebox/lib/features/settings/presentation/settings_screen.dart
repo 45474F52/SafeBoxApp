@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/auth/application/lock_controller.dart';
 import 'package:safebox/features/settings/application/settings_controller.dart';
 import 'package:safebox/features/settings/presentation/widgets/about_section.dart';
@@ -17,7 +17,6 @@ class SettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
     final async = ref.watch(settingsControllerProvider);
 
     return Scaffold(
@@ -27,8 +26,8 @@ class SettingsScreen extends ConsumerWidget {
           padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         ),
         error: (_, _) => AppErrorRetry(
-          message: l10n.settingsLoadError,
-          retryLabel: l10n.commonRetry,
+          message: context.l10n.settingsLoadError,
+          retryLabel: context.l10n.commonRetry,
           onRetry: () => ref.invalidate(settingsControllerProvider),
         ),
         data: (settings) => CenteredFormLayout(
@@ -56,7 +55,6 @@ class _LockVaultButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
     final isLocking = ref.watch(lockControllerProvider);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -71,7 +69,7 @@ class _LockVaultButton extends ConsumerWidget {
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
             : const Icon(Icons.lock_outline),
-        label: Text(l10n.lockVault),
+        label: Text(context.l10n.lockVault),
       ),
     );
   }

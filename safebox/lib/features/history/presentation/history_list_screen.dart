@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_empty_state.dart';
 import 'package:safebox/shared/widgets/app_error_retry.dart';
@@ -17,7 +18,6 @@ class HistoryListScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final asyncState = ref.watch(historyListControllerProvider);
     final controller = ref.read(historyListControllerProvider.notifier);
-    final strings = AppLocalizations.of(context);
 
     final value = asyncState.value;
     final loaded = value is HistoryListLoaded ? value : null;
@@ -30,25 +30,25 @@ class HistoryListScreen extends ConsumerWidget {
         leading: (loaded?.isEmpty == false) && selection
             ? IconButton(
                 icon: const Icon(Icons.close),
-                tooltip: strings.commonClose,
+                tooltip: context.l10n.commonClose,
                 onPressed: controller.toggleSelectionMode,
               )
             : null,
         title: selection
-            ? Text(strings.historySelectedCount(selectedCount))
+            ? Text(context.l10n.historySelectedCount(selectedCount))
             : null,
         actions: selection
             ? [
                 IconButton(
                   icon: const Icon(Icons.select_all),
-                  tooltip: strings.historySelectAll,
+                  tooltip: context.l10n.historySelectAll,
                   onPressed: (loaded?.isAllSelected ?? false)
                       ? null
                       : controller.selectAll,
                 ),
                 IconButton(
                   icon: const Icon(Icons.restore),
-                  tooltip: strings.historyRestore,
+                  tooltip: context.l10n.historyRestore,
                   onPressed: selectedCount == 0
                       ? null
                       : controller.restoreSelected,
@@ -56,7 +56,7 @@ class HistoryListScreen extends ConsumerWidget {
                 IconButton(
                   icon: const Icon(Icons.delete_outline),
                   color: Theme.of(context).colorScheme.error,
-                  tooltip: strings.historyDelete,
+                  tooltip: context.l10n.historyDelete,
                   onPressed: selectedCount == 0
                       ? null
                       : controller.deleteSelected,
@@ -66,7 +66,7 @@ class HistoryListScreen extends ConsumerWidget {
                 if (loaded?.isEmpty == false)
                   IconButton(
                     icon: const Icon(Icons.checklist),
-                    tooltip: strings.historySelect,
+                    tooltip: context.l10n.historySelect,
                     onPressed: controller.toggleSelectionMode,
                   ),
               ],
@@ -77,8 +77,8 @@ class HistoryListScreen extends ConsumerWidget {
           padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         ),
         error: (_, _) => AppErrorRetry(
-          message: strings.historyLoadError,
-          retryLabel: strings.commonRetry,
+          message: context.l10n.historyLoadError,
+          retryLabel: context.l10n.commonRetry,
           onRetry: controller.retry,
         ),
         data: (viewState) => switch (viewState) {
@@ -87,8 +87,8 @@ class HistoryListScreen extends ConsumerWidget {
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           ),
           HistoryListError() => AppErrorRetry(
-            message: strings.historyLoadError,
-            retryLabel: strings.commonRetry,
+            message: context.l10n.historyLoadError,
+            retryLabel: context.l10n.commonRetry,
             onRetry: controller.retry,
           ),
           HistoryListLoaded() => _HistoryBody(state: viewState),
@@ -106,7 +106,6 @@ class _HistoryBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.read(historyListControllerProvider.notifier);
-    final strings = AppLocalizations.of(context);
 
     ref.listen(
       historyListControllerProvider.select(
@@ -117,9 +116,9 @@ class _HistoryBody extends ConsumerWidget {
       (_, next) {
         if (next == null) return;
 
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(_resolveError(strings, next))));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(_resolveError(context.l10n, next))),
+        );
         controller.dismissError();
       },
     );
@@ -133,17 +132,17 @@ class _HistoryBody extends ConsumerWidget {
       (_, next) {
         if (next == null) return;
 
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(strings.historyRefreshFailed)));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.historyRefreshFailed)),
+        );
       },
     );
 
     if (state.entries.isEmpty) {
       return AppEmptyState(
         icon: Icons.history_outlined,
-        title: strings.historyEmptyTitle,
-        description: strings.historyEmptyDescription,
+        title: context.l10n.historyEmptyTitle,
+        description: context.l10n.historyEmptyDescription,
       );
     }
 

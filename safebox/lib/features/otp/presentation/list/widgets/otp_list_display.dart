@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/entities/otp_account.dart';
 import 'package:safebox/features/otp/application/otp_code_generator.dart';
 
@@ -89,7 +89,7 @@ class _OtpCodeDisplayState extends ConsumerState<OtpCodeDisplay> {
     final code = _code;
     if (code == null || code.isEmpty) return;
     final messenger = ScaffoldMessenger.of(context);
-    final text = AppLocalizations.of(context).otpCopied;
+    final text = context.l10n.otpCopied;
     await Clipboard.setData(ClipboardData(text: code));
     if (!mounted) return;
     messenger.showSnackBar(SnackBar(content: Text(text)));
@@ -97,7 +97,6 @@ class _OtpCodeDisplayState extends ConsumerState<OtpCodeDisplay> {
 
   @override
   Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final code = _code;
@@ -115,7 +114,7 @@ class _OtpCodeDisplayState extends ConsumerState<OtpCodeDisplay> {
             padding: _kCodePadding,
             child: code == null
                 ? Text(
-                    strings.otpCodeUnavailable,
+                    context.l10n.otpCodeUnavailable,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: scheme.error,
                     ),
@@ -135,7 +134,7 @@ class _OtpCodeDisplayState extends ConsumerState<OtpCodeDisplay> {
           remaining: _remaining,
           period: widget.account.periodSeconds,
           color: color,
-          semanticsLabel: strings.otpSecondsLeft(_remaining),
+          semanticsLabel: context.l10n.otpSecondsLeft(_remaining),
         ),
       ],
     );

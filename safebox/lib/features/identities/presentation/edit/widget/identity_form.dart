@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/app/theme/app_colors.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/domain/entities/identity_document.dart';
@@ -70,17 +70,16 @@ class _IdentityFormState extends ConsumerState<IdentityForm> {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context);
     final errors = widget.state.errors;
 
     return ListView(
       padding: const EdgeInsets.all(16),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       children: [
-        _SectionHeader(title: s.identitiesSectionPersonal),
+        _SectionHeader(title: context.l10n.identitiesSectionPersonal),
         AppTextField(
           controller: _lastNameCtl,
-          label: s.identitiesFieldLastName,
+          label: context.l10n.identitiesFieldLastName,
           textInputAction: TextInputAction.next,
           onChanged: (v) {
             widget.controller.setLastName(v);
@@ -90,11 +89,11 @@ class _IdentityFormState extends ConsumerState<IdentityForm> {
         const SizedBox(height: 16),
         AppTextField(
           controller: _firstNameCtl,
-          label: s.identitiesFieldFirstName,
+          label: context.l10n.identitiesFieldFirstName,
           textInputAction: TextInputAction.next,
           autofocus: widget.state.mode == IdentitiesEditMode.create,
           errorText: errors[IdentityEditField.firstName] != null
-              ? s.validationRequired
+              ? context.l10n.validationRequired
               : null,
           onChanged: (v) {
             widget.controller.setFirstName(v);
@@ -104,16 +103,16 @@ class _IdentityFormState extends ConsumerState<IdentityForm> {
         const SizedBox(height: 16),
         AppTextField(
           controller: _middleNameCtl,
-          label: s.identitiesFieldMiddleName,
+          label: context.l10n.identitiesFieldMiddleName,
           textInputAction: TextInputAction.next,
           onChanged: widget.controller.setMiddleName,
         ),
 
         const SizedBox(height: 24),
-        _SectionHeader(title: s.identitiesSectionContacts),
+        _SectionHeader(title: context.l10n.identitiesSectionContacts),
         AppTextField(
           controller: _emailCtl,
-          label: s.identitiesFieldEmail,
+          label: context.l10n.identitiesFieldEmail,
           keyboardType: TextInputType.emailAddress,
           textInputAction: TextInputAction.next,
           onChanged: widget.controller.setEmail,
@@ -121,14 +120,14 @@ class _IdentityFormState extends ConsumerState<IdentityForm> {
         const SizedBox(height: 16),
         AppTextField(
           controller: _phoneCtl,
-          label: s.identitiesFieldPhone,
+          label: context.l10n.identitiesFieldPhone,
           keyboardType: TextInputType.phone,
           textInputAction: TextInputAction.next,
           onChanged: widget.controller.setPhone,
         ),
 
         const SizedBox(height: 24),
-        _SectionHeader(title: s.identitiesSectionDocuments),
+        _SectionHeader(title: context.l10n.identitiesSectionDocuments),
         ...widget.state.draft.documents.asMap().entries.map((entry) {
           return _DocumentRow(
             index: entry.key,
@@ -144,14 +143,14 @@ class _IdentityFormState extends ConsumerState<IdentityForm> {
             const IdentityDocument(number: Sensitive('')),
           ),
           icon: const Icon(Icons.add),
-          label: Text(s.identitiesAddDocument),
+          label: Text(context.l10n.identitiesAddDocument),
         ),
 
         const SizedBox(height: 24),
-        _SectionHeader(title: s.identitiesSectionNotes),
+        _SectionHeader(title: context.l10n.identitiesSectionNotes),
         AppTextField(
           controller: _notesCtl,
-          label: s.identitiesFieldNotes,
+          label: context.l10n.identitiesFieldNotes,
           maxLines: 4,
           minLines: 2,
           onChanged: (v) => widget.controller.setNotes(Sensitive(v)),
@@ -161,11 +160,11 @@ class _IdentityFormState extends ConsumerState<IdentityForm> {
           tags: widget.state.draft.tags,
           onAdd: widget.controller.addTag,
           onRemove: widget.controller.removeTag,
-          addLabel: s.identitiesFieldTag,
+          addLabel: context.l10n.identitiesFieldTag,
         ),
         const SizedBox(height: 16),
         SwitchListTile(
-          title: Text(s.identitiesFieldFavorite),
+          title: Text(context.l10n.identitiesFieldFavorite),
           value: widget.state.draft.favorite,
           onChanged: (_) => widget.controller.toggleFavorite(),
           contentPadding: EdgeInsets.zero,
@@ -256,8 +255,6 @@ class _DocumentRowState extends State<_DocumentRow> {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context);
-
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: Padding(
@@ -275,7 +272,7 @@ class _DocumentRowState extends State<_DocumentRow> {
                         .map(
                           (t) => DropdownMenuItem(
                             value: t,
-                            child: Text(_typeLabel(t, s)),
+                            child: Text(_typeLabel(t)),
                           ),
                         )
                         .toList(),
@@ -295,14 +292,14 @@ class _DocumentRowState extends State<_DocumentRow> {
             const SizedBox(height: 8),
             AppSecureField(
               controller: _numberCtl,
-              label: s.identitiesFieldDocNumber,
+              label: context.l10n.identitiesFieldDocNumber,
               onChanged: (v) =>
                   widget.onChanged(widget.doc.copyWith(number: Sensitive(v))),
             ),
             const SizedBox(height: 8),
             AppTextField(
               controller: _issuedByCtl,
-              label: s.identitiesFieldDocIssuedBy,
+              label: context.l10n.identitiesFieldDocIssuedBy,
               textInputAction: TextInputAction.next,
               onChanged: (v) =>
                   widget.onChanged(widget.doc.copyWith(issuedBy: v)),
@@ -321,20 +318,20 @@ class _DocumentRowState extends State<_DocumentRow> {
     );
   }
 
-  String _typeLabel(DocumentType t, AppLocalizations s) {
+  String _typeLabel(DocumentType t) {
     switch (t) {
       case DocumentType.passport:
-        return s.docTypePassport;
+        return context.l10n.docTypePassport;
       case DocumentType.nationalId:
-        return s.docTypeNationalId;
+        return context.l10n.docTypeNationalId;
       case DocumentType.driverLicense:
-        return s.docTypeDriverLicense;
+        return context.l10n.docTypeDriverLicense;
       case DocumentType.taxId:
-        return s.docTypeTaxId;
+        return context.l10n.docTypeTaxId;
       case DocumentType.insurance:
-        return s.docTypeInsurance;
+        return context.l10n.docTypeInsurance;
       case DocumentType.other:
-        return s.docTypeOther;
+        return context.l10n.docTypeOther;
     }
   }
 }

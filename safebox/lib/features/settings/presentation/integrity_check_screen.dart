@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/vault/integrity_report.dart';
 import 'package:safebox/features/settings/application/integrity_check_controller.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
@@ -17,20 +18,19 @@ class IntegrityCheckScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final strings = AppLocalizations.of(context);
     final async = ref.watch(integrityCheckControllerProvider);
     final busy = async.isLoading;
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings.integrityCheckTitle)),
+      appBar: AppBar(title: Text(context.l10n.integrityCheckTitle)),
       body: async.when(
         loading: () => const AppSkeletonList(
           itemCount: 6,
           padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         ),
         error: (_, _) => AppErrorRetry(
-          message: strings.integrityLoadError,
-          retryLabel: strings.commonRetry,
+          message: context.l10n.integrityLoadError,
+          retryLabel: context.l10n.commonRetry,
           onRetry: () =>
               ref.read(integrityCheckControllerProvider.notifier).rerun(),
         ),
@@ -52,7 +52,7 @@ class IntegrityCheckScreen extends ConsumerWidget {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.refresh),
-            label: Text(strings.integrityRerun),
+            label: Text(context.l10n.integrityRerun),
           ),
         ),
       ),
@@ -67,7 +67,6 @@ class _ReportView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
@@ -92,19 +91,21 @@ class _ReportView extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        strings.integritySummary(report.ok, report.total),
+                        context.l10n.integritySummary(report.ok, report.total),
                         style: theme.textTheme.titleMedium,
                       ),
                       if (report.hasFailures)
                         Text(
-                          strings.integrityFailedCount(report.failed.length),
+                          context.l10n.integrityFailedCount(
+                            report.failed.length,
+                          ),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: scheme.error,
                           ),
                         ),
                       if (report.warnings > 0)
                         Text(
-                          strings.integrityWarningCount(report.warnings),
+                          context.l10n.integrityWarningCount(report.warnings),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: scheme.onSurfaceVariant,
                           ),
@@ -129,29 +130,28 @@ class _IntegrityTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
 
     final (IconData icon, Color color, String label) = switch (item.status) {
       IntegrityStatus.ok => (
         Icons.check_circle_outline,
         scheme.primary,
-        strings.integrityStatusOk,
+        context.l10n.integrityStatusOk,
       ),
       IntegrityStatus.warning => (
         Icons.warning_amber_rounded,
         scheme.tertiary,
-        strings.integrityStatusWarning,
+        context.l10n.integrityStatusWarning,
       ),
       IntegrityStatus.failed => (
         Icons.error_outline,
         scheme.error,
-        strings.integrityStatusFailed,
+        context.l10n.integrityStatusFailed,
       ),
       IntegrityStatus.skipped => (
         Icons.remove_circle_outline,
         scheme.onSurfaceVariant,
-        strings.integrityStatusSkipped,
+        context.l10n.integrityStatusSkipped,
       ),
     };
 
@@ -159,7 +159,7 @@ class _IntegrityTile extends StatelessWidget {
       dense: true,
       leading: Icon(icon, color: color),
       title: Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(_message(strings, item.messageKey)),
+      subtitle: Text(_message(context.l10n, item.messageKey)),
       trailing: Text(label, style: Theme.of(context).textTheme.labelSmall),
     );
   }

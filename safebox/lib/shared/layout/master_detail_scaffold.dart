@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/shared/layout/breakpoints.dart';
 import 'package:safebox/shared/widgets/app_empty_state.dart';
 
@@ -47,7 +47,7 @@ class _DetailPlaceholder extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppEmptyState(
       icon: Icons.vertical_split,
-      title: AppLocalizations.of(context).detailSelectTitle,
+      title: context.l10n.detailSelectTitle,
     );
   }
 }

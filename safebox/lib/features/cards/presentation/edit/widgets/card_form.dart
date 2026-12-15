@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/features/cards/presentation/edit/cards_edit_controller.dart';
 import 'package:safebox/features/cards/presentation/edit/cards_edit_view_state.dart';
@@ -67,7 +67,6 @@ class _CardFormState extends ConsumerState<CardForm> {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context);
     final errors = widget.state.errors;
 
     return ListView(
@@ -76,7 +75,7 @@ class _CardFormState extends ConsumerState<CardForm> {
       children: [
         AppSecureField(
           controller: _numberCtl,
-          label: s.cardsFieldNumber,
+          label: context.l10n.cardsFieldNumber,
           keyboardType: TextInputType.number,
           textInputAction: TextInputAction.next,
           autofocus: widget.state.mode == CardsEditMode.create,
@@ -86,7 +85,7 @@ class _CardFormState extends ConsumerState<CardForm> {
         const SizedBox(height: 16),
         AppTextField(
           controller: _expiryCtl,
-          label: s.cardsFieldExpiry,
+          label: context.l10n.cardsFieldExpiry,
           keyboardType: TextInputType.number,
           textInputAction: TextInputAction.next,
           errorText: _errorText(errors[CardEditField.expiry]),
@@ -95,7 +94,7 @@ class _CardFormState extends ConsumerState<CardForm> {
         const SizedBox(height: 16),
         AppSecureField(
           controller: _cvvCtl,
-          label: s.cardsFieldCvv,
+          label: context.l10n.cardsFieldCvv,
           keyboardType: TextInputType.number,
           errorText: _errorText(errors[CardEditField.cvv]),
           onChanged: _onCvvChanged,
@@ -107,7 +106,7 @@ class _CardFormState extends ConsumerState<CardForm> {
         const SizedBox(height: 16),
         AppTextField(
           controller: _holderCtl,
-          label: s.cardsFieldHolder,
+          label: context.l10n.cardsFieldHolder,
           textInputAction: TextInputAction.next,
           onChanged: (value) {
             widget.controller.setHolderName(value);
@@ -116,7 +115,7 @@ class _CardFormState extends ConsumerState<CardForm> {
         const SizedBox(height: 16),
         AppTextField(
           controller: _bankCtl,
-          label: s.cardsFieldBank,
+          label: context.l10n.cardsFieldBank,
           textInputAction: TextInputAction.next,
           onChanged: (value) {
             widget.controller.setBank(value);
@@ -125,7 +124,7 @@ class _CardFormState extends ConsumerState<CardForm> {
         const SizedBox(height: 16),
         AppTextField(
           controller: _notesCtl,
-          label: s.cardsFieldNotes,
+          label: context.l10n.cardsFieldNotes,
           maxLines: 4,
           minLines: 2,
           onChanged: (value) {
@@ -137,11 +136,11 @@ class _CardFormState extends ConsumerState<CardForm> {
           tags: widget.state.draft.tags,
           onAdd: widget.controller.addTag,
           onRemove: widget.controller.removeTag,
-          addLabel: s.cardsFieldTag,
+          addLabel: context.l10n.cardsFieldTag,
         ),
         const SizedBox(height: 16),
         SwitchListTile(
-          title: Text(s.cardsFieldFavorite),
+          title: Text(context.l10n.cardsFieldFavorite),
           value: widget.state.draft.favorite,
           onChanged: (_) => widget.controller.toggleFavorite(),
           contentPadding: EdgeInsets.zero,
@@ -195,17 +194,15 @@ class _CardFormState extends ConsumerState<CardForm> {
   String? _errorText(String? key) {
     if (key == null) return null;
 
-    final s = AppLocalizations.of(context);
-
     switch (key) {
       case 'validationRequired':
-        return s.validationRequired;
+        return context.l10n.validationRequired;
       case 'cardsValidationLuhn':
-        return s.cardsValidationLuhn;
+        return context.l10n.cardsValidationLuhn;
       case 'cardsValidationExpiry':
-        return s.cardsValidationExpiry;
+        return context.l10n.cardsValidationExpiry;
       case 'cardsValidationCvv':
-        return s.cardsValidationCvv;
+        return context.l10n.cardsValidationCvv;
       default:
         return key;
     }

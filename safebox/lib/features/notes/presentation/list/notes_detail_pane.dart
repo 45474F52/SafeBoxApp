@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/notes/presentation/edit/notes_edit_controller.dart';
 import 'package:safebox/features/notes/presentation/edit/notes_edit_view_state.dart';
 import 'package:safebox/features/notes/presentation/edit/widgets/note_form.dart';
@@ -40,19 +40,18 @@ class _NotesDetailPaneState extends ConsumerState<NotesDetailPane> {
 
     if (next.errorMessageKey != null &&
         prev?.errorMessageKey != next.errorMessageKey) {
-      final s = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_resolveError(s, next.errorMessageKey!))),
+        SnackBar(content: Text(_resolveError(next.errorMessageKey!))),
       );
       ref.read(notesEditControllerProvider(widget.id).notifier).dismissError();
     }
   }
 
-  String _resolveError(AppLocalizations s, String key) => switch (key) {
-    'noteNotFound' => s.noteNotFound,
-    'noteLoadFailed' => s.noteLoadFailed,
-    'noteSaveFailed' => s.noteSaveFailed,
-    'noteDeleteFailed' => s.noteDeleteFailed,
+  String _resolveError(String key) => switch (key) {
+    'noteNotFound' => context.l10n.noteNotFound,
+    'noteLoadFailed' => context.l10n.noteLoadFailed,
+    'noteSaveFailed' => context.l10n.noteSaveFailed,
+    'noteDeleteFailed' => context.l10n.noteDeleteFailed,
     _ => key,
   };
 
@@ -64,15 +63,14 @@ class _NotesDetailPaneState extends ConsumerState<NotesDetailPane> {
     );
     final state = ref.watch(notesEditControllerProvider(widget.id));
     final ctl = ref.read(notesEditControllerProvider(widget.id).notifier);
-    final s = AppLocalizations.of(context);
     if (state.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
     final title = state.mode == NotesEditMode.create
-        ? s.notesEditTitleNew
+        ? context.l10n.notesEditTitleNew
         : (state.draft.title.isNotEmpty
               ? state.draft.title
-              : s.notesEditTitleEdit);
+              : context.l10n.notesEditTitleEdit);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -92,7 +90,7 @@ class _NotesDetailPaneState extends ConsumerState<NotesDetailPane> {
               if (state.mode == NotesEditMode.edit) ...[
                 IconButton(
                   icon: const Icon(Icons.qr_code),
-                  tooltip: s.shareAction,
+                  tooltip: context.l10n.shareAction,
                   onPressed: state.isDirty
                       ? null
                       : () {
@@ -114,13 +112,13 @@ class _NotesDetailPaneState extends ConsumerState<NotesDetailPane> {
                 IconButton(
                   icon: const Icon(Icons.delete_outline),
                   color: Theme.of(context).colorScheme.error,
-                  tooltip: s.notesDelete,
+                  tooltip: context.l10n.notesDelete,
                   onPressed: ctl.delete,
                 ),
               ],
               IconButton(
                 icon: const Icon(Icons.close),
-                tooltip: s.close,
+                tooltip: context.l10n.close,
                 onPressed: widget.onClose,
               ),
             ],
@@ -143,7 +141,7 @@ class _NotesDetailPaneState extends ConsumerState<NotesDetailPane> {
                       height: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : Text(s.notesSave),
+                  : Text(context.l10n.notesSave),
             ),
           ),
         ),

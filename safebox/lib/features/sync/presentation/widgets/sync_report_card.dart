@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/entities/sync_report.dart';
 
 class SyncReportCard extends StatelessWidget {
@@ -10,7 +10,6 @@ class SyncReportCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return Card(
       margin: const EdgeInsets.all(12),
       child: Padding(
@@ -22,7 +21,7 @@ class SyncReportCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    l10n.syncReportTitle,
+                    context.l10n.syncReportTitle,
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
@@ -35,20 +34,27 @@ class SyncReportCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            if (report.pushed > 0) Text(l10n.syncReportPushed(report.pushed)),
+            if (report.pushed > 0)
+              Text(context.l10n.syncReportPushed(report.pushed)),
             if (report.imported > 0)
-              Text(l10n.syncReportImported(report.imported)),
+              Text(context.l10n.syncReportImported(report.imported)),
             if (report.updated > 0)
-              Text(l10n.syncReportUpdated(report.updated)),
+              Text(context.l10n.syncReportUpdated(report.updated)),
             if (report.deleted > 0)
-              Text(l10n.syncReportDeleted(report.deleted)),
+              Text(context.l10n.syncReportDeleted(report.deleted)),
             if (report.skippedSelf > 0)
-              Text(l10n.syncReportSkippedSelf(report.skippedSelf)),
+              Text(context.l10n.syncReportSkippedSelf(report.skippedSelf)),
             if (report.skippedDuplicate > 0)
-              Text(l10n.syncReportSkippedDuplicate(report.skippedDuplicate)),
+              Text(
+                context.l10n.syncReportSkippedDuplicate(
+                  report.skippedDuplicate,
+                ),
+              ),
             if (report.conflicts.isNotEmpty) ...[
               const SizedBox(height: 4),
-              Text('${l10n.syncReportConflicts}: ${report.conflicts.length}'),
+              Text(
+                '${context.l10n.syncReportConflicts}: ${report.conflicts.length}',
+              ),
               for (final conflict in report.conflicts)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),

@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 
 class PasswordsSearchBar extends StatefulWidget {
   const PasswordsSearchBar({
@@ -48,7 +48,6 @@ class _PasswordsSearchBarState extends State<PasswordsSearchBar> {
 
   @override
   Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
     return TextField(
       controller: _ctl,
       textInputAction: TextInputAction.search,
@@ -64,7 +63,7 @@ class _PasswordsSearchBarState extends State<PasswordsSearchBar> {
                   widget.onChanged('');
                 },
               ),
-        hintText: strings.passwordsSearchHint,
+        hintText: context.l10n.passwordsSearchHint,
         border: const OutlineInputBorder(),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,

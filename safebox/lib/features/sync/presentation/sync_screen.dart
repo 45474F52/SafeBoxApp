@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/data/sync/pairing/qr_pairing_payload.dart';
 import 'package:safebox/domain/entities/peer.dart';
@@ -52,13 +52,12 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
         .pairFromQr(peer, publicKey: payload.publicKey)
         .then((paired) {
           if (!mounted || paired == null) return;
-          final l10n = AppLocalizations.of(context);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(l10n.syncQrAlreadyPaired(paired.alias)),
+              content: Text(context.l10n.syncQrAlreadyPaired(paired.alias)),
               duration: const Duration(seconds: 6),
               action: SnackBarAction(
-                label: l10n.syncSync,
+                label: context.l10n.syncSync,
                 onPressed: () =>
                     ref.read(syncControllerProvider.notifier).syncWith(paired),
               ),
@@ -81,13 +80,12 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
         .read(syncControllerProvider.notifier)
         .pairFromQr(peer, publicKey: payload.publicKey);
     if (!mounted || paired == null) return;
-    final l10n = AppLocalizations.of(context);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(l10n.syncQrAlreadyPaired(paired.alias)),
+        content: Text(context.l10n.syncQrAlreadyPaired(paired.alias)),
         duration: const Duration(seconds: 6),
         action: SnackBarAction(
-          label: l10n.syncSync,
+          label: context.l10n.syncSync,
           onPressed: () =>
               ref.read(syncControllerProvider.notifier).syncWith(paired),
         ),
@@ -97,7 +95,6 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final state = ref.watch(syncControllerProvider);
     final peers = ref.watch(syncPeersProvider);
 
@@ -107,7 +104,7 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
       if (key == null || !mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(syncMessageByKey(l10n, key)),
+          content: Text(syncMessageByKey(context.l10n, key)),
           backgroundColor: next.isError
               ? Theme.of(context).colorScheme.errorContainer
               : null,
@@ -122,14 +119,14 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
           if (kDebugMode)
             IconButton(
               icon: const Icon(Icons.article_outlined),
-              tooltip: l10n.syncLogs,
+              tooltip: context.l10n.syncLogs,
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(builder: (_) => const LogsScreen()),
               ),
             ),
           IconButton(
             icon: const Icon(Icons.restart_alt),
-            tooltip: l10n.syncRestart,
+            tooltip: context.l10n.syncRestart,
             onPressed: state.busy
                 ? null
                 : () => ref.read(syncControllerProvider.notifier).restart(),
@@ -149,9 +146,10 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
             Expanded(
               child: peers.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (_, _) => Center(child: Text(l10n.syncErrorNetwork)),
+                error: (_, _) =>
+                    Center(child: Text(context.l10n.syncErrorNetwork)),
                 data: (list) => list.isEmpty
-                    ? Center(child: Text(l10n.syncPeersEmpty))
+                    ? Center(child: Text(context.l10n.syncPeersEmpty))
                     : ListView.builder(
                         itemCount: list.length,
                         itemBuilder: (context, index) {
@@ -219,7 +217,6 @@ class _QrActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final mobile = PlatformExtensions.isMobile;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -229,7 +226,7 @@ class _QrActions extends StatelessWidget {
             child: FilledButton.tonalIcon(
               onPressed: busy ? null : onShow,
               icon: const Icon(Icons.qr_code),
-              label: Text(l10n.syncQrShow),
+              label: Text(context.l10n.syncQrShow),
             ),
           ),
           const SizedBox(width: 8),
@@ -237,7 +234,9 @@ class _QrActions extends StatelessWidget {
             child: FilledButton.tonalIcon(
               onPressed: busy ? null : onScan,
               icon: Icon(mobile ? Icons.qr_code_scanner : Icons.image_outlined),
-              label: Text(mobile ? l10n.syncQrScan : l10n.syncQrImport),
+              label: Text(
+                mobile ? context.l10n.syncQrScan : context.l10n.syncQrImport,
+              ),
             ),
           ),
         ],

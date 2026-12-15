@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/passwords/application/passwords_list_state.dart';
 
 class PasswordsFilterBar extends StatelessWidget {
@@ -22,7 +22,6 @@ class PasswordsFilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
     final hasAdvanced =
         filters.dateRange != null ||
         filters.hasTotp != null ||
@@ -33,7 +32,7 @@ class PasswordsFilterBar extends StatelessWidget {
       child: Row(
         children: [
           FilterChip(
-            label: Text(strings.passwordsFilterFavorites),
+            label: Text(context.l10n.passwordsFilterFavorites),
             selected: filters.favoritesOnly,
             onSelected: (_) => onFavoritesToggle(),
           ),
@@ -41,7 +40,7 @@ class PasswordsFilterBar extends StatelessWidget {
           _TagMenu(
             selected: filters.selectedTag,
             tags: availableTags,
-            allLabel: strings.passwordsFilterAllTags,
+            allLabel: context.l10n.passwordsFilterAllTags,
             onSelected: onTagChanged,
           ),
           const SizedBox(width: 8),
@@ -49,9 +48,9 @@ class PasswordsFilterBar extends StatelessWidget {
             selected: filters.sortBy,
             onSelected: onSortChanged,
             labels: (
-              nameAsc: strings.passwordsSortName,
-              updatedAtDesc: strings.passwordsSortUpdated,
-              strengthDesc: strings.passwordsSortStrength,
+              nameAsc: context.l10n.passwordsSortName,
+              updatedAtDesc: context.l10n.passwordsSortUpdated,
+              strengthDesc: context.l10n.passwordsSortStrength,
             ),
           ),
           const SizedBox(width: 8),
@@ -61,7 +60,7 @@ class PasswordsFilterBar extends StatelessWidget {
               size: 18,
               color: hasAdvanced ? Theme.of(context).colorScheme.primary : null,
             ),
-            label: Text(strings.passwordsFilterAdvanced),
+            label: Text(context.l10n.passwordsFilterAdvanced),
             selected: hasAdvanced,
             onSelected: (_) => onOpenFilters(),
           ),

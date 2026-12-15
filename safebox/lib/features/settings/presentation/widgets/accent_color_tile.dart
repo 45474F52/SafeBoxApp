@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/app/theme/accent_color.dart';
 import 'package:safebox/domain/entities/app_settings.dart';
 
@@ -22,7 +22,6 @@ class AccentColorTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
@@ -46,12 +45,12 @@ class AccentColorTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      s.settingsAccentColor,
+                      context.l10n.settingsAccentColor,
                       style: theme.textTheme.bodyLarge,
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      selected.label(s),
+                      selected.label(context.l10n),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
@@ -69,7 +68,7 @@ class AccentColorTile extends StatelessWidget {
               for (final accent in AppAccentColor.values)
                 _AccentSwatch(
                   color: accent.color,
-                  label: accent.label(s),
+                  label: accent.label(context.l10n),
                   selected: accent == selected,
                   onTap: () => onChanged(accent),
                 ),

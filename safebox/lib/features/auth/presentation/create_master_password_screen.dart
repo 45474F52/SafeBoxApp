@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/security/master_password_strength.dart';
 import 'package:safebox/domain/security/master_password_strength_service.dart';
 import 'package:safebox/features/auth/application/create_master_controller.dart';
@@ -37,11 +37,10 @@ class _CreateMasterPasswordScreenState
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final state = ref.watch(createMasterControllerProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.createMasterTitle)),
+      appBar: AppBar(title: Text(context.l10n.createMasterTitle)),
       body: state.step == 0
           ? _PasswordStep(
               next: _next,
@@ -49,28 +48,28 @@ class _CreateMasterPasswordScreenState
               state: state,
               strength: _strength,
               onPasswordChanged: _onPasswordChanged,
-              onSubmit: () => _create(l10n),
+              onSubmit: () => _create(),
             )
           : _MnemonicStep(
               mnemonic: state.mnemonic!.value,
               isSubmitting: state.isSubmitting,
               confirmed: _confirmed,
               onConfirmed: (v) => setState(() => _confirmed = v),
-              onContinue: () => _confirm(l10n),
+              onContinue: () => _confirm(),
               onCopy: _copyMnemonic,
               isCopied: _isCopied,
-              onSkip: () => _skip(l10n),
+              onSkip: () => _skip(),
             ),
     );
   }
 
-  Future<void> _create(AppLocalizations l10n) async {
+  Future<void> _create() async {
     final controller = ref.read(createMasterControllerProvider.notifier);
     final err = controller.validate(_next.text, _repeat.text);
     if (err != null) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(_msg(l10n, err))));
+      ).showSnackBar(SnackBar(content: Text(_msg(err))));
       return;
     }
     _password = _next.text;
@@ -79,11 +78,11 @@ class _CreateMasterPasswordScreenState
     if (errorKey != null) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(_msg(l10n, errorKey))));
+      ).showSnackBar(SnackBar(content: Text(_msg(errorKey))));
     }
   }
 
-  Future<void> _confirm(AppLocalizations l10n) async {
+  Future<void> _confirm() async {
     if (_password == null) return;
     final controller = ref.read(createMasterControllerProvider.notifier);
     final errorKey = await controller.confirmMnemonic(_password!);
@@ -93,7 +92,7 @@ class _CreateMasterPasswordScreenState
     } else {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(_msg(l10n, errorKey))));
+      ).showSnackBar(SnackBar(content: Text(_msg(errorKey))));
     }
   }
 
@@ -107,14 +106,14 @@ class _CreateMasterPasswordScreenState
     });
   }
 
-  String _msg(AppLocalizations s, String key) => switch (key) {
-    'fieldRequired' => s.fieldRequired,
-    'passwordTooShort' => s.passwordTooShort,
-    'passwordsDoNotMatch' => s.passwordsDoNotMatch,
-    _ => s.createMasterFailed,
+  String _msg(String key) => switch (key) {
+    'fieldRequired' => context.l10n.fieldRequired,
+    'passwordTooShort' => context.l10n.passwordTooShort,
+    'passwordsDoNotMatch' => context.l10n.passwordsDoNotMatch,
+    _ => context.l10n.createMasterFailed,
   };
 
-  Future<void> _skip(AppLocalizations l10n) async {
+  Future<void> _skip() async {
     if (_password == null) return;
     final controller = ref.read(createMasterControllerProvider.notifier);
     final errorKey = await controller.skipMnemonic(_password!);
@@ -124,7 +123,7 @@ class _CreateMasterPasswordScreenState
     } else {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(_msg(l10n, errorKey))));
+      ).showSnackBar(SnackBar(content: Text(_msg(errorKey))));
     }
   }
 
@@ -160,7 +159,6 @@ class _PasswordStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return AbsorbPointer(
       absorbing: state.isSubmitting,
       child: CenteredScrollLayout(
@@ -177,7 +175,7 @@ class _PasswordStep extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             Text(
-              l10n.createMasterDescription,
+              context.l10n.createMasterDescription,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyLarge,
             ),
@@ -185,7 +183,7 @@ class _PasswordStep extends StatelessWidget {
             AppSecureField(
               key: const ValueKey('create-master-new'),
               controller: next,
-              label: l10n.newPassword,
+              label: context.l10n.newPassword,
               onChanged: onPasswordChanged,
               textInputAction: TextInputAction.next,
             ),
@@ -196,14 +194,14 @@ class _PasswordStep extends StatelessWidget {
                   score: strength!.indicatorScore,
                   label: switch (strength!) {
                     MasterPasswordStrength.weak =>
-                      l10n.masterPasswordStrengthWeak,
+                      context.l10n.masterPasswordStrengthWeak,
                     MasterPasswordStrength.medium =>
-                      l10n.masterPasswordStrengthMedium,
+                      context.l10n.masterPasswordStrengthMedium,
                     MasterPasswordStrength.strong =>
-                      l10n.masterPasswordStrengthStrong,
+                      context.l10n.masterPasswordStrengthStrong,
                   },
                   warning: strength == MasterPasswordStrength.weak
-                      ? l10n.masterPasswordWeakWarning
+                      ? context.l10n.masterPasswordWeakWarning
                       : null,
                 ),
               ),
@@ -211,7 +209,7 @@ class _PasswordStep extends StatelessWidget {
             AppSecureField(
               key: const ValueKey('create-master-repeat'),
               controller: repeat,
-              label: l10n.repeatNewPassword,
+              label: context.l10n.repeatNewPassword,
               onChanged: (_) {},
               textInputAction: TextInputAction.done,
             ),
@@ -224,7 +222,7 @@ class _PasswordStep extends StatelessWidget {
                       height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : Text(l10n.createMasterAction),
+                  : Text(context.l10n.createMasterAction),
             ),
           ],
         ),
@@ -255,7 +253,6 @@ class _MnemonicStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final words = mnemonic.split(' ');
 
     return AbsorbPointer(
@@ -276,7 +273,7 @@ class _MnemonicStep extends StatelessWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      l10n.backupWarningWriteDown,
+                      context.l10n.backupWarningWriteDown,
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
                   ),
@@ -303,13 +300,13 @@ class _MnemonicStep extends StatelessWidget {
             OutlinedButton.icon(
               onPressed: onCopy,
               icon: Icon(isCopied ? Icons.check : Icons.copy),
-              label: Text(isCopied ? l10n.copied : l10n.copy),
+              label: Text(isCopied ? context.l10n.copied : context.l10n.copy),
             ),
             const SizedBox(height: 24),
             CheckboxListTile(
               value: confirmed,
               onChanged: (v) => onConfirmed(v ?? false),
-              title: Text(l10n.backupConfirmSaved),
+              title: Text(context.l10n.backupConfirmSaved),
               controlAffinity: ListTileControlAffinity.leading,
             ),
             const SizedBox(height: 16),
@@ -321,12 +318,12 @@ class _MnemonicStep extends StatelessWidget {
                       height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : Text(l10n.commonContinue),
+                  : Text(context.l10n.commonContinue),
             ),
             const SizedBox(height: 12),
             TextButton(
               onPressed: isSubmitting ? null : onSkip,
-              child: Text(l10n.skipBackupForNow),
+              child: Text(context.l10n.skipBackupForNow),
             ),
           ],
         ),

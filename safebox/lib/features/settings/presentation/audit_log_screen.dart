@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/entities/audit_event.dart';
 import 'package:safebox/features/settings/application/audit_log_controller.dart';
 import 'package:safebox/features/settings/presentation/widgets/settings_feedback.dart';
@@ -22,11 +22,10 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final async = ref.watch(auditLogControllerProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.auditLogTitle)),
+      appBar: AppBar(title: Text(context.l10n.auditLogTitle)),
       body: SafeArea(
         child: Column(
           children: [
@@ -35,13 +34,13 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
               child: DropdownButtonFormField<AuditLogFilter>(
                 initialValue: _filter,
                 decoration: InputDecoration(
-                  labelText: l10n.auditLogFilterLabel,
+                  labelText: context.l10n.auditLogFilterLabel,
                 ),
                 items: AuditLogFilter.values
                     .map(
                       (filter) => DropdownMenuItem<AuditLogFilter>(
                         value: filter,
-                        child: Text(_filterLabel(filter, l10n)),
+                        child: Text(_filterLabel(filter)),
                       ),
                     )
                     .toList(),
@@ -57,9 +56,9 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
               child: SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
-                  onPressed: () => _clear(context, ref, l10n),
+                  onPressed: () => _clear(context, ref),
                   icon: const Icon(Icons.delete_forever_outlined),
-                  label: Text(l10n.auditLogClear),
+                  label: Text(context.l10n.auditLogClear),
                 ),
               ),
             ),
@@ -70,8 +69,8 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                   padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 ),
                 error: (_, _) => AppErrorRetry(
-                  message: l10n.auditLogLoadError,
-                  retryLabel: l10n.commonRetry,
+                  message: context.l10n.auditLogLoadError,
+                  retryLabel: context.l10n.commonRetry,
                   onRetry: () => ref.invalidate(auditLogControllerProvider),
                 ),
                 data: (data) {
@@ -81,7 +80,7 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                     children: [
                       Expanded(
                         child: events.isEmpty
-                            ? Center(child: Text(l10n.auditLogEmpty))
+                            ? Center(child: Text(context.l10n.auditLogEmpty))
                             : ListView.builder(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 8,
@@ -90,7 +89,7 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                                 itemCount: events.length,
                                 itemBuilder: (context, index) {
                                   final event = events[index];
-                                  final visual = _visual(event.type, l10n);
+                                  final visual = _visual(event.type);
 
                                   return ListTile(
                                     leading: Icon(
@@ -110,7 +109,7 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                             vertical: 4,
                           ),
                           child: Text(
-                            l10n.auditLogLoadMoreFailed,
+                            context.l10n.auditLogLoadMoreFailed,
                             style: TextStyle(
                               color: Theme.of(context).colorScheme.error,
                             ),
@@ -137,7 +136,7 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                                         strokeWidth: 2,
                                       ),
                                     )
-                                  : Text(l10n.auditLogLoadMore),
+                                  : Text(context.l10n.auditLogLoadMore),
                             ),
                           ),
                         ),
@@ -152,25 +151,21 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
     );
   }
 
-  Future<void> _clear(
-    BuildContext context,
-    WidgetRef ref,
-    AppLocalizations l10n,
-  ) async {
+  Future<void> _clear(BuildContext context, WidgetRef ref) async {
     final confirmed = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        title: Text(l10n.auditLogClearConfirmTitle),
-        content: Text(l10n.auditLogClearConfirmMessage),
+        title: Text(context.l10n.auditLogClearConfirmTitle),
+        content: Text(context.l10n.auditLogClearConfirmMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.cancel),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.auditLogClearConfirm),
+            child: Text(context.l10n.auditLogClearConfirm),
           ),
         ],
       ),
@@ -186,7 +181,9 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
 
     showSettingsMessage(
       context,
-      errorKey == null ? l10n.auditLogCleared : l10n.auditLogClearFailed,
+      errorKey == null
+          ? context.l10n.auditLogCleared
+          : context.l10n.auditLogClearFailed,
     );
   }
 
@@ -233,12 +230,12 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
         type == AuditEventType.syncCompleted;
   }
 
-  String _filterLabel(AuditLogFilter filter, AppLocalizations l10n) {
+  String _filterLabel(AuditLogFilter filter) {
     return switch (filter) {
-      AuditLogFilter.all => l10n.auditLogFilterAll,
-      AuditLogFilter.logins => l10n.auditLogFilterLogins,
-      AuditLogFilter.errors => l10n.auditLogFilterErrors,
-      AuditLogFilter.changes => l10n.auditLogFilterChanges,
+      AuditLogFilter.all => context.l10n.auditLogFilterAll,
+      AuditLogFilter.logins => context.l10n.auditLogFilterLogins,
+      AuditLogFilter.errors => context.l10n.auditLogFilterErrors,
+      AuditLogFilter.changes => context.l10n.auditLogFilterChanges,
     };
   }
 
@@ -260,72 +257,72 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
         '${two(local.hour)}:${two(local.minute)}';
   }
 
-  _AuditVisual _visual(AuditEventType type, AppLocalizations l10n) {
+  _AuditVisual _visual(AuditEventType type) {
     return switch (type) {
       AuditEventType.unlockSuccess => _AuditVisual(
         Icons.lock_open,
         Colors.green.shade700,
-        l10n.auditEventUnlockSuccess,
+        context.l10n.auditEventUnlockSuccess,
       ),
       AuditEventType.unlockFailure => _AuditVisual(
         Icons.lock_outline,
         Colors.red.shade700,
-        l10n.auditEventUnlockFailure,
+        context.l10n.auditEventUnlockFailure,
       ),
       AuditEventType.lockoutTriggered => _AuditVisual(
         Icons.block,
         Colors.red.shade700,
-        l10n.auditEventLockoutTriggered,
+        context.l10n.auditEventLockoutTriggered,
       ),
       AuditEventType.masterPasswordCreated => _AuditVisual(
         Icons.key,
         Colors.blue.shade700,
-        l10n.auditEventMasterPasswordCreated,
+        context.l10n.auditEventMasterPasswordCreated,
       ),
       AuditEventType.masterPasswordChanged => _AuditVisual(
         Icons.password,
         Colors.blue.shade700,
-        l10n.auditEventMasterPasswordChanged,
+        context.l10n.auditEventMasterPasswordChanged,
       ),
       AuditEventType.biometricsEnabled => _AuditVisual(
         Icons.fingerprint,
         Colors.green.shade700,
-        l10n.auditEventBiometricsEnabled,
+        context.l10n.auditEventBiometricsEnabled,
       ),
       AuditEventType.biometricsDisabled => _AuditVisual(
         Icons.lock,
         Colors.blue.shade700,
-        l10n.auditEventBiometricsDisabled,
+        context.l10n.auditEventBiometricsDisabled,
       ),
       AuditEventType.vaultCleared => _AuditVisual(
         Icons.delete_forever_outlined,
         Colors.red.shade700,
-        l10n.auditEventVaultCleared,
+        context.l10n.auditEventVaultCleared,
       ),
       AuditEventType.backupCreated => _AuditVisual(
         Icons.backup_outlined,
         Colors.blue.shade700,
-        l10n.auditEventBackupCreated,
+        context.l10n.auditEventBackupCreated,
       ),
       AuditEventType.backupRestored => _AuditVisual(
         Icons.restore_outlined,
         Colors.blue.shade700,
-        l10n.auditEventBackupRestored,
+        context.l10n.auditEventBackupRestored,
       ),
       AuditEventType.emergencyAccessActivated => _AuditVisual(
         Icons.emergency_outlined,
         Colors.red.shade700,
-        l10n.auditEventEmergencyAccessActivated,
+        context.l10n.auditEventEmergencyAccessActivated,
       ),
       AuditEventType.syncCompleted => _AuditVisual(
         Icons.sync,
         Colors.green.shade700,
-        l10n.auditEventSyncCompleted,
+        context.l10n.auditEventSyncCompleted,
       ),
       AuditEventType.syncFailed => _AuditVisual(
         Icons.sync_problem_outlined,
         Colors.red.shade700,
-        l10n.auditEventSyncFailed,
+        context.l10n.auditEventSyncFailed,
       ),
     };
   }

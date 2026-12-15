@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/domain/entities/password_item.dart';
 import 'package:safebox/domain/security/security_report.dart';
@@ -17,14 +17,13 @@ final class SecurityAnalysisScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(securityAnalysisControllerProvider);
-    final l10n = AppLocalizations.of(context);
     final hibpState = ref.watch(hibpCheckControllerProvider);
 
     // SnackBar на сетевую ошибку
     ref.listen<HibpCheckState>(hibpCheckControllerProvider, (prev, next) {
       if (!context.mounted) return;
 
-      final msg = hibpErrorMessage(next, l10n);
+      final msg = hibpErrorMessage(next, context.l10n);
       if (msg == null) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -35,7 +34,7 @@ final class SecurityAnalysisScreen extends ConsumerWidget {
     });
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.securityAnalysisTitle)),
+      appBar: AppBar(title: Text(context.l10n.securityAnalysisTitle)),
       body: state.when(
         data: (report) => _Body(report: report, hibpState: hibpState),
         loading: () => AppSkeletonList(),
@@ -58,7 +57,6 @@ final class _Body extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return CenteredFormLayout(
       maxWidth: 900,
       child: ListView(
@@ -69,22 +67,22 @@ final class _Body extends StatelessWidget {
           _HibpSection(report: report, hibpState: hibpState),
           const SizedBox(height: 16),
           _Section(
-            title: l10n.securitySectionWeak,
+            title: context.l10n.securitySectionWeak,
             items: report.weak,
             accent: Theme.of(context).colorScheme.error,
           ),
           _Section(
-            title: l10n.securitySectionReused,
+            title: context.l10n.securitySectionReused,
             items: report.reused,
             accent: Colors.orange,
           ),
           _Section(
-            title: l10n.securitySectionOld,
+            title: context.l10n.securitySectionOld,
             items: report.old,
             accent: Colors.amber.shade800,
           ),
           const SizedBox(height: 16),
-          _Recommendations(l10n: l10n),
+          _Recommendations(),
         ],
       ),
     );
@@ -139,7 +137,6 @@ final class _HibpStartCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
     return Card(
@@ -153,21 +150,21 @@ final class _HibpStartCard extends StatelessWidget {
                 Icon(Icons.shield_outlined, color: theme.colorScheme.primary),
                 const SizedBox(width: 8),
                 Text(
-                  l10n.securityHibpTitle,
+                  context.l10n.securityHibpTitle,
                   style: theme.textTheme.titleMedium,
                 ),
               ],
             ),
             const SizedBox(height: 8),
             Text(
-              l10n.securityHibpDescription,
+              context.l10n.securityHibpDescription,
               style: theme.textTheme.bodyMedium,
             ),
             const SizedBox(height: 12),
             FilledButton.icon(
               onPressed: onStart,
               icon: const Icon(Icons.cloud_outlined),
-              label: Text(l10n.securityHibpCheckButton),
+              label: Text(context.l10n.securityHibpCheckButton),
             ),
           ],
         ),
@@ -189,7 +186,6 @@ final class _HibpProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final progress = total > 0 ? checked / total : 0.0;
 
     return Card(
@@ -199,7 +195,7 @@ final class _HibpProgress extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              l10n.securityHibpChecking,
+              context.l10n.securityHibpChecking,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 12),
@@ -208,12 +204,14 @@ final class _HibpProgress extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(l10n.securityHibpProgress(checked, total)),
+                  child: Text(
+                    context.l10n.securityHibpProgress(checked, total),
+                  ),
                 ),
                 TextButton.icon(
                   onPressed: onCancel,
                   icon: const Icon(Icons.close, size: 18),
-                  label: Text(l10n.cancel),
+                  label: Text(context.l10n.cancel),
                 ),
               ],
             ),
@@ -230,7 +228,6 @@ final class _HibpAllClearCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return Card(
       color: Colors.green.withValues(alpha: 0.08),
       child: Padding(
@@ -239,11 +236,11 @@ final class _HibpAllClearCard extends StatelessWidget {
           children: [
             const Icon(Icons.check_circle_outline, color: Colors.green),
             const SizedBox(width: 12),
-            Expanded(child: Text(l10n.securityHibpAllClear)),
+            Expanded(child: Text(context.l10n.securityHibpAllClear)),
             TextButton.icon(
               onPressed: onRestart,
               icon: const Icon(Icons.refresh, size: 18),
-              label: Text(l10n.commonRetry),
+              label: Text(context.l10n.commonRetry),
             ),
           ],
         ),
@@ -264,7 +261,6 @@ final class _HibpResultsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final accent = Colors.red.shade900;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -280,7 +276,7 @@ final class _HibpResultsCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  '${l10n.securitySectionHibp} (${breached.length})',
+                  '${context.l10n.securitySectionHibp} (${breached.length})',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     color: accent,
                     fontWeight: FontWeight.w600,
@@ -290,7 +286,7 @@ final class _HibpResultsCard extends StatelessWidget {
               TextButton.icon(
                 onPressed: onRestart,
                 icon: const Icon(Icons.refresh, size: 18),
-                label: Text(l10n.commonRetry),
+                label: Text(context.l10n.commonRetry),
               ),
             ],
           ),
@@ -315,7 +311,6 @@ final class _BreachedTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
     final subtitle = item.url.isNotEmpty ? item.url : item.login;
     return ListTile(
       leading: const Icon(Icons.warning_amber_rounded, color: Colors.red),
@@ -330,7 +325,7 @@ final class _BreachedTile extends ConsumerWidget {
           }
         },
         icon: const Icon(Icons.edit_outlined, size: 18),
-        label: Text(l10n.securityChangePassword),
+        label: Text(context.l10n.securityChangePassword),
       ),
     );
   }
@@ -342,7 +337,6 @@ final class _ScoreHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
     return Column(
@@ -357,27 +351,27 @@ final class _ScoreHeader extends StatelessWidget {
                 _Segment(
                   count: report.weak.length,
                   color: theme.colorScheme.error,
-                  label: l10n.securitySectionWeak,
+                  label: context.l10n.securitySectionWeak,
                 ),
                 _Segment(
                   count: report.reused.length,
                   color: Colors.orange,
-                  label: l10n.securitySectionReused,
+                  label: context.l10n.securitySectionReused,
                 ),
                 _Segment(
                   count: report.compromised.length,
                   color: Colors.deepOrange,
-                  label: l10n.securitySectionCompromised,
+                  label: context.l10n.securitySectionCompromised,
                 ),
                 _Segment(
                   count: report.old.length,
                   color: Colors.amber.shade800,
-                  label: l10n.securitySectionOld,
+                  label: context.l10n.securitySectionOld,
                 ),
                 _Segment(
                   count: report.goodCount,
                   color: Colors.green,
-                  label: l10n.securityGoodPasswords(
+                  label: context.l10n.securityGoodPasswords(
                     report.goodCount,
                     report.total,
                   ),
@@ -389,7 +383,7 @@ final class _ScoreHeader extends StatelessWidget {
         const SizedBox(height: 16),
         // Summary text
         Text(
-          l10n.securityGoodPasswords(report.goodCount, report.total),
+          context.l10n.securityGoodPasswords(report.goodCount, report.total),
           style: theme.textTheme.bodyLarge?.copyWith(
             fontWeight: FontWeight.w600,
           ),
@@ -402,24 +396,29 @@ final class _ScoreHeader extends StatelessWidget {
           children: [
             _LegendItem(
               color: theme.colorScheme.error,
-              label: '${l10n.securitySectionWeak}: ${report.weak.length}',
+              label:
+                  '${context.l10n.securitySectionWeak}: ${report.weak.length}',
             ),
             _LegendItem(
               color: Colors.orange,
-              label: '${l10n.securitySectionReused}: ${report.reused.length}',
+              label:
+                  '${context.l10n.securitySectionReused}: ${report.reused.length}',
             ),
             _LegendItem(
               color: Colors.deepOrange,
               label:
-                  '${l10n.securitySectionCompromised}: ${report.compromised.length}',
+                  '${context.l10n.securitySectionCompromised}: ${report.compromised.length}',
             ),
             _LegendItem(
               color: Colors.amber.shade800,
-              label: '${l10n.securitySectionOld}: ${report.old.length}',
+              label: '${context.l10n.securitySectionOld}: ${report.old.length}',
             ),
             _LegendItem(
               color: Colors.green,
-              label: l10n.securityGoodPasswords(report.goodCount, report.total),
+              label: context.l10n.securityGoodPasswords(
+                report.goodCount,
+                report.total,
+              ),
             ),
           ],
         ),
@@ -558,7 +557,6 @@ final class _PasswordTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
     final subtitle = item.url.isNotEmpty ? item.url : item.login;
     return ListTile(
       leading: const Icon(Icons.vpn_key_outlined),
@@ -572,16 +570,13 @@ final class _PasswordTile extends ConsumerWidget {
             AppLogger.error('ANALYSIS ERR: ${e.runtimeType}');
           }
         },
-        child: Text(l10n.securityGoToEdit),
+        child: Text(context.l10n.securityGoToEdit),
       ),
     );
   }
 }
 
 final class _Recommendations extends StatelessWidget {
-  const _Recommendations({required this.l10n});
-  final AppLocalizations l10n;
-
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -591,14 +586,14 @@ final class _Recommendations extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              l10n.securityRecommendationsTitle,
+              context.l10n.securityRecommendationsTitle,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
-            Text('• ${l10n.securityRecWeak}'),
-            Text('• ${l10n.securityRecReused}'),
-            Text('• ${l10n.securityRecCompromised}'),
-            Text('• ${l10n.securityRecOld}'),
+            Text('• ${context.l10n.securityRecWeak}'),
+            Text('• ${context.l10n.securityRecReused}'),
+            Text('• ${context.l10n.securityRecCompromised}'),
+            Text('• ${context.l10n.securityRecOld}'),
           ],
         ),
       ),
@@ -634,7 +629,7 @@ final class _ErrorView extends StatelessWidget {
           ElevatedButton.icon(
             onPressed: onRetry,
             icon: const Icon(Icons.refresh),
-            label: Text(AppLocalizations.of(context).retry),
+            label: Text(context.l10n.retry),
           ),
         ],
       ),

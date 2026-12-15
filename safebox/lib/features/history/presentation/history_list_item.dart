@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/entities/history_entry.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
 
@@ -21,13 +22,12 @@ class HistoryListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
     final iconData = _getIcon(entry.action);
     final iconColor = _getIconColor(entry.action, scheme);
-    final displayTitle = _getDisplayTitle(entry, strings);
+    final displayTitle = _getDisplayTitle(entry, context.l10n);
     final timeLabel = _formatDate(entry.createdAt);
 
     return Card(

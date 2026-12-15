@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/app/router/app_router.dart';
 import 'package:safebox/domain/scanner/qr_payload.dart';
 import 'package:safebox/shared/widgets/app_confirm_dialog.dart';
@@ -30,7 +30,6 @@ final class ScanDispatcher {
   Future<void> _dispatch(QrPayload payload) async {
     final context = _router.routerDelegate.navigatorKey.currentContext;
     if (context == null || !context.mounted) return;
-    final l10n = AppLocalizations.of(context);
 
     switch (payload) {
       case QrOtpAuth():
@@ -39,8 +38,8 @@ final class ScanDispatcher {
       case QrSyncPairing():
         final ok = await _confirm(
           context,
-          l10n.scanConfirmSyncTitle,
-          l10n.scanConfirmSyncBody,
+          context.l10n.scanConfirmSyncTitle,
+          context.l10n.scanConfirmSyncBody,
         );
         if (ok) {
           await _router.push<void>('/vault/sync', extra: payload);
@@ -49,8 +48,8 @@ final class ScanDispatcher {
       case QrShareImport():
         final ok = await _confirm(
           context,
-          l10n.scanConfirmShareTitle,
-          l10n.scanConfirmShareBody,
+          context.l10n.scanConfirmShareTitle,
+          context.l10n.scanConfirmShareBody,
         );
         if (ok) {
           await _router.push<void>('/vault/share/receive', extra: payload);
@@ -60,19 +59,18 @@ final class ScanDispatcher {
         if (!context.mounted) return;
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text(l10n.scanUnrecognized)));
+        ).showSnackBar(SnackBar(content: Text(context.l10n.scanUnrecognized)));
     }
   }
 
   Future<bool> _confirm(BuildContext context, String title, String body) async {
-    final l10n = AppLocalizations.of(context);
     final result = await showDialog<bool>(
       context: context,
       builder: (_) => AppConfirmDialog(
         title: title,
         message: body,
-        confirmLabel: l10n.confirm,
-        cancelLabel: l10n.cancel,
+        confirmLabel: context.l10n.confirm,
+        cancelLabel: context.l10n.cancel,
       ),
     );
     return result ?? false;

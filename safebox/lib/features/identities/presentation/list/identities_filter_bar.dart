@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/identities/application/identities_list_state.dart';
 
 class IdentitiesFilterBar extends StatelessWidget {
@@ -24,26 +24,24 @@ class IdentitiesFilterBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
-
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
           FilterChip(
-            label: Text(strings.identitiesFilterFavorites),
+            label: Text(context.l10n.identitiesFilterFavorites),
             selected: filters.favoritesOnly,
             onSelected: (_) => onFavoritesToggle(),
           ),
           const SizedBox(width: 8),
           FilterChip(
-            label: Text(strings.identitiesFilterHasEmail),
+            label: Text(context.l10n.identitiesFilterHasEmail),
             selected: filters.hasEmail == true,
             onSelected: (_) => onHasEmailToggle(),
           ),
           const SizedBox(width: 8),
           FilterChip(
-            label: Text(strings.identitiesFilterHasPhone),
+            label: Text(context.l10n.identitiesFilterHasPhone),
             selected: filters.hasPhone == true,
             onSelected: (_) => onHasPhoneToggle(),
           ),
@@ -51,7 +49,7 @@ class IdentitiesFilterBar extends StatelessWidget {
           _TagMenu(
             selected: filters.selectedTag,
             tags: availableTags,
-            allLabel: strings.identitiesFilterAllTags,
+            allLabel: context.l10n.identitiesFilterAllTags,
             onSelected: onTagChanged,
           ),
           const SizedBox(width: 8),
@@ -59,8 +57,8 @@ class IdentitiesFilterBar extends StatelessWidget {
             selected: filters.sortBy,
             onSelected: onSortChanged,
             labels: (
-              nameAsc: strings.identitiesSortName,
-              updatedAtDesc: strings.identitiesSortUpdated,
+              nameAsc: context.l10n.identitiesSortName,
+              updatedAtDesc: context.l10n.identitiesSortUpdated,
             ),
           ),
         ],

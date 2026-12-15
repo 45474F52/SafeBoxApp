@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/generator/application/generator_controller.dart';
 import 'package:safebox/features/generator/presentation/generator_view_state.dart';
 import 'package:safebox/features/generator/presentation/widgets/generator_options.dart';
@@ -42,9 +42,8 @@ class _GeneratorScreenState extends ConsumerState<GeneratorScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(generatorControllerProvider);
     final ctl = _ctl;
-    final s = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(s.generatorTitle)),
+      appBar: AppBar(title: Text(context.l10n.generatorTitle)),
       body: CenteredFormLayout(
         maxWidth: 640,
         child: ListView(
@@ -54,12 +53,12 @@ class _GeneratorScreenState extends ConsumerState<GeneratorScreen> {
               segments: [
                 ButtonSegment(
                   value: GeneratorMode.password,
-                  label: Text(s.generatorModePassword),
+                  label: Text(context.l10n.generatorModePassword),
                   icon: const Icon(Icons.password),
                 ),
                 ButtonSegment(
                   value: GeneratorMode.passphrase,
-                  label: Text(s.generatorModePassphrase),
+                  label: Text(context.l10n.generatorModePassphrase),
                   icon: const Icon(Icons.short_text),
                 ),
               ],

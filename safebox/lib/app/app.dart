@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/hotkeys/desktop_hotkeys.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/app/providers/data_providers.dart';
 import 'package:safebox/app/providers/reset_providers.dart';
 import 'package:safebox/app/providers/sync_providers.dart';
@@ -38,7 +39,7 @@ final class SafeBoxApp extends ConsumerWidget {
     return ShortcutBootstrap(
       child: MaterialApp.router(
         routerConfig: router,
-        onGenerateTitle: (context) => AppLocalizations.of(context).appName,
+        onGenerateTitle: (context) => context.l10n.appName,
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: const [
           AppLocalizations.delegate,

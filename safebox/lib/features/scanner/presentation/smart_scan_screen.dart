@@ -4,7 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/domain/scanner/qr_decoder.dart';
 import 'package:safebox/domain/session/vault_busy.dart';
@@ -83,7 +83,7 @@ class _SmartScanScreenState extends ConsumerState<SmartScanScreen> {
 
   Future<void> _toggleTorch() async {
     final messenger = ScaffoldMessenger.of(context);
-    final message = AppLocalizations.of(context).scanTorchUnavailable;
+    final message = context.l10n.scanTorchUnavailable;
     try {
       await _scanner?.toggleTorch();
       if (!mounted) return;
@@ -98,25 +98,23 @@ class _SmartScanScreenState extends ConsumerState<SmartScanScreen> {
       await _scanner?.switchCamera();
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).scanCameraError)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.scanCameraError)));
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-
     ref.listen<SmartScanState>(smartScanControllerProvider, (_, next) {
       switch (next) {
         case SmartScanDetected(:final payload):
           unawaited(_scanner?.stop());
           Navigator.of(context).pop(payload);
         case SmartScanUnrecognized():
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(l10n.scanUnrecognized)));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(context.l10n.scanUnrecognized)),
+          );
           ref.read(smartScanControllerProvider.notifier).resume();
         case SmartScanScanning():
           break;
@@ -125,13 +123,13 @@ class _SmartScanScreenState extends ConsumerState<SmartScanScreen> {
 
     if (!PlatformExtensions.isMobile) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.scanTitle)),
+        appBar: AppBar(title: Text(context.l10n.scanTitle)),
         body: Center(
           child: _decoding
               ? const CircularProgressIndicator()
               : FilledButton.icon(
                   icon: const Icon(Icons.image_outlined),
-                  label: Text(l10n.scanImportImage),
+                  label: Text(context.l10n.scanImportImage),
                   onPressed: _pickImage,
                 ),
         ),
@@ -140,15 +138,15 @@ class _SmartScanScreenState extends ConsumerState<SmartScanScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.scanTitle),
+        title: Text(context.l10n.scanTitle),
         actions: [
           IconButton(
-            tooltip: l10n.scanTorch,
+            tooltip: context.l10n.scanTorch,
             icon: Icon(_torchOn ? Icons.flash_on : Icons.flash_off),
             onPressed: _toggleTorch,
           ),
           IconButton(
-            tooltip: l10n.scanSwitchCamera,
+            tooltip: context.l10n.scanSwitchCamera,
             icon: const Icon(Icons.cameraswitch_outlined),
             onPressed: _switchCamera,
           ),
@@ -161,7 +159,10 @@ class _SmartScanScreenState extends ConsumerState<SmartScanScreen> {
         errorBuilder: (context, error) => Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Text(l10n.scanCameraError, textAlign: TextAlign.center),
+            child: Text(
+              context.l10n.scanCameraError,
+              textAlign: TextAlign.center,
+            ),
           ),
         ),
       ),

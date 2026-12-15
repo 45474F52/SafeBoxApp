@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/settings/application/master_password_reminder_controller.dart';
 import 'package:safebox/features/settings/application/settings_controller.dart';
 import 'package:safebox/features/settings/presentation/widgets/change_master_passwords_dialog.dart';
@@ -33,31 +33,29 @@ class _MasterPasswordReminderHostState
     if (_dialogOpen) return;
     _dialogOpen = true;
     ref.read(masterPasswordReminderControllerProvider.notifier).consume();
-
-    final strings = AppLocalizations.of(context);
     try {
       final change = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
           scrollable: true,
           icon: const Icon(Icons.password_outlined),
-          title: Text(strings.masterPasswordReminderTitle),
+          title: Text(context.l10n.masterPasswordReminderTitle),
           content: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
             child: Text(
               state.isWeak
-                  ? strings.masterPasswordReminderWeakMessage(state.days)
-                  : strings.masterPasswordReminderMessage(state.days),
+                  ? context.l10n.masterPasswordReminderWeakMessage(state.days)
+                  : context.l10n.masterPasswordReminderMessage(state.days),
             ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(strings.masterPasswordReminderLater),
+              child: Text(context.l10n.masterPasswordReminderLater),
             ),
             FilledButton(
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: Text(strings.masterPasswordReminderChange),
+              child: Text(context.l10n.masterPasswordReminderChange),
             ),
           ],
         ),
@@ -72,9 +70,7 @@ class _MasterPasswordReminderHostState
       if (!mounted || changed != true) return;
       ref.invalidate(settingsControllerProvider);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context).masterPasswordChanged),
-        ),
+        SnackBar(content: Text(context.l10n.masterPasswordChanged)),
       );
     } finally {
       _dialogOpen = false;

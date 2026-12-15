@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/domain/session/vault_busy.dart';
 
@@ -62,7 +62,7 @@ class _ShareQrScanScreenState extends ConsumerState<ShareQrScanScreen> {
 
   Future<void> _toggleTorch() async {
     final messenger = ScaffoldMessenger.of(context);
-    final message = AppLocalizations.of(context).syncQrTorchUnavailable;
+    final message = context.l10n.syncQrTorchUnavailable;
     try {
       await _scanner.toggleTorch();
       if (!mounted) return;
@@ -77,34 +77,31 @@ class _ShareQrScanScreenState extends ConsumerState<ShareQrScanScreen> {
       await _scanner.switchCamera();
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context).shareQrCameraError),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.shareQrCameraError)));
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context);
     if (!PlatformExtensions.isMobile) {
       return Scaffold(
-        appBar: AppBar(title: Text(s.shareScanTitle)),
-        body: Center(child: Text(s.shareQrCameraError)),
+        appBar: AppBar(title: Text(context.l10n.shareScanTitle)),
+        body: Center(child: Text(context.l10n.shareQrCameraError)),
       );
     }
     return Scaffold(
       appBar: AppBar(
-        title: Text(s.shareScanTitle),
+        title: Text(context.l10n.shareScanTitle),
         actions: [
           IconButton(
-            tooltip: s.syncQrTorch,
+            tooltip: context.l10n.syncQrTorch,
             icon: Icon(_torchOn ? Icons.flash_on : Icons.flash_off),
             onPressed: _toggleTorch,
           ),
           IconButton(
-            tooltip: s.syncQrSwitchCamera,
+            tooltip: context.l10n.syncQrSwitchCamera,
             icon: const Icon(Icons.cameraswitch_outlined),
             onPressed: _switchCamera,
           ),
@@ -114,7 +111,7 @@ class _ShareQrScanScreenState extends ConsumerState<ShareQrScanScreen> {
         controller: _scanner,
         onDetect: _onDetect,
         errorBuilder: (context, error) =>
-            Center(child: Text(s.shareQrCameraError)),
+            Center(child: Text(context.l10n.shareQrCameraError)),
       ),
     );
   }

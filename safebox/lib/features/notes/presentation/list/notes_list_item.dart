@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/entities/secure_note.dart';
 
 const double kNoteRowExtent = _rowContentHeight + 8;
@@ -35,7 +35,6 @@ class NotesListItem extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final strings = AppLocalizations.of(context);
     final title = _displayTitle();
     final preview = _preview();
 
@@ -48,7 +47,7 @@ class NotesListItem extends ConsumerWidget {
         borderRadius: _rowRadius,
         onTap: onTap,
         onLongPress: onLongPress,
-        onSecondaryTap: () => _showContextMenu(context, strings),
+        onSecondaryTap: () => _showContextMenu(context),
         child: Container(
           height: _rowContentHeight,
           padding: _rowPadding,
@@ -93,7 +92,7 @@ class NotesListItem extends ConsumerWidget {
     return raw.replaceAll(RegExp(r'\s+'), ' ').trim();
   }
 
-  void _showContextMenu(BuildContext context, AppLocalizations strings) {
+  void _showContextMenu(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,
       builder: (ctx) => SafeArea(
@@ -105,7 +104,7 @@ class NotesListItem extends ConsumerWidget {
                 Icons.delete_outline,
                 color: Theme.of(ctx).colorScheme.error,
               ),
-              title: Text(strings.notesDelete),
+              title: Text(context.l10n.notesDelete),
               onTap: () {
                 Navigator.of(ctx).pop();
                 onDelete();

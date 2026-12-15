@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/entities/passphrase_defaults.dart';
 import 'package:safebox/features/generator/domain/passphrase_generator.dart';
 
@@ -24,7 +24,6 @@ class PassphraseOptions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context);
     final separator = _separators.contains(settings.separator)
         ? settings.separator
         : '-';
@@ -36,7 +35,7 @@ class PassphraseOptions extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          s.passphraseWordCount(settings.wordCount),
+          context.l10n.passphraseWordCount(settings.wordCount),
           style: Theme.of(context).textTheme.titleSmall,
         ),
         Slider(
@@ -49,26 +48,31 @@ class PassphraseOptions extends StatelessWidget {
           onChanged: (v) => onWordCountChanged(v.round()),
         ),
         Text(
-          s.passphraseEntropy(bits.round()),
+          context.l10n.passphraseEntropy(bits.round()),
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 16),
         DropdownButtonFormField<String>(
           initialValue: separator,
-          decoration: InputDecoration(labelText: s.passphraseSeparator),
+          decoration: InputDecoration(
+            labelText: context.l10n.passphraseSeparator,
+          ),
           items: [
             DropdownMenuItem(
               value: '-',
-              child: Text(s.passphraseSeparatorDash),
+              child: Text(context.l10n.passphraseSeparatorDash),
             ),
             DropdownMenuItem(
               value: ' ',
-              child: Text(s.passphraseSeparatorSpace),
+              child: Text(context.l10n.passphraseSeparatorSpace),
             ),
-            DropdownMenuItem(value: '.', child: Text(s.passphraseSeparatorDot)),
+            DropdownMenuItem(
+              value: '.',
+              child: Text(context.l10n.passphraseSeparatorDot),
+            ),
             DropdownMenuItem(
               value: ',',
-              child: Text(s.passphraseSeparatorComma),
+              child: Text(context.l10n.passphraseSeparatorComma),
             ),
           ],
           onChanged: (v) {
@@ -78,14 +82,14 @@ class PassphraseOptions extends StatelessWidget {
         CheckboxListTile(
           value: settings.capitalize,
           onChanged: (v) => onCapitalizeChanged(v ?? false),
-          title: Text(s.passphraseCapitalize),
+          title: Text(context.l10n.passphraseCapitalize),
           controlAffinity: ListTileControlAffinity.leading,
           contentPadding: EdgeInsets.zero,
         ),
         CheckboxListTile(
           value: settings.addNumber,
           onChanged: (v) => onAddNumberChanged(v ?? false),
-          title: Text(s.passphraseAddNumber),
+          title: Text(context.l10n.passphraseAddNumber),
           controlAffinity: ListTileControlAffinity.leading,
           contentPadding: EdgeInsets.zero,
         ),

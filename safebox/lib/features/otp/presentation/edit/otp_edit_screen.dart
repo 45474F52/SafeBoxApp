@@ -1,7 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/otp/application/otp_scan_controller.dart';
 import 'package:safebox/features/otp/presentation/edit/otp_edit_controller.dart';
 import 'package:safebox/features/otp/presentation/edit/otp_edit_view_state.dart';
@@ -46,7 +46,7 @@ class _OtpEditScreenState extends ConsumerState<OtpEditScreen> {
         SnackBar(
           content: Text(
             otpScanErrorMessage(
-              AppLocalizations.of(context),
+              context.l10n,
               result.errorKey ?? 'otpQrInvalidUri',
             ),
           ),
@@ -61,9 +61,8 @@ class _OtpEditScreenState extends ConsumerState<OtpEditScreen> {
     if (!mounted) return;
     if (next.errorMessageKey != null &&
         prev?.errorMessageKey != next.errorMessageKey) {
-      final s = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_resolveError(s, next.errorMessageKey!))),
+        SnackBar(content: Text(_resolveError(next.errorMessageKey!))),
       );
       ref.read(otpEditControllerProvider(widget.id).notifier).dismissError();
     }
@@ -75,16 +74,16 @@ class _OtpEditScreenState extends ConsumerState<OtpEditScreen> {
     }
   }
 
-  String _resolveError(AppLocalizations s, String key) {
+  String _resolveError(String key) {
     switch (key) {
       case 'otpNotFound':
-        return s.otpNotFound;
+        return context.l10n.otpNotFound;
       case 'otpLoadFailed':
-        return s.otpLoadFailed;
+        return context.l10n.otpLoadFailed;
       case 'otpSaveFailed':
-        return s.otpSaveFailed;
+        return context.l10n.otpSaveFailed;
       case 'otpDeleteFailed':
-        return s.otpDeleteFailed;
+        return context.l10n.otpDeleteFailed;
       default:
         return key;
     }
@@ -99,14 +98,13 @@ class _OtpEditScreenState extends ConsumerState<OtpEditScreen> {
       Navigator.of(context).pop();
       return;
     }
-    final s = AppLocalizations.of(context);
     final choice = await showUnsavedChangesDialog(
       context,
-      title: s.otpUnsavedTitle,
-      message: s.otpUnsavedMessage,
-      saveLabel: s.otpUnsavedSave,
-      discardLabel: s.otpUnsavedDiscard,
-      cancelLabel: s.otpUnsavedCancel,
+      title: context.l10n.otpUnsavedTitle,
+      message: context.l10n.otpUnsavedMessage,
+      saveLabel: context.l10n.otpUnsavedSave,
+      discardLabel: context.l10n.otpUnsavedDiscard,
+      cancelLabel: context.l10n.otpUnsavedCancel,
     );
     if (!mounted) return;
     switch (choice) {
@@ -136,10 +134,9 @@ class _OtpEditScreenState extends ConsumerState<OtpEditScreen> {
     );
     final state = ref.watch(otpEditControllerProvider(widget.id));
     final ctl = ref.read(otpEditControllerProvider(widget.id).notifier);
-    final s = AppLocalizations.of(context);
     final title = state.mode == OtpEditMode.create
-        ? s.otpEditTitleNew
-        : s.otpEditTitleEdit;
+        ? context.l10n.otpEditTitleNew
+        : context.l10n.otpEditTitleEdit;
 
     return PopScope(
       canPop: !state.isDirty || state.isSaved || state.isDeleted,
@@ -154,7 +151,7 @@ class _OtpEditScreenState extends ConsumerState<OtpEditScreen> {
             if (state.mode == OtpEditMode.edit && !state.isLoading) ...[
               IconButton(
                 icon: const Icon(Icons.qr_code),
-                tooltip: s.shareAction,
+                tooltip: context.l10n.shareAction,
                 onPressed: state.isDirty
                     ? null
                     : () => context.push(
@@ -165,7 +162,7 @@ class _OtpEditScreenState extends ConsumerState<OtpEditScreen> {
               IconButton(
                 icon: const Icon(Icons.delete_outline),
                 color: Theme.of(context).colorScheme.error,
-                tooltip: s.otpDelete,
+                tooltip: context.l10n.otpDelete,
                 onPressed: ctl.delete,
               ),
             ],
@@ -193,7 +190,7 @@ class _OtpEditScreenState extends ConsumerState<OtpEditScreen> {
                             height: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : Text(s.otpSave),
+                        : Text(context.l10n.otpSave),
                   ),
                 ),
               ),

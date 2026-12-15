@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/shared/widgets/secure_keyboard.dart';
 import 'package:safebox/shared/widgets/secure_keyboard_scope.dart';
@@ -147,7 +147,6 @@ class _AppSecureFieldState extends State<AppSecureField> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final s = AppLocalizations.of(context);
     final custom = _useCustomKeyboard;
     final showKeyboard = custom && _focusNode.hasFocus;
 
@@ -155,25 +154,25 @@ class _AppSecureFieldState extends State<AppSecureField> {
       if (widget.extraSuffix != null) widget.extraSuffix!,
       if (widget.onGenerate != null)
         IconButton(
-          tooltip: s.fieldGenerate,
+          tooltip: context.l10n.fieldGenerate,
           icon: const Icon(Icons.casino_outlined),
           onPressed: widget.readOnly ? null : widget.onGenerate,
         ),
       if (widget.showToggle)
         IconButton(
-          tooltip: _obscure ? s.fieldShow : s.fieldHide,
+          tooltip: _obscure ? context.l10n.fieldShow : context.l10n.fieldHide,
           icon: Icon(_obscure ? Icons.visibility_off : Icons.visibility),
           onPressed: () => setState(() => _obscure = !_obscure),
         ),
       if (widget.onCopy != null)
         IconButton(
-          tooltip: s.fieldCopy,
+          tooltip: context.l10n.fieldCopy,
           icon: const Icon(Icons.copy_outlined),
           onPressed: widget.onCopy,
         ),
       if (!widget.readOnly && widget.onClear != null)
         IconButton(
-          tooltip: s.fieldClear,
+          tooltip: context.l10n.fieldClear,
           icon: const Icon(Icons.close),
           color: scheme.onSurfaceVariant,
           onPressed: widget.onClear,

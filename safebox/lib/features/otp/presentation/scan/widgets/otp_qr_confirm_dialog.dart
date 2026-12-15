@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 
 /// Подтверждение добавления из QR.
 class OtpQrConfirmDialog extends StatelessWidget {
@@ -20,26 +20,28 @@ class OtpQrConfirmDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context);
     return AlertDialog(
       scrollable: true,
-      title: Text(s.otpQrConfirmTitle),
+      title: Text(context.l10n.otpQrConfirmTitle),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 420),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _Row(label: s.otpFieldIssuer, value: issuer.isEmpty ? '—' : issuer),
             _Row(
-              label: s.otpFieldAccount,
+              label: context.l10n.otpFieldIssuer,
+              value: issuer.isEmpty ? '—' : issuer,
+            ),
+            _Row(
+              label: context.l10n.otpFieldAccount,
               value: account.isEmpty ? '—' : account,
             ),
-            _Row(label: s.otpFieldAlgorithm, value: algorithmLabel),
-            _Row(label: s.otpFieldDigits, value: '$digits'),
+            _Row(label: context.l10n.otpFieldAlgorithm, value: algorithmLabel),
+            _Row(label: context.l10n.otpFieldDigits, value: '$digits'),
             _Row(
-              label: s.otpFieldPeriod,
-              value: '$periodSeconds ${s.otpSecondsSuffix}',
+              label: context.l10n.otpFieldPeriod,
+              value: '$periodSeconds ${context.l10n.otpSecondsSuffix}',
             ),
           ],
         ),
@@ -47,11 +49,11 @@ class OtpQrConfirmDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: Text(s.cancel),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(true),
-          child: Text(s.otpAdd),
+          child: Text(context.l10n.otpAdd),
         ),
       ],
     );

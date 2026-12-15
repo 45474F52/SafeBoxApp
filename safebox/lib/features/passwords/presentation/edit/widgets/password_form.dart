@@ -2,7 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/domain/otp/otp_uri_parser.dart';
@@ -75,7 +75,6 @@ class _PasswordFormState extends ConsumerState<PasswordForm> {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context);
     final errors = widget.state.errors;
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -83,23 +82,23 @@ class _PasswordFormState extends ConsumerState<PasswordForm> {
       children: [
         AppTextField(
           controller: _usernameCtl,
-          label: s.passwordsFieldUsername,
+          label: context.l10n.passwordsFieldUsername,
           textInputAction: TextInputAction.next,
           onChanged: (value) {
             widget.controller.setUsername(value);
             widget.controller.clearError(PasswordEditField.username);
           },
           errorText: errors[PasswordEditField.username] != null
-              ? s.validationRequired
+              ? context.l10n.validationRequired
               : null,
           autofocus: widget.state.mode == PasswordsEditMode.create,
         ),
         const SizedBox(height: 16),
         AppSecureField(
           controller: _passwordCtl,
-          label: s.passwordsFieldPassword,
+          label: context.l10n.passwordsFieldPassword,
           errorText: errors[PasswordEditField.password] != null
-              ? s.validationRequired
+              ? context.l10n.validationRequired
               : null,
           onCopy: () => _copyPassword(),
           onClear: () {
@@ -117,10 +116,10 @@ class _PasswordFormState extends ConsumerState<PasswordForm> {
         const SizedBox(height: 16),
         AppTextField(
           controller: _urlCtl,
-          label: s.passwordsFieldUrl,
+          label: context.l10n.passwordsFieldUrl,
           hint: 'https://',
           errorText: errors[PasswordEditField.url] != null
-              ? s.validationUrlSoft
+              ? context.l10n.validationUrlSoft
               : null,
           keyboardType: TextInputType.url,
           textInputAction: TextInputAction.next,
@@ -132,7 +131,7 @@ class _PasswordFormState extends ConsumerState<PasswordForm> {
         const SizedBox(height: 16),
         AppTextField(
           controller: _titleCtl,
-          label: s.passwordsFieldTitle,
+          label: context.l10n.passwordsFieldTitle,
           onChanged: (value) {
             widget.controller.setTitle(value);
           },
@@ -141,7 +140,7 @@ class _PasswordFormState extends ConsumerState<PasswordForm> {
         const SizedBox(height: 16),
         AppTextField(
           controller: _notesCtl,
-          label: s.passwordsFieldNotes,
+          label: context.l10n.passwordsFieldNotes,
           maxLines: 4,
           minLines: 2,
           onChanged: (value) {
@@ -151,7 +150,7 @@ class _PasswordFormState extends ConsumerState<PasswordForm> {
         const SizedBox(height: 16),
         AppSecureField(
           controller: _totpCtl,
-          label: s.passwordsFieldTotpSeed,
+          label: context.l10n.passwordsFieldTotpSeed,
           extraSuffix: PlatformExtensions.isMobile
               ? IconButton(
                   icon: const Icon(Icons.qr_code_scanner),
@@ -167,11 +166,11 @@ class _PasswordFormState extends ConsumerState<PasswordForm> {
           tags: widget.state.draft.tags,
           onAdd: widget.controller.addTag,
           onRemove: widget.controller.removeTag,
-          addLabel: s.passwordsFieldTag,
+          addLabel: context.l10n.passwordsFieldTag,
         ),
         const SizedBox(height: 16),
         SwitchListTile(
-          title: Text(s.passwordsFieldFavorite),
+          title: Text(context.l10n.passwordsFieldFavorite),
           value: widget.state.draft.favorite,
           onChanged: (_) => widget.controller.toggleFavorite(),
           contentPadding: EdgeInsets.zero,
@@ -185,9 +184,9 @@ class _PasswordFormState extends ConsumerState<PasswordForm> {
     if (value.isEmpty) return;
     await Clipboard.setData(ClipboardData(text: value));
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppLocalizations.of(context).passwordsCopied)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.l10n.passwordsCopied)));
   }
 
   /// Внешнее изменение draft (генератор, clear, загрузка) → текст поля.
@@ -204,9 +203,7 @@ class _PasswordFormState extends ConsumerState<PasswordForm> {
     if (!PlatformExtensions.isMobile) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context).qrScanDesktopUnavailable),
-        ),
+        SnackBar(content: Text(context.l10n.qrScanDesktopUnavailable)),
       );
       return;
     }
@@ -216,15 +213,14 @@ class _PasswordFormState extends ConsumerState<PasswordForm> {
 
     final result = OtpUriParser.parse(raw);
     if (result.data == null) {
-      final s = AppLocalizations.of(context);
       final errorKey = switch (result.error!) {
-        OtpUriParseError.invalidUri => s.otpQrInvalidUri,
-        OtpUriParseError.unsupportedType => s.otpQrUnsupportedType,
-        OtpUriParseError.missingSecret => s.otpQrNoSecret,
-        OtpUriParseError.invalidAlgorithm => s.otpQrInvalidParams,
-        OtpUriParseError.invalidDigits => s.otpQrInvalidParams,
-        OtpUriParseError.invalidPeriod => s.otpQrInvalidParams,
-        OtpUriParseError.invalidSecret => s.otpQrInvalidSecret,
+        OtpUriParseError.invalidUri => context.l10n.otpQrInvalidUri,
+        OtpUriParseError.unsupportedType => context.l10n.otpQrUnsupportedType,
+        OtpUriParseError.missingSecret => context.l10n.otpQrNoSecret,
+        OtpUriParseError.invalidAlgorithm => context.l10n.otpQrInvalidParams,
+        OtpUriParseError.invalidDigits => context.l10n.otpQrInvalidParams,
+        OtpUriParseError.invalidPeriod => context.l10n.otpQrInvalidParams,
+        OtpUriParseError.invalidSecret => context.l10n.otpQrInvalidSecret,
       };
       ScaffoldMessenger.of(
         context,
@@ -239,18 +235,16 @@ class _PasswordFormState extends ConsumerState<PasswordForm> {
       final overwrite = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text(AppLocalizations.of(ctx).passwordsTotpOverwriteTitle),
-          content: Text(AppLocalizations.of(ctx).passwordsTotpOverwriteMessage),
+          title: Text(context.l10n.passwordsTotpOverwriteTitle),
+          content: Text(context.l10n.passwordsTotpOverwriteMessage),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(AppLocalizations.of(ctx).cancel),
+              child: Text(context.l10n.cancel),
             ),
             FilledButton.tonal(
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: Text(
-                AppLocalizations.of(ctx).passwordsTotpOverwriteConfirm,
-              ),
+              child: Text(context.l10n.passwordsTotpOverwriteConfirm),
             ),
           ],
         ),

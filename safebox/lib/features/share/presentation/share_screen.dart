@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/core/error/share_exception.dart';
 import 'package:safebox/domain/entities/share_ticket.dart';
 import 'package:safebox/features/share/application/share_controller.dart';
@@ -51,20 +51,19 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
   }
 
   Future<void> _copyKey(String key) async {
-    final s = AppLocalizations.of(context);
     await Clipboard.setData(ClipboardData(text: key));
     if (!mounted) return;
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text(s.shareKeyCopied)));
+    ).showSnackBar(SnackBar(content: Text(context.l10n.shareKeyCopied)));
   }
 
-  String _resolveError(AppLocalizations s, Object error) =>
-      error is ShareTooLargeException ? s.shareTooLarge : s.shareGenerateFailed;
+  String _resolveError(Object error) => error is ShareTooLargeException
+      ? context.l10n.shareTooLarge
+      : context.l10n.shareGenerateFailed;
 
   @override
   Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context);
     ref.listen(shareControllerProvider(_args), (prev, next) {
       final ticket = next.value;
       if (ticket != null && prev?.value == null) _startTicker(ticket);
@@ -72,11 +71,11 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
     final state = ref.watch(shareControllerProvider(_args));
 
     return Scaffold(
-      appBar: AppBar(title: Text(s.shareTitle)),
+      appBar: AppBar(title: Text(context.l10n.shareTitle)),
       body: state.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => ShareErrorView(
-          message: _resolveError(s, e),
+          message: _resolveError(e),
           onRetry: () => ref.invalidate(shareControllerProvider(_args)),
           onClose: () => Navigator.of(context).pop(),
         ),

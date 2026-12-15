@@ -4,8 +4,8 @@ import 'package:local_auth_android/local_auth_android.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/l10n/biometrics_messages.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/app/providers/crypto_providers.dart';
 import 'package:safebox/core/error/auth_exception.dart';
 import 'package:safebox/domain/session/session_providers.dart';
@@ -57,7 +57,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       remaining = await service.passwordLockoutRemaining();
     } catch (_) {
       if (!mounted) return;
-      setState(() => _errorMessage = AppLocalizations.of(context).loginError);
+      setState(() => _errorMessage = context.l10n.loginError);
       return;
     }
     if (!mounted) return;
@@ -79,17 +79,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _errorMessage = null;
     });
 
-    final l10n = AppLocalizations.of(context);
-
     final messages = AndroidAuthMessages(
-      signInTitle: l10n.biometricSignInTitle,
+      signInTitle: context.l10n.biometricSignInTitle,
       signInHint: '',
-      cancelButton: l10n.biometricCancelButton,
+      cancelButton: context.l10n.biometricCancelButton,
     );
 
     final errorKey = await ref
         .read(biometricsLoginControllerProvider.notifier)
-        .unlock(reason: l10n.biometricSignInHint, messages: messages);
+        .unlock(reason: context.l10n.biometricSignInHint, messages: messages);
     if (!mounted) return;
 
     if (errorKey == null) {
@@ -99,11 +97,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     setState(() => _isLoading = false);
     if (errorKey == 'biometricsCancelled') return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          biometricsMessage(AppLocalizations.of(context), errorKey),
-        ),
-      ),
+      SnackBar(content: Text(biometricsMessage(context.l10n, errorKey))),
     );
   }
 
@@ -132,8 +126,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           _isLoading = false;
           _remainingAttempts = e.remainingAttempts;
           _errorMessage = e.message == AuthErrorCode.wrongPassword
-              ? AppLocalizations.of(context).loginWrongPassword
-              : AppLocalizations.of(context).loginError;
+              ? context.l10n.loginWrongPassword
+              : context.l10n.loginError;
         });
         FocusScope.of(context).requestFocus();
       }
@@ -141,7 +135,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
-        _errorMessage = AppLocalizations.of(context).loginError;
+        _errorMessage = context.l10n.loginError;
       });
       _passwordController.clear();
       FocusScope.of(context).requestFocus();
@@ -169,10 +163,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
   }
 
-  String _formatRetry(AppLocalizations l10n, Duration left) {
+  String _formatRetry(Duration left) {
     final total = (left.inMilliseconds / 1000).ceil();
-    if (total < 60) return l10n.loginRetrySeconds(total);
-    return l10n.loginRetryClock(
+    if (total < 60) return context.l10n.loginRetrySeconds(total);
+    return context.l10n.loginRetryClock(
       (total ~/ 60).toString(),
       (total % 60).toString().padLeft(2, '0'),
     );
@@ -180,7 +174,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final biometricsAvailable =
         ref.watch(biometricsLoginAvailableProvider).value ?? false;
     final lockEnd = _lockoutEnd;
@@ -189,8 +182,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     String? errorText = _errorMessage;
     if (locked) {
-      errorText = l10n.loginLockedOut(
-        _formatRetry(l10n, lockEnd.difference(DateTime.now())),
+      errorText = context.l10n.loginLockedOut(
+        _formatRetry(lockEnd.difference(DateTime.now())),
       );
     }
     final biometricsBusy = ref.watch(biometricsLoginControllerProvider);
@@ -207,14 +200,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  l10n.appName,
+                  context.l10n.appName,
                   style: Theme.of(context).textTheme.headlineMedium,
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 32),
                 AppSecureField(
                   controller: _passwordController,
-                  label: l10n.masterPassword,
+                  label: context.l10n.masterPassword,
                   onChanged: (_) {
                     if (_errorMessage != null) {
                       setState(() => _errorMessage = null);
@@ -223,11 +216,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   errorText: errorText,
                   helperText:
                       !locked && attemptsLeft != null && attemptsLeft > 0
-                      ? l10n.loginAttemptsLeft(attemptsLeft)
+                      ? context.l10n.loginAttemptsLeft(attemptsLeft)
                       : null,
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return l10n.fieldRequired;
+                      return context.l10n.fieldRequired;
                     }
                     return null;
                   },
@@ -244,7 +237,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           width: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : Text(l10n.login),
+                      : Text(context.l10n.login),
                 ),
                 if (biometricsAvailable) ...[
                   const SizedBox(height: 12),
@@ -259,7 +252,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.fingerprint),
-                    label: Text(l10n.loginWithBiometrics),
+                    label: Text(context.l10n.loginWithBiometrics),
                   ),
                 ],
                 const SizedBox(height: 12),
@@ -267,7 +260,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   alignment: Alignment.center,
                   child: TextButton(
                     onPressed: () => context.push('/recovery/reset'),
-                    child: Text(l10n.forgotPasswordBtnQuestion),
+                    child: Text(context.l10n.forgotPasswordBtnQuestion),
                   ),
                 ),
               ],

@@ -1,7 +1,7 @@
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/features/settings/application/encrypted_archive_import_controller.dart';
@@ -44,7 +44,6 @@ class _ImportArchiveDialogState extends ConsumerState<ImportArchiveDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final async = ref.watch(encryptedArchiveImportControllerProvider);
     final controller = ref.read(
       encryptedArchiveImportControllerProvider.notifier,
@@ -57,7 +56,7 @@ class _ImportArchiveDialogState extends ConsumerState<ImportArchiveDialog> {
       canPop: !busy,
       child: AlertDialog(
         scrollable: true,
-        title: Text(l10n.importArchiveTitle),
+        title: Text(context.l10n.importArchiveTitle),
         content: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
           child: DropTarget(
@@ -73,7 +72,9 @@ class _ImportArchiveDialogState extends ConsumerState<ImportArchiveDialog> {
                 DropdownButtonFormField<VaultEntityType>(
                   initialValue: _entityType,
                   isExpanded: true,
-                  decoration: InputDecoration(labelText: l10n.importEntityType),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.importEntityType,
+                  ),
                   onChanged: typeLocked
                       ? null
                       : (v) => setState(() => _entityType = v ?? _entityType),
@@ -81,7 +82,7 @@ class _ImportArchiveDialogState extends ConsumerState<ImportArchiveDialog> {
                     for (final t in VaultEntityType.values)
                       DropdownMenuItem(
                         value: t,
-                        child: Text(entityTypeLabel(l10n, t)),
+                        child: Text(entityTypeLabel(context.l10n, t)),
                       ),
                   ],
                 ),
@@ -115,44 +116,47 @@ class _ImportArchiveDialogState extends ConsumerState<ImportArchiveDialog> {
           ArchiveImportPassword() => [
             TextButton(
               onPressed: busy ? null : _anotherFile,
-              child: Text(l10n.importArchiveAnotherFile),
+              child: Text(context.l10n.importArchiveAnotherFile),
             ),
             TextButton(
               onPressed: busy ? null : () => Navigator.of(context).pop(),
-              child: Text(l10n.cancel),
+              child: Text(context.l10n.cancel),
             ),
             FilledButton(
               onPressed: busy
                   ? null
                   : () => controller.importArchive(_entityType, _password.text),
-              child: Text(l10n.importArchiveConfirm),
+              child: Text(context.l10n.importArchiveConfirm),
             ),
           ],
           ArchiveImportSuccess() => [
-            TextButton(onPressed: _importMore, child: Text(l10n.import_more)),
+            TextButton(
+              onPressed: _importMore,
+              child: Text(context.l10n.import_more),
+            ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: Text(l10n.import_done),
+              child: Text(context.l10n.import_done),
             ),
           ],
           ArchiveImportFailure() => [
             TextButton(
               onPressed: busy ? null : () => Navigator.of(context).pop(),
-              child: Text(l10n.cancel),
+              child: Text(context.l10n.cancel),
             ),
             FilledButton(
               onPressed: busy ? null : controller.pickFile,
-              child: Text(l10n.import_retry),
+              child: Text(context.l10n.import_retry),
             ),
           ],
           _ => [
             TextButton(
               onPressed: busy ? null : () => Navigator.of(context).pop(),
-              child: Text(l10n.cancel),
+              child: Text(context.l10n.cancel),
             ),
             FilledButton(
               onPressed: busy ? null : controller.pickFile,
-              child: Text(l10n.import_pick_file),
+              child: Text(context.l10n.import_pick_file),
             ),
           ],
         },
@@ -174,11 +178,10 @@ class _PasswordStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final errorText = switch (errorKey) {
-      'importArchiveWrongPassword' => l10n.importArchiveWrongPassword,
-      'importArchiveTypeMismatch' => l10n.importArchiveTypeMismatch,
+      'importArchiveWrongPassword' => context.l10n.importArchiveWrongPassword,
+      'importArchiveTypeMismatch' => context.l10n.importArchiveTypeMismatch,
       _ => null,
     };
     return Column(
@@ -187,14 +190,14 @@ class _PasswordStep extends StatelessWidget {
       children: [
         AppSecureField(
           controller: text,
-          label: l10n.importArchivePassword,
+          label: context.l10n.importArchivePassword,
           autofocus: true,
           textInputAction: TextInputAction.done,
           onChanged: onChanged,
         ),
         const SizedBox(height: 8),
         Text(
-          l10n.importArchivePasswordHint,
+          context.l10n.importArchivePasswordHint,
           style: Theme.of(context).textTheme.bodySmall,
         ),
         if (errorText != null)
@@ -212,7 +215,6 @@ class _ImportProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return Row(
       children: [
         const SizedBox(
@@ -221,7 +223,7 @@ class _ImportProgress extends StatelessWidget {
           child: CircularProgressIndicator(strokeWidth: 2),
         ),
         const SizedBox(width: 12),
-        Expanded(child: Text(l10n.import_parsing)),
+        Expanded(child: Text(context.l10n.import_parsing)),
       ],
     );
   }
@@ -232,7 +234,6 @@ class _PickView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     return Container(
       width: double.infinity,
@@ -248,8 +249,8 @@ class _PickView extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             PlatformExtensions.isDesktop
-                ? l10n.importArchiveDragDrop
-                : l10n.importArchivePickHint,
+                ? context.l10n.importArchiveDragDrop
+                : context.l10n.importArchivePickHint,
             textAlign: TextAlign.center,
           ),
         ],
@@ -265,12 +266,11 @@ class _FailureText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final message = switch (messageKey) {
-      'import_empty' => l10n.import_empty,
-      'importArchiveCorrupt' => l10n.importArchiveCorrupt,
-      _ => l10n.import_failed,
+      'import_empty' => context.l10n.import_empty,
+      'importArchiveCorrupt' => context.l10n.importArchiveCorrupt,
+      _ => context.l10n.import_failed,
     };
     return Row(
       children: [

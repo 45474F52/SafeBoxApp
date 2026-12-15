@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/otp/otp_auth_uri.dart';
 import 'package:safebox/features/otp/application/otp_scan_controller.dart';
 import 'package:safebox/features/otp/presentation/scan/otp_scan_messages.dart';
@@ -18,7 +18,7 @@ Future<OtpAuthParams?> scanOtpQr(BuildContext context, WidgetRef ref) async {
       SnackBar(
         content: Text(
           otpScanErrorMessage(
-            AppLocalizations.of(context),
+            context.l10n,
             result.errorKey ?? 'otpQrInvalidUri',
           ),
         ),

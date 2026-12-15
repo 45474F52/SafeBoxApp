@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart' hide FilterChip;
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/notes/application/notes_list_state.dart';
 import 'package:safebox/shared/widgets/filter_chip.dart';
 
@@ -17,17 +17,19 @@ class NotesActiveChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context);
     final chips = <Widget>[];
     if (filters.nonEmptyOnly) {
       chips.add(
-        FilterChip(label: s.notesFilterNonEmpty, onDeleted: onClearNonEmpty),
+        FilterChip(
+          label: context.l10n.notesFilterNonEmpty,
+          onDeleted: onClearNonEmpty,
+        ),
       );
     }
     if (filters.lengthFilter != NotesLengthFilter.all) {
       final label = switch (filters.lengthFilter) {
-        NotesLengthFilter.short => s.notesFilterLengthShort,
-        NotesLengthFilter.long => s.notesFilterLengthLong,
+        NotesLengthFilter.short => context.l10n.notesFilterLengthShort,
+        NotesLengthFilter.long => context.l10n.notesFilterLengthLong,
         NotesLengthFilter.all => '',
       };
       chips.add(FilterChip(label: label, onDeleted: onClearLength));

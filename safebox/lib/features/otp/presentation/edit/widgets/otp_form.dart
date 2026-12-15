@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/domain/entities/otp_account.dart';
@@ -61,7 +61,6 @@ class _OtpFormState extends ConsumerState<OtpForm> {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context);
     final d = widget.state.draft;
     final errors = widget.state.errors;
 
@@ -71,11 +70,11 @@ class _OtpFormState extends ConsumerState<OtpForm> {
       children: [
         AppTextField(
           controller: _issuerCtl,
-          label: s.otpFieldIssuer,
+          label: context.l10n.otpFieldIssuer,
           textInputAction: TextInputAction.next,
           autofocus: widget.state.mode == OtpEditMode.create,
           errorText: errors[OtpEditField.issuer] != null
-              ? s.validationRequired
+              ? context.l10n.validationRequired
               : null,
           onChanged: (value) {
             widget.controller.setIssuer(value);
@@ -85,15 +84,15 @@ class _OtpFormState extends ConsumerState<OtpForm> {
         const SizedBox(height: 16),
         AppTextField(
           controller: _accountCtl,
-          label: s.otpFieldAccount,
+          label: context.l10n.otpFieldAccount,
           textInputAction: TextInputAction.next,
           onChanged: widget.controller.setAccount,
         ),
         const SizedBox(height: 16),
         AppSecureField(
           controller: _secretCtl,
-          label: s.otpFieldSecret,
-          errorText: _secretError(s),
+          label: context.l10n.otpFieldSecret,
+          errorText: _secretError(),
           onCopy: _copySecret,
           onClear: () {
             _secretCtl.clear();
@@ -110,7 +109,7 @@ class _OtpFormState extends ConsumerState<OtpForm> {
             child: TextButton.icon(
               onPressed: widget.onScanQr,
               icon: const Icon(Icons.qr_code_scanner),
-              label: Text(s.otpScanQr),
+              label: Text(context.l10n.otpScanQr),
             ),
           ),
         const SizedBox(height: 8),
@@ -118,12 +117,12 @@ class _OtpFormState extends ConsumerState<OtpForm> {
           key: ValueKey(d.algorithm),
           initialValue: d.algorithm,
           decoration: InputDecoration(
-            labelText: s.otpFieldAlgorithm,
+            labelText: context.l10n.otpFieldAlgorithm,
             border: const OutlineInputBorder(),
           ),
           items: [
             for (final a in _algorithmOptions(d.algorithm))
-              DropdownMenuItem(value: a, child: Text(_algorithmLabel(s, a))),
+              DropdownMenuItem(value: a, child: Text(_algorithmLabel(a))),
           ],
           onChanged: (value) {
             if (value == null) return;
@@ -151,8 +150,8 @@ class _OtpFormState extends ConsumerState<OtpForm> {
           initialValue: '${d.periodSeconds}',
           enabled: false,
           decoration: InputDecoration(
-            labelText: s.otpFieldPeriod,
-            suffixText: s.otpSecondsSuffix,
+            labelText: context.l10n.otpFieldPeriod,
+            suffixText: context.l10n.otpSecondsSuffix,
             border: const OutlineInputBorder(),
           ),
         ),
@@ -161,11 +160,11 @@ class _OtpFormState extends ConsumerState<OtpForm> {
           tags: d.tags,
           onAdd: widget.controller.addTag,
           onRemove: widget.controller.removeTag,
-          addLabel: s.otpFieldTag,
+          addLabel: context.l10n.otpFieldTag,
         ),
         const SizedBox(height: 16),
         SwitchListTile(
-          title: Text(s.otpFieldFavorite),
+          title: Text(context.l10n.otpFieldFavorite),
           value: d.favorite,
           onChanged: (_) => widget.controller.toggleFavorite(),
           contentPadding: EdgeInsets.zero,
@@ -188,24 +187,24 @@ class _OtpFormState extends ConsumerState<OtpForm> {
     return options;
   }
 
-  String _algorithmLabel(AppLocalizations s, OtpAlgorithm a) => switch (a) {
-    OtpAlgorithm.sha1 => s.otpAlgorithmSha1,
-    OtpAlgorithm.sha256 => s.otpAlgorithmSha256,
-    OtpAlgorithm.sha512 => s.otpAlgorithmSha512,
+  String _algorithmLabel(OtpAlgorithm a) => switch (a) {
+    OtpAlgorithm.sha1 => context.l10n.otpAlgorithmSha1,
+    OtpAlgorithm.sha256 => context.l10n.otpAlgorithmSha256,
+    OtpAlgorithm.sha512 => context.l10n.otpAlgorithmSha512,
   };
 
-  String? _secretError(AppLocalizations s) {
+  String? _secretError() {
     final key = widget.state.errors[OtpEditField.secret];
     if (key == null) return null;
     return key == 'validationRequired'
-        ? s.validationRequired
-        : s.otpSecretInvalid;
+        ? context.l10n.validationRequired
+        : context.l10n.otpSecretInvalid;
   }
 
   Future<void> _copySecret() async {
     final value = widget.state.draft.secret.value;
     if (value.isEmpty) return;
-    final text = AppLocalizations.of(context).copied;
+    final text = context.l10n.copied;
     await Clipboard.setData(ClipboardData(text: value));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));

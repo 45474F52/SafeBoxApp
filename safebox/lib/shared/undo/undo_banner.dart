@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 
 import 'undo_controller.dart';
 import 'undo_messages.dart';
@@ -70,14 +70,13 @@ class _UndoBannerState extends ConsumerState<UndoBanner> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(undoControllerProvider);
-    final strings = AppLocalizations.of(context);
     final current = state.current;
     final controller = ref.read(undoControllerProvider.notifier);
 
     final visible = current != null;
 
     if (current != null) {
-      final texts = resolveUndoTexts(strings, current.messageKey);
+      final texts = resolveUndoTexts(context.l10n, current.messageKey);
 
       final String message;
       final String primaryLabel;
@@ -88,20 +87,20 @@ class _UndoBannerState extends ConsumerState<UndoBanner> {
       switch (state.failure) {
         case null:
           message = texts.message;
-          primaryLabel = strings.undoCancel;
+          primaryLabel = context.l10n.undoCancel;
           secondaryLabel = texts.commitLabel;
           onPrimary = controller.undoNow;
           onSecondary = controller.commitNow;
         case UndoAction.commit:
-          message = strings.undoCommitFailed;
-          primaryLabel = strings.undoRetry;
-          secondaryLabel = strings.undoCancel;
+          message = context.l10n.undoCommitFailed;
+          primaryLabel = context.l10n.undoRetry;
+          secondaryLabel = context.l10n.undoCancel;
           onPrimary = controller.commitNow;
           onSecondary = () async => controller.dismissTop();
         case UndoAction.undo:
-          message = strings.undoUndoFailed;
-          primaryLabel = strings.undoRetry;
-          secondaryLabel = strings.undoCancel;
+          message = context.l10n.undoUndoFailed;
+          primaryLabel = context.l10n.undoRetry;
+          secondaryLabel = context.l10n.undoCancel;
           onPrimary = controller.undoNow;
           onSecondary = () async => controller.dismissTop();
       }
@@ -144,7 +143,7 @@ class _UndoBannerState extends ConsumerState<UndoBanner> {
                   busy: state.isBusy,
                   isError: data.isError,
                   moreLabel: data.moreCount > 0
-                      ? strings.undoMore(data.moreCount)
+                      ? context.l10n.undoMore(data.moreCount)
                       : null,
                   primaryLabel: data.primaryLabel,
                   secondaryLabel: data.secondaryLabel,

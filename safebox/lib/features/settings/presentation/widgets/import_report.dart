@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/export_import/import_result.dart';
 
 /// Сводка импорта: импортировано / пропущено / ошибки.
@@ -11,7 +11,6 @@ class ImportReport extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -23,19 +22,19 @@ class ImportReport extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                l10n.import_success(result.imported),
+                context.l10n.import_success(result.imported),
                 style: theme.textTheme.titleMedium,
               ),
             ),
           ],
         ),
         const SizedBox(height: 8),
-        Text(l10n.import_skipped(result.skipped)),
+        Text(context.l10n.import_skipped(result.skipped)),
         if (result.errors.isNotEmpty) ...[
           const SizedBox(height: 8),
           ExpansionTile(
             tilePadding: EdgeInsets.zero,
-            title: Text(l10n.import_errors_count(result.errors.length)),
+            title: Text(context.l10n.import_errors_count(result.errors.length)),
             children: [
               for (final error in result.errors)
                 Padding(

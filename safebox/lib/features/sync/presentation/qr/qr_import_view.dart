@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 
 /// Desktop: импорт QR из изображения вместо камеры.
 class QrImportView extends StatelessWidget {
@@ -10,7 +10,6 @@ class QrImportView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     return Center(
       child: Padding(
@@ -20,7 +19,7 @@ class QrImportView extends StatelessWidget {
           children: [
             Icon(Icons.image_outlined, size: 64, color: scheme.primary),
             const SizedBox(height: 16),
-            Text(l10n.syncQrImportHint, textAlign: TextAlign.center),
+            Text(context.l10n.syncQrImportHint, textAlign: TextAlign.center),
             const SizedBox(height: 24),
             FilledButton.icon(
               onPressed: busy ? null : onPick,
@@ -31,7 +30,7 @@ class QrImportView extends StatelessWidget {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.folder_open),
-              label: Text(l10n.syncQrImportPick),
+              label: Text(context.l10n.syncQrImportPick),
             ),
           ],
         ),

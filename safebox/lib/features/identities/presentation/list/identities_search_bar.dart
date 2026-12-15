@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 
 class IdentitiesSearchBar extends StatefulWidget {
   const IdentitiesSearchBar({
@@ -49,8 +49,6 @@ class _IdentitiesSearchBarState extends State<IdentitiesSearchBar> {
 
   @override
   Widget build(BuildContext context) {
-    final strings = AppLocalizations.of(context);
-
     return TextField(
       controller: _ctl,
       textInputAction: TextInputAction.search,
@@ -66,7 +64,7 @@ class _IdentitiesSearchBarState extends State<IdentitiesSearchBar> {
                   widget.onChanged('');
                 },
               ),
-        hintText: strings.identitiesSearchHint,
+        hintText: context.l10n.identitiesSearchHint,
         border: const OutlineInputBorder(),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,

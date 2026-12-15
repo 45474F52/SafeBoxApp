@@ -7,10 +7,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/core/services/file_save_service.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/features/recovery/application/emergency_setup_controller.dart';
@@ -32,13 +32,12 @@ class _SharesScreenState extends ConsumerState<SharesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final state = ref.watch(emergencySetupControllerProvider);
 
     if (!state.hasGenerated) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.sharesTitle)),
-        body: Center(child: Text(l10n.emergencyNotConfigured)),
+        appBar: AppBar(title: Text(context.l10n.sharesTitle)),
+        body: Center(child: Text(context.l10n.emergencyNotConfigured)),
       );
     }
 
@@ -47,7 +46,7 @@ class _SharesScreenState extends ConsumerState<SharesScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.sharesTitle),
+        title: Text(context.l10n.sharesTitle),
         actions: [
           if (PlatformExtensions.isMobile)
             IconButton(
@@ -58,10 +57,10 @@ class _SharesScreenState extends ConsumerState<SharesScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.share),
-              tooltip: l10n.shareQrs,
+              tooltip: context.l10n.shareQrs,
               onPressed: _isBusy
                   ? null
-                  : () => _guard(() => _shareAll(shares, threshold, l10n)),
+                  : () => _guard(() => _shareAll(shares, threshold)),
             ),
         ],
       ),
@@ -80,12 +79,12 @@ class _SharesScreenState extends ConsumerState<SharesScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    l10n.qrGenerated(shares.length),
+                    context.l10n.qrGenerated(shares.length),
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    l10n.neededSharesCount(threshold),
+                    context.l10n.neededSharesCount(threshold),
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
@@ -108,7 +107,7 @@ class _SharesScreenState extends ConsumerState<SharesScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          l10n.sharesWarning(threshold, shares.length),
+                          context.l10n.sharesWarning(threshold, shares.length),
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                       ),
@@ -130,20 +129,17 @@ class _SharesScreenState extends ConsumerState<SharesScreen> {
                     isBusy: _isBusy,
                     onCopyText: () =>
                         _guard(() => _copyText(shares[index].value)),
-                    onShareText: () => _guard(
-                      () => _shareText(index, shares[index].value, l10n),
-                    ),
-                    onSavePng: () => _guard(
-                      () => _savePng(index, shares[index].value, l10n),
-                    ),
+                    onShareText: () =>
+                        _guard(() => _shareText(index, shares[index].value)),
+                    onSavePng: () =>
+                        _guard(() => _savePng(index, shares[index].value)),
                     onSharePng: PlatformExtensions.isMobile
                         ? () => _guard(
-                            () => _sharePng(index, shares[index].value, l10n),
+                            () => _sharePng(index, shares[index].value),
                           )
                         : null,
-                    onSaveTxt: () => _guard(
-                      () => _saveTxt(index, shares[index].value, l10n),
-                    ),
+                    onSaveTxt: () =>
+                        _guard(() => _saveTxt(index, shares[index].value)),
                   );
                 },
               ),
@@ -153,7 +149,7 @@ class _SharesScreenState extends ConsumerState<SharesScreen> {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               child: FilledButton(
                 onPressed: _isBusy ? null : () => context.pop(),
-                child: Text(l10n.commonDone),
+                child: Text(context.l10n.commonDone),
               ),
             ),
           ],
@@ -170,7 +166,7 @@ class _SharesScreenState extends ConsumerState<SharesScreen> {
       await action();
     } catch (e) {
       if (mounted) {
-        _toast(AppLocalizations.of(context).shareFailed, isError: true);
+        _toast(context.l10n.shareFailed, isError: true);
       }
     } finally {
       if (mounted) {
@@ -183,13 +179,12 @@ class _SharesScreenState extends ConsumerState<SharesScreen> {
     await Clipboard.setData(ClipboardData(text: value));
   }
 
-  Future<void> _shareText(
-    int index,
-    String value,
-    AppLocalizations l10n,
-  ) async {
+  Future<void> _shareText(int index, String value) async {
     await SharePlus.instance.share(
-      ShareParams(title: l10n.emergencyShareTitle(index + 1), text: value),
+      ShareParams(
+        title: context.l10n.emergencyShareTitle(index + 1),
+        text: value,
+      ),
     );
   }
 
@@ -205,7 +200,7 @@ class _SharesScreenState extends ConsumerState<SharesScreen> {
     return bytes;
   }
 
-  Future<void> _savePng(int index, String data, AppLocalizations l10n) async {
+  Future<void> _savePng(int index, String data) async {
     try {
       final png = await _renderPng(index);
       final saved = await ref
@@ -220,10 +215,10 @@ class _SharesScreenState extends ConsumerState<SharesScreen> {
       AppLogger.error('QR PNG save failed (${e.runtimeType})');
     }
     // Фолбэк: текст фрагмента.
-    await _saveTxt(index, data, l10n);
+    await _saveTxt(index, data);
   }
 
-  Future<void> _saveTxt(int index, String data, AppLocalizations l10n) async {
+  Future<void> _saveTxt(int index, String data) async {
     final saved = await ref
         .read(fileSaveServiceProvider)
         .saveFile(
@@ -234,12 +229,13 @@ class _SharesScreenState extends ConsumerState<SharesScreen> {
     if (!saved) throw StateError('txt save cancelled/failed');
   }
 
-  Future<void> _sharePng(int index, String data, AppLocalizations l10n) async {
+  Future<void> _sharePng(int index, String data) async {
+    final title = context.l10n.emergencyShareTitle(index + 1);
     final png = await _renderPng(index);
 
     await SharePlus.instance.share(
       ShareParams(
-        title: l10n.emergencyShareTitle(index + 1),
+        title: title,
         text: data,
         files: [
           XFile.fromData(
@@ -252,16 +248,13 @@ class _SharesScreenState extends ConsumerState<SharesScreen> {
     );
   }
 
-  Future<void> _shareAll(
-    List<dynamic> shares,
-    int threshold,
-    AppLocalizations l10n,
-  ) async {
+  Future<void> _shareAll(List<dynamic> shares, int threshold) async {
     final text = shares.map((s) => s.value as String).join('\n');
     await SharePlus.instance.share(
       ShareParams(
-        title: l10n.emergencySharesTitle,
-        text: '${l10n.sharesShareAllText(shares.length, threshold)}\n\n$text',
+        title: context.l10n.emergencySharesTitle,
+        text:
+            '${context.l10n.sharesShareAllText(shares.length, threshold)}\n\n$text',
       ),
     );
   }
@@ -300,7 +293,6 @@ class _ShareCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
 
     return Padding(
@@ -320,13 +312,13 @@ class _ShareCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          l10n.emergencyShareItem(index + 1),
+                          context.l10n.emergencyShareItem(index + 1),
                           style: theme.textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                         Text(
-                          l10n.storeInSecureLocation(index + 1),
+                          context.l10n.storeInSecureLocation(index + 1),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
@@ -372,28 +364,28 @@ class _ShareCard extends StatelessWidget {
                   OutlinedButton.icon(
                     onPressed: isBusy ? null : onCopyText,
                     icon: const Icon(Icons.copy_outlined),
-                    label: Text(l10n.copy),
+                    label: Text(context.l10n.copy),
                   ),
                   OutlinedButton.icon(
                     onPressed: isBusy ? null : onShareText,
                     icon: const Icon(Icons.share_outlined),
-                    label: Text(l10n.shareText),
+                    label: Text(context.l10n.shareText),
                   ),
                   OutlinedButton.icon(
                     onPressed: isBusy ? null : onSavePng,
                     icon: const Icon(Icons.download_outlined),
-                    label: Text(l10n.savePng),
+                    label: Text(context.l10n.savePng),
                   ),
                   OutlinedButton.icon(
                     onPressed: isBusy ? null : onSaveTxt,
                     icon: const Icon(Icons.description_outlined),
-                    label: Text(l10n.saveTxt),
+                    label: Text(context.l10n.saveTxt),
                   ),
                   if (onSharePng != null)
                     OutlinedButton.icon(
                       onPressed: isBusy ? null : onSharePng,
                       icon: const Icon(Icons.qr_code),
-                      label: Text(l10n.sharePng),
+                      label: Text(context.l10n.sharePng),
                     ),
                 ],
               ),

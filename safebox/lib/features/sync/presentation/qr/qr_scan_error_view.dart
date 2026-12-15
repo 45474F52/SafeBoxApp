@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 
 class QrScanErrorView extends StatelessWidget {
   const QrScanErrorView({super.key, required this.error});
@@ -9,12 +9,12 @@ class QrScanErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final message = switch (error.errorCode) {
-      MobileScannerErrorCode.permissionDenied => l10n.syncQrPermissionDenied,
-      MobileScannerErrorCode.unsupported => l10n.syncQrUnsupported,
-      _ => l10n.syncQrCameraError,
+      MobileScannerErrorCode.permissionDenied =>
+        context.l10n.syncQrPermissionDenied,
+      MobileScannerErrorCode.unsupported => context.l10n.syncQrUnsupported,
+      _ => context.l10n.syncQrCameraError,
     };
     return Center(
       child: Padding(
@@ -28,7 +28,7 @@ class QrScanErrorView extends StatelessWidget {
             const SizedBox(height: 24),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: Text(l10n.close),
+              child: Text(context.l10n.close),
             ),
           ],
         ),

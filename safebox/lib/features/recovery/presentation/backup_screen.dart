@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/recovery/application/backup_controller.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_card.dart';
@@ -11,14 +11,13 @@ class BackupScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
     final async = ref.watch(backupControllerProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.backupTitle)),
+      appBar: AppBar(title: Text(context.l10n.backupTitle)),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => Center(child: Text(l10n.backupLoadError)),
+        error: (_, _) => Center(child: Text(context.l10n.backupLoadError)),
         data: (s) => _Body(state: s),
       ),
     );
@@ -31,7 +30,6 @@ class _Body extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
     final controller = ref.read(backupControllerProvider.notifier);
     final words = state.mnemonic.value.split(' ');
 
@@ -52,7 +50,7 @@ class _Body extends ConsumerWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      l10n.backupWarningWriteDown,
+                      context.l10n.backupWarningWriteDown,
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
                   ),
@@ -81,7 +79,9 @@ class _Body extends ConsumerWidget {
           OutlinedButton.icon(
             onPressed: state.isCopied ? null : () => controller.copy(),
             icon: Icon(state.isCopied ? Icons.check : Icons.copy),
-            label: Text(state.isCopied ? l10n.copied : l10n.copy),
+            label: Text(
+              state.isCopied ? context.l10n.copied : context.l10n.copy,
+            ),
           ),
 
           if (!state.isSaved) ...[
@@ -91,7 +91,7 @@ class _Body extends ConsumerWidget {
               onChanged: state.isSubmitting
                   ? null
                   : (v) => controller.setConfirmed(v ?? false),
-              title: Text(l10n.backupConfirmSaved),
+              title: Text(context.l10n.backupConfirmSaved),
               controlAffinity: ListTileControlAffinity.leading,
             ),
             const SizedBox(height: 16),
@@ -105,12 +105,12 @@ class _Body extends ConsumerWidget {
                       height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : Text(l10n.commonContinue),
+                  : Text(context.l10n.commonContinue),
             ),
           ] else
             FilledButton(
               onPressed: () => context.pop(),
-              child: Text(l10n.commonDone),
+              child: Text(context.l10n.commonDone),
             ),
         ],
       ),
@@ -126,9 +126,9 @@ class _Body extends ConsumerWidget {
     if (errorKey == null) {
       context.pop();
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).backupSaveFailed)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.backupSaveFailed)));
     }
   }
 }

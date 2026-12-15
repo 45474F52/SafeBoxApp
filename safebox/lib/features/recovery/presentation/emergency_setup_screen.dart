@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/repositories/emergency_access_repository.dart';
 import 'package:safebox/features/recovery/application/emergency_setup_controller.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
@@ -13,13 +13,12 @@ class EmergencySetupScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
     final state = ref.watch(emergencySetupControllerProvider);
     final controller = ref.read(emergencySetupControllerProvider.notifier);
     final active = ref.watch(emergencyAccessConfigProvider).value;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.emergencyAccessSetup)),
+      appBar: AppBar(title: Text(context.l10n.emergencyAccessSetup)),
       body: AbsorbPointer(
         absorbing: state.isGenerating,
         child: CenteredScrollLayout(
@@ -43,7 +42,7 @@ class EmergencySetupScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      l10n.emergencyInactivityPeriod,
+                      context.l10n.emergencyInactivityPeriod,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 8),
@@ -52,7 +51,9 @@ class EmergencySetupScreen extends ConsumerWidget {
                       min: 7,
                       max: 90,
                       divisions: 83,
-                      label: l10n.emergencyDaysLabel(state.inactivityDays),
+                      label: context.l10n.emergencyDaysLabel(
+                        state.inactivityDays,
+                      ),
                       onChanged: (v) => controller.setInactivityDays(v.round()),
                     ),
                   ],
@@ -64,7 +65,7 @@ class EmergencySetupScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      l10n.emergencyNumberOfShares,
+                      context.l10n.emergencyNumberOfShares,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     Slider(
@@ -77,7 +78,7 @@ class EmergencySetupScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      l10n.emergencyThreshold,
+                      context.l10n.emergencyThreshold,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     Slider(
@@ -94,7 +95,7 @@ class EmergencySetupScreen extends ConsumerWidget {
               const SizedBox(height: 16),
               AppCard(
                 child: Text(
-                  l10n.emergencySharesExplanation(
+                  context.l10n.emergencySharesExplanation(
                     state.threshold,
                     state.totalShares,
                   ),
@@ -112,7 +113,7 @@ class EmergencySetupScreen extends ConsumerWidget {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.qr_code),
-                label: Text(l10n.emergencyGenerateAction),
+                label: Text(context.l10n.emergencyGenerateAction),
               ),
             ],
           ),
@@ -122,29 +123,27 @@ class EmergencySetupScreen extends ConsumerWidget {
   }
 
   Future<void> _generate(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context);
     final errorKey = await ref
         .read(emergencySetupControllerProvider.notifier)
         .generate();
     if (!context.mounted) return;
     if (errorKey != null) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.emergencyGenerateFailed)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.emergencyGenerateFailed)),
+      );
       return;
     }
     context.push('/recovery/shares');
   }
 
   Future<void> _disable(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => AppConfirmDialog(
-        title: l10n.emergencyDisableConfirmTitle,
-        message: l10n.emergencyDisableConfirmMessage,
-        confirmLabel: l10n.emergencyDisableAction,
-        cancelLabel: l10n.cancel,
+        title: context.l10n.emergencyDisableConfirmTitle,
+        message: context.l10n.emergencyDisableConfirmMessage,
+        confirmLabel: context.l10n.emergencyDisableAction,
+        cancelLabel: context.l10n.cancel,
         icon: Icons.block_outlined,
         destructive: true,
       ),
@@ -159,8 +158,8 @@ class EmergencySetupScreen extends ConsumerWidget {
       SnackBar(
         content: Text(
           errorKey == null
-              ? l10n.emergencyDisabledMsg
-              : l10n.emergencyDisableFailed,
+              ? context.l10n.emergencyDisabledMsg
+              : context.l10n.emergencyDisableFailed,
         ),
       ),
     );
@@ -184,7 +183,6 @@ class _ActiveStatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     return AppCard(
       child: Column(
@@ -196,7 +194,7 @@ class _ActiveStatusCard extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  l10n.emergencyStatusActive(
+                  context.l10n.emergencyStatusActive(
                     inactivityDays,
                     threshold,
                     totalShares,
@@ -209,7 +207,7 @@ class _ActiveStatusCard extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: busy ? null : onDisable,
             icon: const Icon(Icons.block_outlined),
-            label: Text(l10n.emergencyDisableAction),
+            label: Text(context.l10n.emergencyDisableAction),
           ),
         ],
       ),

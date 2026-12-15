@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/passwords/application/passwords_list_state.dart';
 
 class PasswordsFilterSheet extends StatefulWidget {
@@ -35,7 +35,6 @@ class _PasswordsFilterSheetState extends State<PasswordsFilterSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppLocalizations.of(context);
     return Padding(
       padding: EdgeInsets.fromLTRB(
         24,
@@ -48,7 +47,7 @@ class _PasswordsFilterSheetState extends State<PasswordsFilterSheet> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            s.passwordsFilterAdvanced,
+            context.l10n.passwordsFilterAdvanced,
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 24),
@@ -72,7 +71,7 @@ class _PasswordsFilterSheetState extends State<PasswordsFilterSheet> {
                 Expanded(
                   child: Text(
                     _dateRange == null
-                        ? s.passwordsFilterDateRange
+                        ? context.l10n.passwordsFilterDateRange
                         : '${_formatDate(_dateRange!.start)} — ${_formatDate(_dateRange!.end)}',
                   ),
                 ),
@@ -90,11 +89,11 @@ class _PasswordsFilterSheetState extends State<PasswordsFilterSheet> {
               segments: [
                 ButtonSegment(
                   value: PasswordsDateField.createdAt,
-                  label: Text(s.passwordsFilterCreated),
+                  label: Text(context.l10n.passwordsFilterCreated),
                 ),
                 ButtonSegment(
                   value: PasswordsDateField.updatedAt,
-                  label: Text(s.passwordsFilterUpdated),
+                  label: Text(context.l10n.passwordsFilterUpdated),
                 ),
               ],
               selected: {_dateField},
@@ -104,7 +103,7 @@ class _PasswordsFilterSheetState extends State<PasswordsFilterSheet> {
           const SizedBox(height: 24),
           // TOTP checkbox
           CheckboxListTile(
-            title: Text(s.passwordsFilterHasTotp),
+            title: Text(context.l10n.passwordsFilterHasTotp),
             value: _hasTotp ?? false,
             onChanged: (v) =>
                 setState(() => _hasTotp = v == true ? true : null),
@@ -113,7 +112,7 @@ class _PasswordsFilterSheetState extends State<PasswordsFilterSheet> {
           const SizedBox(height: 16),
           // Strength
           Text(
-            s.passwordsFilterStrength,
+            context.l10n.passwordsFilterStrength,
             style: Theme.of(context).textTheme.titleSmall,
           ),
           const SizedBox(height: 8),
@@ -121,19 +120,19 @@ class _PasswordsFilterSheetState extends State<PasswordsFilterSheet> {
             segments: [
               ButtonSegment(
                 value: PasswordsStrengthFilter.all,
-                label: Text(s.passwordsFilterStrengthAll),
+                label: Text(context.l10n.passwordsFilterStrengthAll),
               ),
               ButtonSegment(
                 value: PasswordsStrengthFilter.weak,
-                label: Text(s.passwordsFilterStrengthWeak),
+                label: Text(context.l10n.passwordsFilterStrengthWeak),
               ),
               ButtonSegment(
                 value: PasswordsStrengthFilter.medium,
-                label: Text(s.passwordsFilterStrengthMedium),
+                label: Text(context.l10n.passwordsFilterStrengthMedium),
               ),
               ButtonSegment(
                 value: PasswordsStrengthFilter.strong,
-                label: Text(s.passwordsFilterStrengthStrong),
+                label: Text(context.l10n.passwordsFilterStrengthStrong),
               ),
             ],
             selected: {_strength},
@@ -147,12 +146,12 @@ class _PasswordsFilterSheetState extends State<PasswordsFilterSheet> {
                   widget.onReset();
                   Navigator.of(context).pop();
                 },
-                child: Text(s.passwordsResetFilters),
+                child: Text(context.l10n.passwordsResetFilters),
               ),
               const Spacer(),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: Text(s.cancel),
+                child: Text(context.l10n.cancel),
               ),
               const SizedBox(width: 8),
               FilledButton(
@@ -167,7 +166,7 @@ class _PasswordsFilterSheetState extends State<PasswordsFilterSheet> {
                   );
                   Navigator.of(context).pop();
                 },
-                child: Text(s.apply),
+                child: Text(context.l10n.apply),
               ),
             ],
           ),

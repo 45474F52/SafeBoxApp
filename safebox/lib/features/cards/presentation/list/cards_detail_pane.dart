@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/cards/presentation/edit/cards_edit_controller.dart';
 import 'package:safebox/features/cards/presentation/edit/cards_edit_view_state.dart';
 import 'package:safebox/features/cards/presentation/edit/widgets/card_form.dart';
@@ -40,19 +40,18 @@ class _CardsDetailPaneState extends ConsumerState<CardsDetailPane> {
 
     if (next.errorMessageKey != null &&
         prev?.errorMessageKey != next.errorMessageKey) {
-      final s = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_resolveError(s, next.errorMessageKey!))),
+        SnackBar(content: Text(_resolveError(next.errorMessageKey!))),
       );
       ref.read(cardsEditControllerProvider(widget.id).notifier).dismissError();
     }
   }
 
-  String _resolveError(AppLocalizations s, String key) => switch (key) {
-    'cardNotFound' => s.cardNotFound,
-    'cardLoadFailed' => s.cardLoadFailed,
-    'cardSaveFailed' => s.cardSaveFailed,
-    'cardDeleteFailed' => s.cardDeleteFailed,
+  String _resolveError(String key) => switch (key) {
+    'cardNotFound' => context.l10n.cardNotFound,
+    'cardLoadFailed' => context.l10n.cardLoadFailed,
+    'cardSaveFailed' => context.l10n.cardSaveFailed,
+    'cardDeleteFailed' => context.l10n.cardDeleteFailed,
     _ => key,
   };
 
@@ -64,18 +63,17 @@ class _CardsDetailPaneState extends ConsumerState<CardsDetailPane> {
     );
     final state = ref.watch(cardsEditControllerProvider(widget.id));
     final ctl = ref.read(cardsEditControllerProvider(widget.id).notifier);
-    final s = AppLocalizations.of(context);
     if (state.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
     final d = state.draft;
     final title = state.mode == CardsEditMode.create
-        ? s.cardsEditTitleNew
+        ? context.l10n.cardsEditTitleNew
         : (d.bank.isNotEmpty
               ? d.bank
               : (d.holderName.isNotEmpty
                     ? d.holderName
-                    : s.cardsEditTitleEdit));
+                    : context.l10n.cardsEditTitleEdit));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -95,7 +93,7 @@ class _CardsDetailPaneState extends ConsumerState<CardsDetailPane> {
               if (state.mode == CardsEditMode.edit) ...[
                 IconButton(
                   icon: const Icon(Icons.qr_code),
-                  tooltip: s.shareAction,
+                  tooltip: context.l10n.shareAction,
                   onPressed: state.isDirty
                       ? null
                       : () {
@@ -117,13 +115,13 @@ class _CardsDetailPaneState extends ConsumerState<CardsDetailPane> {
                 IconButton(
                   icon: const Icon(Icons.delete_outline),
                   color: Theme.of(context).colorScheme.error,
-                  tooltip: s.cardsDelete,
+                  tooltip: context.l10n.cardsDelete,
                   onPressed: ctl.delete,
                 ),
               ],
               IconButton(
                 icon: const Icon(Icons.close),
-                tooltip: s.close,
+                tooltip: context.l10n.close,
                 onPressed: widget.onClose,
               ),
             ],
@@ -146,7 +144,7 @@ class _CardsDetailPaneState extends ConsumerState<CardsDetailPane> {
                       height: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : Text(s.cardsSave),
+                  : Text(context.l10n.cardsSave),
             ),
           ),
         ),

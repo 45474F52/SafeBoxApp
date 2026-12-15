@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/security/master_password_strength.dart';
 import 'package:safebox/features/settings/application/settings_controller.dart';
 import 'package:safebox/features/settings/presentation/widgets/change_master_passwords_dialog.dart';
@@ -15,7 +15,6 @@ class MasterPasswordWarningTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (strength != MasterPasswordStrength.weak) return const SizedBox.shrink();
 
-    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final theme = Theme.of(context);
 
@@ -36,14 +35,14 @@ class MasterPasswordWarningTile extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l10n.settingsMasterPasswordWeak,
+                  context.l10n.settingsMasterPasswordWeak,
                   style: theme.textTheme.bodyLarge?.copyWith(
                     fontWeight: FontWeight.w500,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  l10n.settingsMasterPasswordWeakHint,
+                  context.l10n.settingsMasterPasswordWeakHint,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
@@ -58,7 +57,7 @@ class MasterPasswordWarningTile extends ConsumerWidget {
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              child: Text(l10n.settingsMasterPasswordWeakAction),
+              child: Text(context.l10n.settingsMasterPasswordWeakAction),
             );
 
             // Общая левая часть с иконкой и текстом

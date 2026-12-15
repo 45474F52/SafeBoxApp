@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/core/logging/log_entry.dart';
 import 'package:safebox/core/logging/log_level.dart';
@@ -18,14 +18,13 @@ class _LogsScreenState extends State<LogsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.debugLogsTitle),
+        title: Text(context.l10n.debugLogsTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.delete_outline),
-            tooltip: l10n.debugLogsClear,
+            tooltip: context.l10n.debugLogsClear,
             onPressed: AppLogger.clear,
           ),
         ],
@@ -69,7 +68,7 @@ class _LogsScreenState extends State<LogsScreen> {
                     )
                     .toList();
                 if (filtered.isEmpty) {
-                  return Center(child: Text(l10n.debugLogsEmpty));
+                  return Center(child: Text(context.l10n.debugLogsEmpty));
                 }
                 return ListView.builder(
                   itemCount: filtered.length,

@@ -1,7 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/identities/presentation/edit/identities_edit_controller.dart';
 import 'package:safebox/features/identities/presentation/edit/identities_edit_view_state.dart';
 import 'package:safebox/features/identities/presentation/edit/widget/identity_form.dart';
@@ -28,10 +28,8 @@ class _IdentitiesEditScreenState extends ConsumerState<IdentitiesEditScreen> {
 
     if (next.errorMessageKey != null &&
         (prev?.errorMessageKey != next.errorMessageKey)) {
-      final s = AppLocalizations.of(context);
-
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_resolveError(s, next.errorMessageKey!))),
+        SnackBar(content: Text(_resolveError(next.errorMessageKey!))),
       );
 
       ref
@@ -48,16 +46,16 @@ class _IdentitiesEditScreenState extends ConsumerState<IdentitiesEditScreen> {
     }
   }
 
-  String _resolveError(AppLocalizations s, String key) {
+  String _resolveError(String key) {
     switch (key) {
       case 'identityNotFound':
-        return s.identityNotFound;
+        return context.l10n.identityNotFound;
       case 'identityLoadFailed':
-        return s.identityLoadFailed;
+        return context.l10n.identityLoadFailed;
       case 'identitySaveFailed':
-        return s.identitySaveFailed;
+        return context.l10n.identitySaveFailed;
       case 'identityDeleteFailed':
-        return s.identityDeleteFailed;
+        return context.l10n.identityDeleteFailed;
       default:
         return key;
     }
@@ -73,15 +71,13 @@ class _IdentitiesEditScreenState extends ConsumerState<IdentitiesEditScreen> {
       return;
     }
 
-    final s = AppLocalizations.of(context);
-
     final choice = await showUnsavedChangesDialog(
       context,
-      title: s.identitiesUnsavedTitle,
-      message: s.identitiesUnsavedMessage,
-      saveLabel: s.identitiesUnsavedSave,
-      discardLabel: s.identitiesUnsavedDiscard,
-      cancelLabel: s.identitiesUnsavedCancel,
+      title: context.l10n.identitiesUnsavedTitle,
+      message: context.l10n.identitiesUnsavedMessage,
+      saveLabel: context.l10n.identitiesUnsavedSave,
+      discardLabel: context.l10n.identitiesUnsavedDiscard,
+      cancelLabel: context.l10n.identitiesUnsavedCancel,
     );
 
     if (!mounted) return;
@@ -106,11 +102,10 @@ class _IdentitiesEditScreenState extends ConsumerState<IdentitiesEditScreen> {
 
     final state = ref.watch(identitiesEditControllerProvider(widget.id));
     final ctl = ref.read(identitiesEditControllerProvider(widget.id).notifier);
-    final s = AppLocalizations.of(context);
 
     final title = state.mode == IdentitiesEditMode.create
-        ? s.identitiesEditTitleNew
-        : s.identitiesEditTitleEdit;
+        ? context.l10n.identitiesEditTitleNew
+        : context.l10n.identitiesEditTitleEdit;
 
     return PopScope(
       canPop: !state.isDirty || state.isSaved || state.isDeleted,
@@ -125,7 +120,7 @@ class _IdentitiesEditScreenState extends ConsumerState<IdentitiesEditScreen> {
             if (state.mode == IdentitiesEditMode.edit && !state.isLoading) ...[
               IconButton(
                 icon: const Icon(Icons.qr_code),
-                tooltip: s.shareAction,
+                tooltip: context.l10n.shareAction,
                 onPressed: state.isDirty
                     ? null
                     : () => context.push(
@@ -136,7 +131,7 @@ class _IdentitiesEditScreenState extends ConsumerState<IdentitiesEditScreen> {
               IconButton(
                 icon: const Icon(Icons.delete_outline),
                 color: Theme.of(context).colorScheme.error,
-                tooltip: s.identitiesDelete,
+                tooltip: context.l10n.identitiesDelete,
                 onPressed: ctl.delete,
               ),
             ],
@@ -161,7 +156,7 @@ class _IdentitiesEditScreenState extends ConsumerState<IdentitiesEditScreen> {
                             height: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : Text(s.identitiesSave),
+                        : Text(context.l10n.identitiesSave),
                   ),
                 ),
               ),

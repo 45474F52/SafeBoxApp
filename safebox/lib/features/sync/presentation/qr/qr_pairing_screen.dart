@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/app/providers/sync_qr_providers.dart';
 import 'package:safebox/core/error/sync_exception.dart';
 import 'package:safebox/features/sync/application/sync_error_messages.dart';
@@ -16,10 +16,9 @@ class QrPairingScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
     final payload = ref.watch(syncQrPayloadProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.syncQrShowTitle)),
+      appBar: AppBar(title: Text(context.l10n.syncQrShowTitle)),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: _maxWidth),
@@ -27,9 +26,9 @@ class QrPairingScreen extends ConsumerWidget {
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (error, _) => AppErrorRetry(
               message: error is SyncException
-                  ? syncErrorMessage(l10n, error)
-                  : l10n.syncErrorUnknown,
-              retryLabel: l10n.commonRetry,
+                  ? syncErrorMessage(context.l10n, error)
+                  : context.l10n.syncErrorUnknown,
+              retryLabel: context.l10n.commonRetry,
               onRetry: () => ref.invalidate(syncQrPayloadProvider),
             ),
             data: (data) => _QrContent(
@@ -53,7 +52,6 @@ class _QrContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -75,7 +73,7 @@ class _QrContent extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            l10n.syncQrShowHint,
+            context.l10n.syncQrShowHint,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
           ),
@@ -83,7 +81,7 @@ class _QrContent extends StatelessWidget {
           OutlinedButton.icon(
             onPressed: onRefresh,
             icon: const Icon(Icons.refresh),
-            label: Text(l10n.syncQrRefresh),
+            label: Text(context.l10n.syncQrRefresh),
           ),
         ],
       ),
