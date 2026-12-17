@@ -277,6 +277,7 @@ class NotesListController extends AsyncNotifier<NotesListViewState> {
     _undo.schedule(
       messageKey: UndoMessageKeys.notesDeleted,
       entityId: 'bulk-${DateTime.now().microsecondsSinceEpoch}',
+      count: victims.length,
       commit: () async {
         // Журнал пачкой (putAll) — внутри репозитория.
         await repo.deleteMany(ids);

@@ -3424,7 +3424,7 @@ abstract class AppLocalizations {
   /// No description provided for @cardsDeleteAllConfirmMessage.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{Delete all cards?} =1{Delete {count} card?} other{Delete {count} cards?}}'**
+  /// **'{count, plural, =0{Delete all cards?} one{Delete {count} card?} other{Delete {count} cards?}}'**
   String cardsDeleteAllConfirmMessage(int count);
 
   /// No description provided for @cardsLoadError.
@@ -3607,12 +3607,6 @@ abstract class AppLocalizations {
   /// **'Card deleted'**
   String get undoCardDeleted;
 
-  /// No description provided for @undoCardsDeleted.
-  ///
-  /// In en, this message translates to:
-  /// **'Cards deleted'**
-  String get undoCardsDeleted;
-
   /// No description provided for @notesTab.
   ///
   /// In en, this message translates to:
@@ -3676,7 +3670,7 @@ abstract class AppLocalizations {
   /// No description provided for @notesDeleteAllConfirmMessage.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{Delete all notes?} =1{Delete {count} note?} other{Delete {count} notes?}}'**
+  /// **'{count, plural, =0{Delete all notes?} one{Delete {count} note?} other{Delete {count} notes?}}'**
   String notesDeleteAllConfirmMessage(int count);
 
   /// No description provided for @notesLoadError.
@@ -3804,12 +3798,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Note deleted'**
   String get undoNoteDeleted;
-
-  /// No description provided for @undoNotesDeleted.
-  ///
-  /// In en, this message translates to:
-  /// **'Notes deleted'**
-  String get undoNotesDeleted;
 
   /// No description provided for @identitiesTab.
   ///
@@ -4117,12 +4105,6 @@ abstract class AppLocalizations {
   /// **'Profile deleted'**
   String get undoIdentityDeleted;
 
-  /// No description provided for @undoIdentitiesDeleted.
-  ///
-  /// In en, this message translates to:
-  /// **'Profiles deleted'**
-  String get undoIdentitiesDeleted;
-
   /// No description provided for @otpTab.
   ///
   /// In en, this message translates to:
@@ -4422,12 +4404,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Account deleted'**
   String get undoOtpDeleted;
-
-  /// No description provided for @undoOtpsDeleted.
-  ///
-  /// In en, this message translates to:
-  /// **'Accounts deleted'**
-  String get undoOtpsDeleted;
 
   /// No description provided for @passwordsRefreshFailed.
   ///
@@ -8082,6 +8058,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to disable Digital Legacy. Try again.'**
   String get kitDisableFailed;
+
+  /// No description provided for @undoPasswordsDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Deleted {count} password} other{Deleted {count} passwords}}'**
+  String undoPasswordsDeleted(int count);
+
+  /// No description provided for @undoCardsDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Deleted {count} card} other{Deleted {count} cards}}'**
+  String undoCardsDeleted(int count);
+
+  /// No description provided for @undoNotesDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Deleted {count} note} other{Deleted {count} notes}}'**
+  String undoNotesDeleted(int count);
+
+  /// No description provided for @undoIdentitiesDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Deleted {count} identity} other{Deleted {count} identities}}'**
+  String undoIdentitiesDeleted(int count);
+
+  /// No description provided for @undoOtpsDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Deleted {count} OTP account} other{Deleted {count} OTP accounts}}'**
+  String undoOtpsDeleted(int count);
+
+  /// No description provided for @historyRestoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring'**
+  String get historyRestoreTitle;
+
+  /// No description provided for @historyRestoreProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring {current} of {total}…'**
+  String historyRestoreProgress(int current, int total);
+
+  /// No description provided for @historyRestoreCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get historyRestoreCancel;
+
+  /// No description provided for @historyRestoreCancelling.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelling…'**
+  String get historyRestoreCancelling;
+
+  /// No description provided for @historyRestoredCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Restored {count} entry} other{Restored {count} entries}}'**
+  String historyRestoredCount(int count);
+
+  /// No description provided for @historyRestoreCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled. Restored {restored} of {total}'**
+  String historyRestoreCancelled(int restored, int total);
 }
 
 class _AppLocalizationsDelegate

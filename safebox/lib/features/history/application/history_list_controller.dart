@@ -20,6 +20,7 @@ import 'package:safebox/domain/vault/vault_revision.dart';
 import 'package:safebox/shared/undo/undo_controller.dart';
 
 import 'history_list_state.dart';
+import 'history_restore_progress.dart';
 
 final historyListControllerProvider =
     AsyncNotifierProvider.autoDispose<
@@ -27,8 +28,35 @@ final historyListControllerProvider =
       HistoryListViewState
     >(HistoryListController.new);
 
+/// Ветка отката записи журнала.
+enum _RestoreKind {
+  undelete,
+  rollbackPrevious,
+  conflict,
+  softDelete,
+  forgetOnly,
+}
+
+/// Пачка записей одного типа и одной ветки. Между чанками — отмена.
+final class _RestoreChunk {
+  const _RestoreChunk(this.type, this.kind, this.entries);
+
+  final VaultEntityType type;
+  final _RestoreKind kind;
+  final List<HistoryEntry> entries;
+
+  List<String> get entityIds =>
+      entries.map((e) => e.entityId).toList(growable: false);
+}
+
 class HistoryListController extends AsyncNotifier<HistoryListViewState> {
+  /// Лента ограничена 100 записями → чанк 50 даёт ≥2 точки отмены
+  /// на полный выбор одного типа. K перезаписей вместо N.
+  static const _restoreChunkSize = 50;
+
   bool _disposed = false;
+  bool _restoring = false;
+  bool _restoreCancelRequested = false;
 
   HistoryRepository get _history => ref.read(historyRepositoryProvider);
   PasswordsRepository get _passwords => ref.read(passwordsRepositoryProvider);
@@ -213,10 +241,20 @@ class HistoryListController extends AsyncNotifier<HistoryListViewState> {
     }
   }
 
-  /// Откат выбранных записей. Одна неудачная не роняет остальные.
+  // --- Массовое восстановление: батчи по типу+ветке, чанки, отмена ---
+
+  /// Отмена из progress-диалога. Уже восстановленное остаётся.
+  void cancelRestore() {
+    if (!_restoring) return;
+    _restoreCancelRequested = true;
+    ref.read(historyRestoreProgressProvider.notifier).markCancelRequested();
+  }
+
+  /// Откат выбранных записей. Один чанк = одна перезапись vault (+журнал).
+  /// Неудачный чанк не роняет остальные.
   Future<void> restoreSelected() async {
     final s = state.value;
-    if (s is! HistoryListLoaded || s.selectedIds.isEmpty) return;
+    if (s is! HistoryListLoaded || s.selectedIds.isEmpty || _restoring) return;
 
     final selected = s.entries
         .where((e) => s.selectedIds.contains(e.id))
@@ -226,14 +264,43 @@ class HistoryListController extends AsyncNotifier<HistoryListViewState> {
       s.copyWith(isSelectionMode: false, selectedIds: const {}),
     );
 
-    var failed = 0;
+    _restoring = true;
+    _restoreCancelRequested = false;
+    final progress = ref.read(historyRestoreProgressProvider.notifier);
+    progress.begin(total: selected.length);
 
-    for (final entry in selected) {
-      if (ref.read(sessionControllerProvider) is! SessionUnlocked) break;
-      try {
-        await _rollbackEntry(entry);
-      } catch (_) {
-        failed++;
+    var restored = 0;
+    var failed = 0;
+    var cancelled = false;
+
+    try {
+      for (final chunk in _buildChunks(selected)) {
+        if (_restoreCancelRequested ||
+            ref.read(sessionControllerProvider) is! SessionUnlocked) {
+          cancelled = _restoreCancelRequested;
+          break;
+        }
+        try {
+          await _rollbackChunk(chunk);
+          restored += chunk.entries.length;
+        } catch (_) {
+          failed += chunk.entries.length;
+        }
+        // Один touch на чанк (≤ K штук) вместо N: списки и лента обновятся сами.
+        _revision.touch(chunk.type, withHistory: true);
+        if (!_disposed) {
+          progress.update(processed: restored + failed, restored: restored);
+        }
+      }
+    } finally {
+      _restoring = false;
+      if (!_disposed) {
+        progress.finish(
+          restored: restored,
+          total: selected.length,
+          failed: failed,
+          cancelled: cancelled,
+        );
       }
     }
 
@@ -246,36 +313,216 @@ class HistoryListController extends AsyncNotifier<HistoryListViewState> {
     }
   }
 
-  Future<void> _rollbackEntry(HistoryEntry entry) async {
-    switch (entry.action) {
-      case HistoryAction.addedBySync:
-        await _deleteEntitySilently(entry.entityId, entry.entityType);
-        await _history.deleteByEntity(entry.entityId);
-
-      case HistoryAction.updated:
-      case HistoryAction.updatedBySync:
-        final previous = entry.previous?.value;
-        if (previous == null) {
-          await _history.deleteByEntity(entry.entityId);
-        } else {
-          await _restorePrevious(previous, entry);
-        }
-
-      case HistoryAction.deleted:
-      case HistoryAction.deletedBySync:
-        await _restoreDeleted(entry.entityId, entry.entityType);
-
-      case HistoryAction.conflict:
-        await _restorePrevious(
-          entry.snapshot.value,
-          entry,
-          recordHistory: true,
-        );
+  List<_RestoreChunk> _buildChunks(List<HistoryEntry> selected) {
+    final groups = <(VaultEntityType, _RestoreKind), List<HistoryEntry>>{};
+    for (final entry in selected) {
+      final key = (entry.entityType, _kindOf(entry));
+      (groups[key] ??= []).add(entry);
     }
 
-    // Списки фич и лента обновятся сами через ревизию.
-    _revision.touch(entry.entityType, withHistory: true);
+    final chunks = <_RestoreChunk>[];
+    for (final MapEntry(:key, :value) in groups.entries) {
+      for (var i = 0; i < value.length; i += _restoreChunkSize) {
+        chunks.add(
+          _RestoreChunk(
+            key.$1,
+            key.$2,
+            value.skip(i).take(_restoreChunkSize).toList(growable: false),
+          ),
+        );
+      }
+    }
+    return chunks;
   }
+
+  _RestoreKind _kindOf(HistoryEntry entry) => switch (entry.action) {
+    HistoryAction.addedBySync => _RestoreKind.softDelete,
+    HistoryAction.updated || HistoryAction.updatedBySync =>
+      entry.previous == null
+          ? _RestoreKind.forgetOnly
+          : _RestoreKind.rollbackPrevious,
+    HistoryAction.deleted ||
+    HistoryAction.deletedBySync => _RestoreKind.undelete,
+    HistoryAction.conflict => _RestoreKind.conflict,
+  };
+
+  Future<void> _rollbackChunk(_RestoreChunk chunk) async {
+    switch (chunk.kind) {
+      case _RestoreKind.forgetOnly:
+        await _history.forget(chunk.entityIds);
+      case _RestoreKind.undelete:
+        await _undeleteChunk(chunk);
+      case _RestoreKind.rollbackPrevious:
+        await _rollbackPreviousChunk(chunk);
+      case _RestoreKind.softDelete:
+        await _softDeleteChunk(chunk);
+      case _RestoreKind.conflict:
+        // Conflict редок: per-entry update(recordHistory: true) держит
+        // запись журнала в data-слое, семантика 1:1 со старым кодом.
+        for (final entry in chunk.entries) {
+          await _restorePrevious(
+            entry.snapshot.value,
+            entry,
+            recordHistory: true,
+          );
+        }
+    }
+  }
+
+  /// deleted/deletedBySync: restoreMany одним write; журнал съедается внутри.
+  /// Purged-сущности пропускаются — как одиночный restore(id).
+  Future<void> _undeleteChunk(_RestoreChunk chunk) async {
+    final ids = chunk.entityIds;
+    switch (chunk.type) {
+      case VaultEntityType.password:
+        await _undelete(_passwords, ids);
+      case VaultEntityType.card:
+        await _undelete(_cards, ids);
+      case VaultEntityType.otp:
+        await _undelete(_otp, ids);
+      case VaultEntityType.note:
+        await _undelete(_notes, ids);
+      case VaultEntityType.identity:
+        await _undelete(_identities, ids);
+    }
+  }
+
+  Future<void> _undelete<T extends VaultItem>(
+    VaultItemRepository<T> repo,
+    List<String> entityIds,
+  ) async {
+    final deleted = {for (final i in await repo.getDeleted()) i.id: i};
+    final items = entityIds
+        .map((id) => deleted[id])
+        .whereType<T>()
+        .toList(growable: false);
+    if (items.isEmpty) return;
+    await repo.restoreMany(items);
+  }
+
+  /// updated/updatedBySync c previous: saveAll(previous) одним write + forget.
+  /// Существующую stamp'им updatedAt=now (как update), отсутствующую
+  /// добавляем as-is (как saveAll в старом одиночном коде).
+  Future<void> _rollbackPreviousChunk(_RestoreChunk chunk) async {
+    switch (chunk.type) {
+      case VaultEntityType.password:
+        await _rollbackPrevious(
+          _passwords,
+          chunk,
+          (s) => s is PasswordSnapshot ? s.item : null,
+          (i, now) =>
+              i.copyWith(deletedAt: null, updatedAt: now ?? i.updatedAt),
+        );
+      case VaultEntityType.card:
+        await _rollbackPrevious(
+          _cards,
+          chunk,
+          (s) => s is CardSnapshot ? s.item : null,
+          (i, now) =>
+              i.copyWith(deletedAt: null, updatedAt: now ?? i.updatedAt),
+        );
+      case VaultEntityType.otp:
+        await _rollbackPrevious(
+          _otp,
+          chunk,
+          (s) => s is OtpSnapshot ? s.item : null,
+          (i, now) =>
+              i.copyWith(deletedAt: null, updatedAt: now ?? i.updatedAt),
+        );
+      case VaultEntityType.note:
+        await _rollbackPrevious(
+          _notes,
+          chunk,
+          (s) => s is NoteSnapshot ? s.item : null,
+          (i, now) =>
+              i.copyWith(deletedAt: null, updatedAt: now ?? i.updatedAt),
+        );
+      case VaultEntityType.identity:
+        await _rollbackPrevious(
+          _identities,
+          chunk,
+          (s) => s is IdentitySnapshot ? s.item : null,
+          (i, now) =>
+              i.copyWith(deletedAt: null, updatedAt: now ?? i.updatedAt),
+        );
+    }
+  }
+
+  Future<void> _rollbackPrevious<T extends VaultItem>(
+    VaultItemRepository<T> repo,
+    _RestoreChunk chunk,
+    T? Function(HistorySnapshot snapshot) extract,
+    T Function(T item, DateTime? updatedAt) prepare,
+  ) async {
+    final byId = await _currentById(repo);
+    final now = DateTime.now().toUtc();
+    final items = <T>[];
+
+    for (final entry in chunk.entries) {
+      final snapshot = entry.previous?.value;
+      final item = snapshot == null ? null : extract(snapshot);
+      if (item == null || item.id != entry.entityId) {
+        throw const VaultException('history: snapshot mismatch');
+      }
+      items.add(prepare(item, byId.containsKey(item.id) ? now : null));
+    }
+
+    await repo.saveAll(items);
+    await _history.forget(chunk.entityIds);
+  }
+
+  /// addedBySync: мягко удалить существующие (saveAll, без stamp updatedAt —
+  /// как старый _deleteEntitySilently) + forget одним write.
+  Future<void> _softDeleteChunk(_RestoreChunk chunk) async {
+    final ids = chunk.entityIds;
+    switch (chunk.type) {
+      case VaultEntityType.password:
+        await _softDelete(
+          _passwords,
+          ids,
+          (i, now) => i.copyWith(deletedAt: now),
+        );
+      case VaultEntityType.card:
+        await _softDelete(_cards, ids, (i, now) => i.copyWith(deletedAt: now));
+      case VaultEntityType.otp:
+        await _softDelete(_otp, ids, (i, now) => i.copyWith(deletedAt: now));
+      case VaultEntityType.note:
+        await _softDelete(_notes, ids, (i, now) => i.copyWith(deletedAt: now));
+      case VaultEntityType.identity:
+        await _softDelete(
+          _identities,
+          ids,
+          (i, now) => i.copyWith(deletedAt: now),
+        );
+    }
+  }
+
+  Future<void> _softDelete<T extends VaultItem>(
+    VaultItemRepository<T> repo,
+    List<String> entityIds,
+    T Function(T item, DateTime now) stamp,
+  ) async {
+    final byId = await _currentById(repo);
+    final now = DateTime.now().toUtc();
+    final items = entityIds
+        .map((id) => byId[id])
+        .whereType<T>()
+        .map((i) => stamp(i, now))
+        .toList(growable: false);
+    if (items.isNotEmpty) await repo.saveAll(items);
+    await _history.forget(entityIds);
+  }
+
+  /// Активные + удалённые одним проходом кэша (без getById в цикле).
+  Future<Map<String, T>> _currentById<T extends VaultItem>(
+    VaultItemRepository<T> repo,
+  ) async {
+    final all = await repo.getAll();
+    final deleted = await repo.getDeleted();
+    return {for (final i in all) i.id: i, for (final i in deleted) i.id: i};
+  }
+
+  // --- Одиночный откат (только conflict-ветка) ---
 
   Future<void> _restorePrevious(
     HistorySnapshot snapshot,
@@ -340,22 +587,6 @@ class HistoryListController extends AsyncNotifier<HistoryListViewState> {
     }
   }
 
-  Future<void> _restoreDeleted(String id, VaultEntityType type) async {
-    // restore() сам делает history.forget([id]).
-    switch (type) {
-      case VaultEntityType.password:
-        await _passwords.restore(id);
-      case VaultEntityType.card:
-        await _cards.restore(id);
-      case VaultEntityType.otp:
-        await _otp.restore(id);
-      case VaultEntityType.note:
-        await _notes.restore(id);
-      case VaultEntityType.identity:
-        await _identities.restore(id);
-    }
-  }
-
   void _reportError(String messageKey) {
     if (_disposed) return;
     if (ref.read(sessionControllerProvider) is! SessionUnlocked) return;
@@ -377,45 +608,5 @@ class HistoryListController extends AsyncNotifier<HistoryListViewState> {
   Future<HistoryListLoaded> _reload({required bool isInitial}) async {
     final entries = await _history.getRecent(limit: 100);
     return HistoryListLoaded(entries: entries, isRefreshing: !isInitial);
-  }
-
-  Future<void> _deleteEntitySilently(String id, VaultEntityType type) async {
-    switch (type) {
-      case VaultEntityType.password:
-        final item = await _passwords.getById(id);
-        if (item != null) {
-          await _passwords.saveAll([
-            item.copyWith(deletedAt: DateTime.now().toUtc()),
-          ]);
-        }
-      case VaultEntityType.card:
-        final item = await _cards.getById(id);
-        if (item != null) {
-          await _cards.saveAll([
-            item.copyWith(deletedAt: DateTime.now().toUtc()),
-          ]);
-        }
-      case VaultEntityType.note:
-        final item = await _notes.getById(id);
-        if (item != null) {
-          await _notes.saveAll([
-            item.copyWith(deletedAt: DateTime.now().toUtc()),
-          ]);
-        }
-      case VaultEntityType.identity:
-        final item = await _identities.getById(id);
-        if (item != null) {
-          await _identities.saveAll([
-            item.copyWith(deletedAt: DateTime.now().toUtc()),
-          ]);
-        }
-      case VaultEntityType.otp:
-        final item = await _otp.getById(id);
-        if (item != null) {
-          await _otp.saveAll([
-            item.copyWith(deletedAt: DateTime.now().toUtc()),
-          ]);
-        }
-    }
   }
 }

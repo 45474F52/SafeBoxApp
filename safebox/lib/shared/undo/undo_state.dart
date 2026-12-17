@@ -7,10 +7,14 @@ final class UndoOperationView {
     required this.id,
     required this.messageKey,
     required this.progress,
+    this.count = 1,
   });
 
   final int id;
   final String messageKey;
+
+  /// Сколько сущностей в операции (bulk = N, одиночная = 1).
+  final int count;
 
   /// Остаток окна: 1.0 — полное окно впереди, 0.0 — истекло.
   final double progress;

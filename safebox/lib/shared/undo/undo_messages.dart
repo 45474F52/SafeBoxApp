@@ -18,7 +18,12 @@ abstract final class UndoMessageKeys {
 typedef UndoTexts = ({String message, String commitLabel});
 
 /// messageKey → строки. Контроллер l10n не резолвит — только виджет.
-UndoTexts resolveUndoTexts(AppLocalizations strings, String messageKey) {
+/// [count] — размер пачки для bulk-ключей (плюрализация в ARB).
+UndoTexts resolveUndoTexts(
+  AppLocalizations strings,
+  String messageKey, {
+  int count = 1,
+}) {
   final commitLabel = strings.undoDeleteNow;
   return switch (messageKey) {
     UndoMessageKeys.passwordDeleted => (
@@ -26,7 +31,7 @@ UndoTexts resolveUndoTexts(AppLocalizations strings, String messageKey) {
       commitLabel: commitLabel,
     ),
     UndoMessageKeys.passwordsDeleted => (
-      message: strings.undoPasswordDeleted,
+      message: strings.undoPasswordsDeleted(count),
       commitLabel: commitLabel,
     ),
     UndoMessageKeys.cardDeleted => (
@@ -34,7 +39,7 @@ UndoTexts resolveUndoTexts(AppLocalizations strings, String messageKey) {
       commitLabel: commitLabel,
     ),
     UndoMessageKeys.cardsDeleted => (
-      message: strings.undoCardsDeleted,
+      message: strings.undoCardsDeleted(count),
       commitLabel: commitLabel,
     ),
     UndoMessageKeys.noteDeleted => (
@@ -42,7 +47,7 @@ UndoTexts resolveUndoTexts(AppLocalizations strings, String messageKey) {
       commitLabel: commitLabel,
     ),
     UndoMessageKeys.notesDeleted => (
-      message: strings.undoNotesDeleted,
+      message: strings.undoNotesDeleted(count),
       commitLabel: commitLabel,
     ),
     UndoMessageKeys.identityDeleted => (
@@ -50,7 +55,7 @@ UndoTexts resolveUndoTexts(AppLocalizations strings, String messageKey) {
       commitLabel: commitLabel,
     ),
     UndoMessageKeys.identitiesDeleted => (
-      message: strings.undoIdentitiesDeleted,
+      message: strings.undoIdentitiesDeleted(count),
       commitLabel: commitLabel,
     ),
     UndoMessageKeys.otpDeleted => (
@@ -58,7 +63,7 @@ UndoTexts resolveUndoTexts(AppLocalizations strings, String messageKey) {
       commitLabel: commitLabel,
     ),
     UndoMessageKeys.otpsDeleted => (
-      message: strings.undoOtpsDeleted,
+      message: strings.undoOtpsDeleted(count),
       commitLabel: commitLabel,
     ),
     // Неизвестный ключ — ошибка разработчика; показываем нейтральный текст.

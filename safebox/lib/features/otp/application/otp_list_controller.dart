@@ -266,6 +266,7 @@ class OtpListController extends AsyncNotifier<OtpListViewState> {
     _undo.schedule(
       messageKey: UndoMessageKeys.otpsDeleted,
       entityId: 'bulk-${DateTime.now().microsecondsSinceEpoch}',
+      count: victims.length,
       commit: () async {
         // Журнал пачкой (putAll) — внутри репозитория.
         await repo.deleteMany(ids);

@@ -10,6 +10,7 @@ abstract class UndoController {
   void schedule({
     required String messageKey,
     String? entityId,
+    int count = 1,
     required Future<void> Function() commit,
     required Future<void> Function() undo,
     VoidCallback? onDiscard,
@@ -69,6 +70,7 @@ final class UndoControllerImpl extends Notifier<UndoQueueState>
   void schedule({
     required String messageKey,
     String? entityId,
+    int count = 1,
     required Future<void> Function() commit,
     required Future<void> Function() undo,
     VoidCallback? onDiscard,
@@ -78,6 +80,7 @@ final class UndoControllerImpl extends Notifier<UndoQueueState>
       !_runningCallbacks && !_flushing,
       'schedule() из commit/undo/flushAll запрещён (реентерабельность)',
     );
+    assert(count >= 1, 'count должен быть >= 1');
 
     if (_runningCallbacks || _flushing) {
       throw StateError('schedule() during commit/undo/flushAll');
@@ -96,6 +99,7 @@ final class UndoControllerImpl extends Notifier<UndoQueueState>
         id: _nextId++,
         messageKey: messageKey,
         entityId: entityId ?? '',
+        count: count,
         commit: commit,
         undo: undo,
         onDiscard: onDiscard,
@@ -258,6 +262,7 @@ final class _PendingOperation {
     required this.id,
     required this.messageKey,
     required this.entityId,
+    required this.count,
     required this.commit,
     required this.undo,
     required this.onDiscard,
@@ -267,6 +272,7 @@ final class _PendingOperation {
   final int id;
   final String messageKey;
   final String entityId;
+  final int count;
   final Future<void> Function() commit;
   final Future<void> Function() undo;
   final VoidCallback? onDiscard;
@@ -278,13 +284,19 @@ final class _PendingOperation {
   UndoOperationView toView() {
     final total = window.inMicroseconds;
     if (total <= 0) {
-      return UndoOperationView(id: id, messageKey: messageKey, progress: 0);
+      return UndoOperationView(
+        id: id,
+        messageKey: messageKey,
+        progress: 0,
+        count: count,
+      );
     }
     final left = remaining.inMicroseconds.clamp(0, total);
     return UndoOperationView(
       id: id,
       messageKey: messageKey,
       progress: left / total,
+      count: count,
     );
   }
 }

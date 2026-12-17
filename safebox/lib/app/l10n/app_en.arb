@@ -1193,7 +1193,7 @@
     "cardsAdd": "Add card",
     "cardsDelete": "Delete",
     "cardsDeleteAllConfirmTitle": "Delete all cards?",
-    "cardsDeleteAllConfirmMessage": "{count, plural, =0{Delete all cards?} =1{Delete {count} card?} other{Delete {count} cards?}}",
+    "cardsDeleteAllConfirmMessage": "{count, plural, =0{Delete all cards?} one{Delete {count} card?} other{Delete {count} cards?}}",
     "@cardsDeleteAllConfirmMessage": {
         "placeholders": {
             "count": {
@@ -1231,7 +1231,6 @@
     "cardsUnsavedDiscard": "Discard",
     "cardsUnsavedCancel": "Cancel",
     "undoCardDeleted": "Card deleted",
-    "undoCardsDeleted": "Cards deleted",
     "notesTab": "Notes",
     "notesSearchHint": "Search notes",
     "notesEmptyTitle": "No notes",
@@ -1242,7 +1241,7 @@
     "notesAdd": "Add note",
     "notesDelete": "Delete",
     "notesDeleteAllConfirmTitle": "Delete all notes?",
-    "notesDeleteAllConfirmMessage": "{count, plural, =0{Delete all notes?} =1{Delete {count} note?} other{Delete {count} notes?}}",
+    "notesDeleteAllConfirmMessage": "{count, plural, =0{Delete all notes?} one{Delete {count} note?} other{Delete {count} notes?}}",
     "@notesDeleteAllConfirmMessage": {
         "placeholders": {
             "count": {
@@ -1271,7 +1270,6 @@
     "notesUnsavedDiscard": "Discard",
     "notesUnsavedCancel": "Cancel",
     "undoNoteDeleted": "Note deleted",
-    "undoNotesDeleted": "Notes deleted",
     "identitiesTab": "Profiles",
     "menu": "Menu",
     "lock": "Lock",
@@ -1330,7 +1328,6 @@
     "identitiesUnsavedDiscard": "Discard",
     "identitiesUnsavedCancel": "Cancel",
     "undoIdentityDeleted": "Profile deleted",
-    "undoIdentitiesDeleted": "Profiles deleted",
     "otpTab": "OTP",
     "otpSearchHint": "Search by service or account",
     "otpFilterFavorites": "Favorites",
@@ -1395,7 +1392,6 @@
     "otpUnsavedDiscard": "Do not save",
     "otpUnsavedCancel": "Cancel",
     "undoOtpDeleted": "Account deleted",
-    "undoOtpsDeleted": "Accounts deleted",
     "passwordsRefreshFailed": "Failed to refresh the list",
     "otpRefreshFailed": "Failed to refresh the list",
     "cardsRefreshFailed": "Failed to refresh the list",
@@ -2316,5 +2312,78 @@
     "legacyDisableKit": "Disable",
     "legacyDisabledNoRecovery": "Digital Legacy disabled. You are left without emergency recovery.",
     "kitRegenerationFailed": "Failed to generate a new kit. Try again.",
-    "kitDisableFailed": "Failed to disable Digital Legacy. Try again."
+    "kitDisableFailed": "Failed to disable Digital Legacy. Try again.",
+    "undoPasswordsDeleted": "{count, plural, one{Deleted {count} password} other{Deleted {count} passwords}}",
+    "@undoPasswordsDeleted": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "undoCardsDeleted": "{count, plural, one{Deleted {count} card} other{Deleted {count} cards}}",
+    "@undoCardsDeleted": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "undoNotesDeleted": "{count, plural, one{Deleted {count} note} other{Deleted {count} notes}}",
+    "@undoNotesDeleted": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "undoIdentitiesDeleted": "{count, plural, one{Deleted {count} identity} other{Deleted {count} identities}}",
+    "@undoIdentitiesDeleted": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "undoOtpsDeleted": "{count, plural, one{Deleted {count} OTP account} other{Deleted {count} OTP accounts}}",
+    "@undoOtpsDeleted": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "historyRestoreTitle": "Restoring",
+    "historyRestoreProgress": "Restoring {current} of {total}…",
+    "@historyRestoreProgress": {
+        "placeholders": {
+            "current": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "historyRestoreCancel": "Cancel",
+    "historyRestoreCancelling": "Cancelling…",
+    "historyRestoredCount": "{count, plural, one{Restored {count} entry} other{Restored {count} entries}}",
+    "@historyRestoredCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "historyRestoreCancelled": "Cancelled. Restored {restored} of {total}",
+    "@historyRestoreCancelled": {
+        "placeholders": {
+            "restored": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    }
 }

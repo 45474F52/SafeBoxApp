@@ -294,6 +294,7 @@ class PasswordsListController extends AsyncNotifier<PasswordsListViewState> {
     _undo.schedule(
       messageKey: UndoMessageKeys.passwordsDeleted,
       entityId: 'bulk-${DateTime.now().microsecondsSinceEpoch}',
+      count: victims.length,
       commit: () async {
         await repo.deleteMany(ids); // журнал пачкой — putAll внутри
         _pendingDeletes.removeAll(ids);

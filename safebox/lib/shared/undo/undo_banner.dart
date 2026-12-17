@@ -76,7 +76,11 @@ class _UndoBannerState extends ConsumerState<UndoBanner> {
     final visible = current != null;
 
     if (current != null) {
-      final texts = resolveUndoTexts(context.l10n, current.messageKey);
+      final texts = resolveUndoTexts(
+        context.l10n,
+        current.messageKey,
+        count: current.count,
+      );
 
       final String message;
       final String primaryLabel;

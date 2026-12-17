@@ -298,6 +298,7 @@ class IdentitiesListController extends AsyncNotifier<IdentitiesListViewState> {
     _undo.schedule(
       messageKey: UndoMessageKeys.identitiesDeleted,
       entityId: 'bulk-${DateTime.now().microsecondsSinceEpoch}',
+      count: victims.length,
       commit: () async {
         // Журнал пачкой (putAll) — внутри репозитория.
         await repo.deleteMany(ids);

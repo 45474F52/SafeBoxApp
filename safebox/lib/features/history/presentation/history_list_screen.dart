@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
@@ -9,13 +9,27 @@ import 'package:safebox/shared/widgets/app_skeleton_list.dart';
 
 import '../application/history_list_controller.dart';
 import '../application/history_list_state.dart';
+import '../application/history_restore_progress.dart';
 import 'history_list_item.dart';
+import 'history_restore_dialog.dart';
 
-class HistoryListScreen extends ConsumerWidget {
+class HistoryListScreen extends ConsumerStatefulWidget {
   const HistoryListScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HistoryListScreen> createState() => _HistoryListScreenState();
+}
+
+class _HistoryListScreenState extends ConsumerState<HistoryListScreen> {
+  bool _restoreDialogOpen = false;
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen<HistoryRestoreProgress?>(
+      historyRestoreProgressProvider,
+      _onRestoreProgress,
+    );
+
     final asyncState = ref.watch(historyListControllerProvider);
     final controller = ref.read(historyListControllerProvider.notifier);
 
@@ -95,6 +109,47 @@ class HistoryListScreen extends ConsumerWidget {
         },
       ),
     );
+  }
+
+  void _onRestoreProgress(
+    HistoryRestoreProgress? prev,
+    HistoryRestoreProgress? next,
+  ) {
+    if (!mounted || next == null) return;
+
+    if (!next.isDone && !_restoreDialogOpen) {
+      _restoreDialogOpen = true;
+      showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => const HistoryRestoreDialog(),
+      ).then((_) => _restoreDialogOpen = false);
+    }
+
+    if (next.isDone) {
+      if (_restoreDialogOpen) {
+        Navigator.of(context, rootNavigator: true).pop();
+      }
+      _showRestoreResult(next);
+      ref.read(historyRestoreProgressProvider.notifier).clear();
+    }
+  }
+
+  void _showRestoreResult(HistoryRestoreProgress result) {
+    final String message;
+    if (result.cancelled) {
+      message = context.l10n.historyRestoreCancelled(
+        result.restored,
+        result.total,
+      );
+    } else if (result.restored > 0) {
+      message = context.l10n.historyRestoredCount(result.restored);
+    } else {
+      return; // Полный провал — SnackBar покажет error-listener.
+    }
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 }
 

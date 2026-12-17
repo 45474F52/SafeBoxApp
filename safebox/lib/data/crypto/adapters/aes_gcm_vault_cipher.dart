@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:isolate';
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -10,22 +11,55 @@ import 'package:safebox/core/error/vault_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 
 final class AesGcmVaultCipher implements VaultCipher {
+  static const _isolateThresholdChars = 64 * 1024;
+
   @override
   Future<String> encrypt(
     String plaintext, {
     required VaultKey key,
     required String purpose,
   }) async {
-    if (key.bytes.length != 32) {
+    final keyBytes = key.bytes;
+    if (keyBytes.length != 32) {
       throw const VaultException('Invalid key length');
     }
+    if (plaintext.length < _isolateThresholdChars) {
+      return _encryptSync(plaintext, keyBytes, purpose);
+    }
+    return Isolate.run(() => _encryptSync(plaintext, keyBytes, purpose));
+  }
 
+  @override
+  Future<String> decrypt(
+    String raw, {
+    required VaultKey key,
+    required String purpose,
+  }) async {
+    final keyBytes = key.bytes;
+    try {
+      if (raw.length < _isolateThresholdChars) {
+        return _decryptSync(raw, keyBytes, purpose);
+      }
+      return await Isolate.run(() => _decryptSync(raw, keyBytes, purpose));
+    } catch (e) {
+      AppLogger.error(
+        'AesGcmVaultCipher: decryption failed (${e.runtimeType})',
+      );
+      throw const VaultException('decryption failed');
+    }
+  }
+
+  static String _encryptSync(
+    String plaintext,
+    Uint8List keyBytes,
+    String purpose,
+  ) {
     final iv = _generateIv();
     final gcm = GCMBlockCipher(AESEngine())
       ..init(
         true,
         AEADParameters(
-          KeyParameter(key.bytes),
+          KeyParameter(keyBytes),
           128,
           iv,
           Uint8List.fromList(utf8.encode(purpose)),
@@ -36,36 +70,23 @@ final class AesGcmVaultCipher implements VaultCipher {
     return VaultEnvelope(version: 1, iv: iv, ciphertext: ct).encode();
   }
 
-  @override
-  Future<String> decrypt(
-    String raw, {
-    required VaultKey key,
-    required String purpose,
-  }) async {
-    try {
-      final envelope = VaultEnvelope.decode(raw);
-      final gcm = GCMBlockCipher(AESEngine())
-        ..init(
-          false,
-          AEADParameters(
-            KeyParameter(key.bytes),
-            128,
-            envelope.iv,
-            Uint8List.fromList(utf8.encode(purpose)),
-          ),
-        );
-
-      final pt = gcm.process(envelope.ciphertext);
-      return utf8.decode(pt);
-    } catch (e) {
-      AppLogger.error(
-        'AesGcmVaultCipher: decryption failed (${e.runtimeType})',
+  static String _decryptSync(String raw, Uint8List keyBytes, String purpose) {
+    final envelope = VaultEnvelope.decode(raw);
+    final gcm = GCMBlockCipher(AESEngine())
+      ..init(
+        false,
+        AEADParameters(
+          KeyParameter(keyBytes),
+          128,
+          envelope.iv,
+          Uint8List.fromList(utf8.encode(purpose)),
+        ),
       );
-      throw const VaultException('decryption failed');
-    }
+
+    return utf8.decode(gcm.process(envelope.ciphertext));
   }
 
-  Uint8List _generateIv() {
+  static Uint8List _generateIv() {
     final iv = Uint8List(12);
     final random = Random.secure();
     for (int i = 0; i < iv.length; i++) {

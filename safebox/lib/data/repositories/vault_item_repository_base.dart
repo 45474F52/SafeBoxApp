@@ -71,7 +71,7 @@ abstract base class VaultItemRepositoryBase<T extends VaultItem>
     if (items.any((i) => i.id == item.id)) {
       throw VaultException('${entityType.name}: id already exists');
     }
-    await _persist([...items, item], null); // Не пишем в историю
+    await _persist([...items, item], null);
   });
 
   @override
@@ -97,16 +97,19 @@ abstract base class VaultItemRepositoryBase<T extends VaultItem>
 
   @override
   Future<void> saveAll(List<T> items) => serialized(() async {
+    if (items.isEmpty) return;
     final merged = [...await _loaded()];
+    final indexById = {for (var i = 0; i < merged.length; i++) merged[i].id: i};
     for (final item in items) {
-      final index = merged.indexWhere((i) => i.id == item.id);
-      if (index == -1) {
+      final index = indexById[item.id];
+      if (index == null) {
         merged.add(item);
+        indexById[item.id] = merged.length - 1;
       } else {
         merged[index] = item;
       }
     }
-    await _persist(merged, null); // Bulk upsert: без per-item history
+    await _persist(merged, null);
   });
 
   @override
@@ -150,11 +153,7 @@ abstract base class VaultItemRepositoryBase<T extends VaultItem>
     final index = items.indexWhere((i) => i.id == id && i.isDeleted);
     if (index == -1) return;
     final restored = stampRestored(items[index], DateTime.now().toUtc());
-    await _persist(
-      [...items]..[index] = restored,
-      null,
-      forgetIds: [id], // Откат съедает историю
-    );
+    await _persist([...items]..[index] = restored, null, forgetIds: [id]);
   });
 
   @override
@@ -162,16 +161,18 @@ abstract base class VaultItemRepositoryBase<T extends VaultItem>
     if (items.isEmpty) return;
     final now = DateTime.now().toUtc();
     final next = [...await _loaded()];
+    final indexById = {for (var i = 0; i < next.length; i++) next[i].id: i};
     final ids = <String>[];
 
     for (final item in items) {
-      final index = next.indexWhere((i) => i.id == item.id);
-      if (index == -1) {
+      final index = indexById[item.id];
+      if (index == null) {
         next.add(stampRestored(item, now));
+        indexById[item.id] = next.length - 1;
         ids.add(item.id);
       } else if (next[index].isDeleted) {
         next[index] = stampRestored(next[index], now);
-        ids.add(next[index].id);
+        ids.add(item.id);
       }
     }
 
@@ -199,8 +200,13 @@ abstract base class VaultItemRepositoryBase<T extends VaultItem>
   Future<List<T>> _load() async {
     final raw = await _storage.read();
     if (raw == null) return [];
-    return VaultJson.decodeList(raw, entityType.name, fromJson);
+    return VaultJson.decodeListAsync(raw, entityType.name, fromJson);
   }
+
+  Future<String> _encode(List<T> items) => VaultJson.encodeAsync(
+    items.map(toJson).toList(growable: false),
+    entityType.name,
+  );
 
   Future<void> _persist(
     List<T> next,
@@ -208,17 +214,13 @@ abstract base class VaultItemRepositoryBase<T extends VaultItem>
     List<String> forgetIds = const [],
   }) async {
     final previous = _cache ?? <T>[];
-    await _storage.write(
-      VaultJson.encode(next.map(toJson).toList(), entityType.name),
-    );
+    await _storage.write(await _encode(next));
     try {
       if (entry != null) await _history.put(entry);
       if (forgetIds.isNotEmpty) await _history.forget(forgetIds);
     } catch (_) {
       try {
-        await _storage.write(
-          VaultJson.encode(previous.map(toJson).toList(), entityType.name),
-        );
+        await _storage.write(await _encode(previous));
       } catch (_) {
         AppLogger.error('Vault <${entityType.name}>: rollback failed');
         throw VaultException('${entityType.name}: vault/history inconsistent');
@@ -231,16 +233,12 @@ abstract base class VaultItemRepositoryBase<T extends VaultItem>
 
   Future<void> _persistMany(List<T> next, List<HistoryEntry> entries) async {
     final previous = _cache ?? <T>[];
-    await _storage.write(
-      VaultJson.encode(next.map(toJson).toList(), entityType.name),
-    );
+    await _storage.write(await _encode(next));
     try {
       await _history.putAll(entries);
     } catch (_) {
       try {
-        await _storage.write(
-          VaultJson.encode(previous.map(toJson).toList(), entityType.name),
-        );
+        await _storage.write(await _encode(previous));
       } catch (_) {
         AppLogger.error('Vault <${entityType.name}>: rollback failed');
         throw VaultException('${entityType.name}: vault/history inconsistent');

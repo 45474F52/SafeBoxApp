@@ -2104,9 +2104,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get undoCardDeleted => 'Card deleted';
 
   @override
-  String get undoCardsDeleted => 'Cards deleted';
-
-  @override
   String get notesTab => 'Notes';
 
   @override
@@ -2211,9 +2208,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get undoNoteDeleted => 'Note deleted';
-
-  @override
-  String get undoNotesDeleted => 'Notes deleted';
 
   @override
   String get identitiesTab => 'Profiles';
@@ -2381,9 +2375,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get undoIdentityDeleted => 'Profile deleted';
 
   @override
-  String get undoIdentitiesDeleted => 'Profiles deleted';
-
-  @override
   String get otpTab => 'OTP';
 
   @override
@@ -2538,9 +2529,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get undoOtpDeleted => 'Account deleted';
-
-  @override
-  String get undoOtpsDeleted => 'Accounts deleted';
 
   @override
   String get passwordsRefreshFailed => 'Failed to refresh the list';
@@ -4582,4 +4570,89 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kitDisableFailed => 'Failed to disable Digital Legacy. Try again.';
+
+  @override
+  String undoPasswordsDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Deleted $count passwords',
+      one: 'Deleted $count password',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String undoCardsDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Deleted $count cards',
+      one: 'Deleted $count card',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String undoNotesDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Deleted $count notes',
+      one: 'Deleted $count note',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String undoIdentitiesDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Deleted $count identities',
+      one: 'Deleted $count identity',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String undoOtpsDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Deleted $count OTP accounts',
+      one: 'Deleted $count OTP account',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyRestoreTitle => 'Restoring';
+
+  @override
+  String historyRestoreProgress(int current, int total) {
+    return 'Restoring $current of $total…';
+  }
+
+  @override
+  String get historyRestoreCancel => 'Cancel';
+
+  @override
+  String get historyRestoreCancelling => 'Cancelling…';
+
+  @override
+  String historyRestoredCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Restored $count entries',
+      one: 'Restored $count entry',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyRestoreCancelled(int restored, int total) {
+    return 'Cancelled. Restored $restored of $total';
+  }
 }

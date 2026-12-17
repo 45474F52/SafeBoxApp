@@ -584,7 +584,6 @@
     "cardsUnsavedDiscard": "Не сохранять",
     "cardsUnsavedCancel": "Отмена",
     "undoCardDeleted": "Карта удалена",
-    "undoCardsDeleted": "Карты удалены",
     "notesTab": "Заметки",
     "notesSearchHint": "Поиск заметок",
     "notesEmptyTitle": "Нет заметок",
@@ -617,7 +616,6 @@
     "notesUnsavedDiscard": "Не сохранять",
     "notesUnsavedCancel": "Отмена",
     "undoNoteDeleted": "Заметка удалена",
-    "undoNotesDeleted": "Заметки удалены",
     "identitiesTab": "Профили",
     "menu": "Меню",
     "lock": "Заблокировать",
@@ -669,7 +667,6 @@
     "identitiesUnsavedDiscard": "Не сохранять",
     "identitiesUnsavedCancel": "Отмена",
     "undoIdentityDeleted": "Профиль удалён",
-    "undoIdentitiesDeleted": "Профили удалены",
     "otpTab": "OTP",
     "otpSearchHint": "Поиск по сервису или аккаунту",
     "otpFilterFavorites": "Избранные",
@@ -720,7 +717,6 @@
     "otpUnsavedDiscard": "Не сохранять",
     "otpUnsavedCancel": "Отмена",
     "undoOtpDeleted": "Аккаунт удалён",
-    "undoOtpsDeleted": "Аккаунты удалены",
     "passwordsRefreshFailed": "Не удалось обновить список",
     "otpRefreshFailed": "Не удалось обновить список",
     "cardsRefreshFailed": "Не удалось обновить список",
@@ -1329,5 +1325,78 @@
     "legacyDisableKit": "Отключить",
     "legacyDisabledNoRecovery": "Digital Legacy отключён. Вы остались без аварийного восстановления.",
     "kitRegenerationFailed": "Не удалось сгенерировать новый комплект. Попробуйте ещё раз.",
-    "kitDisableFailed": "Не удалось отключить Digital Legacy. Попробуйте ещё раз."
+    "kitDisableFailed": "Не удалось отключить Digital Legacy. Попробуйте ещё раз.",
+    "undoPasswordsDeleted": "{count, plural, one{Удалён {count} пароль} few{Удалено {count} пароля} many{Удалено {count} паролей} other{Удалено {count} паролей}}",
+    "@undoPasswordsDeleted": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "undoCardsDeleted": "{count, plural, one{Удалена {count} карта} few{Удалено {count} карты} many{Удалено {count} карт} other{Удалено {count} карт}}",
+    "@undoCardsDeleted": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "undoNotesDeleted": "{count, plural, one{Удалена {count} заметка} few{Удалено {count} заметки} many{Удалено {count} заметок} other{Удалено {count} заметок}}",
+    "@undoNotesDeleted": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "undoIdentitiesDeleted": "{count, plural, one{Удалена {count} личность} few{Удалено {count} личности} many{Удалено {count} личностей} other{Удалено {count} личностей}}",
+    "@undoIdentitiesDeleted": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "undoOtpsDeleted": "{count, plural, one{Удалён {count} OTP-аккаунт} few{Удалено {count} OTP-аккаунта} many{Удалено {count} OTP-аккаунтов} other{Удалено {count} OTP-аккаунтов}}",
+    "@undoOtpsDeleted": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "historyRestoreTitle": "Восстановление",
+    "historyRestoreProgress": "Восстановление {current} из {total}…",
+    "@historyRestoreProgress": {
+        "placeholders": {
+            "current": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "historyRestoreCancel": "Отмена",
+    "historyRestoreCancelling": "Отмена…",
+    "historyRestoredCount": "{count, plural, one{Восстановлена {count} запись} few{Восстановлено {count} записи} many{Восстановлено {count} записей} other{Восстановлено {count} записей}}",
+    "@historyRestoredCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "historyRestoreCancelled": "Отменено. Восстановлено {restored} из {total}",
+    "@historyRestoreCancelled": {
+        "placeholders": {
+            "restored": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    }
 }

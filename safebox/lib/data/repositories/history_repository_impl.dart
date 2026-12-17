@@ -37,7 +37,7 @@ final class HistoryRepositoryImpl
     if (entries.isEmpty) return;
     final byEntity = <String, HistoryEntry>{};
     for (final entry in entries) {
-      byEntity[entry.entityId] = entry; // последняя побеждает
+      byEntity[entry.entityId] = entry;
     }
     final items = await _loaded();
     await _write([
@@ -86,7 +86,7 @@ final class HistoryRepositoryImpl
   Future<List<HistoryEntry>> _load() async {
     final raw = await _storage.read();
     if (raw == null) return [];
-    return VaultJson.decodeList(
+    return VaultJson.decodeListAsync(
       raw,
       'history',
       (json) => HistoryEntryMapper.toEntity(HistoryEntryDto.fromJson(json)),
@@ -95,8 +95,10 @@ final class HistoryRepositoryImpl
 
   Future<void> _write(List<HistoryEntry> next) async {
     await _storage.write(
-      VaultJson.encode(
-        next.map((e) => HistoryEntryMapper.fromEntity(e).toJson()).toList(),
+      await VaultJson.encodeAsync(
+        next
+            .map((e) => HistoryEntryMapper.fromEntity(e).toJson())
+            .toList(growable: false),
         'history',
       ),
     );

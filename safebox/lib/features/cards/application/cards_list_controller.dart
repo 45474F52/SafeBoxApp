@@ -279,6 +279,7 @@ class CardsListController extends AsyncNotifier<CardsListViewState> {
     _undo.schedule(
       messageKey: UndoMessageKeys.cardsDeleted,
       entityId: 'bulk-${DateTime.now().microsecondsSinceEpoch}',
+      count: victims.length,
       commit: () async {
         // Журнал пачкой (putAll) — внутри репозитория.
         await repo.deleteMany(ids);

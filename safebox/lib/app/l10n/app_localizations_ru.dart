@@ -2150,9 +2150,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get undoCardDeleted => 'Карта удалена';
 
   @override
-  String get undoCardsDeleted => 'Карты удалены';
-
-  @override
   String get notesTab => 'Заметки';
 
   @override
@@ -2259,9 +2256,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get undoNoteDeleted => 'Заметка удалена';
-
-  @override
-  String get undoNotesDeleted => 'Заметки удалены';
 
   @override
   String get identitiesTab => 'Профили';
@@ -2429,9 +2423,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get undoIdentityDeleted => 'Профиль удалён';
 
   @override
-  String get undoIdentitiesDeleted => 'Профили удалены';
-
-  @override
   String get otpTab => 'OTP';
 
   @override
@@ -2587,9 +2578,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get undoOtpDeleted => 'Аккаунт удалён';
-
-  @override
-  String get undoOtpsDeleted => 'Аккаунты удалены';
 
   @override
   String get passwordsRefreshFailed => 'Не удалось обновить список';
@@ -4655,4 +4643,101 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get kitDisableFailed =>
       'Не удалось отключить Digital Legacy. Попробуйте ещё раз.';
+
+  @override
+  String undoPasswordsDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Удалено $count паролей',
+      many: 'Удалено $count паролей',
+      few: 'Удалено $count пароля',
+      one: 'Удалён $count пароль',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String undoCardsDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Удалено $count карт',
+      many: 'Удалено $count карт',
+      few: 'Удалено $count карты',
+      one: 'Удалена $count карта',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String undoNotesDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Удалено $count заметок',
+      many: 'Удалено $count заметок',
+      few: 'Удалено $count заметки',
+      one: 'Удалена $count заметка',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String undoIdentitiesDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Удалено $count личностей',
+      many: 'Удалено $count личностей',
+      few: 'Удалено $count личности',
+      one: 'Удалена $count личность',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String undoOtpsDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Удалено $count OTP-аккаунтов',
+      many: 'Удалено $count OTP-аккаунтов',
+      few: 'Удалено $count OTP-аккаунта',
+      one: 'Удалён $count OTP-аккаунт',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get historyRestoreTitle => 'Восстановление';
+
+  @override
+  String historyRestoreProgress(int current, int total) {
+    return 'Восстановление $current из $total…';
+  }
+
+  @override
+  String get historyRestoreCancel => 'Отмена';
+
+  @override
+  String get historyRestoreCancelling => 'Отмена…';
+
+  @override
+  String historyRestoredCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Восстановлено $count записей',
+      many: 'Восстановлено $count записей',
+      few: 'Восстановлено $count записи',
+      one: 'Восстановлена $count запись',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyRestoreCancelled(int restored, int total) {
+    return 'Отменено. Восстановлено $restored из $total';
+  }
 }
