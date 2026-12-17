@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/app/providers/contracts.dart';
 import 'package:safebox/core/error/share_exception.dart';
 import 'package:safebox/domain/entities/share_ticket.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
-import 'package:safebox/domain/repositories/share_repository.dart';
 
 typedef ShareArgs = ({String entityType, String entityId});
 

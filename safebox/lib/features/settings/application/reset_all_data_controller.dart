@@ -1,13 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/app/providers/contracts.dart';
+import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/domain/entities/audit_event.dart';
-import 'package:safebox/domain/repositories/app_reset_repository.dart';
-import 'package:safebox/domain/repositories/audit_log_repository.dart';
-import 'package:safebox/domain/repositories/settings_repository.dart';
-import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/domain/session/session_state.dart';
-import 'package:safebox/domain/session/vault_busy.dart';
-import 'package:safebox/domain/vault/app_reset_epoch.dart';
 import 'package:safebox/features/auth/application/lock_controller.dart';
 
 /// Состояние — isResetting.

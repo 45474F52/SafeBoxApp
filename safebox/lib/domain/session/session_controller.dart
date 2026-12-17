@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/app/providers/contracts.dart';
 import 'package:safebox/core/crypto/vault_key.dart';
-import 'session_providers.dart';
 import 'session_state.dart';
 
 class SessionController extends Notifier<SessionState> {

@@ -1,10 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth_android/local_auth_android.dart';
+import 'package:safebox/app/providers/contracts.dart';
+import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/core/error/biometrics_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
-import 'package:safebox/domain/repositories/biometrics_repository.dart';
-import 'package:safebox/domain/repositories/settings_repository.dart';
-import 'package:safebox/domain/session/session_providers.dart';
 
 /// Показывать ли кнопку биометрии на логине. Screen-scoped.
 final biometricsLoginAvailableProvider = FutureProvider.autoDispose<bool>((

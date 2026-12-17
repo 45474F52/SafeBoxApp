@@ -1,5 +1,3 @@
-import 'package:riverpod/riverpod.dart';
-
 /// Результат проверки пароля на утечки
 class HibpCheckResult {
   const HibpCheckResult({required this.isPwned, required this.pwnedCount});
@@ -40,8 +38,3 @@ abstract interface class HibpChecker {
   /// Проверить, была ли ошибка сети в последней проверке
   bool get hasNetworkError;
 }
-
-final hibpCheckerProvider = Provider<HibpChecker>(
-  (ref) =>
-      throw UnimplementedError('HibpChecker: нужен override в app/providers'),
-);

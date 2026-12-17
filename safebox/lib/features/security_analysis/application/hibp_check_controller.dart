@@ -1,9 +1,8 @@
 import 'package:riverpod/riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/providers/contracts.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/domain/entities/password_item.dart';
-import 'package:safebox/domain/repositories/passwords_repository.dart';
-import 'package:safebox/domain/security/hibp_checker.dart';
 import 'package:safebox/features/settings/application/settings_controller.dart';
 
 sealed class HibpCheckState {

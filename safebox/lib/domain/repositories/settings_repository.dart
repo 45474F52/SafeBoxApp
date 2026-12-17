@@ -1,4 +1,3 @@
-import 'package:riverpod/riverpod.dart';
 import 'package:safebox/domain/entities/app_settings.dart';
 
 /// Настройки не шифруются vault-ключом и живут отдельно от vault-данных.
@@ -12,9 +11,3 @@ abstract interface class SettingsRepository {
   /// Сброс к дефолтам.
   Future<void> reset();
 }
-
-final settingsRepositoryProvider = Provider<SettingsRepository>(
-  (ref) => throw UnimplementedError(
-    'SettingsRepository: нужен override в app/providers',
-  ),
-);

@@ -1,10 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/providers/crypto_providers.dart';
+import 'package:safebox/app/providers/contracts.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/domain/entities/generator_defaults.dart';
 import 'package:safebox/domain/entities/generator_result.dart';
 import 'package:safebox/domain/entities/passphrase_defaults.dart';
-import 'package:safebox/domain/repositories/settings_repository.dart';
 import 'package:safebox/features/generator/domain/passphrase_generator.dart';
 import 'package:safebox/features/generator/domain/password_generator.dart';
 import 'package:safebox/features/generator/presentation/generator_view_state.dart';

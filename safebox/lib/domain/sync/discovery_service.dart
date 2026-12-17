@@ -1,4 +1,3 @@
-import 'package:riverpod/riverpod.dart';
 import 'package:safebox/domain/entities/peer.dart';
 
 /// UDP-обнаружение в LAN.
@@ -10,9 +9,3 @@ abstract interface class DiscoveryService {
 
   Future<void> stop();
 }
-
-final discoveryServiceProvider = Provider<DiscoveryService>(
-  (ref) => throw UnimplementedError(
-    'DiscoveryService: нужен override в app/providers',
-  ),
-);

@@ -1,4 +1,3 @@
-import 'package:riverpod/riverpod.dart';
 import 'package:safebox/domain/entities/sync_tombstone.dart';
 
 /// Журнал доставки sync: durable revision, per-key ревизии, tombstones,
@@ -31,9 +30,3 @@ abstract interface class SyncStateRepository {
 
   Future<void> clear();
 }
-
-final syncStateRepositoryProvider = Provider<SyncStateRepository>(
-  (ref) => throw UnimplementedError(
-    'SyncStateRepository: нужен override в app/providers',
-  ),
-);

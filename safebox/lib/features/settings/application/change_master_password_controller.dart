@@ -1,11 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/app/providers/contracts.dart';
+import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/core/logging/app_logger.dart';
-import 'package:safebox/domain/repositories/audit_log_repository.dart';
-import 'package:safebox/domain/repositories/biometrics_repository.dart';
 import 'package:safebox/domain/security/master_password_strength_service.dart';
-import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/domain/session/session_state.dart';
-import 'package:safebox/domain/session/vault_busy.dart';
 import 'package:safebox/domain/usecases/change_master_password.dart';
 import 'package:safebox/features/settings/application/settings_controller.dart';
 

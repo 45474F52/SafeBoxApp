@@ -1,5 +1,5 @@
 import 'package:riverpod/riverpod.dart';
-import 'package:safebox/app/providers/security_analysis_providers.dart';
+import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/domain/security/master_password_strength.dart';
 import 'package:safebox/domain/security/security_patterns_loader.dart';
 

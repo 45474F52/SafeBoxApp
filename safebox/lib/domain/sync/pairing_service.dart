@@ -1,4 +1,3 @@
-import 'package:riverpod/riverpod.dart';
 import 'package:safebox/domain/entities/paired_device.dart';
 import 'package:safebox/domain/entities/pairing_request.dart';
 import 'package:safebox/domain/entities/peer.dart';
@@ -31,9 +30,3 @@ abstract interface class PairingService {
   /// Lock: уничтожить все каналы и pending.
   Future<void> cancelAll();
 }
-
-final pairingServiceProvider = Provider<PairingService>(
-  (ref) => throw UnimplementedError(
-    'PairingService: нужен override в app/providers',
-  ),
-);

@@ -4,10 +4,9 @@ import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
-import 'package:safebox/app/providers/crypto_providers.dart';
+import 'package:safebox/app/providers/contracts.dart';
+import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/app/theme/accent_color.dart';
-import 'package:safebox/app/providers/accent_color_provider.dart';
-import 'package:safebox/domain/repositories/emergency_access_repository.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});

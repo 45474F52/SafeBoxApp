@@ -3,7 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/providers/app_dirs_provider.dart';
+import 'package:safebox/app/providers/contracts.dart';
+import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/app/router/app_router.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/data/autofill/named_pipe_server.dart';
@@ -11,8 +12,6 @@ import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/data/platform/autofill_sync_channel.dart';
 import 'package:safebox/domain/entities/password_item.dart';
-import 'package:safebox/domain/repositories/passwords_repository.dart';
-import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/domain/session/session_state.dart';
 import 'package:safebox/features/settings/application/settings_controller.dart';
 import 'package:safebox_bridge/autofill_ipc.dart';
@@ -32,6 +31,7 @@ final class AutofillController extends Notifier<AutofillStatus> {
   DateTime? _lastUnlockAttempt;
   bool _syncing = false;
   bool _pending = false;
+  bool _shuttingDown = false;
 
   @override
   AutofillStatus build() {
@@ -51,6 +51,15 @@ final class AutofillController extends Notifier<AutofillStatus> {
     ref.listen(sessionControllerProvider, (_, _) => _sync());
     Future.microtask(_sync);
     return AutofillStatus.stopped;
+  }
+
+  /// Полная остановка IPC перед завершением процесса (трей → «Выход»).
+  /// Обёртка над _stop(): discovery/install снимаются сразу, затем изолят
+  /// safebox-autofill-pipe выходит из блокирующего ConnectNamedPipe.
+  /// Дальше процесс убивает TrayService — state здесь не трогаем.
+  Future<void> shutdown() async {
+    _shuttingDown = true;
+    await _stop();
   }
 
   void _setupMobileSync() {
@@ -99,6 +108,7 @@ final class AutofillController extends Notifier<AutofillStatus> {
   }
 
   Future<void> _sync() async {
+    if (_shuttingDown) return; // выход важнее перезапуска сервера
     if (_syncing) {
       _pending = true;
       return;
@@ -107,6 +117,7 @@ final class AutofillController extends Notifier<AutofillStatus> {
     try {
       do {
         _pending = false;
+        if (_shuttingDown) return;
         final enabled =
             ref.read(settingsControllerProvider).value?.autofillEnabled ??
             false;

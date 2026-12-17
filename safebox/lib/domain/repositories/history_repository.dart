@@ -1,4 +1,3 @@
-import 'package:riverpod/riverpod.dart';
 import 'package:safebox/data/repositories/vault_participant.dart';
 import 'package:safebox/domain/entities/history_entry.dart';
 
@@ -25,9 +24,3 @@ abstract interface class HistoryRepository implements VaultParticipant {
   /// Алиас forget([entityId]).
   Future<void> deleteByEntity(String entityId);
 }
-
-final historyRepositoryProvider = Provider<HistoryRepository>(
-  (ref) => throw UnimplementedError(
-    'HistoryRepository: нужен override в app/providers',
-  ),
-);

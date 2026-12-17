@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/app/providers/contracts.dart';
 import 'package:safebox/core/utils/vault_item_titles.dart';
 import 'package:safebox/domain/entities/bank_card.dart';
 import 'package:safebox/domain/entities/identity.dart';
@@ -8,11 +9,6 @@ import 'package:safebox/domain/entities/otp_account.dart';
 import 'package:safebox/domain/entities/password_item.dart';
 import 'package:safebox/domain/entities/secure_note.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
-import 'package:safebox/domain/repositories/cards_repository.dart';
-import 'package:safebox/domain/repositories/identities_repository.dart';
-import 'package:safebox/domain/repositories/notes_repository.dart';
-import 'package:safebox/domain/repositories/otp_repository.dart';
-import 'package:safebox/domain/repositories/passwords_repository.dart';
 
 /// Одна строка выдачи. Секретов не содержит: только публичные поля.
 final class CommandPaletteEntry {

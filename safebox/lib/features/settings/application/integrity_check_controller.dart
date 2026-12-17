@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/app/providers/contracts.dart';
+import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/core/error/vault_exception.dart';
-import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/domain/session/session_state.dart';
 import 'package:safebox/domain/session/vault_busy.dart';
 import 'package:safebox/domain/vault/integrity_report.dart';
-import 'package:safebox/domain/vault/vault_integrity_service.dart';
 
 final integrityCheckControllerProvider =
     AsyncNotifierProvider.autoDispose<

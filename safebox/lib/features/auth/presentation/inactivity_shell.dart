@@ -3,12 +3,10 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/app/providers/contracts.dart';
+import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
-import 'package:safebox/domain/repositories/emergency_access_repository.dart';
-import 'package:safebox/domain/repositories/settings_repository.dart';
-import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/domain/session/session_state.dart';
-import 'package:safebox/domain/session/vault_busy.dart';
 import 'package:safebox/features/auth/application/lock_controller.dart';
 
 /// Глобальная обёртка (MaterialApp.router.builder): автоблокировка по wall-clock.

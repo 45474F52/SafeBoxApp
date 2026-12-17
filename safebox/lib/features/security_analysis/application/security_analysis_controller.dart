@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/providers/security_analysis_providers.dart';
-import 'package:safebox/domain/repositories/passwords_repository.dart';
+import 'package:safebox/app/providers/contracts.dart';
+import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/domain/security/security_report.dart';
 
 final securityAnalysisControllerProvider =

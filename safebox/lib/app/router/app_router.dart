@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/app/router/app_shell.dart';
 import 'package:safebox/domain/scanner/qr_payload.dart';
-import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/domain/session/session_state.dart';
 import 'package:safebox/features/auth/presentation/create_master_password_screen.dart';
 import 'package:safebox/features/auth/presentation/login_screen.dart';

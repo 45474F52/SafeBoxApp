@@ -1,12 +1,6 @@
 import 'package:riverpod/riverpod.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
 
-/// Счётчики ревизий vault — единственный разрешённый канал «фича → фича»
-final vaultRevisionProvider =
-    NotifierProvider<VaultRevisionController, VaultRevision>(
-      VaultRevisionController.new,
-    );
-
 final class VaultRevision {
   const VaultRevision({this.entities = const {}, this.history = 0});
 

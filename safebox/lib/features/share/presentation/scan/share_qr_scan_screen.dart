@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/domain/session/vault_busy.dart';
 

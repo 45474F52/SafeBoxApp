@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/app/router/app_router.dart';
 import 'package:safebox/app/scanner/scan_dispatcher.dart';
 import 'package:safebox/core/platform/shortcut_channel.dart';
-import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/domain/session/session_state.dart';
 
 /// keepAlive: живёт всё время процесса (Android-only, биндится в ShortcutBootstrap).

@@ -1,9 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/core/crypto/vault_key.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 
@@ -26,11 +24,6 @@ class AutofillSaveRequest {
   final String username;
   final String password;
 }
-
-final autofillSyncProvider = Provider<AutofillSyncChannel>((ref) {
-  if (!Platform.isAndroid) return _NoopAutofillSync();
-  return MethodChannelAutofillSync();
-});
 
 final class MethodChannelAutofillSync implements AutofillSyncChannel {
   static const _channelName = 'safebox/autofill';
@@ -99,7 +92,7 @@ final class MethodChannelAutofillSync implements AutofillSyncChannel {
   }
 }
 
-final class _NoopAutofillSync implements AutofillSyncChannel {
+final class NoopAutofillSync implements AutofillSyncChannel {
   @override
   Future<void> updateVaultKey(VaultKey key, {required String vaultDir}) async {}
 

@@ -1,5 +1,4 @@
 import 'package:local_auth_android/local_auth_android.dart';
-import 'package:riverpod/riverpod.dart';
 import 'package:safebox/core/crypto/vault_key.dart';
 
 /// Локальный вход: authenticate → мастер-пароль из secure storage →
@@ -31,9 +30,3 @@ abstract interface class BiometricsRepository {
   /// После смены мастера.
   Future<void> updateStoredPassword(String next);
 }
-
-final biometricsRepositoryProvider = Provider<BiometricsRepository>(
-  (ref) => throw UnimplementedError(
-    'BiometricsRepository: нужен override в app/providers',
-  ),
-);

@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/app/providers/contracts.dart';
+import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/core/error/vault_exception.dart';
 import 'package:safebox/domain/entities/history_entry.dart';
 import 'package:safebox/domain/entities/history_snapshot.dart';
@@ -13,7 +15,6 @@ import 'package:safebox/domain/repositories/notes_repository.dart';
 import 'package:safebox/domain/repositories/otp_repository.dart';
 import 'package:safebox/domain/repositories/passwords_repository.dart';
 import 'package:safebox/domain/repositories/vault_item_repository.dart';
-import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/domain/session/session_state.dart';
 import 'package:safebox/domain/vault/vault_revision.dart';
 import 'package:safebox/shared/undo/undo_controller.dart';

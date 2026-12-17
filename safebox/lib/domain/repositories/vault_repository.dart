@@ -1,4 +1,3 @@
-import 'package:riverpod/riverpod.dart';
 import 'package:safebox/core/crypto/vault_key.dart';
 
 /// Оркестрация vault. Единственный контракт, знающий VaultKey.
@@ -29,9 +28,3 @@ abstract interface class VaultRepository {
   /// Удалить .bak всех purpose после успешной ротации. Не бросает.
   Future<void> purgeBackups();
 }
-
-final vaultRepositoryProvider = Provider<VaultRepository>(
-  (ref) => throw UnimplementedError(
-    'VaultRepository: нужен override в app/providers',
-  ),
-);

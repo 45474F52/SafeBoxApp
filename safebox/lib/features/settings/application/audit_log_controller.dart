@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/app/providers/contracts.dart';
 
 import 'package:safebox/domain/entities/audit_event.dart';
-import 'package:safebox/domain/repositories/audit_log_repository.dart';
 
 class AuditLogData {
   const AuditLogData({

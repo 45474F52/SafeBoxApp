@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/app/providers/contracts.dart';
 import 'package:safebox/domain/scanner/qr_payload.dart';
-import 'package:safebox/domain/scanner/qr_payload_classifier.dart';
 import 'package:safebox/features/scanner/application/smart_scan_state.dart';
 
 final smartScanControllerProvider =

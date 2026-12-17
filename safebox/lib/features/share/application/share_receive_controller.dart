@@ -1,8 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/app/providers/contracts.dart';
 import 'package:safebox/core/error/share_exception.dart';
 import 'package:safebox/core/error/vault_exception.dart';
-import 'package:safebox/core/utils/qr_image_decoder_port.dart';
-import 'package:safebox/domain/repositories/share_repository.dart';
 import 'package:safebox/features/share/application/share_receive_view_state.dart';
 import 'package:share_plus/share_plus.dart';
 

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/core/crypto/sync_crypto.dart';
 import 'package:safebox/core/error/sync_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
@@ -23,7 +24,6 @@ import 'package:safebox/domain/repositories/settings_repository.dart';
 import 'package:safebox/domain/repositories/sync_state_repository.dart';
 import 'package:safebox/domain/sync/discovery_service.dart';
 import 'package:safebox/domain/sync/pairing_service.dart';
-import 'package:safebox/domain/sync/server_port_provider.dart';
 import 'package:safebox/domain/sync/sync_service.dart';
 
 /// Обмен: push (батчи) → pull (батчи) → commit-ack.

@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/domain/session/session_providers.dart';
+import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/domain/session/session_state.dart';
-import 'package:safebox/domain/session/vault_busy.dart';
 import 'package:safebox/shared/undo/undo_controller.dart';
 
 /// Единственная точка блокировки. Прямой вызов sessionController.lock()

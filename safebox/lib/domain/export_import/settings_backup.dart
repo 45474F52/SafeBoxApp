@@ -1,5 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 enum SettingsBackupExportResult { saved, cancelled, failed }
 
 enum SettingsBackupImportResult {
@@ -18,7 +16,3 @@ abstract class SettingsBackupService {
   /// null = пользователь отменил выбор файла.
   Future<SettingsBackupImportResult?> importFromFile({String? dialogTitle});
 }
-
-final settingsBackupServiceProvider = Provider<SettingsBackupService>(
-  (ref) => throw UnimplementedError('settingsBackupServiceProvider'),
-);

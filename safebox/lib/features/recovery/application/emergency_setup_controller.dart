@@ -1,13 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/providers/crypto_providers.dart';
+import 'package:safebox/app/providers/contracts.dart';
+import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/domain/entities/emergency_access_config.dart';
-import 'package:safebox/domain/repositories/emergency_access_repository.dart';
-import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/domain/session/session_state.dart';
-import 'package:safebox/domain/session/vault_busy.dart';
-import 'package:safebox/features/recovery/application/emergency_status_provider.dart';
 
 final class EmergencySetupState {
   const EmergencySetupState({
@@ -115,7 +112,7 @@ class EmergencySetupController extends Notifier<EmergencySetupState> {
             ),
           );
 
-      ref.invalidate(emergencyStatusProvider);
+      ref.invalidate(emergencyAccessConfigProvider);
 
       if (!_disposed) {
         state = state.copyWith(

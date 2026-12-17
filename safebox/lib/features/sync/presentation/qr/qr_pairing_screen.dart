@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
-import 'package:safebox/app/providers/sync_qr_providers.dart';
+import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/core/error/sync_exception.dart';
 import 'package:safebox/features/sync/application/sync_error_messages.dart';
 import 'package:safebox/shared/widgets/app_error_retry.dart';

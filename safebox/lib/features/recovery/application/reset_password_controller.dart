@@ -1,15 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/providers/crypto_providers.dart';
+import 'package:safebox/app/providers/contracts.dart';
+import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/core/crypto/vault_key.dart';
 import 'package:safebox/core/error/auth_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/domain/entities/emergency_access_config.dart';
-import 'package:safebox/domain/repositories/biometrics_repository.dart';
-import 'package:safebox/domain/repositories/emergency_access_repository.dart';
-import 'package:safebox/domain/repositories/vault_repository.dart';
-import 'package:safebox/domain/session/session_providers.dart';
-import 'package:safebox/domain/session/vault_busy.dart';
 import 'package:safebox/domain/usecases/reset_master_password.dart';
 import 'package:safebox/features/settings/application/settings_controller.dart';
 

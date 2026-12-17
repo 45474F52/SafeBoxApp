@@ -1,6 +1,5 @@
 import 'dart:typed_data';
 
-import 'package:riverpod/riverpod.dart';
 import 'package:safebox/domain/entities/bank_card.dart';
 import 'package:safebox/domain/entities/identity.dart';
 import 'package:safebox/domain/entities/otp_account.dart';
@@ -16,6 +15,7 @@ import 'package:safebox/domain/repositories/notes_repository.dart';
 import 'package:safebox/domain/repositories/otp_repository.dart';
 import 'package:safebox/domain/repositories/passwords_repository.dart';
 import 'package:safebox/domain/repositories/vault_item_repository.dart';
+import 'package:uuid/uuid.dart';
 
 typedef ArchiveImportOutcome = ({
   ImportResult result,
@@ -23,18 +23,6 @@ typedef ArchiveImportOutcome = ({
   bool typeMismatch,
 });
 
-final importFromEncryptedArchiveProvider = Provider<ImportFromEncryptedArchive>(
-  (ref) => ImportFromEncryptedArchive(
-    reader: ref.watch(encryptedArchiveReaderProvider),
-    passwords: ref.watch(passwordsRepositoryProvider),
-    cards: ref.watch(cardsRepositoryProvider),
-    notes: ref.watch(notesRepositoryProvider),
-    identities: ref.watch(identitiesRepositoryProvider),
-    otp: ref.watch(otpRepositoryProvider),
-  ),
-);
-
-/// Аддитивный импорт одного типа. Дубликаты id (включая корзину) пропускаются.
 final class ImportFromEncryptedArchive {
   const ImportFromEncryptedArchive({
     required EncryptedArchiveReader reader,
@@ -49,6 +37,8 @@ final class ImportFromEncryptedArchive {
        _notes = notes,
        _identities = identities,
        _otp = otp;
+
+  static const _uuid = Uuid();
 
   final EncryptedArchiveReader _reader;
   final PasswordsRepository _passwords;
@@ -84,40 +74,35 @@ final class ImportFromEncryptedArchive {
         _passwords,
         read.items.cast<PasswordItem>(),
         entityType,
-        'passwords',
-        errors,
+        (item, id) => item.copyWith(id: id, deletedAt: null),
         changed,
       ),
       VaultEntityType.card => await _add(
         _cards,
         read.items.cast<BankCard>(),
         entityType,
-        'cards',
-        errors,
+        (item, id) => item.copyWith(id: id, deletedAt: null),
         changed,
       ),
       VaultEntityType.note => await _add(
         _notes,
         read.items.cast<SecureNote>(),
         entityType,
-        'notes',
-        errors,
+        (item, id) => item.copyWith(id: id, deletedAt: null),
         changed,
       ),
       VaultEntityType.identity => await _add(
         _identities,
         read.items.cast<Identity>(),
         entityType,
-        'identities',
-        errors,
+        (item, id) => item.copyWith(id: id, deletedAt: null),
         changed,
       ),
       VaultEntityType.otp => await _add(
         _otp,
         read.items.cast<OtpAccount>(),
         entityType,
-        'otp',
-        errors,
+        (item, id) => item.copyWith(id: id, deletedAt: null),
         changed,
       ),
     };
@@ -138,25 +123,12 @@ final class ImportFromEncryptedArchive {
     VaultItemRepository<T> repository,
     List<T> items,
     VaultEntityType type,
-    String section,
-    List<String> errors,
+    T Function(T item, String id) reidentify,
     Set<VaultEntityType> changed,
   ) async {
     if (items.isEmpty) return 0;
-    final known = {
-      for (final item in await repository.getAll()) item.id,
-      for (final item in await repository.getDeleted()) item.id,
-    };
-    final fresh = <T>[];
-    for (final item in items) {
-      if (known.add(item.id)) {
-        fresh.add(item);
-      } else {
-        errors.add('$section: duplicate id skipped');
-      }
-    }
-    if (fresh.isEmpty) return 0;
-    await repository.addAll(fresh); // без истории
+    final fresh = <T>[for (final item in items) reidentify(item, _uuid.v4())];
+    await repository.addAll(fresh);
     changed.add(type);
     return fresh.length;
   }

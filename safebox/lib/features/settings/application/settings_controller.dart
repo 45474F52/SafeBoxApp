@@ -1,16 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth_android/local_auth_android.dart';
+import 'package:safebox/app/providers/contracts.dart';
+import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/core/crypto/vault_key.dart';
 import 'package:safebox/core/error/biometrics_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/data/platform/autostart_service.dart';
 import 'package:safebox/domain/entities/app_settings.dart';
-import 'package:safebox/domain/repositories/biometrics_repository.dart';
-import 'package:safebox/domain/repositories/settings_repository.dart';
 import 'package:safebox/domain/security/master_password_strength.dart';
-import 'package:safebox/domain/session/session_providers.dart';
 import 'package:safebox/domain/session/session_state.dart';
-import 'package:safebox/domain/session/vault_busy.dart';
 
 /// keepAlive: настройки не зависят от ключа сессии (plain JSON).
 final settingsControllerProvider =

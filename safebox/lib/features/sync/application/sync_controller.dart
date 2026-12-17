@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/app/providers/contracts.dart';
 import 'package:safebox/core/error/sync_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/data/platform/notification_service.dart';
@@ -8,10 +9,6 @@ import 'package:safebox/domain/entities/audit_event.dart';
 import 'package:safebox/domain/entities/peer.dart';
 import 'package:safebox/domain/entities/sync_decision.dart';
 import 'package:safebox/domain/entities/sync_report.dart';
-import 'package:safebox/domain/repositories/audit_log_repository.dart';
-import 'package:safebox/domain/repositories/paired_devices_repository.dart';
-import 'package:safebox/domain/sync/pairing_service.dart';
-import 'package:safebox/domain/sync/sync_service.dart';
 import 'package:safebox/features/sync/application/sync_view_state.dart';
 
 final syncControllerProvider = NotifierProvider<SyncController, SyncViewState>(

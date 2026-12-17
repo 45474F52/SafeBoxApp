@@ -1,4 +1,3 @@
-import 'package:riverpod/riverpod.dart';
 import 'package:safebox/domain/export_import/import_result.dart';
 
 /// Импорт CSV. Best-effort: валидные строки импортируются, невалидные — в errors.
@@ -10,8 +9,3 @@ abstract interface class ImportService {
     required String entityType,
   });
 }
-
-final importServiceProvider = Provider<ImportService>(
-  (ref) =>
-      throw UnimplementedError('ImportService: нужен override в app/providers'),
-);

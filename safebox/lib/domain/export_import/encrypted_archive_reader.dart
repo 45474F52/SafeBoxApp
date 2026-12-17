@@ -1,6 +1,5 @@
 import 'dart:typed_data';
 
-import 'package:riverpod/riverpod.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/domain/entities/vault_item.dart';
 
@@ -19,9 +18,3 @@ abstract interface class EncryptedArchiveReader {
     required String password,
   });
 }
-
-final encryptedArchiveReaderProvider = Provider<EncryptedArchiveReader>(
-  (ref) => throw UnimplementedError(
-    'EncryptedArchiveReader: нужен override в app/providers',
-  ),
-);

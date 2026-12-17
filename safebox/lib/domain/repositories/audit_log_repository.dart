@@ -1,4 +1,3 @@
-import 'package:riverpod/riverpod.dart';
 import 'package:safebox/domain/entities/audit_event.dart';
 
 abstract class AuditLogRepository {
@@ -8,7 +7,3 @@ abstract class AuditLogRepository {
 
   Future<void> clear();
 }
-
-final auditLogRepositoryProvider = Provider<AuditLogRepository>(
-  (_) => throw UnimplementedError('auditLogRepositoryProvider'),
-);

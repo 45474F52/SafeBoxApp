@@ -1,4 +1,3 @@
-import 'package:riverpod/riverpod.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
 
 /// Экспорт vault-данных в CSV.
@@ -20,8 +19,3 @@ abstract interface class ExportService {
     bool withBom = true,
   });
 }
-
-final exportServiceProvider = Provider<ExportService>(
-  (ref) =>
-      throw UnimplementedError('ExportService: нужен override в app/providers'),
-);

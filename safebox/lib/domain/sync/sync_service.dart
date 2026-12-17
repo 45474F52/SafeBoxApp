@@ -1,4 +1,3 @@
-import 'package:riverpod/riverpod.dart';
 import 'package:safebox/domain/entities/peer.dart';
 import 'package:safebox/domain/entities/sync_decision.dart';
 import 'package:safebox/domain/entities/sync_exchange_result.dart';
@@ -21,7 +20,3 @@ abstract interface class SyncService {
 
   void dismissIncomingReport();
 }
-
-final syncServiceProvider = Provider<SyncService>(
-  (ref) => throw UnimplementedError('SyncService: нужен override'),
-);

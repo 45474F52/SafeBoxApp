@@ -1,4 +1,3 @@
-import 'package:riverpod/riverpod.dart';
 import 'package:safebox/domain/entities/paired_device.dart';
 
 /// Список доверенных устройств. Не шифруется vault-ключом (публичные данные),
@@ -18,9 +17,3 @@ abstract interface class PairedDevicesRepository {
   /// Перечитать файл в кэш.
   Future<void> refresh();
 }
-
-final pairedDevicesRepositoryProvider = Provider<PairedDevicesRepository>(
-  (ref) => throw UnimplementedError(
-    'PairedDevicesRepository: нужен override в app/providers',
-  ),
-);
