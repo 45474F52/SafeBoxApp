@@ -30,23 +30,83 @@ enum _Language {
   };
 }
 
-class AppearanceSection extends ConsumerWidget {
+class AppearanceSection extends ConsumerStatefulWidget {
   const AppearanceSection({super.key, required this.settings});
 
   final AppSettings settings;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AppearanceSection> createState() => _AppearanceSectionState();
+}
+
+class _AppearanceSectionState extends ConsumerState<AppearanceSection> {
+  final TextEditingController _deviceAliasController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _deviceAliasController.text = widget.settings.deviceAlias;
+  }
+
+  @override
+  void didUpdateWidget(covariant AppearanceSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (widget.settings.deviceAlias != oldWidget.settings.deviceAlias &&
+        _deviceAliasController.text != widget.settings.deviceAlias) {
+      _deviceAliasController.text = widget.settings.deviceAlias;
+    }
+  }
+
+  @override
+  void dispose() {
+    _deviceAliasController.dispose();
+    super.dispose();
+  }
+
+  void _saveDeviceAlias(SettingsController controller, String value) {
+    final alias = value.trim();
+
+    if (_deviceAliasController.text != alias) {
+      _deviceAliasController.text = alias;
+    }
+
+    if (alias == widget.settings.deviceAlias) {
+      return;
+    }
+
+    FocusScope.of(context).unfocus();
+
+    saveSetting(context, () => controller.setDeviceAlias(alias));
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final controller = ref.read(settingsControllerProvider.notifier);
 
     return SettingsSection(
       title: context.l10n.settingsAppearanceSection,
       children: [
         ListTile(
+          leading: const Icon(Icons.badge_outlined),
+          subtitle: Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: TextFormField(
+              controller: _deviceAliasController,
+              decoration: InputDecoration(
+                labelText: context.l10n.settingsDeviceAlias,
+                hintText: context.l10n.settingsDeviceAliasHint,
+              ),
+              textInputAction: TextInputAction.done,
+              onFieldSubmitted: (value) => _saveDeviceAlias(controller, value),
+            ),
+          ),
+        ),
+        ListTile(
           leading: const Icon(Icons.brightness_6_outlined),
           title: Text(context.l10n.settingsTheme),
           trailing: AppDropdown<AppThemeMode>(
-            value: settings.theme,
+            value: widget.settings.theme,
             options: [
               AppDropdownOption(
                 value: AppThemeMode.system,
@@ -69,7 +129,7 @@ class AppearanceSection extends ConsumerWidget {
           leading: const Icon(Icons.language_outlined),
           title: Text(context.l10n.settingsLanguage),
           trailing: AppDropdown<_Language>(
-            value: _Language.fromTag(settings.locale),
+            value: _Language.fromTag(widget.settings.locale),
             options: [
               for (final option in _Language.values)
                 AppDropdownOption(
@@ -82,7 +142,7 @@ class AppearanceSection extends ConsumerWidget {
           ),
         ),
         AccentColorTile(
-          selected: settings.accentColor,
+          selected: widget.settings.accentColor,
           onChanged: (value) =>
               saveSetting(context, () => controller.setAccentColor(value)),
         ),

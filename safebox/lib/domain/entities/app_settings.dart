@@ -24,6 +24,8 @@ abstract class AppSettings with _$AppSettings {
     @Default(true) bool secureKeyboardEnabled,
     @Default(false) bool autofillEnabled,
     @Default(false) bool autostartEnabled,
+    @Default("localhost") String deviceAlias,
+
     @Default(GeneratorDefaults()) GeneratorDefaults generatorDefaults,
     @Default(PassphraseDefaults()) PassphraseDefaults passphraseDefaults,
     @Default(false) bool isBackupCompleted,

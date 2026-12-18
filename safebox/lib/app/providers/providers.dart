@@ -198,7 +198,11 @@ final hibpCacheProvider = Provider<HibpCache>((ref) => HibpCache());
 
 /// Имя устройства в LAN. Override в main при желании дать пользователю alias.
 final syncDeviceAliasProvider = Provider<String>(
-  (ref) => Platform.localHostname,
+  (ref) => ref.watch(
+    settingsControllerProvider.select(
+      (s) => s.value?.deviceAlias ?? Platform.localHostname,
+    ),
+  ),
 );
 
 final syncCryptoProvider = Provider<SyncCrypto>(

@@ -3,6 +3,7 @@ package com.aes.safebox.autofill
 import android.app.PendingIntent
 import android.app.assist.AssistStructure
 import android.content.Intent
+import android.content.IntentSender
 import android.os.Build
 import android.os.CancellationSignal
 import android.service.autofill.*
@@ -11,7 +12,6 @@ import android.view.View
 import android.view.autofill.AutofillId
 import android.view.autofill.AutofillValue
 import android.widget.RemoteViews
-import androidx.annotation.RequiresApi
 import com.aes.safebox.MainActivity
 import com.aes.safebox.R
 
@@ -326,9 +326,10 @@ class SafeBoxAutofillService : AutofillService() {
         return FieldKind.OTHER
     }
 
+    @Suppress("SameParameterValue")
     private fun htmlAttribute(
         node: AssistStructure.ViewNode,
-        name: String
+        name: String,
     ): String? = node.htmlInfo?.attributes
         ?.firstOrNull { it.first.equals(name, ignoreCase = true) }
         ?.second
@@ -358,7 +359,7 @@ class SafeBoxAutofillService : AutofillService() {
     ): FillResponse {
         val builder = FillResponse.Builder()
 
-        for ((_, title, _, login, password) in passwords.take(10)) {
+        for ([_, title, _, login, password] in passwords.take(10)) {
             val dataset = Dataset.Builder()
 
             fields.forEach { field ->
@@ -370,7 +371,6 @@ class SafeBoxAutofillService : AutofillService() {
                 val menu = createMenuPresentation(title, login)
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    // API 33+: используем Field с Presentations
                     val presentations = Presentations.Builder()
                         .setMenuPresentation(menu)
                         .build()
@@ -382,8 +382,7 @@ class SafeBoxAutofillService : AutofillService() {
                             .build()
                     )
                 } else {
-                    // API 30-32: старый API
-                    dataset.setValue(field.id, value, menu)
+                    setValueLegacy(dataset, field.id, value, menu)
                 }
             }
 
@@ -428,12 +427,32 @@ class SafeBoxAutofillService : AutofillService() {
             builder.setAuthentication(ids, pendingIntent.intentSender, presentations)
         } else {
             // API 30-32: старый API
-            dataset.setValue(firstId, AutofillValue.forText(""), menu)
+            setValueLegacy(dataset, firstId, AutofillValue.forText(""), menu)
             builder.addDataset(dataset.build())
-            builder.setAuthentication(ids, pendingIntent.intentSender, menu)
+            setAuthenticationLegacy(builder, ids, pendingIntent.intentSender, menu)
         }
 
         return builder.build()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun setAuthenticationLegacy(
+        builder: FillResponse.Builder,
+        ids: Array<AutofillId>,
+        intentSender: IntentSender?,
+        presentation: RemoteViews?
+    ) {
+        builder.setAuthentication(ids, intentSender, presentation)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun setValueLegacy(
+        dataset: Dataset.Builder,
+        id: AutofillId,
+        value: AutofillValue,
+        presentation: RemoteViews
+    ) {
+        dataset.setValue(id, value, presentation)
     }
 
     private fun createMenuPresentation(title: String, subtitle: String): RemoteViews {

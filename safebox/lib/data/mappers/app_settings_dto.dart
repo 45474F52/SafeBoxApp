@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:json_annotation/json_annotation.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/data/mappers/dto_utils.dart';
@@ -27,6 +29,7 @@ final class AppSettingsDto {
     this.secureKeyboardEnabled,
     this.autofillEnabled,
     this.autostartEnabled,
+    this.deviceAlias,
     this.isBackupCompleted = false,
     this.lastSyncedRevision,
     this.peerSyncCursors,
@@ -53,6 +56,7 @@ final class AppSettingsDto {
   final bool? secureKeyboardEnabled;
   final bool? autofillEnabled;
   final bool? autostartEnabled;
+  final String? deviceAlias;
   final bool isBackupCompleted;
   final int? lastSyncedRevision;
   final Map<String, int>? peerSyncCursors;
@@ -92,6 +96,7 @@ abstract final class AppSettingsMapper {
         dto.secureKeyboardEnabled ?? PlatformExtensions.isMobile,
     autofillEnabled: dto.autofillEnabled ?? false,
     autostartEnabled: dto.autostartEnabled ?? false,
+    deviceAlias: dto.deviceAlias ?? Platform.localHostname,
     isBackupCompleted: dto.isBackupCompleted,
     lastSyncedRevision: dto.lastSyncedRevision ?? 0,
     peerSyncCursors: dto.peerSyncCursors ?? const {},
@@ -122,6 +127,7 @@ abstract final class AppSettingsMapper {
     secureKeyboardEnabled: settings.secureKeyboardEnabled,
     autofillEnabled: settings.autofillEnabled,
     autostartEnabled: settings.autostartEnabled,
+    deviceAlias: settings.deviceAlias,
     isBackupCompleted: settings.isBackupCompleted,
     lastSyncedRevision: settings.lastSyncedRevision,
     peerSyncCursors: settings.peerSyncCursors,

@@ -1398,5 +1398,7 @@
                 "type": "int"
             }
         }
-    }
+    },
+    "settingsDeviceAlias": "Имя устройства",
+    "settingsDeviceAliasHint": "Отображается другим устройствам"
 }

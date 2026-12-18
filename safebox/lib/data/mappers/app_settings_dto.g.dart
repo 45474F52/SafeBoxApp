@@ -30,6 +30,7 @@ AppSettingsDto _$AppSettingsDtoFromJson(Map<String, dynamic> json) =>
       secureKeyboardEnabled: json['secureKeyboardEnabled'] as bool?,
       autofillEnabled: json['autofillEnabled'] as bool?,
       autostartEnabled: json['autostartEnabled'] as bool?,
+      deviceAlias: json['deviceAlias'] as String?,
       isBackupCompleted: json['isBackupCompleted'] as bool? ?? false,
       lastSyncedRevision: (json['lastSyncedRevision'] as num?)?.toInt(),
       peerSyncCursors: (json['peerSyncCursors'] as Map<String, dynamic>?)?.map(
@@ -59,6 +60,7 @@ Map<String, dynamic> _$AppSettingsDtoToJson(AppSettingsDto instance) =>
       'secureKeyboardEnabled': ?instance.secureKeyboardEnabled,
       'autofillEnabled': ?instance.autofillEnabled,
       'autostartEnabled': ?instance.autostartEnabled,
+      'deviceAlias': ?instance.deviceAlias,
       'isBackupCompleted': instance.isBackupCompleted,
       'lastSyncedRevision': ?instance.lastSyncedRevision,
       'peerSyncCursors': ?instance.peerSyncCursors,

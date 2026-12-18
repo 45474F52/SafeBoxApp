@@ -2385,5 +2385,7 @@
                 "type": "int"
             }
         }
-    }
+    },
+    "settingsDeviceAlias": "Device name",
+    "settingsDeviceAliasHint": "Visible to other devices"
 }

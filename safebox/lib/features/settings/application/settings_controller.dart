@@ -87,6 +87,9 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
     return _save((s) => s.copyWith(autostartEnabled: value));
   }
 
+  Future<bool> setDeviceAlias(String value) =>
+      _save((s) => s.copyWith(deviceAlias: value));
+
   Future<bool> setMasterPasswordStrength(MasterPasswordStrength? strength) =>
       _save((s) => s.copyWith(masterPasswordStrength: strength));
 

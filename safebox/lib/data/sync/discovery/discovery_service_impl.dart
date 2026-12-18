@@ -39,8 +39,8 @@ final class DiscoveryServiceImpl implements DiscoveryService {
   final _controller = StreamController<List<Peer>>.broadcast();
   final _entries = <String, _PeerEntry>{};
 
-  RawDatagramSocket? _socket;
-  StreamSubscription<RawSocketEvent>? _subscription;
+  final List<RawDatagramSocket> _sockets = [];
+  final List<StreamSubscription<RawSocketEvent>> _subscriptions = [];
   Timer? _announceTimer;
   Timer? _sweepTimer;
   SyncIdentity? _identity;
@@ -57,63 +57,73 @@ final class DiscoveryServiceImpl implements DiscoveryService {
     _identity = await _crypto.identity();
     await _multicastLock.acquire();
 
-    final RawDatagramSocket socket;
-    try {
-      socket = await RawDatagramSocket.bind(
-        InternetAddress.anyIPv4,
-        SyncProtocol.discoveryPort,
-        reuseAddress: true,
-        reusePort: false,
-      );
-    } on SocketException catch (e) {
-      await _multicastLock.release();
-      AppLogger.error('Discovery bind failed (${e.osError?.errorCode})');
-      throw const SyncNetworkException();
-    }
-
-    socket.broadcastEnabled = true;
-    socket.multicastHops = 4;
-    socket.multicastLoopback = true;
-
     final interfaces = await NetworkInterface.list(
       type: InternetAddressType.IPv4,
       includeLoopback: false,
       includeLinkLocal: false,
     );
 
-    // Диагностика: логируем все активные IPv4 интерфейсы для понимания топологии
-    final StringBuffer ipLog = StringBuffer('Active IPv4 interfaces:');
+    final group = InternetAddress(SyncProtocol.multicastGroup);
+    final StringBuffer ipLog = StringBuffer('Discovery bound to interfaces:');
+    var boundCount = 0;
+
     for (final iface in interfaces) {
       for (final addr in iface.addresses) {
-        ipLog.write(' [${iface.name}: ${addr.address}]');
+        if (addr.isLoopback) continue;
+        // Пропускаем виртуальные сети (VirtualBox/VMware)
+        if (addr.address.startsWith('192.168.56.')) continue;
+
+        final RawDatagramSocket socket;
+        try {
+          // БИНД НА КОНКРЕТНЫЙ IP, а не на anyIPv4.
+          // Это решает проблему маршрутизации на Android и баг индексов на Windows.
+          socket = await RawDatagramSocket.bind(
+            addr,
+            SyncProtocol.discoveryPort,
+            reuseAddress: true,
+            reusePort: false,
+          );
+        } catch (e) {
+          AppLogger.debug('Bind failed on ${addr.address}: $e');
+          continue;
+        }
+
+        socket.broadcastEnabled = true;
+        socket.multicastHops = 1;
+        socket.multicastLoopback = true;
+
+        try {
+          // joinMulticast БЕЗ указания iface.
+          // Сокет сам использует свой забинженный IP для IGMP-запроса.
+          socket.joinMulticast(group);
+          ipLog.write(' [${iface.name}: ${addr.address}]');
+          boundCount++;
+
+          _sockets.add(socket);
+          _subscriptions.add(
+            socket.listen(
+              (event) => _onEvent(socket, event),
+              onError: (Object e) => AppLogger.debug(
+                'Discovery socket error on ${addr.address} (${e.runtimeType})',
+              ),
+              cancelOnError: false,
+            ),
+          );
+        } catch (e) {
+          AppLogger.warning('Multicast join failed on ${addr.address}: $e');
+          socket.close();
+        }
       }
     }
+
+    if (boundCount == 0) {
+      await _multicastLock.release();
+      AppLogger.error('Discovery bind failed on all interfaces');
+      throw const SyncNetworkException();
+    }
+
     AppLogger.info(ipLog.toString());
 
-    final group = InternetAddress(SyncProtocol.multicastGroup);
-    try {
-      socket.joinMulticast(group);
-      AppLogger.debug('Joined default multicast ${group.address}');
-    } catch (e) {
-      AppLogger.warning('Discovery: default join failed (${e.runtimeType})');
-    }
-
-    for (final iface in interfaces) {
-      try {
-        socket.joinMulticast(group, iface);
-        AppLogger.debug('Joined multicast on ${iface.name}');
-      } catch (_) {
-        // Интерфейс без поддержки multicast (некоторые VPN/loopback) — пропускаем.
-      }
-    }
-
-    _socket = socket;
-    _subscription = socket.listen(
-      _onEvent,
-      onError: (Object e) =>
-          AppLogger.warning('Discovery socket error (${e.runtimeType})'),
-      cancelOnError: false,
-    );
     _announceTimer = Timer.periodic(
       SyncProtocol.announceInterval,
       (_) => _announce(),
@@ -132,32 +142,32 @@ final class DiscoveryServiceImpl implements DiscoveryService {
     _announceTimer = null;
     _sweepTimer?.cancel();
     _sweepTimer = null;
-    await _subscription?.cancel();
-    _subscription = null;
-    try {
-      _socket?.close();
-    } catch (_) {
-      // best effort
+
+    for (final sub in _subscriptions) {
+      await sub.cancel();
     }
-    _socket = null;
+    _subscriptions.clear();
+
+    for (final socket in _sockets) {
+      try {
+        socket.close();
+      } catch (_) {}
+    }
+    _sockets.clear();
+
     _entries.clear();
     _running = false;
     await _multicastLock.release();
     _emit();
   }
 
-  /// Для ref.onDispose: закрывает контроллер.
   Future<void> dispose() async {
     await stop();
     await _controller.close();
   }
 
-  void _onEvent(RawSocketEvent event) {
+  void _onEvent(RawDatagramSocket socket, RawSocketEvent event) {
     if (event != RawSocketEvent.read) return;
-
-    final socket = _socket;
-    if (socket == null) return;
-
     for (Datagram? d = socket.receive(); d != null; d = socket.receive()) {
       if (d.data.length > SyncProtocol.maxDatagramBytes) continue;
       _handleDatagram(d);
@@ -177,10 +187,10 @@ final class DiscoveryServiceImpl implements DiscoveryService {
       if (!SyncProtocol.isValidFingerprint(dto.fingerprint)) return;
       if (!SyncProtocol.isValidPort(dto.port)) return;
       if (!dto.version.startsWith('1.')) return;
-      // AppLogger.debug('Discovery rx: ${datagram.address.address}:${dto.port}');
+
       _upsert(dto, datagram.address.address);
     } catch (_) {
-      // Мусор в multicast-группе — молча игнорируем, не логируем содержимое.
+      // Мусор в multicast-группе — молча игнорируем.
     }
   }
 
@@ -223,11 +233,10 @@ final class DiscoveryServiceImpl implements DiscoveryService {
   }
 
   void _announce() {
-    final socket = _socket;
     final identity = _identity;
     final port = _port();
 
-    if (socket == null || identity == null) return;
+    if (_sockets.isEmpty || identity == null) return;
     if (!SyncProtocol.isValidPort(port)) return;
 
     final payload = utf8.encode(
@@ -241,23 +250,22 @@ final class DiscoveryServiceImpl implements DiscoveryService {
       ),
     );
 
-    try {
-      socket.send(
-        payload,
-        InternetAddress(SyncProtocol.multicastGroup),
-        SyncProtocol.discoveryPort,
-      );
-    } catch (_) {
-      // Интерфейс мог уйти.
-    }
-    try {
-      socket.send(
-        payload,
-        InternetAddress(SyncProtocol.broadcastAddress),
-        SyncProtocol.discoveryPort,
-      );
-    } catch (_) {
-      // Broadcast запрещён в сети — multicast остаётся.
+    // Отправляем анонс через ВСЕ активные интерфейсы
+    for (final socket in _sockets) {
+      try {
+        socket.send(
+          payload,
+          InternetAddress(SyncProtocol.multicastGroup),
+          SyncProtocol.discoveryPort,
+        );
+      } catch (_) {}
+      try {
+        socket.send(
+          payload,
+          InternetAddress(SyncProtocol.broadcastAddress),
+          SyncProtocol.discoveryPort,
+        );
+      } catch (_) {}
     }
   }
 

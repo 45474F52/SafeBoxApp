@@ -4655,4 +4655,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String historyRestoreCancelled(int restored, int total) {
     return 'Cancelled. Restored $restored of $total';
   }
+
+  @override
+  String get settingsDeviceAlias => 'Device name';
+
+  @override
+  String get settingsDeviceAliasHint => 'Visible to other devices';
 }

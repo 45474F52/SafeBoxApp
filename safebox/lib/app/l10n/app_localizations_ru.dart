@@ -4740,4 +4740,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String historyRestoreCancelled(int restored, int total) {
     return 'Отменено. Восстановлено $restored из $total';
   }
+
+  @override
+  String get settingsDeviceAlias => 'Имя устройства';
+
+  @override
+  String get settingsDeviceAliasHint => 'Отображается другим устройствам';
 }
