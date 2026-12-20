@@ -12,9 +12,19 @@ import 'package:safebox/domain/entities/peer.dart';
 import 'package:safebox/domain/repositories/paired_devices_repository.dart';
 import 'package:safebox/domain/sync/discovery_service.dart';
 
-/// UDP multicast 224.0.0.167:53317 + limited-broadcast fallback.
+/// UDP discovery: multicast 224.0.0.167:53317 + limited-broadcast fallback.
 /// Анонс каждые 3 с, пир без пакетов 10 с — удаляется.
 /// Свой пакет фильтруется по fingerprint (не по IP: два инстанса на хосте).
+///
+/// ПРИЁМ: один сокет на 0.0.0.0:53317.
+///   Ядро Linux/Android НЕ доставляет multicast/broadcast датаграммы сокету,
+///   забинденному на конкретный unicast-IP интерфейса (rcv_saddr != daddr).
+///   Поэтому RX обязан быть на anyIPv4 — иначе телефон не видит никого.
+///
+/// ОТПРАВКА: отдельный сокет на каждый интерфейс, забинденный на его IP
+///   (порт эфемерный). На Windows limited-broadcast уходит именно с адаптера,
+///   к которому привязан сокет; IP_MULTICAST_IF задаёт egress для multicast.
+///   Это покрывает multi-homed ПК (Ethernet + Wi-Fi hotspot).
 final class DiscoveryServiceImpl implements DiscoveryService {
   DiscoveryServiceImpl({
     required SyncCrypto crypto,
@@ -39,8 +49,10 @@ final class DiscoveryServiceImpl implements DiscoveryService {
   final _controller = StreamController<List<Peer>>.broadcast();
   final _entries = <String, _PeerEntry>{};
 
-  final List<RawDatagramSocket> _sockets = [];
-  final List<StreamSubscription<RawSocketEvent>> _subscriptions = [];
+  RawDatagramSocket? _rxSocket;
+  StreamSubscription<RawSocketEvent>? _rxSub;
+  final List<RawDatagramSocket> _txSockets = [];
+
   Timer? _announceTimer;
   Timer? _sweepTimer;
   SyncIdentity? _identity;
@@ -62,67 +74,101 @@ final class DiscoveryServiceImpl implements DiscoveryService {
       includeLoopback: false,
       includeLinkLocal: false,
     );
-
     final group = InternetAddress(SyncProtocol.multicastGroup);
-    final StringBuffer ipLog = StringBuffer('Discovery bound to interfaces:');
-    var boundCount = 0;
 
-    for (final iface in interfaces) {
-      for (final addr in iface.addresses) {
-        if (addr.isLoopback) continue;
-        // Пропускаем виртуальные сети (VirtualBox/VMware)
-        if (addr.address.startsWith('192.168.56.')) continue;
+    // --- RX: единственный сокет на wildcard. ---
+    final RawDatagramSocket rx;
+    try {
+      rx = await RawDatagramSocket.bind(
+        InternetAddress.anyIPv4,
+        SyncProtocol.discoveryPort,
+        reuseAddress: true,
+        // Windows не поддерживает SO_REUSEPORT; там достаточно SO_REUSEADDR.
+        reusePort: !Platform.isWindows,
+      );
+    } catch (e) {
+      await _multicastLock.release();
+      AppLogger.error('Discovery RX bind failed: $e');
+      throw const SyncNetworkException();
+    }
+    _rxSocket = rx;
+    rx.broadcastEnabled = true;
+    rx.multicastHops = 1;
+    rx.multicastLoopback = true;
 
-        final RawDatagramSocket socket;
+    // Join без interface работает на всех платформах (интерфейс выбирает ОС).
+    try {
+      rx.joinMulticast(group);
+    } catch (e) {
+      AppLogger.warning('Discovery RX join (default) failed: $e');
+    }
+    // На Windows joinMulticast(group, iface) использует NetworkInterface.index,
+    // который Dart берёт как Ipv6IfIndex; для IPv4 MCAST_JOIN_GROUP это даёт
+    // WSAEINVAL(10022) на адаптерах с разными v4/v6 индексами. Поэтому per-iface
+    // join делаем только на POSIX. Broadcast на wildcard-сокете Windows и так
+    // приходит со всех интерфейсов.
+    if (!Platform.isWindows) {
+      for (final iface in interfaces) {
         try {
-          // БИНД НА КОНКРЕТНЫЙ IP, а не на anyIPv4.
-          // Это решает проблему маршрутизации на Android и баг индексов на Windows.
-          socket = await RawDatagramSocket.bind(
-            addr,
-            SyncProtocol.discoveryPort,
-            reuseAddress: true,
-            reusePort: false,
-          );
+          rx.joinMulticast(group, iface);
         } catch (e) {
-          AppLogger.debug('Bind failed on ${addr.address}: $e');
-          continue;
-        }
-
-        socket.broadcastEnabled = true;
-        socket.multicastHops = 1;
-        socket.multicastLoopback = true;
-
-        try {
-          // joinMulticast БЕЗ указания iface.
-          // Сокет сам использует свой забинженный IP для IGMP-запроса.
-          socket.joinMulticast(group);
-          ipLog.write(' [${iface.name}: ${addr.address}]');
-          boundCount++;
-
-          _sockets.add(socket);
-          _subscriptions.add(
-            socket.listen(
-              (event) => _onEvent(socket, event),
-              onError: (Object e) => AppLogger.debug(
-                'Discovery socket error on ${addr.address} (${e.runtimeType})',
-              ),
-              cancelOnError: false,
-            ),
-          );
-        } catch (e) {
-          AppLogger.warning('Multicast join failed on ${addr.address}: $e');
-          socket.close();
+          AppLogger.debug('RX join on ${iface.name} failed: $e');
         }
       }
     }
 
-    if (boundCount == 0) {
-      await _multicastLock.release();
-      AppLogger.error('Discovery bind failed on all interfaces');
-      throw const SyncNetworkException();
+    _rxSub = rx.listen(
+      (event) => _onEvent(rx, event),
+      onError: (Object e) =>
+          AppLogger.debug('Discovery RX error (${e.runtimeType})'),
+      cancelOnError: false,
+    );
+
+    // --- TX: по сокету на каждый интерфейс. ---
+    final ipLog = StringBuffer('Discovery TX interfaces:');
+    for (final iface in interfaces) {
+      for (final addr in iface.addresses) {
+        if (addr.isLoopback) continue;
+        // Пропускаем виртуальные сети (VirtualBox/VMware).
+        if (addr.address.startsWith('192.168.56.')) continue;
+
+        try {
+          final tx = await RawDatagramSocket.bind(
+            addr,
+            0, // эфемерный порт: не конфликтует с RX и другими инстансами
+            reuseAddress: true,
+            reusePort: false,
+          );
+          tx.broadcastEnabled = true;
+          tx.multicastHops = 1;
+          tx.multicastLoopback = true;
+          // Явно задаём egress-интерфейс для multicast (Windows + Linux).
+          // rawAddress IPv4 уже в network byte order — подходит обеим ОС.
+          try {
+            tx.setRawOption(
+              RawSocketOption(
+                RawSocketOption.levelIPv4,
+                RawSocketOption.IPv4MulticastInterface,
+                addr.rawAddress,
+              ),
+            );
+          } catch (e) {
+            AppLogger.debug('IP_MULTICAST_IF on ${addr.address} failed: $e');
+          }
+          _txSockets.add(tx);
+          ipLog.write(' [${iface.name}: ${addr.address}]');
+        } catch (e) {
+          AppLogger.debug('TX bind failed on ${addr.address}: $e');
+        }
+      }
     }
 
-    AppLogger.info(ipLog.toString());
+    if (_txSockets.isEmpty) {
+      AppLogger.warning('Discovery: no TX interfaces; announcements disabled');
+    }
+    AppLogger.info(
+      'Discovery RX on 0.0.0.0:${SyncProtocol.discoveryPort}; $ipLog',
+    );
 
     _announceTimer = Timer.periodic(
       SyncProtocol.announceInterval,
@@ -143,17 +189,19 @@ final class DiscoveryServiceImpl implements DiscoveryService {
     _sweepTimer?.cancel();
     _sweepTimer = null;
 
-    for (final sub in _subscriptions) {
-      await sub.cancel();
-    }
-    _subscriptions.clear();
+    await _rxSub?.cancel();
+    _rxSub = null;
+    try {
+      _rxSocket?.close();
+    } catch (_) {}
+    _rxSocket = null;
 
-    for (final socket in _sockets) {
+    for (final tx in _txSockets) {
       try {
-        socket.close();
+        tx.close();
       } catch (_) {}
     }
-    _sockets.clear();
+    _txSockets.clear();
 
     _entries.clear();
     _running = false;
@@ -236,7 +284,7 @@ final class DiscoveryServiceImpl implements DiscoveryService {
     final identity = _identity;
     final port = _port();
 
-    if (_sockets.isEmpty || identity == null) return;
+    if (_txSockets.isEmpty || identity == null) return;
     if (!SyncProtocol.isValidPort(port)) return;
 
     final payload = utf8.encode(
@@ -250,21 +298,16 @@ final class DiscoveryServiceImpl implements DiscoveryService {
       ),
     );
 
-    // Отправляем анонс через ВСЕ активные интерфейсы
-    for (final socket in _sockets) {
+    final group = InternetAddress(SyncProtocol.multicastGroup);
+    final broadcast = InternetAddress(SyncProtocol.broadcastAddress);
+
+    // Отправляем анонс через ВСЕ активные интерфейсы.
+    for (final tx in _txSockets) {
       try {
-        socket.send(
-          payload,
-          InternetAddress(SyncProtocol.multicastGroup),
-          SyncProtocol.discoveryPort,
-        );
+        tx.send(payload, group, SyncProtocol.discoveryPort);
       } catch (_) {}
       try {
-        socket.send(
-          payload,
-          InternetAddress(SyncProtocol.broadcastAddress),
-          SyncProtocol.discoveryPort,
-        );
+        tx.send(payload, broadcast, SyncProtocol.discoveryPort);
       } catch (_) {}
     }
   }
