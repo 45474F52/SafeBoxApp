@@ -4845,4 +4845,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String hotkeyRegisterFailed(String actions) {
     return 'Could not register: $actions. Assign a different combination.';
   }
+
+  @override
+  String get legacyKitDecisionTitle => 'Digital Legacy requires update';
+
+  @override
+  String get legacyKitDecisionMessage =>
+      'You have changed your master password. Old recovery shares (SSS) no longer match the new key. You must regenerate the shares or explicitly disable emergency access.';
+
+  @override
+  String get legacyKitDecisionUpdate => 'Regenerate shares';
+
+  @override
+  String get legacyKitDecisionDisable => 'Disable emergency access';
+
+  @override
+  String get legacyKitSharesTitle => 'New Recovery Shares';
+
+  @override
+  String get legacyKitSharesMessage =>
+      'Save these new shares in secure locations. Old shares are now invalid.';
 }

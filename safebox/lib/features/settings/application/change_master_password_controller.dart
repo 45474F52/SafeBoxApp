@@ -7,14 +7,34 @@ import 'package:safebox/domain/session/session_state.dart';
 import 'package:safebox/domain/usecases/change_master_password.dart';
 import 'package:safebox/features/settings/application/settings_controller.dart';
 
+enum ChangeMasterPasswordOutcome {
+  success,
+  successLegacyRequired,
+  wrongCurrent,
+  failed,
+  busy,
+}
+
 final changeMasterPasswordControllerProvider =
-    NotifierProvider<ChangeMasterPasswordController, bool>(
+    NotifierProvider<ChangeMasterPasswordController, ChangeMasterPasswordState>(
       ChangeMasterPasswordController.new,
     );
 
-final class ChangeMasterPasswordController extends Notifier<bool> {
+final class ChangeMasterPasswordState {
+  const ChangeMasterPasswordState({this.isSubmitting = false});
+
+  final bool isSubmitting;
+
+  ChangeMasterPasswordState copyWith({bool? isSubmitting}) =>
+      ChangeMasterPasswordState(
+        isSubmitting: isSubmitting ?? this.isSubmitting,
+      );
+}
+
+final class ChangeMasterPasswordController
+    extends Notifier<ChangeMasterPasswordState> {
   @override
-  bool build() => false;
+  ChangeMasterPasswordState build() => const ChangeMasterPasswordState();
 
   String? validate({
     required String current,
@@ -28,52 +48,61 @@ final class ChangeMasterPasswordController extends Notifier<bool> {
     return null;
   }
 
-  Future<String?> submit({
+  Future<ChangeMasterPasswordOutcome> submit({
     required String current,
     required String next,
   }) async {
-    if (state) return null;
+    if (state.isSubmitting) return ChangeMasterPasswordOutcome.busy;
     if (ref.read(sessionControllerProvider) is! SessionUnlocked) {
-      return 'changeMasterPasswordFailed';
+      return ChangeMasterPasswordOutcome.failed;
     }
 
-    state = true;
+    state = state.copyWith(isSubmitting: true);
     final busy = ref.read(vaultBusyProvider.notifier)..begin();
+
     try {
       final useCase = ChangeMasterPassword(
         masterKey: ref.read(sessionMasterKeyProvider),
         biometrics: ref.read(biometricsRepositoryProvider),
         audit: ref.read(auditLogRepositoryProvider),
+        emergencyAccess: ref.read(emergencyAccessRepositoryProvider),
       );
 
       final result = await useCase(current: current, next: next);
 
-      if (result.status == ChangeMasterPasswordStatus.success) {
+      if (result.status == ChangeMasterPasswordStatus.success ||
+          result.status == ChangeMasterPasswordStatus.successLegacyRequired) {
         await _invalidateBiometrics();
+
         try {
           await ref
               .read(settingsControllerProvider.notifier)
               .setLastMasterPasswordChange(DateTime.now().toUtc());
+
           final strength = await ref
               .read(masterPasswordStrengthServiceProvider)
               .check(next);
+
           await ref
               .read(settingsControllerProvider.notifier)
               .setMasterPasswordStrength(strength);
         } catch (e) {
           AppLogger.error('strength flag save failed (${e.runtimeType})');
         }
+
+        return result.legacyDecisionRequired
+            ? ChangeMasterPasswordOutcome.successLegacyRequired
+            : ChangeMasterPasswordOutcome.success;
       }
 
       return switch (result.status) {
-        ChangeMasterPasswordStatus.success => null,
         ChangeMasterPasswordStatus.wrongCurrent =>
-          'changeMasterPasswordWrongCurrent',
-        ChangeMasterPasswordStatus.failed => 'changeMasterPasswordFailed',
+          ChangeMasterPasswordOutcome.wrongCurrent,
+        _ => ChangeMasterPasswordOutcome.failed,
       };
     } finally {
       busy.end();
-      state = false;
+      state = state.copyWith(isSubmitting: false);
     }
   }
 
@@ -83,6 +112,7 @@ final class ChangeMasterPasswordController extends Notifier<bool> {
     } catch (e) {
       AppLogger.error('Biometrics disable failed (${e.runtimeType})');
     }
+
     await ref
         .read(settingsControllerProvider.notifier)
         .setBiometricsEnabled(false);

@@ -8475,6 +8475,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not register: {actions}. Assign a different combination.'**
   String hotkeyRegisterFailed(String actions);
+
+  /// No description provided for @legacyKitDecisionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital Legacy requires update'**
+  String get legacyKitDecisionTitle;
+
+  /// No description provided for @legacyKitDecisionMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You have changed your master password. Old recovery shares (SSS) no longer match the new key. You must regenerate the shares or explicitly disable emergency access.'**
+  String get legacyKitDecisionMessage;
+
+  /// No description provided for @legacyKitDecisionUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Regenerate shares'**
+  String get legacyKitDecisionUpdate;
+
+  /// No description provided for @legacyKitDecisionDisable.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable emergency access'**
+  String get legacyKitDecisionDisable;
+
+  /// No description provided for @legacyKitSharesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New Recovery Shares'**
+  String get legacyKitSharesTitle;
+
+  /// No description provided for @legacyKitSharesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Save these new shares in secure locations. Old shares are now invalid.'**
+  String get legacyKitSharesMessage;
 }
 
 class _AppLocalizationsDelegate

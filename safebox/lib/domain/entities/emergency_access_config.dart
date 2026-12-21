@@ -12,5 +12,6 @@ abstract class EmergencyAccessConfig with _$EmergencyAccessConfig {
     required int threshold,
     required DateTime lastActivity,
     required bool isEnabled,
+    @Default(false) bool needsReenrollment,
   }) = _EmergencyAccessConfig;
 }

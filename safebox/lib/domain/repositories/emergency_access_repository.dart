@@ -6,4 +6,6 @@ abstract class EmergencyAccessRepository {
   Future<void> updateLastActivity();
   Future<bool> isEmergencyModeActive();
   Future<void> disable();
+  Future<void> markNeedsReenrollment();
+  Future<void> clearNeedsReenrollment();
 }

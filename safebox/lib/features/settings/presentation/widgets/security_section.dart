@@ -1,17 +1,19 @@
-import 'package:go_router/go_router.dart';
-import 'package:local_auth_android/local_auth_android.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:local_auth_android/local_auth_android.dart';
 import 'package:safebox/app/l10n/biometrics_messages.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/domain/entities/app_settings.dart';
 import 'package:safebox/domain/security/master_password_strength.dart';
+import 'package:safebox/domain/session/session_state.dart';
+import 'package:safebox/features/settings/application/change_master_password_controller.dart';
 import 'package:safebox/features/settings/application/settings_controller.dart';
 import 'package:safebox/features/settings/presentation/widgets/auto_lock_file.dart';
 import 'package:safebox/features/settings/presentation/widgets/biometrics_password_dialog.dart';
-import 'package:safebox/features/settings/presentation/widgets/change_master_passwords_dialog.dart';
+import 'package:safebox/features/settings/presentation/widgets/change_master_password_dialog.dart';
 import 'package:safebox/features/settings/presentation/widgets/master_password_warning_tile.dart';
 import 'package:safebox/features/settings/presentation/widgets/settings_feedback.dart';
 import 'package:safebox/features/settings/presentation/widgets/settings_section.dart';
@@ -41,7 +43,7 @@ class SecuritySection extends ConsumerWidget {
             title: Text(context.l10n.settingsChangeMasterPassword),
             subtitle: Text(context.l10n.settingsChangeMasterPasswordHint),
             trailing: const Icon(Icons.chevron_right),
-            onTap: busy ? null : () => _changeMasterPassword(context),
+            onTap: busy ? null : () => _changeMasterPassword(context, ref),
           ),
         ],
         SwitchListTile(
@@ -172,19 +174,34 @@ class SecuritySection extends ConsumerWidget {
     );
   }
 
-  Future<void> _changeMasterPassword(BuildContext context) async {
+  Future<void> _changeMasterPassword(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
     final hadBiometrics = settings.biometricsEnabled;
-    final ok = await showDialog<bool>(
+    final outcome = await showDialog<ChangeMasterPasswordOutcome?>(
       context: context,
       barrierDismissible: false,
       builder: (_) => const ChangeMasterPasswordDialog(),
     );
-    if (!context.mounted || ok != true) return;
-    showSettingsMessage(
-      context,
-      hadBiometrics
-          ? context.l10n.masterPasswordChangedBiometricsOff
-          : context.l10n.masterPasswordChanged,
-    );
+    if (!context.mounted || outcome == null) return;
+
+    if (outcome == ChangeMasterPasswordOutcome.success ||
+        outcome == ChangeMasterPasswordOutcome.successLegacyRequired) {
+      if (context.mounted) {
+        await ref
+            .read(sessionControllerProvider.notifier)
+            .lock(reason: LockReason.passwordChanged);
+      }
+
+      if (context.mounted) {
+        showSettingsMessage(
+          context,
+          hadBiometrics
+              ? context.l10n.masterPasswordChangedBiometricsOff
+              : context.l10n.masterPasswordChanged,
+        );
+      }
+    }
   }
 }

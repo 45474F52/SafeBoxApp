@@ -2468,5 +2468,11 @@
                 "type": "String"
             }
         }
-    }
+    },
+    "legacyKitDecisionTitle": "Digital Legacy requires update",
+    "legacyKitDecisionMessage": "You have changed your master password. Old recovery shares (SSS) no longer match the new key. You must regenerate the shares or explicitly disable emergency access.",
+    "legacyKitDecisionUpdate": "Regenerate shares",
+    "legacyKitDecisionDisable": "Disable emergency access",
+    "legacyKitSharesTitle": "New Recovery Shares",
+    "legacyKitSharesMessage": "Save these new shares in secure locations. Old shares are now invalid."
 }

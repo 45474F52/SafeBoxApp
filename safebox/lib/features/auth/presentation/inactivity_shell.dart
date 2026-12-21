@@ -54,6 +54,7 @@ class _InactivityShellState extends ConsumerState<InactivityShell>
   }
 
   void _markActivity() {
+    if (ref.read(sessionControllerProvider) is! SessionUnlocked) return;
     if (_lastActivity != null) _lastActivity = DateTime.now();
     _touchEmergencyActivity();
   }
@@ -61,18 +62,29 @@ class _InactivityShellState extends ConsumerState<InactivityShell>
   void _onSession(SessionState session) {
     if (session is SessionUnlocked) {
       _lastActivity = DateTime.now();
-      _lastEmergencyWrite = null;
+      _lastEmergencyWrite = DateTime.now();
       _timer ??= Timer.periodic(_tick, (_) => _onTick());
+      unawaited(() async {
+        try {
+          await ref
+              .read(emergencyAccessRepositoryProvider)
+              .updateLastActivity();
+        } catch (_) {
+          // best effort: конфиг выключен или недоступен
+        }
+      }());
     } else {
       _timer?.cancel();
       _timer = null;
       _lastActivity = null;
+      _lastEmergencyWrite = null;
       _timeout = null;
       _lockOnBackground = true;
     }
   }
 
   void _touchEmergencyActivity() {
+    if (ref.read(sessionControllerProvider) is! SessionUnlocked) return;
     final now = DateTime.now();
     final last = _lastEmergencyWrite;
     if (last != null && now.difference(last) < _emergencyWriteInterval) return;

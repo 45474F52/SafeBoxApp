@@ -38,6 +38,7 @@ final class EmergencyAccessRepositoryImpl implements EmergencyAccessRepository {
               DateTime.now().toUtc().toIso8601String(),
         ).toUtc(),
         isEnabled: json['isEnabled'] as bool? ?? false,
+        needsReenrollment: json['needsReenrollment'] as bool? ?? false,
       );
     } on FileSystemException catch (_) {
       throw StorageException('emergency_access_config_io');
@@ -64,6 +65,7 @@ final class EmergencyAccessRepositoryImpl implements EmergencyAccessRepository {
       'threshold': config.threshold,
       'lastActivity': config.lastActivity.toUtc().toIso8601String(),
       'isEnabled': config.isEnabled,
+      'needsReenrollment': config.needsReenrollment,
     });
 
     var backedUp = false;
@@ -115,6 +117,7 @@ final class EmergencyAccessRepositoryImpl implements EmergencyAccessRepository {
         threshold: config.threshold,
         lastActivity: _now().toUtc(),
         isEnabled: config.isEnabled,
+        needsReenrollment: config.needsReenrollment,
       ),
     );
   }
@@ -136,6 +139,22 @@ final class EmergencyAccessRepositoryImpl implements EmergencyAccessRepository {
   Future<void> disable() async {
     final config = await getConfig();
     if (config == null) return;
-    await saveConfig(config.copyWith(isEnabled: false));
+    await saveConfig(
+      config.copyWith(isEnabled: false, needsReenrollment: false),
+    );
+  }
+
+  @override
+  Future<void> markNeedsReenrollment() async {
+    final config = await getConfig();
+    if (config == null) return;
+    await saveConfig(config.copyWith(needsReenrollment: true));
+  }
+
+  @override
+  Future<void> clearNeedsReenrollment() async {
+    final config = await getConfig();
+    if (config == null) return;
+    await saveConfig(config.copyWith(needsReenrollment: false));
   }
 }

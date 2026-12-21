@@ -1,9 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/domain/security/master_password_strength.dart';
+import 'package:safebox/domain/session/session_state.dart';
+import 'package:safebox/features/settings/application/change_master_password_controller.dart';
 import 'package:safebox/features/settings/application/settings_controller.dart';
-import 'package:safebox/features/settings/presentation/widgets/change_master_passwords_dialog.dart';
+import 'package:safebox/features/settings/presentation/widgets/change_master_password_dialog.dart';
 
 /// Только когда флаг = weak. null (старые пользователи) — тихо.
 class MasterPasswordWarningTile extends ConsumerWidget {
@@ -22,13 +25,8 @@ class MasterPasswordWarningTile extends ConsumerWidget {
       onTap: () => _change(context, ref),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        // Используем LayoutBuilder, чтобы реагировать на ширину именно этого виджета,
-        // а не всего экрана.
         child: LayoutBuilder(
           builder: (context, constraints) {
-            // 320px — примерная минимальная ширина, при которой текст
-            // с кнопкой еще могут ужиться в одной строке без ломания слов.
-            // Можно подобрать значение опытным путем.
             final isCramped = constraints.maxWidth < 320;
 
             final textColumn = Column(
@@ -60,7 +58,6 @@ class MasterPasswordWarningTile extends ConsumerWidget {
               child: Text(context.l10n.settingsMasterPasswordWeakAction),
             );
 
-            // Общая левая часть с иконкой и текстом
             Widget content = Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -74,7 +71,6 @@ class MasterPasswordWarningTile extends ConsumerWidget {
             );
 
             if (isCramped) {
-              // Если тесно: иконка и текст сверху, кнопка снизу справа
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -85,14 +81,11 @@ class MasterPasswordWarningTile extends ConsumerWidget {
               );
             }
 
-            // Если места достаточно: всё в одну строку
             return Row(
-              // Выравниваем кнопку по центру относительно блока с текстом
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(child: content),
                 const SizedBox(width: 12),
-                // Убираем Padding(top: 2), так как центрирование сделает своё дело
                 actionButton,
               ],
             );
@@ -103,13 +96,25 @@ class MasterPasswordWarningTile extends ConsumerWidget {
   }
 
   Future<void> _change(BuildContext context, WidgetRef ref) async {
-    final changed = await showDialog<bool>(
+    final outcome = await showDialog<ChangeMasterPasswordOutcome?>(
       context: context,
       barrierDismissible: false,
       builder: (_) => const ChangeMasterPasswordDialog(),
     );
-    if (changed == true && context.mounted) {
-      ref.invalidate(settingsControllerProvider);
+
+    if (!context.mounted || outcome == null) return;
+
+    if (outcome == ChangeMasterPasswordOutcome.success ||
+        outcome == ChangeMasterPasswordOutcome.successLegacyRequired) {
+      if (context.mounted) {
+        await ref
+            .read(sessionControllerProvider.notifier)
+            .lock(reason: LockReason.passwordChanged);
+      }
+
+      if (context.mounted) {
+        ref.invalidate(settingsControllerProvider);
+      }
     }
   }
 }

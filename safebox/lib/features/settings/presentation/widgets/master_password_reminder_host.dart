@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/app/providers/providers.dart';
+import 'package:safebox/domain/session/session_state.dart';
+import 'package:safebox/features/settings/application/change_master_password_controller.dart';
 import 'package:safebox/features/settings/application/master_password_reminder_controller.dart';
 import 'package:safebox/features/settings/application/settings_controller.dart';
-import 'package:safebox/features/settings/presentation/widgets/change_master_passwords_dialog.dart';
+import 'package:safebox/features/settings/presentation/widgets/change_master_password_dialog.dart';
 
-/// Хост напоминания.
 class MasterPasswordReminderHost extends ConsumerStatefulWidget {
   const MasterPasswordReminderHost({super.key, required this.child});
 
@@ -62,16 +64,30 @@ class _MasterPasswordReminderHostState
       );
 
       if (!mounted || change != true) return;
-      final changed = await showDialog<bool>(
+
+      final outcome = await showDialog<ChangeMasterPasswordOutcome?>(
         context: context,
         barrierDismissible: false,
         builder: (_) => const ChangeMasterPasswordDialog(),
       );
-      if (!mounted || changed != true) return;
-      ref.invalidate(settingsControllerProvider);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.masterPasswordChanged)),
-      );
+
+      if (!mounted || outcome == null) return;
+
+      if (outcome == ChangeMasterPasswordOutcome.success ||
+          outcome == ChangeMasterPasswordOutcome.successLegacyRequired) {
+        if (context.mounted) {
+          await ref
+              .read(sessionControllerProvider.notifier)
+              .lock(reason: LockReason.passwordChanged);
+        }
+
+        if (mounted) {
+          ref.invalidate(settingsControllerProvider);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(context.l10n.masterPasswordChanged)),
+          );
+        }
+      }
     } finally {
       _dialogOpen = false;
     }

@@ -7,7 +7,6 @@ import 'package:safebox/features/settings/application/change_master_password_con
 import 'package:safebox/shared/widgets/app_secure_field.dart';
 import 'package:safebox/shared/widgets/master_password_strength_bar.dart';
 
-/// Модальный диалог: пока идёт ротация — не закрывается и не принимает ввод.
 class ChangeMasterPasswordDialog extends ConsumerStatefulWidget {
   const ChangeMasterPasswordDialog({super.key});
 
@@ -48,19 +47,27 @@ class _ChangeMasterPasswordDialogState
     }
     setState(() => _errorKey = null);
 
-    final error = await controller.submit(
+    final outcome = await controller.submit(
       current: _current.text,
       next: _next.text,
     );
     if (!mounted) return;
-    if (error == null) {
+
+    if (outcome == ChangeMasterPasswordOutcome.success ||
+        outcome == ChangeMasterPasswordOutcome.successLegacyRequired) {
       _current.clear();
       _next.clear();
       _repeat.clear();
-      Navigator.of(context).pop(true);
+      Navigator.of(context).pop(outcome);
       return;
     }
-    setState(() => _errorKey = error);
+
+    final errorKey = switch (outcome) {
+      ChangeMasterPasswordOutcome.wrongCurrent =>
+        'changeMasterPasswordWrongCurrent',
+      _ => 'changeMasterPasswordFailed',
+    };
+    setState(() => _errorKey = errorKey);
   }
 
   Future<void> _onNextChanged(String value) async {
@@ -77,18 +84,18 @@ class _ChangeMasterPasswordDialogState
 
   @override
   Widget build(BuildContext context) {
-    final busy = ref.watch(changeMasterPasswordControllerProvider);
+    final state = ref.watch(changeMasterPasswordControllerProvider);
     final errorText = _errorKey == null ? null : _message(_errorKey!);
 
     return PopScope(
-      canPop: !busy,
+      canPop: !state.isSubmitting,
       child: AlertDialog(
         scrollable: true,
         title: Text(context.l10n.changeMasterPasswordTitle),
         content: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 420, maxWidth: 1024),
           child: AbsorbPointer(
-            absorbing: busy,
+            absorbing: state.isSubmitting,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -140,7 +147,7 @@ class _ChangeMasterPasswordDialogState
                       ),
                     ),
                   ),
-                if (busy)
+                if (state.isSubmitting)
                   Padding(
                     padding: const EdgeInsets.only(top: 16),
                     child: Row(
@@ -163,11 +170,13 @@ class _ChangeMasterPasswordDialogState
         ),
         actions: [
           TextButton(
-            onPressed: busy ? null : () => Navigator.of(context).pop(false),
+            onPressed: state.isSubmitting
+                ? null
+                : () => Navigator.of(context).pop(),
             child: Text(context.l10n.cancel),
           ),
           FilledButton(
-            onPressed: busy ? null : _submit,
+            onPressed: state.isSubmitting ? null : _submit,
             child: Text(context.l10n.changeMasterPasswordAction),
           ),
         ],

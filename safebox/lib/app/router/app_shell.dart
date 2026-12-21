@@ -24,11 +24,11 @@ import 'package:safebox/features/notes/presentation/list/notes_selection_header.
 import 'package:safebox/features/otp/application/otp_list_controller.dart';
 import 'package:safebox/features/otp/application/otp_list_state.dart';
 import 'package:safebox/features/otp/presentation/list/otp_app_bar_actions.dart';
-import 'package:safebox/features/otp/presentation/list/otp_selection_header.dart';
 import 'package:safebox/features/passwords/application/passwords_list_controller.dart';
 import 'package:safebox/features/passwords/application/passwords_list_state.dart';
 import 'package:safebox/features/passwords/presentation/list/passwords_app_bar_actions.dart';
 import 'package:safebox/features/passwords/presentation/list/passwords_selection_header.dart';
+import 'package:safebox/features/recovery/presentation/widgets/legacy_kit_decision_host.dart';
 import 'package:safebox/features/settings/application/settings_controller.dart';
 import 'package:safebox/features/settings/presentation/widgets/master_password_reminder_host.dart';
 import 'package:safebox/features/sync/presentation/sync_app_bar_actions.dart';
@@ -53,36 +53,38 @@ class AppShell extends ConsumerWidget {
     );
     final selectionMode = _isSelectionMode(currentIndex, ref);
     return PairingDialogHost(
-      child: MasterPasswordReminderHost(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final width = constraints.maxWidth;
-            if (width < Breakpoints.rail) {
-              return _CompactShell(
-                navigationShell: navigationShell,
-                currentIndex: currentIndex,
-                sections: sections,
-                selectionMode: selectionMode,
-                ref: ref,
-              );
-            } else if (width < Breakpoints.wide) {
-              return _RailShell(
-                navigationShell: navigationShell,
-                currentIndex: currentIndex,
-                selectionMode: selectionMode,
-                ref: ref,
-                extended: false,
-              );
-            } else {
-              return _RailShell(
-                navigationShell: navigationShell,
-                currentIndex: currentIndex,
-                selectionMode: selectionMode,
-                ref: ref,
-                extended: true,
-              );
-            }
-          },
+      child: LegacyKitDecisionHost(
+        child: MasterPasswordReminderHost(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final width = constraints.maxWidth;
+              if (width < Breakpoints.rail) {
+                return _CompactShell(
+                  navigationShell: navigationShell,
+                  currentIndex: currentIndex,
+                  sections: sections,
+                  selectionMode: selectionMode,
+                  ref: ref,
+                );
+              } else if (width < Breakpoints.wide) {
+                return _RailShell(
+                  navigationShell: navigationShell,
+                  currentIndex: currentIndex,
+                  selectionMode: selectionMode,
+                  ref: ref,
+                  extended: false,
+                );
+              } else {
+                return _RailShell(
+                  navigationShell: navigationShell,
+                  currentIndex: currentIndex,
+                  selectionMode: selectionMode,
+                  ref: ref,
+                  extended: true,
+                );
+              }
+            },
+          ),
         ),
       ),
     );
@@ -150,7 +152,7 @@ List<Widget> _branchActions(int index) => switch (index) {
 AppBar _selectionAppBar(int index) {
   final Widget header = switch (index) {
     0 => const PasswordsSelectionHeader(),
-    1 => const OtpSelectionHeader(),
+    1 => const CardsSelectionHeader(),
     2 => const CardsSelectionHeader(),
     3 => const NotesSelectionHeader(),
     4 => const IdentitiesSelectionHeader(),

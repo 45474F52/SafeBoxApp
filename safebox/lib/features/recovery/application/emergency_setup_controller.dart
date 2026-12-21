@@ -42,8 +42,10 @@ final class EmergencySetupState {
   );
 }
 
+/// Session-scoped: нужен, чтобы LegacyKitDecisionHost мог подготовить shares
+/// ДО монтирования SharesScreen, не рискуя автодиспозом между push-ом.
 final emergencySetupControllerProvider =
-    NotifierProvider.autoDispose<EmergencySetupController, EmergencySetupState>(
+    NotifierProvider<EmergencySetupController, EmergencySetupState>(
       EmergencySetupController.new,
     );
 
@@ -109,6 +111,7 @@ class EmergencySetupController extends Notifier<EmergencySetupState> {
               threshold: state.threshold,
               lastActivity: DateTime.now().toUtc(),
               isEnabled: true,
+              needsReenrollment: false,
             ),
           );
 
@@ -150,5 +153,18 @@ class EmergencySetupController extends Notifier<EmergencySetupState> {
       busy.end();
       if (!_disposed) state = state.copyWith(isGenerating: false);
     }
+  }
+
+  /// Используется LegacyKitDecisionHost для передачи новых шар
+  /// после смены мастер-пароля на экран SharesScreen.
+  void prepareReshare(List<Sensitive<String>> shares, int threshold) {
+    if (_disposed) return;
+    state = state.copyWith(shares: shares, generatedThreshold: threshold);
+  }
+
+  /// Очистка после того, как пользователь просмотрел shares.
+  void clearShares() {
+    if (_disposed) return;
+    state = state.copyWith(shares: const [], generatedThreshold: 0);
   }
 }

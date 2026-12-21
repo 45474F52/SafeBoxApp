@@ -159,6 +159,7 @@ class _EmergencyRecoveryScreenState
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Column(
                 children: [
+                  const SizedBox(height: 8),
                   LinearProgressIndicator(value: progress),
                   const SizedBox(height: 8),
                   Text(

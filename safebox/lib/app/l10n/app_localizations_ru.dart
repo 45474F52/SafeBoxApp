@@ -4930,4 +4930,24 @@ class AppLocalizationsRu extends AppLocalizations {
   String hotkeyRegisterFailed(String actions) {
     return 'Не удалось зарегистрировать: $actions. Назначьте другое сочетание.';
   }
+
+  @override
+  String get legacyKitDecisionTitle => 'Цифровое наследие требует обновления';
+
+  @override
+  String get legacyKitDecisionMessage =>
+      'Вы сменили мастер-пароль. Старые фрагменты восстановления (SSS) больше не подойдут к новому ключу. Необходимо обновить фрагменты или явно отключить аварийный доступ.';
+
+  @override
+  String get legacyKitDecisionUpdate => 'Обновить фрагменты';
+
+  @override
+  String get legacyKitDecisionDisable => 'Отключить аварийный доступ';
+
+  @override
+  String get legacyKitSharesTitle => 'Новые фрагменты восстановления';
+
+  @override
+  String get legacyKitSharesMessage =>
+      'Сохраните эти новые фрагменты в надежных местах. Старые фрагменты больше недействительны.';
 }

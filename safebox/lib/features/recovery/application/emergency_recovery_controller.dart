@@ -4,6 +4,7 @@ import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/app/providers/usecases.dart';
 import 'package:safebox/core/crypto/vault_key.dart';
 import 'package:safebox/core/error/auth_exception.dart';
+import 'package:safebox/core/error/vault_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/domain/entities/emergency_access_config.dart';
@@ -242,6 +243,8 @@ class EmergencyRecoveryController extends Notifier<EmergencyRecoveryState> {
         case ResetMasterPasswordStatus.failed:
           return 'resetPasswordFailed';
       }
+    } on VaultException catch (_) {
+      return 'recovery_invalid_key';
     } on AuthException catch (e) {
       return e.message == 'emergency_not_active'
           ? 'emergencyNotActive'

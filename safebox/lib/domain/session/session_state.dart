@@ -1,6 +1,6 @@
 import 'package:safebox/core/crypto/vault_key.dart';
 
-enum LockReason { initial, manual, timeout, exit }
+enum LockReason { initial, manual, timeout, background, passwordChanged }
 
 sealed class SessionState {}
 
