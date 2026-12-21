@@ -6,6 +6,9 @@ import 'package:safebox/domain/entities/app_settings.dart';
 const double _kSwatchRing = 42;
 const double _kSwatchGap = 8;
 const double _kRingStroke = 2;
+const int _kColumns = 4;
+const double _kGridWidth =
+    _kSwatchRing * _kColumns + _kSwatchGap * (_kColumns - 1);
 const EdgeInsets _kRingPadding = EdgeInsets.all(4);
 const Duration _kAnim = Duration(milliseconds: 180);
 const Curve _kCurve = Curves.easeOutCubic;
@@ -61,18 +64,25 @@ class AccentColorTile extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Wrap(
-            spacing: _kSwatchGap,
-            runSpacing: _kSwatchGap,
-            children: [
-              for (final accent in AppAccentColor.values)
-                _AccentSwatch(
-                  color: accent.color,
-                  label: accent.label(context.l10n),
-                  selected: accent == selected,
-                  onTap: () => onChanged(accent),
-                ),
-            ],
+          // Фиксированная сетка _kColumns колонок: ряды всегда симметричны.
+          Center(
+            child: SizedBox(
+              width: _kGridWidth,
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                spacing: _kSwatchGap,
+                runSpacing: _kSwatchGap,
+                children: [
+                  for (final accent in AppAccentColor.values)
+                    _AccentSwatch(
+                      color: accent.color,
+                      label: accent.label(context.l10n),
+                      selected: accent == selected,
+                      onTap: () => onChanged(accent),
+                    ),
+                ],
+              ),
+            ),
           ),
         ],
       ),

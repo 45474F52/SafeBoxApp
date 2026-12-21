@@ -6,8 +6,11 @@ import 'package:safebox/core/crypto/sync_crypto.dart';
 import 'package:safebox/core/error/sync_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/core/platform/multicast_lock.dart';
+import 'package:safebox/data/mappers/dto_utils.dart';
 import 'package:safebox/data/mappers/sync_protocol_dto.dart';
 import 'package:safebox/data/sync/transport/sync_protocol.dart';
+import 'package:safebox/domain/entities/device_icon.dart';
+import 'package:safebox/domain/entities/paired_device.dart';
 import 'package:safebox/domain/entities/peer.dart';
 import 'package:safebox/domain/repositories/paired_devices_repository.dart';
 import 'package:safebox/domain/sync/discovery_service.dart';
@@ -30,11 +33,13 @@ final class DiscoveryServiceImpl implements DiscoveryService {
     required SyncCrypto crypto,
     required PairedDevicesRepository paired,
     required String Function() alias,
+    required DeviceIcon Function() deviceIcon,
     required int Function() port,
     MulticastLock? multicastLock,
   }) : _crypto = crypto,
        _paired = paired,
        _alias = alias,
+       _deviceIcon = deviceIcon,
        _port = port,
        _multicastLock = multicastLock ?? MulticastLock() {
     _controller.onListen = _emitForce;
@@ -43,6 +48,7 @@ final class DiscoveryServiceImpl implements DiscoveryService {
   final SyncCrypto _crypto;
   final PairedDevicesRepository _paired;
   final String Function() _alias;
+  final DeviceIcon Function() _deviceIcon;
   final int Function() _port;
   final MulticastLock _multicastLock;
 
@@ -247,17 +253,24 @@ final class DiscoveryServiceImpl implements DiscoveryService {
     if (existing == null && _entries.length >= SyncProtocol.maxPeers) return;
 
     final alias = SyncProtocol.sanitizeAlias(dto.alias);
+    final icon = DtoUtils.enumOr(
+      DeviceIcon.values,
+      dto.deviceIcon,
+      DeviceIcon.auto,
+    );
     final changed =
         existing == null ||
         existing.alias != alias ||
         existing.ip != ip ||
-        existing.port != dto.port;
+        existing.port != dto.port ||
+        existing.deviceIcon != icon;
 
     _entries[dto.fingerprint] = _PeerEntry(
       alias: alias,
       ip: ip,
       port: dto.port,
       fingerprint: dto.fingerprint,
+      deviceIcon: icon,
       lastSeen: DateTime.now(),
     );
     if (changed) _emit();
@@ -294,6 +307,7 @@ final class DiscoveryServiceImpl implements DiscoveryService {
           version: SyncProtocol.version,
           port: port,
           fingerprint: identity.fingerprint,
+          deviceIcon: _deviceIcon().name,
         ).toJson(),
       ),
     );
@@ -329,14 +343,16 @@ final class DiscoveryServiceImpl implements DiscoveryService {
 
   Future<void> _publish({bool force = false}) async {
     if (_controller.isClosed) return;
-    var trusted = const <String>{};
+    var trusted = const <String, PairedDevice>{};
     try {
-      trusted = (await _paired.getAll()).map((d) => d.fingerprint).toSet();
+      final devices = await _paired.getAll();
+      trusted = {for (final d in devices) d.fingerprint: d};
     } on SyncException catch (e) {
       AppLogger.warning(
         'Discovery: trusted list unavailable (${e.runtimeType})',
       );
     }
+    await _refreshStoredIcons(trusted);
     final list =
         _entries.values
             .map(
@@ -345,7 +361,8 @@ final class DiscoveryServiceImpl implements DiscoveryService {
                 ip: e.ip,
                 port: e.port,
                 fingerprint: e.fingerprint,
-                isPaired: trusted.contains(e.fingerprint),
+                isPaired: trusted.containsKey(e.fingerprint),
+                deviceIcon: e.deviceIcon,
               ),
             )
             .toList()
@@ -353,6 +370,21 @@ final class DiscoveryServiceImpl implements DiscoveryService {
     if (!force && _samePeers(list, _last)) return;
     _last = list;
     _controller.add(list);
+  }
+
+  /// Иконка сопряжённого устройства могла смениться на той стороне.
+  /// auto (старая версия пира) не затирает сохранённую конкретную иконку.
+  Future<void> _refreshStoredIcons(Map<String, PairedDevice> trusted) async {
+    for (final entry in _entries.values) {
+      final stored = trusted[entry.fingerprint];
+      if (stored == null || entry.deviceIcon == DeviceIcon.auto) continue;
+      if (stored.deviceIcon == entry.deviceIcon) continue;
+      try {
+        await _paired.save(stored.copyWith(deviceIcon: entry.deviceIcon));
+      } on SyncException catch (e) {
+        AppLogger.warning('Discovery: icon refresh failed (${e.runtimeType})');
+      }
+    }
   }
 
   bool _samePeers(List<Peer>? a, List<Peer>? b) {
@@ -372,6 +404,7 @@ final class _PeerEntry {
     required this.ip,
     required this.port,
     required this.fingerprint,
+    required this.deviceIcon,
     required this.lastSeen,
   });
 
@@ -379,5 +412,6 @@ final class _PeerEntry {
   final String ip;
   final int port;
   final String fingerprint;
+  final DeviceIcon deviceIcon;
   final DateTime lastSeen;
 }

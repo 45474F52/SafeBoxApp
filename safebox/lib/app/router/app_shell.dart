@@ -3,16 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/domain/entities/nav_section.dart';
 import 'package:safebox/features/auth/application/lock_controller.dart';
+import 'package:safebox/features/settings/application/settings_controller.dart';
 import 'package:safebox/features/settings/presentation/widgets/master_password_reminder_host.dart';
 import 'package:safebox/features/sync/presentation/widgets/pairing_dialog_host.dart';
 import 'package:safebox/shared/layout/breakpoints.dart';
 import 'package:safebox/shared/undo/undo_banner.dart';
 
+/// Индексы веток StatefulShellRoute (см. app_router.dart):
 /// 0 - passwords, 1 - otp, 2 - cards, 3 - notes, 4 - identity,
-/// 5 - history, 6 - settings, 7 - sync
-const List<int> _compactBranches = [0, 1, 2, 3, 5, 6];
-
+/// 5 - history, 6 - settings, 7 - sync.
 class AppShell extends ConsumerWidget {
   final StatefulNavigationShell navigationShell;
   const AppShell({super.key, required this.navigationShell});
@@ -20,6 +21,11 @@ class AppShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currentIndex = navigationShell.currentIndex;
+    final sections = ref.watch(
+      settingsControllerProvider.select(
+        (s) => s.value?.bottomNavSections ?? NavSection.defaultBottomBar,
+      ),
+    );
     return PairingDialogHost(
       child: MasterPasswordReminderHost(
         child: LayoutBuilder(
@@ -29,6 +35,7 @@ class AppShell extends ConsumerWidget {
               return _CompactShell(
                 navigationShell: navigationShell,
                 currentIndex: currentIndex,
+                sections: sections,
                 ref: ref,
               );
             } else if (width < Breakpoints.wide) {
@@ -56,40 +63,59 @@ class AppShell extends ConsumerWidget {
 class _CompactShell extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
   final int currentIndex;
+  final List<NavSection> sections;
   final WidgetRef ref;
   const _CompactShell({
     required this.navigationShell,
     required this.currentIndex,
+    required this.sections,
     required this.ref,
   });
 
   @override
   Widget build(BuildContext context) {
-    final mapped = _compactBranches.indexOf(currentIndex);
-    final navIndex = mapped < 0 ? 0 : mapped;
+    final l10n = context.l10n;
+    final width = MediaQuery.sizeOf(context).width;
+    final menuSections = [
+      for (final section in NavSection.values)
+        if (!sections.contains(section)) section,
+    ];
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(_getTitle(currentIndex, context.l10n)),
+        // На узких экранах title скрыт: контекст даёт подсвеченный таб.
+        title: width < Breakpoints.mobile
+            ? null
+            : Text(_getTitle(currentIndex, l10n)),
         actions: [
           IconButton(
             icon: const Icon(Icons.search),
-            tooltip: context.l10n.searchAction,
+            tooltip: l10n.searchAction,
             onPressed: () => context.push('/vault/search'),
           ),
           IconButton(
-            icon: const Icon(Icons.sync),
-            tooltip: context.l10n.syncTab,
-            onPressed: () => navigationShell.goBranch(7),
-          ),
-          IconButton(
-            icon: const Icon(Icons.person_outline),
-            tooltip: context.l10n.identitiesTab,
-            onPressed: () => navigationShell.goBranch(4),
-          ),
-          IconButton(
             icon: const Icon(Icons.lock_outline),
-            tooltip: context.l10n.lock,
+            tooltip: l10n.lock,
             onPressed: () => ref.read(lockControllerProvider.notifier).lock(),
+          ),
+          PopupMenuButton<int>(
+            icon: const Icon(Icons.more_vert),
+            tooltip: l10n.moreActions,
+            onSelected: (branch) => navigationShell.goBranch(branch),
+            itemBuilder: (context) => [
+              for (final section in menuSections)
+                PopupMenuItem(
+                  value: _sectionBranch(section),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(_sectionIcon(section), size: 20),
+                      const SizedBox(width: 12),
+                      Text(_sectionLabel(section, l10n)),
+                    ],
+                  ),
+                ),
+            ],
           ),
         ],
       ),
@@ -99,43 +125,73 @@ class _CompactShell extends StatelessWidget {
           const Positioned(left: 0, right: 0, bottom: 0, child: UndoBanner()),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: navIndex,
-        labelBehavior: MediaQuery.sizeOf(context).width < 420
-            ? NavigationDestinationLabelBehavior.onlyShowSelected
-            : NavigationDestinationLabelBehavior.alwaysShow,
-        onDestinationSelected: (index) {
-          final branchIndex = _compactBranches[index];
-          navigationShell.goBranch(branchIndex);
-        },
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.key),
-            label: context.l10n.passwordsTab,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.security),
-            label: context.l10n.otpTab,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.credit_card),
-            label: context.l10n.cardsTab,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.description),
-            label: context.l10n.notesTab,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.history),
-            label: context.l10n.historyTitle,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.settings),
-            label: context.l10n.settingsTab,
-          ),
-        ],
+      bottomNavigationBar: _CompactNavBar(
+        sections: sections,
+        currentIndex: currentIndex,
+        onBranchSelected: navigationShell.goBranch,
       ),
     );
+  }
+}
+
+class _CompactNavBar extends StatelessWidget {
+  const _CompactNavBar({
+    required this.sections,
+    required this.currentIndex,
+    required this.onBranchSelected,
+  });
+
+  final List<NavSection> sections;
+  final int currentIndex;
+  final ValueChanged<int> onBranchSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final width = MediaQuery.sizeOf(context).width;
+    final branches = [for (final section in sections) _sectionBranch(section)];
+    final navIndex = branches.indexOf(currentIndex);
+    final hasSelection = navIndex >= 0;
+
+    // selectedIndex non-nullable: при отсутствии совпадения подсветку
+    // гасим визуально (прозрачный индикатор + unselected-цвета).
+    Widget bar = NavigationBar(
+      selectedIndex: hasSelection ? navIndex : 0,
+      indicatorColor: hasSelection ? null : Colors.transparent,
+      labelBehavior: hasSelection && width < Breakpoints.mobile
+          ? NavigationDestinationLabelBehavior.onlyShowSelected
+          : NavigationDestinationLabelBehavior.alwaysHide,
+      labelTextStyle: WidgetStateProperty.resolveWith((states) {
+        final selected = hasSelection && states.contains(WidgetState.selected);
+        return theme.textTheme.labelSmall?.copyWith(
+          overflow: TextOverflow.ellipsis,
+          color: selected ? scheme.onSurface : scheme.onSurfaceVariant,
+          fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+        );
+      }),
+      onDestinationSelected: (index) => onBranchSelected(branches[index]),
+      destinations: [
+        for (final section in sections)
+          NavigationDestination(
+            icon: Icon(_sectionIcon(section)),
+            label: _sectionLabel(section, l10n),
+          ),
+      ],
+    );
+
+    if (!hasSelection) {
+      bar = NavigationBarTheme(
+        data: NavigationBarTheme.of(context).copyWith(
+          iconTheme: WidgetStatePropertyAll(
+            IconThemeData(color: scheme.onSurfaceVariant),
+          ),
+        ),
+        child: bar,
+      );
+    }
+    return bar;
   }
 }
 
@@ -240,6 +296,40 @@ class _RailShell extends StatelessWidget {
     );
   }
 }
+
+int _sectionBranch(NavSection section) => switch (section) {
+  NavSection.passwords => 0,
+  NavSection.otp => 1,
+  NavSection.cards => 2,
+  NavSection.notes => 3,
+  NavSection.identities => 4,
+  NavSection.history => 5,
+  NavSection.settings => 6,
+  NavSection.sync => 7,
+};
+
+IconData _sectionIcon(NavSection section) => switch (section) {
+  NavSection.passwords => Icons.key,
+  NavSection.otp => Icons.security,
+  NavSection.cards => Icons.credit_card,
+  NavSection.notes => Icons.description,
+  NavSection.identities => Icons.person_outline,
+  NavSection.history => Icons.history,
+  NavSection.settings => Icons.settings,
+  NavSection.sync => Icons.sync,
+};
+
+String _sectionLabel(NavSection section, AppLocalizations l10n) =>
+    switch (section) {
+      NavSection.passwords => l10n.passwordsTab,
+      NavSection.otp => l10n.otpTab,
+      NavSection.cards => l10n.cardsTab,
+      NavSection.notes => l10n.notesTab,
+      NavSection.identities => l10n.identitiesTab,
+      NavSection.history => l10n.historyTitle,
+      NavSection.settings => l10n.settingsTab,
+      NavSection.sync => l10n.syncTab,
+    };
 
 String _getTitle(int index, AppLocalizations strings) {
   switch (index) {

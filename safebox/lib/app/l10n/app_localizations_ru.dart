@@ -4746,4 +4746,185 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsDeviceAliasHint => 'Отображается другим устройствам';
+
+  @override
+  String get moreActions => 'Ещё';
+
+  @override
+  String get settingsNavPanel => 'Панель навигации';
+
+  @override
+  String get settingsNavPanelHint => 'Выберите разделы для нижней панели';
+
+  @override
+  String get navPanelDialogHint => 'От 2 до 5 разделов. Остальные — в меню ⋮.';
+
+  @override
+  String navPanelSelectedCount(int count, int max) {
+    return 'Выбрано $count из $max';
+  }
+
+  @override
+  String get settingsDeviceSection => 'Устройство';
+
+  @override
+  String get settingsDeviceIcon => 'Иконка устройства';
+
+  @override
+  String get settingsDeviceIconHint =>
+      'Отображается при шеринге и синхронизации';
+
+  @override
+  String get deviceIconAuto => 'Авто';
+
+  @override
+  String get deviceIconPhone => 'Телефон';
+
+  @override
+  String get deviceIconTablet => 'Планшет';
+
+  @override
+  String get deviceIconLaptop => 'Ноутбук';
+
+  @override
+  String get deviceIconDesktop => 'Компьютер';
+
+  @override
+  String get deviceIconServer => 'Сервер';
+
+  @override
+  String get deviceIconWatch => 'Часы';
+
+  @override
+  String get deviceIconOther => 'Другое';
+
+  @override
+  String get settingsQrSharing => 'Шеринг по QR';
+
+  @override
+  String get settingsCsvTransfer => 'Импорт / Экспорт CSV';
+
+  @override
+  String get settingsCsvTransferHint =>
+      'Незашифрованный формат для переноса записей';
+
+  @override
+  String get settingsArchives => 'Зашифрованные архивы';
+
+  @override
+  String get settingsArchivesHint => 'Экспорт и импорт с паролем';
+
+  @override
+  String get settingsConfigBackup => 'Резервная копия настроек';
+
+  @override
+  String get settingsConfigBackupHint =>
+      'Экспорт и восстановление настроек приложения';
+
+  @override
+  String get settingsRepository => 'Репозиторий';
+
+  @override
+  String get settingsRepositoryHint => 'Исходный код на GitHub';
+
+  @override
+  String get settingsContacts => 'Контакты';
+
+  @override
+  String get settingsContactsHint => 'Связаться с разработчиком';
+
+  @override
+  String get settingsContactEmail => 'Email';
+
+  @override
+  String get settingsContactTelegram => 'Telegram';
+
+  @override
+  String get settingsContactWebsite => 'Сайт';
+
+  @override
+  String get settingsThirdPartyLicenses => 'Сторонние лицензии';
+
+  @override
+  String get settingsThirdPartyLicensesHint => 'Лицензии используемых пакетов';
+
+  @override
+  String get settingsLinkError => 'Не удалось открыть ссылку';
+
+  @override
+  String get settingsLicenseLoadError => 'Не удалось загрузить текст лицензии';
+
+  @override
+  String get settingsHotkeysSection => 'Горячие клавиши';
+
+  @override
+  String get hotkeysTitle => 'Горячие клавиши';
+
+  @override
+  String get hotkeysSubtitle => 'Глобальные и внутренние сочетания клавиш';
+
+  @override
+  String get hotkeyActionNewEntry => 'Новая запись';
+
+  @override
+  String get hotkeyActionFocusSearch => 'Фокус на поиск';
+
+  @override
+  String get hotkeyActionShowWindow => 'Показать окно';
+
+  @override
+  String get hotkeyActionGoBack => 'Назад';
+
+  @override
+  String get hotkeyChange => 'Изменить';
+
+  @override
+  String get hotkeyCurrent => 'Текущее';
+
+  @override
+  String get hotkeyNotAssigned => 'Не назначено';
+
+  @override
+  String get hotkeyReset => 'Сбросить по умолчанию';
+
+  @override
+  String get hotkeyResetConfirmTitle => 'Сбросить горячие клавиши?';
+
+  @override
+  String get hotkeyResetConfirmMessage =>
+      'Все сочетания вернутся к значениям по умолчанию.';
+
+  @override
+  String get hotkeyRecordTitle => 'Нажмите сочетание клавиш';
+
+  @override
+  String get hotkeyRecordHint =>
+      'Зажмите Ctrl, Alt, Shift или Win и нажмите клавишу. Esc — отмена.';
+
+  @override
+  String get hotkeyModifierRequired =>
+      'Сочетание должно включать Ctrl, Alt или Win';
+
+  @override
+  String get hotkeyConflictTitle => 'Сочетание уже занято';
+
+  @override
+  String hotkeyConflictMessage(String action) {
+    return 'Это сочетание уже используется для «$action». Поменять сочетания местами?';
+  }
+
+  @override
+  String get hotkeySwap => 'Поменять';
+
+  @override
+  String get hotkeyOsRejected =>
+      'Система отклонила сочетание. Возможно, оно занято другим приложением.';
+
+  @override
+  String get hotkeySaveFailed => 'Не удалось сохранить горячие клавиши';
+
+  @override
+  String hotkeyRegisterFailed(String actions) {
+    return 'Не удалось зарегистрировать: $actions. Назначьте другое сочетание.';
+  }
 }

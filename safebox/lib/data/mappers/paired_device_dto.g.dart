@@ -10,6 +10,7 @@ PairedDeviceDto _$PairedDeviceDtoFromJson(Map<String, dynamic> json) =>
     PairedDeviceDto(
       fingerprint: json['fingerprint'] as String,
       alias: json['alias'] as String,
+      deviceIcon: json['deviceIcon'] as String?,
       publicKey: json['publicKey'] as String,
       pairedAt: DateTime.parse(json['pairedAt'] as String),
       lastSeenAt: json['lastSeenAt'] == null
@@ -21,6 +22,7 @@ Map<String, dynamic> _$PairedDeviceDtoToJson(PairedDeviceDto instance) =>
     <String, dynamic>{
       'fingerprint': instance.fingerprint,
       'alias': instance.alias,
+      'deviceIcon': instance.deviceIcon,
       'publicKey': instance.publicKey,
       'pairedAt': instance.pairedAt.toIso8601String(),
       'lastSeenAt': instance.lastSeenAt?.toIso8601String(),

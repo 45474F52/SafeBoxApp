@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/providers/contracts.dart';
 import 'package:safebox/app/router/app_router.dart';
+import 'package:safebox/app/theme/device_icon.dart';
 import 'package:safebox/core/crypto/sync_crypto.dart';
 import 'package:safebox/core/error/sync_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
@@ -15,6 +16,7 @@ import 'package:safebox/data/hibp/hibp_cache.dart';
 import 'package:safebox/data/hibp/hibp_client.dart';
 import 'package:safebox/data/mappers/sync_payload_mapper.dart';
 import 'package:safebox/data/platform/autofill_sync_channel.dart';
+import 'package:safebox/data/platform/hotkey_service.dart';
 import 'package:safebox/data/platform/tray_service.dart';
 import 'package:safebox/data/security/asset_security_patterns_loader.dart';
 import 'package:safebox/data/sync/crypto/sync_crypto_impl.dart';
@@ -31,6 +33,7 @@ import 'package:safebox/data/sync/transport/sync_http_client.dart';
 import 'package:safebox/data/sync/transport/sync_server.dart';
 import 'package:safebox/data/sync/transport/sync_session_registry.dart';
 import 'package:safebox/domain/entities/app_settings.dart';
+import 'package:safebox/domain/entities/device_icon.dart';
 import 'package:safebox/domain/entities/emergency_access_config.dart';
 import 'package:safebox/domain/entities/paired_device.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
@@ -124,6 +127,12 @@ extension AppThemeModeX on AppThemeMode {
   };
 }
 
+final hotkeyServiceProvider = Provider<HotkeyService>((ref) {
+  final service = HotkeyService();
+  ref.onDispose(() => unawaited(service.dispose()));
+  return service;
+});
+
 // ── Tray ────────────────────────────────────────────────────────────────────
 
 /// keepAlive: трей живёт всё время жизни приложения.
@@ -205,6 +214,17 @@ final syncDeviceAliasProvider = Provider<String>(
   ),
 );
 
+/// Иконка устройства в LAN. auto резолвится здесь (на отправителе):
+/// принимающий не знает платформу пира.
+final syncDeviceIconProvider = Provider<DeviceIcon>((ref) {
+  final icon =
+      ref.watch(
+        settingsControllerProvider.select((s) => s.value?.deviceIcon),
+      ) ??
+      DeviceIcon.auto;
+  return icon.resolved;
+});
+
 final syncCryptoProvider = Provider<SyncCrypto>(
   (ref) => SyncCryptoImpl(store: SyncIdentityStore()),
 );
@@ -227,6 +247,7 @@ final syncServerProvider = Provider<SyncServer>(
     pairing: ref.watch(pairingServiceProvider) as PairingServiceImpl,
     registry: ref.watch(syncSessionRegistryProvider),
     alias: () => ref.read(syncDeviceAliasProvider),
+    deviceIcon: () => ref.read(syncDeviceIconProvider),
     exchange: ref.watch(syncExchangeHandlerProvider),
   ),
 );

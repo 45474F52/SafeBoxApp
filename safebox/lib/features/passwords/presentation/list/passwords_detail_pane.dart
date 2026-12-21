@@ -109,7 +109,8 @@ class _PasswordsDetailPaneState extends ConsumerState<PasswordsDetailPane> {
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
-              if (state.mode == PasswordsEditMode.edit) ...[
+              // Удаление — только из списка (свайп/меню/мультивыбор).
+              if (state.mode == PasswordsEditMode.edit)
                 IconButton(
                   icon: const Icon(Icons.qr_code),
                   tooltip: context.l10n.shareAction,
@@ -131,13 +132,6 @@ class _PasswordsDetailPaneState extends ConsumerState<PasswordsDetailPane> {
                           );
                         },
                 ),
-                IconButton(
-                  icon: const Icon(Icons.delete_outline),
-                  color: Theme.of(context).colorScheme.error,
-                  tooltip: context.l10n.passwordsDelete,
-                  onPressed: ctl.delete,
-                ),
-              ],
               IconButton(
                 icon: const Icon(Icons.close),
                 tooltip: context.l10n.close,

@@ -28,8 +28,12 @@ import 'package:safebox/features/recovery/presentation/shares_screen.dart';
 import 'package:safebox/features/scanner/presentation/smart_scan_screen.dart';
 import 'package:safebox/features/search/presentation/command_palette_screen.dart';
 import 'package:safebox/features/security_analysis/presentation/security_analysis_screen.dart';
+import 'package:safebox/features/settings/presentation/archive_transfer_screen.dart';
 import 'package:safebox/features/settings/presentation/audit_log_screen.dart';
+import 'package:safebox/features/settings/presentation/csv_transfer_screen.dart';
+import 'package:safebox/features/settings/presentation/hotkeys_screen.dart';
 import 'package:safebox/features/settings/presentation/integrity_check_screen.dart';
+import 'package:safebox/features/settings/presentation/settings_backup_screen.dart';
 import 'package:safebox/features/settings/presentation/settings_screen.dart';
 import 'package:safebox/features/share/presentation/scan/share_qr_scan_screen.dart';
 import 'package:safebox/features/share/presentation/share_receive_screen.dart';
@@ -286,6 +290,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'audit-log',
                     builder: (context, state) => const AuditLogScreen(),
+                  ),
+                  GoRoute(
+                    path: 'csv',
+                    builder: (context, state) => const CsvTransferScreen(),
+                  ),
+                  GoRoute(
+                    path: 'archives',
+                    builder: (context, state) => const ArchiveTransferScreen(),
+                  ),
+                  GoRoute(
+                    path: 'settings-backup',
+                    builder: (context, state) => const SettingsBackupScreen(),
+                  ),
+                  GoRoute(
+                    path: 'hotkeys',
+                    builder: (context, state) => const HotkeysScreen(),
                   ),
                 ],
               ),

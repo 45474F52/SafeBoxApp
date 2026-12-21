@@ -1,6 +1,11 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:safebox/domain/entities/device_icon.dart';
 import 'package:safebox/domain/entities/generator_defaults.dart';
+import 'package:safebox/domain/entities/hotkey_action.dart';
+import 'package:safebox/domain/entities/hotkey_config.dart';
+import 'package:safebox/domain/entities/nav_section.dart';
 import 'package:safebox/domain/entities/passphrase_defaults.dart';
+import 'package:safebox/domain/entities/hotkeys_defaults.dart';
 import 'package:safebox/domain/security/master_password_strength.dart';
 
 part 'app_settings.freezed.dart';
@@ -14,10 +19,10 @@ abstract class AppSettings with _$AppSettings {
   const factory AppSettings({
     @Default(Duration(minutes: 5)) Duration? autoLockTimeout,
     @Default(false) bool biometricsEnabled,
-    @Default(true) bool enableHibpCheck,
     @Default(AppThemeMode.system) AppThemeMode theme,
     @Default(AppAccentColor.purple) AppAccentColor accentColor,
     String? locale,
+    @Default(NavSection.defaultBottomBar) List<NavSection> bottomNavSections,
     @Default(true) bool lockOnBackground,
     @Default(true) bool closeToTray,
     @Default(true) bool screenshotProtectionEnabled,
@@ -25,6 +30,8 @@ abstract class AppSettings with _$AppSettings {
     @Default(false) bool autofillEnabled,
     @Default(false) bool autostartEnabled,
     @Default("localhost") String deviceAlias,
+    @Default(DeviceIcon.auto) DeviceIcon deviceIcon,
+    @Default(HotkeysDefaults.configs) Map<HotkeyAction, HotKeyConfig> hotkeys,
 
     @Default(GeneratorDefaults()) GeneratorDefaults generatorDefaults,
     @Default(PassphraseDefaults()) PassphraseDefaults passphraseDefaults,

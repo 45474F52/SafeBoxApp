@@ -87,7 +87,7 @@ class _NotesDetailPaneState extends ConsumerState<NotesDetailPane> {
                 ),
               ),
 
-              if (state.mode == NotesEditMode.edit) ...[
+              if (state.mode == NotesEditMode.edit)
                 IconButton(
                   icon: const Icon(Icons.qr_code),
                   tooltip: context.l10n.shareAction,
@@ -109,13 +109,6 @@ class _NotesDetailPaneState extends ConsumerState<NotesDetailPane> {
                           );
                         },
                 ),
-                IconButton(
-                  icon: const Icon(Icons.delete_outline),
-                  color: Theme.of(context).colorScheme.error,
-                  tooltip: context.l10n.notesDelete,
-                  onPressed: ctl.delete,
-                ),
-              ],
               IconButton(
                 icon: const Icon(Icons.close),
                 tooltip: context.l10n.close,

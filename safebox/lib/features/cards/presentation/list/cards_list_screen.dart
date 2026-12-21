@@ -29,6 +29,7 @@ class CardsListScreen extends ConsumerStatefulWidget {
 class _CardsListScreenState extends ConsumerState<CardsListScreen> {
   String? _selectedId;
   bool _creating = false;
+  bool _wide = false;
 
   bool get _paneOpen => _selectedId != null || _creating;
   String? get _paneParam => _creating ? null : _selectedId;
@@ -44,8 +45,7 @@ class _CardsListScreenState extends ConsumerState<CardsListScreen> {
           context,
         ).routerDelegate.currentConfiguration.uri.path;
         if (!path.startsWith('/vault/cards')) return;
-        final wide = MediaQuery.sizeOf(context).width >= Breakpoints.wide;
-        _create(wide);
+        _create(_wide);
       });
     });
   }
@@ -122,6 +122,7 @@ class _CardsListScreenState extends ConsumerState<CardsListScreen> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide = Breakpoints.isWide(constraints.maxWidth);
+        _wide = wide;
         final asyncState = ref.watch(cardsListControllerProvider);
         final controller = ref.read(cardsListControllerProvider.notifier);
         final value = asyncState.value;

@@ -5,6 +5,9 @@ import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/data/mappers/app_settings_dto.dart';
 import 'package:safebox/data/storage/plain_json_storage.dart';
 import 'package:safebox/domain/entities/app_settings.dart';
+import 'package:safebox/domain/entities/hotkey_action.dart';
+import 'package:safebox/domain/entities/hotkey_config.dart';
+import 'package:safebox/domain/entities/hotkeys_defaults.dart';
 import 'package:safebox/domain/repositories/settings_repository.dart';
 
 /// Настройки UI не шифруются: файл — plain JSON AppSettingsDto.
@@ -32,6 +35,7 @@ final class SettingsRepositoryImpl implements SettingsRepository {
 
   @override
   Future<void> save(AppSettings settings) => _serialized(() async {
+    _validateHotkeys(settings.hotkeys);
     await _storage.write(
       jsonEncode(AppSettingsMapper.fromEntity(settings).toJson()),
     );
@@ -40,6 +44,27 @@ final class SettingsRepositoryImpl implements SettingsRepository {
 
   @override
   Future<void> reset() => save(const AppSettings());
+
+  @override
+  Future<void> resetHotkeysToDefaults() => _serialized(() async {
+    final current = _cache ?? await _load();
+    final next = current.copyWith(hotkeys: HotkeysDefaults.configs);
+    await _storage.write(
+      jsonEncode(AppSettingsMapper.fromEntity(next).toJson()),
+    );
+    _cache = next;
+  });
+
+  /// Дубликаты сочетаний недопустимы (контроллер проверяет заранее,
+  /// это защита инварианта на границе хранилища).
+  static void _validateHotkeys(Map<HotkeyAction, HotKeyConfig> hotkeys) {
+    final seen = <String>{};
+    for (final config in hotkeys.values) {
+      if (!seen.add(config.signature)) {
+        throw ArgumentError('Duplicate hotkey combination');
+      }
+    }
+  }
 
   Future<AppSettings> _load() async {
     final raw = await _storage.read();

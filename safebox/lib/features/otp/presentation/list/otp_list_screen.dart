@@ -34,6 +34,7 @@ class OtpListScreen extends ConsumerStatefulWidget {
 class _OtpListScreenState extends ConsumerState<OtpListScreen> {
   String? _selectedId;
   bool _creating = false;
+  bool _wide = false;
 
   bool get _paneOpen => _selectedId != null || _creating;
   String? get _paneParam => _creating ? null : _selectedId;
@@ -49,8 +50,7 @@ class _OtpListScreenState extends ConsumerState<OtpListScreen> {
           context,
         ).routerDelegate.currentConfiguration.uri.path;
         if (!path.startsWith('/vault/otp')) return;
-        final wide = MediaQuery.sizeOf(context).width >= Breakpoints.wide;
-        _create(wide);
+        _create(_wide);
       });
     });
   }
@@ -156,6 +156,7 @@ class _OtpListScreenState extends ConsumerState<OtpListScreen> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide = Breakpoints.isWide(constraints.maxWidth);
+        _wide = wide;
         final asyncState = ref.watch(otpListControllerProvider);
         final controller = ref.read(otpListControllerProvider.notifier);
         final value = asyncState.value;

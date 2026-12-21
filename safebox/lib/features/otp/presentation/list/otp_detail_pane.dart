@@ -99,7 +99,7 @@ class _OtpDetailPaneState extends ConsumerState<OtpDetailPane> {
                 ),
               ),
 
-              if (state.mode == OtpEditMode.edit) ...[
+              if (state.mode == OtpEditMode.edit)
                 IconButton(
                   icon: const Icon(Icons.qr_code),
                   tooltip: context.l10n.shareAction,
@@ -121,13 +121,6 @@ class _OtpDetailPaneState extends ConsumerState<OtpDetailPane> {
                           );
                         },
                 ),
-                IconButton(
-                  icon: const Icon(Icons.delete_outline),
-                  color: Theme.of(context).colorScheme.error,
-                  tooltip: context.l10n.otpDelete,
-                  onPressed: ctl.delete,
-                ),
-              ],
               IconButton(
                 icon: const Icon(Icons.close),
                 tooltip: context.l10n.close,

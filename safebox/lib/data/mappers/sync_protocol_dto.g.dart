@@ -10,6 +10,7 @@ DiscoveryAnnouncementDto _$DiscoveryAnnouncementDtoFromJson(
   Map<String, dynamic> json,
 ) => DiscoveryAnnouncementDto(
   alias: json['alias'] as String,
+  deviceIcon: json['deviceIcon'] as String,
   version: json['version'] as String,
   port: (json['port'] as num).toInt(),
   fingerprint: json['fingerprint'] as String,
@@ -19,6 +20,7 @@ Map<String, dynamic> _$DiscoveryAnnouncementDtoToJson(
   DiscoveryAnnouncementDto instance,
 ) => <String, dynamic>{
   'alias': instance.alias,
+  'deviceIcon': instance.deviceIcon,
   'version': instance.version,
   'port': instance.port,
   'fingerprint': instance.fingerprint,
@@ -26,6 +28,7 @@ Map<String, dynamic> _$DiscoveryAnnouncementDtoToJson(
 
 SyncInfoDto _$SyncInfoDtoFromJson(Map<String, dynamic> json) => SyncInfoDto(
   alias: json['alias'] as String,
+  deviceIcon: json['deviceIcon'] as String,
   version: json['version'] as String,
   fingerprint: json['fingerprint'] as String,
 );
@@ -33,6 +36,7 @@ SyncInfoDto _$SyncInfoDtoFromJson(Map<String, dynamic> json) => SyncInfoDto(
 Map<String, dynamic> _$SyncInfoDtoToJson(SyncInfoDto instance) =>
     <String, dynamic>{
       'alias': instance.alias,
+      'deviceIcon': instance.deviceIcon,
       'version': instance.version,
       'fingerprint': instance.fingerprint,
     };
@@ -43,6 +47,7 @@ PairInitRequestDto _$PairInitRequestDtoFromJson(Map<String, dynamic> json) =>
       publicKey: json['publicKey'] as String,
       fingerprint: json['fingerprint'] as String,
       alias: json['alias'] as String,
+      deviceIcon: json['deviceIcon'] as String,
       nonce: json['nonce'] as String,
       port: (json['port'] as num).toInt(),
       version: json['version'] as String,
@@ -54,6 +59,7 @@ Map<String, dynamic> _$PairInitRequestDtoToJson(PairInitRequestDto instance) =>
       'publicKey': instance.publicKey,
       'fingerprint': instance.fingerprint,
       'alias': instance.alias,
+      'deviceIcon': instance.deviceIcon,
       'nonce': instance.nonce,
       'port': instance.port,
       'version': instance.version,
@@ -65,6 +71,7 @@ PairInitResponseDto _$PairInitResponseDtoFromJson(Map<String, dynamic> json) =>
       publicKey: json['publicKey'] as String,
       fingerprint: json['fingerprint'] as String,
       alias: json['alias'] as String,
+      deviceIcon: json['deviceIcon'] as String,
       nonce: json['nonce'] as String,
       status: json['status'] as String,
     );
@@ -76,6 +83,7 @@ Map<String, dynamic> _$PairInitResponseDtoToJson(
   'publicKey': instance.publicKey,
   'fingerprint': instance.fingerprint,
   'alias': instance.alias,
+  'deviceIcon': instance.deviceIcon,
   'nonce': instance.nonce,
   'status': instance.status,
 };

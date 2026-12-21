@@ -90,7 +90,7 @@ class _CardsDetailPaneState extends ConsumerState<CardsDetailPane> {
                 ),
               ),
 
-              if (state.mode == CardsEditMode.edit) ...[
+              if (state.mode == CardsEditMode.edit)
                 IconButton(
                   icon: const Icon(Icons.qr_code),
                   tooltip: context.l10n.shareAction,
@@ -112,13 +112,6 @@ class _CardsDetailPaneState extends ConsumerState<CardsDetailPane> {
                           );
                         },
                 ),
-                IconButton(
-                  icon: const Icon(Icons.delete_outline),
-                  color: Theme.of(context).colorScheme.error,
-                  tooltip: context.l10n.cardsDelete,
-                  onPressed: ctl.delete,
-                ),
-              ],
               IconButton(
                 icon: const Icon(Icons.close),
                 tooltip: context.l10n.close,

@@ -99,7 +99,7 @@ class _IdentitiesDetailPaneState extends ConsumerState<IdentitiesDetailPane> {
                 ),
               ),
 
-              if (state.mode == IdentitiesEditMode.edit) ...[
+              if (state.mode == IdentitiesEditMode.edit)
                 IconButton(
                   icon: const Icon(Icons.qr_code),
                   tooltip: context.l10n.shareAction,
@@ -121,13 +121,6 @@ class _IdentitiesDetailPaneState extends ConsumerState<IdentitiesDetailPane> {
                           );
                         },
                 ),
-                IconButton(
-                  icon: const Icon(Icons.delete_outline),
-                  color: Theme.of(context).colorScheme.error,
-                  tooltip: context.l10n.identitiesDelete,
-                  onPressed: ctl.delete,
-                ),
-              ],
               IconButton(
                 icon: const Icon(Icons.close),
                 tooltip: context.l10n.close,

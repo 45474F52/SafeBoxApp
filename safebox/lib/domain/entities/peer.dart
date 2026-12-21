@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:safebox/domain/entities/device_icon.dart';
 
 part 'peer.freezed.dart';
 
@@ -7,6 +8,7 @@ part 'peer.freezed.dart';
 abstract class Peer with _$Peer {
   const factory Peer({
     required String alias,
+    @Default(DeviceIcon.auto) DeviceIcon deviceIcon,
     required String ip,
     required int port,
     required String fingerprint,

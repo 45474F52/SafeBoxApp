@@ -8133,6 +8133,342 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Visible to other devices'**
   String get settingsDeviceAliasHint;
+
+  /// No description provided for @moreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get moreActions;
+
+  /// No description provided for @settingsNavPanel.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigation bar'**
+  String get settingsNavPanel;
+
+  /// No description provided for @settingsNavPanelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose which sections appear in the bottom bar'**
+  String get settingsNavPanelHint;
+
+  /// No description provided for @navPanelDialogHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick 2 to 5 sections. The rest go to the ⋮ menu.'**
+  String get navPanelDialogHint;
+
+  /// No description provided for @navPanelSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {max} selected'**
+  String navPanelSelectedCount(int count, int max);
+
+  /// No description provided for @settingsDeviceSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get settingsDeviceSection;
+
+  /// No description provided for @settingsDeviceIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Device icon'**
+  String get settingsDeviceIcon;
+
+  /// No description provided for @settingsDeviceIconHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown in sharing and sync'**
+  String get settingsDeviceIconHint;
+
+  /// No description provided for @deviceIconAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get deviceIconAuto;
+
+  /// No description provided for @deviceIconPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get deviceIconPhone;
+
+  /// No description provided for @deviceIconTablet.
+  ///
+  /// In en, this message translates to:
+  /// **'Tablet'**
+  String get deviceIconTablet;
+
+  /// No description provided for @deviceIconLaptop.
+  ///
+  /// In en, this message translates to:
+  /// **'Laptop'**
+  String get deviceIconLaptop;
+
+  /// No description provided for @deviceIconDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Desktop'**
+  String get deviceIconDesktop;
+
+  /// No description provided for @deviceIconServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get deviceIconServer;
+
+  /// No description provided for @deviceIconWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch'**
+  String get deviceIconWatch;
+
+  /// No description provided for @deviceIconOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get deviceIconOther;
+
+  /// No description provided for @settingsQrSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'QR sharing'**
+  String get settingsQrSharing;
+
+  /// No description provided for @settingsCsvTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV import / export'**
+  String get settingsCsvTransfer;
+
+  /// No description provided for @settingsCsvTransferHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Unencrypted format for transferring entries'**
+  String get settingsCsvTransferHint;
+
+  /// No description provided for @settingsArchives.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted archives'**
+  String get settingsArchives;
+
+  /// No description provided for @settingsArchivesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Password-protected export and import'**
+  String get settingsArchivesHint;
+
+  /// No description provided for @settingsConfigBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings backup'**
+  String get settingsConfigBackup;
+
+  /// No description provided for @settingsConfigBackupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Export and restore app settings'**
+  String get settingsConfigBackupHint;
+
+  /// No description provided for @settingsRepository.
+  ///
+  /// In en, this message translates to:
+  /// **'Repository'**
+  String get settingsRepository;
+
+  /// No description provided for @settingsRepositoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Source code on GitHub'**
+  String get settingsRepositoryHint;
+
+  /// No description provided for @settingsContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Contacts'**
+  String get settingsContacts;
+
+  /// No description provided for @settingsContactsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact the developer'**
+  String get settingsContactsHint;
+
+  /// No description provided for @settingsContactEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get settingsContactEmail;
+
+  /// No description provided for @settingsContactTelegram.
+  ///
+  /// In en, this message translates to:
+  /// **'Telegram'**
+  String get settingsContactTelegram;
+
+  /// No description provided for @settingsContactWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get settingsContactWebsite;
+
+  /// No description provided for @settingsThirdPartyLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Third-party licenses'**
+  String get settingsThirdPartyLicenses;
+
+  /// No description provided for @settingsThirdPartyLicensesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Licenses of the packages used'**
+  String get settingsThirdPartyLicensesHint;
+
+  /// No description provided for @settingsLinkError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the link'**
+  String get settingsLinkError;
+
+  /// No description provided for @settingsLicenseLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the license text'**
+  String get settingsLicenseLoadError;
+
+  /// No description provided for @settingsHotkeysSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Hotkeys'**
+  String get settingsHotkeysSection;
+
+  /// No description provided for @hotkeysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyboard hotkeys'**
+  String get hotkeysTitle;
+
+  /// No description provided for @hotkeysSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Global and in-app key combinations'**
+  String get hotkeysSubtitle;
+
+  /// No description provided for @hotkeyActionNewEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'New entry'**
+  String get hotkeyActionNewEntry;
+
+  /// No description provided for @hotkeyActionFocusSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus search'**
+  String get hotkeyActionFocusSearch;
+
+  /// No description provided for @hotkeyActionShowWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show window'**
+  String get hotkeyActionShowWindow;
+
+  /// No description provided for @hotkeyActionGoBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get hotkeyActionGoBack;
+
+  /// No description provided for @hotkeyChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get hotkeyChange;
+
+  /// No description provided for @hotkeyCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get hotkeyCurrent;
+
+  /// No description provided for @hotkeyNotAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Not assigned'**
+  String get hotkeyNotAssigned;
+
+  /// No description provided for @hotkeyReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to defaults'**
+  String get hotkeyReset;
+
+  /// No description provided for @hotkeyResetConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset hotkeys?'**
+  String get hotkeyResetConfirmTitle;
+
+  /// No description provided for @hotkeyResetConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'All key combinations will be restored to their defaults.'**
+  String get hotkeyResetConfirmMessage;
+
+  /// No description provided for @hotkeyRecordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Press a key combination'**
+  String get hotkeyRecordTitle;
+
+  /// No description provided for @hotkeyRecordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold Ctrl, Alt, Shift or Win and press a key. Esc — cancel.'**
+  String get hotkeyRecordHint;
+
+  /// No description provided for @hotkeyModifierRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'The combination must include Ctrl, Alt or Win'**
+  String get hotkeyModifierRequired;
+
+  /// No description provided for @hotkeyConflictTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Combination already in use'**
+  String get hotkeyConflictTitle;
+
+  /// No description provided for @hotkeyConflictMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This combination is already used for \"{action}\". Swap the combinations?'**
+  String hotkeyConflictMessage(String action);
+
+  /// No description provided for @hotkeySwap.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap'**
+  String get hotkeySwap;
+
+  /// No description provided for @hotkeyOsRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'The system rejected this combination. It is probably reserved by another app.'**
+  String get hotkeyOsRejected;
+
+  /// No description provided for @hotkeySaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to save hotkeys'**
+  String get hotkeySaveFailed;
+
+  /// No description provided for @hotkeyRegisterFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not register: {actions}. Assign a different combination.'**
+  String hotkeyRegisterFailed(String actions);
 }
 
 class _AppLocalizationsDelegate

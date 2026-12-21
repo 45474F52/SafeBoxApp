@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/hotkeys/desktop_hotkeys.dart';
+import 'package:safebox/app/hotkeys/hotkey_bootstrap.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/app/providers/bindings.dart';
@@ -24,6 +24,7 @@ final class SafeBoxApp extends ConsumerWidget {
     final accentColor = ref.watch(accentColorProvider);
     ref.watch(syncBootstrapProvider);
     ref.watch(appResetBootstrapProvider);
+    ref.watch(hotkeyBootstrapProvider);
 
     ref.listen<SessionState>(sessionControllerProvider, (previous, next) {
       if (previous is SessionUnlocked && next is SessionLocked) {
@@ -34,6 +35,7 @@ final class SafeBoxApp extends ConsumerWidget {
     return ShortcutBootstrap(
       child: MaterialApp.router(
         routerConfig: router,
+        scaffoldMessengerKey: appScaffoldMessengerKey,
         onGenerateTitle: (context) => context.l10n.appName,
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: const [
@@ -47,15 +49,13 @@ final class SafeBoxApp extends ConsumerWidget {
         debugShowCheckedModeBanner: false,
         builder: (context, child) {
           return InactivityShell(
-            child: DesktopHotkeys(
-              child: SecureKeyboardScope(
-                enabled: ref.watch(
-                  settingsControllerProvider.select(
-                    (v) => v.value?.secureKeyboardEnabled ?? true,
-                  ),
+            child: SecureKeyboardScope(
+              enabled: ref.watch(
+                settingsControllerProvider.select(
+                  (v) => v.value?.secureKeyboardEnabled ?? true,
                 ),
-                child: child ?? const SizedBox.shrink(),
               ),
+              child: child ?? const SizedBox.shrink(),
             ),
           );
         },

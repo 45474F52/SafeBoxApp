@@ -7,6 +7,8 @@ import 'package:safebox/features/settings/presentation/widgets/about_section.dar
 import 'package:safebox/features/settings/presentation/widgets/appearance_section.dart';
 import 'package:safebox/features/settings/presentation/widgets/autofill_section.dart';
 import 'package:safebox/features/settings/presentation/widgets/data_section.dart';
+import 'package:safebox/features/settings/presentation/widgets/device_section.dart';
+import 'package:safebox/features/settings/presentation/widgets/hotkeys_section.dart';
 import 'package:safebox/features/settings/presentation/widgets/security_section.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_error_retry.dart';
@@ -36,9 +38,11 @@ class SettingsScreen extends ConsumerWidget {
             padding: const EdgeInsets.only(bottom: 24),
             children: [
               SecuritySection(settings: settings),
-              AppearanceSection(settings: settings),
               DataSection(settings: settings),
               AutofillSection(settings: settings),
+              AppearanceSection(settings: settings),
+              DeviceSection(settings: settings),
+              const HotkeysSection(),
               const AboutSection(),
               const SizedBox(height: 24),
               const _LockVaultButton(),

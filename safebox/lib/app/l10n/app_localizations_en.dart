@@ -4661,4 +4661,185 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDeviceAliasHint => 'Visible to other devices';
+
+  @override
+  String get moreActions => 'More';
+
+  @override
+  String get settingsNavPanel => 'Navigation bar';
+
+  @override
+  String get settingsNavPanelHint =>
+      'Choose which sections appear in the bottom bar';
+
+  @override
+  String get navPanelDialogHint =>
+      'Pick 2 to 5 sections. The rest go to the ⋮ menu.';
+
+  @override
+  String navPanelSelectedCount(int count, int max) {
+    return '$count of $max selected';
+  }
+
+  @override
+  String get settingsDeviceSection => 'Device';
+
+  @override
+  String get settingsDeviceIcon => 'Device icon';
+
+  @override
+  String get settingsDeviceIconHint => 'Shown in sharing and sync';
+
+  @override
+  String get deviceIconAuto => 'Auto';
+
+  @override
+  String get deviceIconPhone => 'Phone';
+
+  @override
+  String get deviceIconTablet => 'Tablet';
+
+  @override
+  String get deviceIconLaptop => 'Laptop';
+
+  @override
+  String get deviceIconDesktop => 'Desktop';
+
+  @override
+  String get deviceIconServer => 'Server';
+
+  @override
+  String get deviceIconWatch => 'Watch';
+
+  @override
+  String get deviceIconOther => 'Other';
+
+  @override
+  String get settingsQrSharing => 'QR sharing';
+
+  @override
+  String get settingsCsvTransfer => 'CSV import / export';
+
+  @override
+  String get settingsCsvTransferHint =>
+      'Unencrypted format for transferring entries';
+
+  @override
+  String get settingsArchives => 'Encrypted archives';
+
+  @override
+  String get settingsArchivesHint => 'Password-protected export and import';
+
+  @override
+  String get settingsConfigBackup => 'Settings backup';
+
+  @override
+  String get settingsConfigBackupHint => 'Export and restore app settings';
+
+  @override
+  String get settingsRepository => 'Repository';
+
+  @override
+  String get settingsRepositoryHint => 'Source code on GitHub';
+
+  @override
+  String get settingsContacts => 'Contacts';
+
+  @override
+  String get settingsContactsHint => 'Contact the developer';
+
+  @override
+  String get settingsContactEmail => 'Email';
+
+  @override
+  String get settingsContactTelegram => 'Telegram';
+
+  @override
+  String get settingsContactWebsite => 'Website';
+
+  @override
+  String get settingsThirdPartyLicenses => 'Third-party licenses';
+
+  @override
+  String get settingsThirdPartyLicensesHint => 'Licenses of the packages used';
+
+  @override
+  String get settingsLinkError => 'Could not open the link';
+
+  @override
+  String get settingsLicenseLoadError => 'Could not load the license text';
+
+  @override
+  String get settingsHotkeysSection => 'Hotkeys';
+
+  @override
+  String get hotkeysTitle => 'Keyboard hotkeys';
+
+  @override
+  String get hotkeysSubtitle => 'Global and in-app key combinations';
+
+  @override
+  String get hotkeyActionNewEntry => 'New entry';
+
+  @override
+  String get hotkeyActionFocusSearch => 'Focus search';
+
+  @override
+  String get hotkeyActionShowWindow => 'Show window';
+
+  @override
+  String get hotkeyActionGoBack => 'Go back';
+
+  @override
+  String get hotkeyChange => 'Change';
+
+  @override
+  String get hotkeyCurrent => 'Current';
+
+  @override
+  String get hotkeyNotAssigned => 'Not assigned';
+
+  @override
+  String get hotkeyReset => 'Reset to defaults';
+
+  @override
+  String get hotkeyResetConfirmTitle => 'Reset hotkeys?';
+
+  @override
+  String get hotkeyResetConfirmMessage =>
+      'All key combinations will be restored to their defaults.';
+
+  @override
+  String get hotkeyRecordTitle => 'Press a key combination';
+
+  @override
+  String get hotkeyRecordHint =>
+      'Hold Ctrl, Alt, Shift or Win and press a key. Esc — cancel.';
+
+  @override
+  String get hotkeyModifierRequired =>
+      'The combination must include Ctrl, Alt or Win';
+
+  @override
+  String get hotkeyConflictTitle => 'Combination already in use';
+
+  @override
+  String hotkeyConflictMessage(String action) {
+    return 'This combination is already used for \"$action\". Swap the combinations?';
+  }
+
+  @override
+  String get hotkeySwap => 'Swap';
+
+  @override
+  String get hotkeyOsRejected =>
+      'The system rejected this combination. It is probably reserved by another app.';
+
+  @override
+  String get hotkeySaveFailed => 'Failed to save hotkeys';
+
+  @override
+  String hotkeyRegisterFailed(String actions) {
+    return 'Could not register: $actions. Assign a different combination.';
+  }
 }

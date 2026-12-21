@@ -1,12 +1,20 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth_android/local_auth_android.dart';
+import 'package:safebox/app/hotkeys/hotkey_handlers.dart';
 import 'package:safebox/app/providers/contracts.dart';
 import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/core/crypto/vault_key.dart';
 import 'package:safebox/core/error/biometrics_exception.dart';
+import 'package:safebox/core/error/hotkey_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/data/platform/autostart_service.dart';
+import 'package:safebox/data/platform/hotkey_service.dart';
 import 'package:safebox/domain/entities/app_settings.dart';
+import 'package:safebox/domain/entities/device_icon.dart';
+import 'package:safebox/domain/entities/hotkey_action.dart';
+import 'package:safebox/domain/entities/hotkey_config.dart';
+import 'package:safebox/domain/entities/nav_section.dart';
+import 'package:safebox/domain/entities/hotkeys_defaults.dart';
 import 'package:safebox/domain/security/master_password_strength.dart';
 import 'package:safebox/domain/session/session_state.dart';
 
@@ -59,11 +67,11 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
   Future<bool> setLocale(String? languageTag) =>
       _save((s) => s.copyWith(locale: languageTag));
 
+  Future<bool> setBottomNavSections(List<NavSection> sections) =>
+      _save((s) => s.copyWith(bottomNavSections: sections));
+
   Future<bool> setBiometricsEnabled(bool value) =>
       _save((s) => s.copyWith(biometricsEnabled: value));
-
-  Future<bool> setHibpCheckEnabled(bool value) =>
-      _save((s) => s.copyWith(enableHibpCheck: value));
 
   Future<bool> setCloseToTray(bool value) =>
       _save((s) => s.copyWith(closeToTray: value));
@@ -90,6 +98,9 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
   Future<bool> setDeviceAlias(String value) =>
       _save((s) => s.copyWith(deviceAlias: value));
 
+  Future<bool> setDeviceIcon(DeviceIcon icon) =>
+      _save((s) => s.copyWith(deviceIcon: icon));
+
   Future<bool> setMasterPasswordStrength(MasterPasswordStrength? strength) =>
       _save((s) => s.copyWith(masterPasswordStrength: strength));
 
@@ -101,6 +112,133 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
 
   Future<bool> setMasterPasswordReminderShownAt(DateTime value) =>
       _save((s) => s.copyWith(masterPasswordReminderShownAt: value.toUtc()));
+
+  // --- Горячие клавиши (desktop) ---
+
+  /// Временно снимает все хоткеи (пока открыт диалог записи сочетания).
+  Future<void> suspendHotkeys() =>
+      ref.read(hotkeyServiceProvider).unregisterAll();
+
+  /// Восстанавливает регистрацию из сохранённых настроек.
+  /// Возвращает действия, которые ОС отклонила.
+  Future<List<HotkeyAction>> resumeHotkeys() async {
+    final settings = await ref.read(settingsRepositoryProvider).get();
+    return ref
+        .read(hotkeyServiceProvider)
+        .registerAll(settings.hotkeys, ref.read(hotkeyHandlersProvider));
+  }
+
+  /// null при успехе, иначе ключ ARB-строки ошибки.
+  Future<String?> setHotkey(HotkeyAction action, HotKeyConfig config) async {
+    if (!config.isValid) return 'hotkeyModifierRequired';
+    final current = await ref.read(settingsRepositoryProvider).get();
+    if (current.hotkeys.conflictFor(config, except: action) != null) {
+      return 'hotkeyConflict';
+    }
+    final next = {...current.hotkeys, action: config};
+    return _saveHotkeys(current, next, probes: {action: config});
+  }
+
+  /// Назначает сочетание, меняясь местами с конфликтующим действием.
+  Future<String?> swapHotkey(HotkeyAction action, HotKeyConfig config) async {
+    if (!config.isValid) return 'hotkeyModifierRequired';
+    final current = await ref.read(settingsRepositoryProvider).get();
+    final other = current.hotkeys.conflictFor(config, except: action);
+    if (other == null) return setHotkey(action, config);
+
+    final old = current.hotkeys[action];
+    final next = {...current.hotkeys, action: config};
+    final probes = <HotkeyAction, HotKeyConfig>{action: config};
+    if (old == null) {
+      next.remove(other);
+    } else {
+      next[other] = old;
+      probes[other] = old;
+    }
+    return _saveHotkeys(
+      current,
+      next,
+      probes: probes,
+      unregisters: old == null ? [other] : const [],
+    );
+  }
+
+  Future<bool> resetHotkeys() async {
+    final repo = ref.read(settingsRepositoryProvider);
+    try {
+      await repo.resetHotkeysToDefaults();
+      state = AsyncData(await repo.get());
+      return true;
+    } catch (e) {
+      AppLogger.error('Hotkeys reset failed (${e.runtimeType})');
+      return false;
+    }
+  }
+
+  /// Пробная регистрация в ОС → сохранение. При отказе — откат регистраций,
+  /// настройки остаются старыми.
+  Future<String?> _saveHotkeys(
+    AppSettings current,
+    Map<HotkeyAction, HotKeyConfig> next, {
+    required Map<HotkeyAction, HotKeyConfig> probes,
+    List<HotkeyAction> unregisters = const [],
+  }) async {
+    final service = ref.read(hotkeyServiceProvider);
+    final handlers = ref.read(hotkeyHandlersProvider);
+    final done = <HotkeyAction>[];
+    try {
+      for (final entry in probes.entries) {
+        await service.updateHotkey(
+          entry.key,
+          entry.value,
+          handlers[entry.key]!,
+        );
+        done.add(entry.key);
+      }
+      for (final action in unregisters) {
+        await service.unregister(action);
+        done.add(action);
+      }
+    } on HotkeyRegistrationException {
+      await _rollbackHotkeys(service, handlers, current.hotkeys, done);
+      return 'hotkeyOsRejected';
+    } catch (e) {
+      AppLogger.error('Hotkey probe failed (${e.runtimeType})');
+      await _rollbackHotkeys(service, handlers, current.hotkeys, done);
+      return 'hotkeyOsRejected';
+    }
+
+    final updated = current.copyWith(hotkeys: next);
+    try {
+      await ref.read(settingsRepositoryProvider).save(updated);
+      state = AsyncData(updated);
+      return null;
+    } catch (e) {
+      AppLogger.error('Settings save failed (${e.runtimeType})');
+      await _rollbackHotkeys(service, handlers, current.hotkeys, done);
+      return 'hotkeySaveFailed';
+    }
+  }
+
+  Future<void> _rollbackHotkeys(
+    HotkeyService service,
+    Map<HotkeyAction, void Function()> handlers,
+    Map<HotkeyAction, HotKeyConfig> original,
+    List<HotkeyAction> done,
+  ) async {
+    for (final action in done) {
+      final config = original[action];
+      try {
+        if (config == null) {
+          await service.unregister(action);
+        } else {
+          await service.updateHotkey(action, config, handlers[action]!);
+        }
+      } catch (e) {
+        AppLogger.warning('Hotkey rollback failed (${e.runtimeType})');
+      }
+    }
+  }
 
   Future<bool> canUseBiometrics() =>
       ref.read(biometricsRepositoryProvider).isDeviceSupported();

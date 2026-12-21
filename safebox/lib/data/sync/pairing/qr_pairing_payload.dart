@@ -2,7 +2,9 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' as hashing;
+import 'package:safebox/data/mappers/dto_utils.dart';
 import 'package:safebox/data/sync/transport/sync_protocol.dart';
+import 'package:safebox/domain/entities/device_icon.dart';
 
 /// QR-payload сопряжения: endpoint + публичный ключ identity.
 final class QrPairingPayload {
@@ -12,6 +14,7 @@ final class QrPairingPayload {
     required this.publicKey,
     required this.fingerprint,
     required this.alias,
+    required this.deviceIcon,
   });
 
   /// Реальный payload ~0.5 КБ.
@@ -26,6 +29,7 @@ final class QrPairingPayload {
   final String publicKey;
   final String fingerprint;
   final String alias;
+  final DeviceIcon deviceIcon;
 
   Map<String, dynamic> toJson() => {
     'ip': ip,
@@ -33,6 +37,7 @@ final class QrPairingPayload {
     'publicKey': publicKey,
     'fingerprint': fingerprint,
     'alias': alias,
+    'deviceIcon': deviceIcon.name,
   };
 
   /// JSON → base64: компактнее и без сырого JSON в QR.
@@ -79,12 +84,18 @@ final class QrPairingPayload {
     // (invalid-curve) — в SyncCrypto.openSession, крипто-ядро не трогаем.
     if (keyBytes.length != 65 || keyBytes.first != 0x04) return null;
     if (hashing.sha256.convert(keyBytes).toString() != fingerprint) return null;
+    final rawIcon = json['deviceIcon'];
     return QrPairingPayload(
       ip: ip,
       port: port,
       publicKey: publicKey,
       fingerprint: fingerprint,
       alias: SyncProtocol.sanitizeAlias(alias),
+      deviceIcon: DtoUtils.enumOr(
+        DeviceIcon.values,
+        rawIcon is String ? rawIcon : null,
+        DeviceIcon.auto,
+      ),
     );
   }
 

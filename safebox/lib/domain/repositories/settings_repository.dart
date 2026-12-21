@@ -10,4 +10,6 @@ abstract interface class SettingsRepository {
 
   /// Сброс к дефолтам.
   Future<void> reset();
+
+  Future<void> resetHotkeysToDefaults();
 }

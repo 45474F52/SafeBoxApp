@@ -15,6 +15,7 @@ import 'package:safebox/data/mappers/sync_protocol_dto.dart';
 import 'package:safebox/data/sync/pairing/pairing_service_impl.dart';
 import 'package:safebox/data/sync/transport/sync_protocol.dart';
 import 'package:safebox/data/sync/transport/sync_session_registry.dart';
+import 'package:safebox/domain/entities/device_icon.dart';
 
 /// HTTP-приёмник sync (LocalSend-схема: UDP-анонс + HTTP-обмен).
 /// Порт: 53318, при занятости — OS-assigned; фактический порт уходит в анонс.
@@ -24,17 +25,20 @@ final class SyncServer {
     required PairingServiceImpl pairing,
     required SyncSessionRegistry registry,
     required String Function() alias,
+    required DeviceIcon Function() deviceIcon,
     required SyncExchangeHandler exchange,
   }) : _crypto = crypto,
        _pairing = pairing,
        _registry = registry,
        _alias = alias,
+       _deviceIcon = deviceIcon,
        _exchange = exchange;
 
   final SyncCrypto _crypto;
   final PairingServiceImpl _pairing;
   final SyncSessionRegistry _registry;
   final String Function() _alias;
+  final DeviceIcon Function() _deviceIcon;
   final SyncExchangeHandler _exchange;
 
   HttpServer? _server;
@@ -109,6 +113,7 @@ final class SyncServer {
         alias: SyncProtocol.sanitizeAlias(_alias()),
         version: SyncProtocol.version,
         fingerprint: identity.fingerprint,
+        deviceIcon: _deviceIcon().name,
       ).toJson(),
     );
   }

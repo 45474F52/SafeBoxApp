@@ -34,6 +34,11 @@ class _PasswordsListScreenState extends ConsumerState<PasswordsListScreen> {
   String? _selectedId;
   bool _creating = false;
 
+  /// Ширина КОНТЕНТА (окно минус rail), закэшированная из LayoutBuilder.
+  /// Слушатель хоткея обязан использовать её, а не MediaQuery: иначе в
+  /// полосе [wide, wide + railWidth] хоткей открывает панель, которой нет.
+  bool _wide = false;
+
   bool get _paneOpen => _selectedId != null || _creating;
   String? get _paneParam => _creating ? null : _selectedId;
 
@@ -48,8 +53,7 @@ class _PasswordsListScreenState extends ConsumerState<PasswordsListScreen> {
           context,
         ).routerDelegate.currentConfiguration.uri.path;
         if (!path.startsWith('/vault/passwords')) return;
-        final wide = MediaQuery.sizeOf(context).width >= Breakpoints.wide;
-        _create(wide);
+        _create(_wide);
       });
     });
   }
@@ -131,12 +135,14 @@ class _PasswordsListScreenState extends ConsumerState<PasswordsListScreen> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide = Breakpoints.isWide(constraints.maxWidth);
+        _wide = wide;
         final asyncState = ref.watch(passwordsListControllerProvider);
         final controller = ref.read(passwordsListControllerProvider.notifier);
         final value = asyncState.value;
         final data = value is PasswordsListLoaded ? value : null;
         final selection = data?.isSelectionMode ?? false;
         final selectedCount = data?.selectedIds.length ?? 0;
+        final hasItems = data != null && data.items.isNotEmpty;
         return Scaffold(
           appBar: AppBar(
             leading: selection
@@ -168,32 +174,32 @@ class _PasswordsListScreenState extends ConsumerState<PasswordsListScreen> {
                     ),
                   ]
                 : [
-                    PopupMenuButton<_PasswordsMenu>(
-                      onSelected: (action) {
-                        switch (action) {
-                          case _PasswordsMenu.analysis:
-                            context.push('/vault/security');
-                          case _PasswordsMenu.deleteAll:
-                            _confirmDeleteAll(
-                              context,
-                              controller,
-                              data?.items.length ?? 0,
-                            );
-                        }
-                      },
-                      itemBuilder: (context) => [
-                        PopupMenuItem(
-                          value: _PasswordsMenu.analysis,
-                          enabled: data?.items.isNotEmpty ?? false,
-                          child: Text(context.l10n.securityAnalysisTitle),
-                        ),
-                        PopupMenuItem(
-                          value: _PasswordsMenu.deleteAll,
-                          enabled: data?.items.isNotEmpty ?? false,
-                          child: Text(context.l10n.passwordsDelete),
-                        ),
-                      ],
-                    ),
+                    // Меню показываем только когда есть активные пункты.
+                    if (hasItems)
+                      PopupMenuButton<_PasswordsMenu>(
+                        onSelected: (action) {
+                          switch (action) {
+                            case _PasswordsMenu.analysis:
+                              context.push('/vault/security');
+                            case _PasswordsMenu.deleteAll:
+                              _confirmDeleteAll(
+                                context,
+                                controller,
+                                data.items.length,
+                              );
+                          }
+                        },
+                        itemBuilder: (context) => [
+                          PopupMenuItem(
+                            value: _PasswordsMenu.analysis,
+                            child: Text(context.l10n.securityAnalysisTitle),
+                          ),
+                          PopupMenuItem(
+                            value: _PasswordsMenu.deleteAll,
+                            child: Text(context.l10n.passwordsDelete),
+                          ),
+                        ],
+                      ),
                   ],
           ),
           floatingActionButton:

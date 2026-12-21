@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:safebox/data/mappers/dto_utils.dart';
 import 'package:safebox/data/sync/pairing/qr_pairing_payload.dart';
 import 'package:uuid/uuid.dart';
 import 'package:safebox/core/crypto/sync_crypto.dart';
@@ -11,6 +12,7 @@ import 'package:safebox/data/mappers/sync_protocol_dto.dart';
 import 'package:safebox/data/sync/transport/sync_http_client.dart';
 import 'package:safebox/data/sync/transport/sync_protocol.dart';
 import 'package:safebox/data/sync/transport/sync_session_registry.dart';
+import 'package:safebox/domain/entities/device_icon.dart';
 import 'package:safebox/domain/entities/paired_device.dart';
 import 'package:safebox/domain/entities/pairing_request.dart';
 import 'package:safebox/domain/entities/peer.dart';
@@ -26,12 +28,14 @@ final class PairingServiceImpl implements PairingService {
     required SyncHttpClient client,
     required PairedDevicesRepository paired,
     required String Function() alias,
+    required DeviceIcon Function() deviceIcon,
     required int Function() port,
   }) : _crypto = crypto,
        _registry = registry,
        _client = client,
        _paired = paired,
        _alias = alias,
+       _deviceIcon = deviceIcon,
        _port = port {
     _controller.onListen = _emitPending;
     _sweepTimer = Timer.periodic(
@@ -45,6 +49,7 @@ final class PairingServiceImpl implements PairingService {
   final SyncHttpClient _client;
   final PairedDevicesRepository _paired;
   final String Function() _alias;
+  final DeviceIcon Function() _deviceIcon;
   final int Function() _port;
 
   final _controller = StreamController<List<PairingRequest>>.broadcast();
@@ -68,6 +73,7 @@ final class PairingServiceImpl implements PairingService {
       publicKey: identity.publicKeyBase64,
       fingerprint: identity.fingerprint,
       alias: SyncProtocol.sanitizeAlias(_alias()),
+      deviceIcon: _deviceIcon(),
     ).toQrString();
   }
 
@@ -124,6 +130,7 @@ final class PairingServiceImpl implements PairingService {
           nonce: nonce,
           port: _port(),
           version: SyncProtocol.version,
+          deviceIcon: _deviceIcon().name,
         ).toJson(),
       ),
     );
@@ -152,6 +159,11 @@ final class PairingServiceImpl implements PairingService {
       channel: channel,
       role: PairingRole.initiator,
       expiresAt: DateTime.now().add(SyncProtocol.pairTtl),
+      deviceIcon: DtoUtils.enumOr(
+        DeviceIcon.values,
+        response.deviceIcon,
+        DeviceIcon.auto,
+      ),
     );
 
     try {
@@ -317,6 +329,11 @@ final class PairingServiceImpl implements PairingService {
       channel: channel,
       role: PairingRole.responder,
       expiresAt: DateTime.now().add(SyncProtocol.pairTtl),
+      deviceIcon: DtoUtils.enumOr(
+        DeviceIcon.values,
+        dto.deviceIcon,
+        DeviceIcon.auto,
+      ),
     );
 
     try {
@@ -340,6 +357,7 @@ final class PairingServiceImpl implements PairingService {
       alias: SyncProtocol.sanitizeAlias(_alias()),
       nonce: nonce,
       status: record.state == SyncSessionState.paired ? 'paired' : 'pending',
+      deviceIcon: _deviceIcon().name,
     );
   }
 

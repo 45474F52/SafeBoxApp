@@ -146,7 +146,8 @@ class _OtpEditScreenState extends ConsumerState<OtpEditScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(title),
+          title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+
           actions: [
             if (state.mode == OtpEditMode.edit && !state.isLoading) ...[
               IconButton(
@@ -158,12 +159,6 @@ class _OtpEditScreenState extends ConsumerState<OtpEditScreen> {
                         '/vault/share?type=otp'
                         '&id=${Uri.encodeQueryComponent(widget.id!)}',
                       ),
-              ),
-              IconButton(
-                icon: const Icon(Icons.delete_outline),
-                color: Theme.of(context).colorScheme.error,
-                tooltip: context.l10n.otpDelete,
-                onPressed: ctl.delete,
               ),
             ],
           ],

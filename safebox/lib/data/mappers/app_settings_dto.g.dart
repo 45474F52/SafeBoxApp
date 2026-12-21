@@ -10,10 +10,12 @@ AppSettingsDto _$AppSettingsDtoFromJson(Map<String, dynamic> json) =>
     AppSettingsDto(
       autoLockSeconds: (json['autoLockSeconds'] as num?)?.toInt(),
       biometricsEnabled: json['biometricsEnabled'] as bool?,
-      enableHibpCheck: json['enableHibpCheck'] as bool? ?? true,
       theme: json['theme'] as String?,
       accentColor: json['accentColor'] as String?,
       locale: json['locale'] as String?,
+      bottomNavSections: (json['bottomNavSections'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList(),
       generatorDefaults: json['generatorDefaults'] == null
           ? null
           : GeneratorDefaultsDto.fromJson(
@@ -31,6 +33,11 @@ AppSettingsDto _$AppSettingsDtoFromJson(Map<String, dynamic> json) =>
       autofillEnabled: json['autofillEnabled'] as bool?,
       autostartEnabled: json['autostartEnabled'] as bool?,
       deviceAlias: json['deviceAlias'] as String?,
+      deviceIcon: json['deviceIcon'] as String?,
+      hotkeys: (json['hotkeys'] as Map<String, dynamic>?)?.map(
+        (k, e) =>
+            MapEntry(k, HotKeyConfigDto.fromJson(e as Map<String, dynamic>)),
+      ),
       isBackupCompleted: json['isBackupCompleted'] as bool? ?? false,
       lastSyncedRevision: (json['lastSyncedRevision'] as num?)?.toInt(),
       peerSyncCursors: (json['peerSyncCursors'] as Map<String, dynamic>?)?.map(
@@ -48,10 +55,10 @@ Map<String, dynamic> _$AppSettingsDtoToJson(AppSettingsDto instance) =>
     <String, dynamic>{
       'autoLockSeconds': ?instance.autoLockSeconds,
       'biometricsEnabled': ?instance.biometricsEnabled,
-      'enableHibpCheck': ?instance.enableHibpCheck,
       'theme': ?instance.theme,
       'accentColor': ?instance.accentColor,
       'locale': ?instance.locale,
+      'bottomNavSections': ?instance.bottomNavSections,
       'generatorDefaults': ?instance.generatorDefaults?.toJson(),
       'passphraseDefaults': ?instance.passphraseDefaults?.toJson(),
       'lockOnBackground': ?instance.lockOnBackground,
@@ -61,6 +68,8 @@ Map<String, dynamic> _$AppSettingsDtoToJson(AppSettingsDto instance) =>
       'autofillEnabled': ?instance.autofillEnabled,
       'autostartEnabled': ?instance.autostartEnabled,
       'deviceAlias': ?instance.deviceAlias,
+      'deviceIcon': ?instance.deviceIcon,
+      'hotkeys': ?instance.hotkeys?.map((k, e) => MapEntry(k, e.toJson())),
       'isBackupCompleted': instance.isBackupCompleted,
       'lastSyncedRevision': ?instance.lastSyncedRevision,
       'peerSyncCursors': ?instance.peerSyncCursors,

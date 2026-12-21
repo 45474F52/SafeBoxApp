@@ -122,18 +122,6 @@ class SecuritySection extends ConsumerWidget {
                   .setSecureKeyboardEnabled(value),
             ),
           ),
-        SwitchListTile(
-          title: Text(context.l10n.settingsHibpCheck),
-          subtitle: Text(context.l10n.settingsHibpCheckDescription),
-          value: settings.enableHibpCheck,
-          onChanged: (value) => saveSetting(
-            context,
-            () => ref
-                .read(settingsControllerProvider.notifier)
-                .setHibpCheckEnabled(value),
-          ),
-          secondary: const Icon(Icons.cloud_outlined),
-        ),
       ],
     );
   }

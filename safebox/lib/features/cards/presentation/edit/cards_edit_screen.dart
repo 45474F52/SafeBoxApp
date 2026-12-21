@@ -108,7 +108,7 @@ class _CardsEditScreenState extends ConsumerState<CardsEditScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(title),
+          title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
           actions: [
             if (state.mode == CardsEditMode.edit && !state.isLoading) ...[
               IconButton(
@@ -120,12 +120,6 @@ class _CardsEditScreenState extends ConsumerState<CardsEditScreen> {
                         '/vault/share?type=card'
                         '&id=${Uri.encodeQueryComponent(widget.id!)}',
                       ),
-              ),
-              IconButton(
-                icon: const Icon(Icons.delete_outline),
-                color: Theme.of(context).colorScheme.error,
-                tooltip: context.l10n.cardsDelete,
-                onPressed: ctl.delete,
               ),
             ],
           ],

@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PairedDevice {
 
- String get fingerprint; String get alias; String get publicKeyBase64; DateTime get pairedAt; DateTime? get lastSeenAt;
+ String get fingerprint; DeviceIcon get deviceIcon; String get alias; String get publicKeyBase64; DateTime get pairedAt; DateTime? get lastSeenAt;
 /// Create a copy of PairedDevice
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $PairedDeviceCopyWith<PairedDevice> get copyWith => _$PairedDeviceCopyWithImpl<P
 @override
 bool operator ==(Object other) {
   final _this = this as PairedDevice;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PairedDevice&&(identical(other.fingerprint, _this.fingerprint) || other.fingerprint == _this.fingerprint)&&(identical(other.alias, _this.alias) || other.alias == _this.alias)&&(identical(other.publicKeyBase64, _this.publicKeyBase64) || other.publicKeyBase64 == _this.publicKeyBase64)&&(identical(other.pairedAt, _this.pairedAt) || other.pairedAt == _this.pairedAt)&&(identical(other.lastSeenAt, _this.lastSeenAt) || other.lastSeenAt == _this.lastSeenAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PairedDevice&&(identical(other.fingerprint, _this.fingerprint) || other.fingerprint == _this.fingerprint)&&(identical(other.deviceIcon, _this.deviceIcon) || other.deviceIcon == _this.deviceIcon)&&(identical(other.alias, _this.alias) || other.alias == _this.alias)&&(identical(other.publicKeyBase64, _this.publicKeyBase64) || other.publicKeyBase64 == _this.publicKeyBase64)&&(identical(other.pairedAt, _this.pairedAt) || other.pairedAt == _this.pairedAt)&&(identical(other.lastSeenAt, _this.lastSeenAt) || other.lastSeenAt == _this.lastSeenAt));
 }
 
 
 @override
 int get hashCode {
   final _this = this as PairedDevice;
-  return Object.hash(runtimeType,_this.fingerprint,_this.alias,_this.publicKeyBase64,_this.pairedAt,_this.lastSeenAt);
+  return Object.hash(runtimeType,_this.fingerprint,_this.deviceIcon,_this.alias,_this.publicKeyBase64,_this.pairedAt,_this.lastSeenAt);
 }
 
 @override
 String toString() {
   final _this = this as PairedDevice;
-  return 'PairedDevice(fingerprint: ${_this.fingerprint}, alias: ${_this.alias}, publicKeyBase64: ${_this.publicKeyBase64}, pairedAt: ${_this.pairedAt}, lastSeenAt: ${_this.lastSeenAt})';
+  return 'PairedDevice(fingerprint: ${_this.fingerprint}, deviceIcon: ${_this.deviceIcon}, alias: ${_this.alias}, publicKeyBase64: ${_this.publicKeyBase64}, pairedAt: ${_this.pairedAt}, lastSeenAt: ${_this.lastSeenAt})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $PairedDeviceCopyWith<$Res>  {
   factory $PairedDeviceCopyWith(PairedDevice value, $Res Function(PairedDevice) _then) = _$PairedDeviceCopyWithImpl;
 @useResult
 $Res call({
- String fingerprint, String alias, String publicKeyBase64, DateTime pairedAt, DateTime? lastSeenAt
+ String fingerprint, DeviceIcon deviceIcon, String alias, String publicKeyBase64, DateTime pairedAt, DateTime? lastSeenAt
 });
 
 
@@ -68,10 +68,11 @@ class _$PairedDeviceCopyWithImpl<$Res>
 
 /// Create a copy of PairedDevice
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? fingerprint = null,Object? alias = null,Object? publicKeyBase64 = null,Object? pairedAt = null,Object? lastSeenAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? fingerprint = null,Object? deviceIcon = null,Object? alias = null,Object? publicKeyBase64 = null,Object? pairedAt = null,Object? lastSeenAt = freezed,}) {
   return _then(PairedDevice(
 fingerprint: null == fingerprint ? _self.fingerprint : fingerprint // ignore: cast_nullable_to_non_nullable
-as String,alias: null == alias ? _self.alias : alias // ignore: cast_nullable_to_non_nullable
+as String,deviceIcon: null == deviceIcon ? _self.deviceIcon : deviceIcon // ignore: cast_nullable_to_non_nullable
+as DeviceIcon,alias: null == alias ? _self.alias : alias // ignore: cast_nullable_to_non_nullable
 as String,publicKeyBase64: null == publicKeyBase64 ? _self.publicKeyBase64 : publicKeyBase64 // ignore: cast_nullable_to_non_nullable
 as String,pairedAt: null == pairedAt ? _self.pairedAt : pairedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,lastSeenAt: freezed == lastSeenAt ? _self.lastSeenAt : lastSeenAt // ignore: cast_nullable_to_non_nullable
@@ -160,10 +161,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String fingerprint,  String alias,  String publicKeyBase64,  DateTime pairedAt,  DateTime? lastSeenAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String fingerprint,  DeviceIcon deviceIcon,  String alias,  String publicKeyBase64,  DateTime pairedAt,  DateTime? lastSeenAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PairedDevice() when $default != null:
-return $default(_that.fingerprint,_that.alias,_that.publicKeyBase64,_that.pairedAt,_that.lastSeenAt);case _:
+return $default(_that.fingerprint,_that.deviceIcon,_that.alias,_that.publicKeyBase64,_that.pairedAt,_that.lastSeenAt);case _:
   return orElse();
 
 }
@@ -181,10 +182,10 @@ return $default(_that.fingerprint,_that.alias,_that.publicKeyBase64,_that.paired
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String fingerprint,  String alias,  String publicKeyBase64,  DateTime pairedAt,  DateTime? lastSeenAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String fingerprint,  DeviceIcon deviceIcon,  String alias,  String publicKeyBase64,  DateTime pairedAt,  DateTime? lastSeenAt)  $default,) {final _that = this;
 switch (_that) {
 case _PairedDevice():
-return $default(_that.fingerprint,_that.alias,_that.publicKeyBase64,_that.pairedAt,_that.lastSeenAt);case _:
+return $default(_that.fingerprint,_that.deviceIcon,_that.alias,_that.publicKeyBase64,_that.pairedAt,_that.lastSeenAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -201,10 +202,10 @@ return $default(_that.fingerprint,_that.alias,_that.publicKeyBase64,_that.paired
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String fingerprint,  String alias,  String publicKeyBase64,  DateTime pairedAt,  DateTime? lastSeenAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String fingerprint,  DeviceIcon deviceIcon,  String alias,  String publicKeyBase64,  DateTime pairedAt,  DateTime? lastSeenAt)?  $default,) {final _that = this;
 switch (_that) {
 case _PairedDevice() when $default != null:
-return $default(_that.fingerprint,_that.alias,_that.publicKeyBase64,_that.pairedAt,_that.lastSeenAt);case _:
+return $default(_that.fingerprint,_that.deviceIcon,_that.alias,_that.publicKeyBase64,_that.pairedAt,_that.lastSeenAt);case _:
   return null;
 
 }
@@ -216,10 +217,11 @@ return $default(_that.fingerprint,_that.alias,_that.publicKeyBase64,_that.paired
 
 
 class _PairedDevice implements PairedDevice {
-  const _PairedDevice({required this.fingerprint, required this.alias, required this.publicKeyBase64, required this.pairedAt, this.lastSeenAt});
+  const _PairedDevice({required this.fingerprint, this.deviceIcon = DeviceIcon.auto, required this.alias, required this.publicKeyBase64, required this.pairedAt, this.lastSeenAt});
   
 
 @override final  String fingerprint;
+@override@JsonKey() final  DeviceIcon deviceIcon;
 @override final  String alias;
 @override final  String publicKeyBase64;
 @override final  DateTime pairedAt;
@@ -235,18 +237,18 @@ _$PairedDeviceCopyWith<_PairedDevice> get copyWith => __$PairedDeviceCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PairedDevice&&(identical(other.fingerprint, fingerprint) || other.fingerprint == fingerprint)&&(identical(other.alias, alias) || other.alias == alias)&&(identical(other.publicKeyBase64, publicKeyBase64) || other.publicKeyBase64 == publicKeyBase64)&&(identical(other.pairedAt, pairedAt) || other.pairedAt == pairedAt)&&(identical(other.lastSeenAt, lastSeenAt) || other.lastSeenAt == lastSeenAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PairedDevice&&(identical(other.fingerprint, fingerprint) || other.fingerprint == fingerprint)&&(identical(other.deviceIcon, deviceIcon) || other.deviceIcon == deviceIcon)&&(identical(other.alias, alias) || other.alias == alias)&&(identical(other.publicKeyBase64, publicKeyBase64) || other.publicKeyBase64 == publicKeyBase64)&&(identical(other.pairedAt, pairedAt) || other.pairedAt == pairedAt)&&(identical(other.lastSeenAt, lastSeenAt) || other.lastSeenAt == lastSeenAt));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,fingerprint,alias,publicKeyBase64,pairedAt,lastSeenAt);
+    return Object.hash(runtimeType,fingerprint,deviceIcon,alias,publicKeyBase64,pairedAt,lastSeenAt);
 }
 
 @override
 String toString() {
-    return 'PairedDevice(fingerprint: $fingerprint, alias: $alias, publicKeyBase64: $publicKeyBase64, pairedAt: $pairedAt, lastSeenAt: $lastSeenAt)';
+    return 'PairedDevice(fingerprint: $fingerprint, deviceIcon: $deviceIcon, alias: $alias, publicKeyBase64: $publicKeyBase64, pairedAt: $pairedAt, lastSeenAt: $lastSeenAt)';
 }
 
 
@@ -257,7 +259,7 @@ abstract mixin class _$PairedDeviceCopyWith<$Res> implements $PairedDeviceCopyWi
   factory _$PairedDeviceCopyWith(_PairedDevice value, $Res Function(_PairedDevice) _then) = __$PairedDeviceCopyWithImpl;
 @override @useResult
 $Res call({
- String fingerprint, String alias, String publicKeyBase64, DateTime pairedAt, DateTime? lastSeenAt
+ String fingerprint, DeviceIcon deviceIcon, String alias, String publicKeyBase64, DateTime pairedAt, DateTime? lastSeenAt
 });
 
 
@@ -274,10 +276,11 @@ class __$PairedDeviceCopyWithImpl<$Res>
 
 /// Create a copy of PairedDevice
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? fingerprint = null,Object? alias = null,Object? publicKeyBase64 = null,Object? pairedAt = null,Object? lastSeenAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? fingerprint = null,Object? deviceIcon = null,Object? alias = null,Object? publicKeyBase64 = null,Object? pairedAt = null,Object? lastSeenAt = freezed,}) {
   return _then(_PairedDevice(
 fingerprint: null == fingerprint ? _self.fingerprint : fingerprint // ignore: cast_nullable_to_non_nullable
-as String,alias: null == alias ? _self.alias : alias // ignore: cast_nullable_to_non_nullable
+as String,deviceIcon: null == deviceIcon ? _self.deviceIcon : deviceIcon // ignore: cast_nullable_to_non_nullable
+as DeviceIcon,alias: null == alias ? _self.alias : alias // ignore: cast_nullable_to_non_nullable
 as String,publicKeyBase64: null == publicKeyBase64 ? _self.publicKeyBase64 : publicKeyBase64 // ignore: cast_nullable_to_non_nullable
 as String,pairedAt: null == pairedAt ? _self.pairedAt : pairedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,lastSeenAt: freezed == lastSeenAt ? _self.lastSeenAt : lastSeenAt // ignore: cast_nullable_to_non_nullable

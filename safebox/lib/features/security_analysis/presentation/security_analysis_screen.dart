@@ -7,7 +7,6 @@ import 'package:safebox/domain/entities/password_item.dart';
 import 'package:safebox/domain/security/security_report.dart';
 import 'package:safebox/features/security_analysis/application/hibp_check_controller.dart';
 import 'package:safebox/features/security_analysis/application/security_analysis_controller.dart';
-import 'package:safebox/features/settings/application/settings_controller.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_skeleton_list.dart';
 
@@ -90,7 +89,7 @@ final class _Body extends StatelessWidget {
 }
 
 /// Секция HIBP: кнопка старта / прогресс / список утёкших паролей.
-/// Скрывается целиком, если настройка выключена.
+/// Доступна всегда, запускается пользователем по кнопке.
 final class _HibpSection extends ConsumerWidget {
   const _HibpSection({required this.report, required this.hibpState});
   final SecurityReport report;
@@ -98,10 +97,6 @@ final class _HibpSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final settingsAsync = ref.watch(settingsControllerProvider);
-    final enabled = settingsAsync.value?.enableHibpCheck ?? false;
-    if (!enabled) return const SizedBox.shrink();
-
     return switch (hibpState) {
       HibpIdle() => _HibpStartCard(
         onStart: () => ref.read(hibpCheckControllerProvider.notifier).start(),

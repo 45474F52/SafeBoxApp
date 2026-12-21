@@ -108,7 +108,7 @@ class _NotesEditScreenState extends ConsumerState<NotesEditScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(title),
+          title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
           actions: [
             if (state.mode == NotesEditMode.edit && !state.isLoading) ...[
               IconButton(
@@ -120,12 +120,6 @@ class _NotesEditScreenState extends ConsumerState<NotesEditScreen> {
                         '/vault/share?type=note'
                         '&id=${Uri.encodeQueryComponent(widget.id!)}',
                       ),
-              ),
-              IconButton(
-                icon: const Icon(Icons.delete_outline),
-                color: Theme.of(context).colorScheme.error,
-                tooltip: context.l10n.notesDelete,
-                onPressed: ctl.delete,
               ),
             ],
           ],

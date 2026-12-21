@@ -7,6 +7,7 @@ part 'sync_protocol_dto.g.dart';
 final class DiscoveryAnnouncementDto {
   const DiscoveryAnnouncementDto({
     required this.alias,
+    required this.deviceIcon,
     required this.version,
     required this.port,
     required this.fingerprint,
@@ -16,6 +17,7 @@ final class DiscoveryAnnouncementDto {
       _$DiscoveryAnnouncementDtoFromJson(json);
 
   final String alias;
+  final String deviceIcon;
   final String version;
   final int port;
   final String fingerprint;
@@ -27,6 +29,7 @@ final class DiscoveryAnnouncementDto {
 final class SyncInfoDto {
   const SyncInfoDto({
     required this.alias,
+    required this.deviceIcon,
     required this.version,
     required this.fingerprint,
   });
@@ -35,6 +38,7 @@ final class SyncInfoDto {
       _$SyncInfoDtoFromJson(json);
 
   final String alias;
+  final String deviceIcon;
   final String version;
   final String fingerprint;
 
@@ -48,6 +52,7 @@ final class PairInitRequestDto {
     required this.publicKey,
     required this.fingerprint,
     required this.alias,
+    required this.deviceIcon,
     required this.nonce,
     required this.port,
     required this.version,
@@ -60,6 +65,7 @@ final class PairInitRequestDto {
   final String publicKey;
   final String fingerprint;
   final String alias;
+  final String deviceIcon;
   final String nonce;
 
   /// HTTP-порт инициатора (для обратного обмена).
@@ -76,6 +82,7 @@ final class PairInitResponseDto {
     required this.publicKey,
     required this.fingerprint,
     required this.alias,
+    required this.deviceIcon,
     required this.nonce,
     required this.status,
   });
@@ -87,6 +94,7 @@ final class PairInitResponseDto {
   final String publicKey;
   final String fingerprint;
   final String alias;
+  final String deviceIcon;
   final String nonce;
 
   /// 'pending' | 'paired'. SAS по сети НЕ передаётся.

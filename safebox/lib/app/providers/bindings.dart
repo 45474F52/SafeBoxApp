@@ -323,6 +323,7 @@ final List<Override> bindings = <Override>[
       crypto: ref.watch(syncCryptoProvider),
       paired: ref.watch(pairedDevicesRepositoryProvider),
       alias: () => ref.read(syncDeviceAliasProvider),
+      deviceIcon: () => ref.read(syncDeviceIconProvider),
       port: () => ref.read(syncServerPortProvider).value,
     );
     ref.onDispose(service.dispose);
@@ -335,6 +336,7 @@ final List<Override> bindings = <Override>[
       client: ref.watch(syncHttpClientProvider),
       paired: ref.watch(pairedDevicesRepositoryProvider),
       alias: () => ref.read(syncDeviceAliasProvider),
+      deviceIcon: () => ref.read(syncDeviceIconProvider),
       port: () => ref.read(syncServerPortProvider).value,
     );
     ref.onDispose(service.dispose);

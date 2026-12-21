@@ -1,4 +1,6 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:safebox/data/mappers/dto_utils.dart';
+import 'package:safebox/domain/entities/device_icon.dart';
 import 'package:safebox/domain/entities/paired_device.dart';
 
 part 'paired_device_dto.g.dart';
@@ -8,6 +10,7 @@ final class PairedDeviceDto {
   const PairedDeviceDto({
     required this.fingerprint,
     required this.alias,
+    this.deviceIcon,
     required this.publicKey,
     required this.pairedAt,
     this.lastSeenAt,
@@ -18,6 +21,7 @@ final class PairedDeviceDto {
 
   final String fingerprint;
   final String alias;
+  final String? deviceIcon;
   final String publicKey;
   final DateTime pairedAt;
   final DateTime? lastSeenAt;
@@ -42,6 +46,7 @@ extension PairedDeviceDtoMapper on PairedDeviceDto {
   PairedDevice toEntity() => PairedDevice(
     fingerprint: fingerprint,
     alias: alias,
+    deviceIcon: DtoUtils.enumOr(DeviceIcon.values, deviceIcon, DeviceIcon.auto),
     publicKeyBase64: publicKey,
     pairedAt: pairedAt,
     lastSeenAt: lastSeenAt,
@@ -52,6 +57,7 @@ extension PairedDeviceMapper on PairedDevice {
   PairedDeviceDto toDto() => PairedDeviceDto(
     fingerprint: fingerprint,
     alias: alias,
+    deviceIcon: deviceIcon.name,
     publicKey: publicKeyBase64,
     pairedAt: pairedAt,
     lastSeenAt: lastSeenAt,

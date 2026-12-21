@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:safebox/core/crypto/sync_crypto.dart';
 import 'package:safebox/data/sync/transport/sync_protocol.dart';
+import 'package:safebox/domain/entities/device_icon.dart';
 import 'package:safebox/domain/entities/pairing_request.dart';
 import 'package:safebox/domain/entities/paired_device.dart';
 
@@ -20,6 +21,7 @@ final class SyncSessionRecord {
     required this.channel,
     required this.role,
     required this.expiresAt,
+    required this.deviceIcon,
   });
 
   final String sessionId;
@@ -30,6 +32,10 @@ final class SyncSessionRecord {
   final String remotePublicKeyBase64;
   final SyncSession channel;
   final PairingRole role;
+
+  /// Иконка пира из pair-обмена (auto = пир старой версии / поле отсутствует).
+  final DeviceIcon deviceIcon;
+
   final Completer<SyncSessionState> completion = Completer<SyncSessionState>();
 
   SyncSessionState state = SyncSessionState.pending;
@@ -58,6 +64,7 @@ final class SyncSessionRecord {
     publicKeyBase64: remotePublicKeyBase64,
     pairedAt: pairedAt ?? DateTime.now(),
     lastSeenAt: DateTime.now(),
+    deviceIcon: deviceIcon,
   );
 
   void completeOnce(SyncSessionState state) {

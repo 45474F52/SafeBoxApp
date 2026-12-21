@@ -1,9 +1,7 @@
 import 'package:flutter/foundation.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
-import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/data/sync/pairing/qr_pairing_payload.dart';
 import 'package:safebox/domain/entities/peer.dart';
 import 'package:safebox/domain/entities/sync_decision.dart';
@@ -14,6 +12,7 @@ import 'package:safebox/features/sync/application/sync_streams.dart';
 import 'package:safebox/features/sync/presentation/widgets/peer_tile.dart';
 import 'package:safebox/features/sync/presentation/widgets/sync_report_card.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
+import 'package:safebox/shared/widgets/app_empty_state.dart';
 
 class SyncScreen extends ConsumerStatefulWidget {
   final String? initialPairingPayload;
@@ -45,8 +44,8 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
       port: payload.port,
       fingerprint: payload.fingerprint,
       isPaired: false,
+      deviceIcon: payload.deviceIcon,
     );
-    // reuse той же логики, что и в _scanQr
     ref
         .read(syncControllerProvider.notifier)
         .pairFromQr(peer, publicKey: payload.publicKey)
@@ -64,33 +63,6 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
             ),
           );
         });
-  }
-
-  Future<void> _scanQr() async {
-    final payload = await context.push<QrPairingPayload>('/vault/sync/scan');
-    if (!mounted || payload == null) return;
-    final peer = Peer(
-      alias: payload.alias,
-      ip: payload.ip,
-      port: payload.port,
-      fingerprint: payload.fingerprint,
-      isPaired: false,
-    );
-    final paired = await ref
-        .read(syncControllerProvider.notifier)
-        .pairFromQr(peer, publicKey: payload.publicKey);
-    if (!mounted || paired == null) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(context.l10n.syncQrAlreadyPaired(paired.alias)),
-        duration: const Duration(seconds: 6),
-        action: SnackBarAction(
-          label: context.l10n.syncSync,
-          onPressed: () =>
-              ref.read(syncControllerProvider.notifier).syncWith(paired),
-        ),
-      ),
-    );
   }
 
   @override
@@ -138,19 +110,25 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
         child: Column(
           children: [
             if (state.busy) const LinearProgressIndicator(),
-            _QrActions(
-              busy: state.busy,
-              onShow: () => context.push('/vault/sync/qr'),
-              onScan: _scanQr,
-            ),
             Expanded(
               child: peers.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (_, _) =>
-                    Center(child: Text(context.l10n.syncErrorNetwork)),
+                error: (_, _) => Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 32),
+                    child: Text(
+                      context.l10n.syncErrorNetwork,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
                 data: (list) => list.isEmpty
-                    ? Center(child: Text(context.l10n.syncPeersEmpty))
+                    ? AppEmptyState(
+                        icon: Icons.devices_other,
+                        title: context.l10n.syncPeersEmpty,
+                      )
                     : ListView.builder(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
                         itemCount: list.length,
                         itemBuilder: (context, index) {
                           final peer = list[index];
@@ -200,47 +178,6 @@ class _IncomingReportSection extends ConsumerWidget {
     return SyncReportCard(
       report: incomingReport,
       onDismiss: () => ref.read(syncIncomingReportProvider.notifier).dismiss(),
-    );
-  }
-}
-
-class _QrActions extends StatelessWidget {
-  const _QrActions({
-    required this.busy,
-    required this.onShow,
-    required this.onScan,
-  });
-
-  final bool busy;
-  final VoidCallback onShow;
-  final VoidCallback onScan;
-
-  @override
-  Widget build(BuildContext context) {
-    final mobile = PlatformExtensions.isMobile;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      child: Row(
-        children: [
-          Expanded(
-            child: FilledButton.tonalIcon(
-              onPressed: busy ? null : onShow,
-              icon: const Icon(Icons.qr_code),
-              label: Text(context.l10n.syncQrShow),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: FilledButton.tonalIcon(
-              onPressed: busy ? null : onScan,
-              icon: Icon(mobile ? Icons.qr_code_scanner : Icons.image_outlined),
-              label: Text(
-                mobile ? context.l10n.syncQrScan : context.l10n.syncQrImport,
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

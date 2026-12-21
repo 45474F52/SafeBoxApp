@@ -114,9 +114,11 @@ class _PasswordsEditScreenState extends ConsumerState<PasswordsEditScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(title),
+          title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
           actions: [
-            if (!state.isLoading) ...[
+            // Удаление — только из списка (свайп/меню/мультивыбор).
+            // QR — только для существующей записи (в create id == null).
+            if (!state.isLoading && state.mode == PasswordsEditMode.edit)
               IconButton(
                 icon: const Icon(Icons.qr_code),
                 tooltip: context.l10n.shareAction,
@@ -127,13 +129,6 @@ class _PasswordsEditScreenState extends ConsumerState<PasswordsEditScreen> {
                         '&id=${Uri.encodeQueryComponent(widget.id!)}',
                       ),
               ),
-              IconButton(
-                icon: const Icon(Icons.delete_outline),
-                color: Theme.of(context).colorScheme.error,
-                tooltip: context.l10n.passwordsDelete,
-                onPressed: ctl.delete,
-              ),
-            ],
           ],
         ),
         body: state.isLoading

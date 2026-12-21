@@ -2387,5 +2387,85 @@
         }
     },
     "settingsDeviceAlias": "Device name",
-    "settingsDeviceAliasHint": "Visible to other devices"
+    "settingsDeviceAliasHint": "Visible to other devices",
+    "moreActions": "More",
+    "settingsNavPanel": "Navigation bar",
+    "settingsNavPanelHint": "Choose which sections appear in the bottom bar",
+    "navPanelDialogHint": "Pick 2 to 5 sections. The rest go to the ⋮ menu.",
+    "navPanelSelectedCount": "{count} of {max} selected",
+    "@navPanelSelectedCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            },
+            "max": {
+                "type": "int"
+            }
+        }
+    },
+    "settingsDeviceSection": "Device",
+    "settingsDeviceIcon": "Device icon",
+    "settingsDeviceIconHint": "Shown in sharing and sync",
+    "deviceIconAuto": "Auto",
+    "deviceIconPhone": "Phone",
+    "deviceIconTablet": "Tablet",
+    "deviceIconLaptop": "Laptop",
+    "deviceIconDesktop": "Desktop",
+    "deviceIconServer": "Server",
+    "deviceIconWatch": "Watch",
+    "deviceIconOther": "Other",
+    "settingsQrSharing": "QR sharing",
+    "settingsCsvTransfer": "CSV import / export",
+    "settingsCsvTransferHint": "Unencrypted format for transferring entries",
+    "settingsArchives": "Encrypted archives",
+    "settingsArchivesHint": "Password-protected export and import",
+    "settingsConfigBackup": "Settings backup",
+    "settingsConfigBackupHint": "Export and restore app settings",
+    "settingsRepository": "Repository",
+    "settingsRepositoryHint": "Source code on GitHub",
+    "settingsContacts": "Contacts",
+    "settingsContactsHint": "Contact the developer",
+    "settingsContactEmail": "Email",
+    "settingsContactTelegram": "Telegram",
+    "settingsContactWebsite": "Website",
+    "settingsThirdPartyLicenses": "Third-party licenses",
+    "settingsThirdPartyLicensesHint": "Licenses of the packages used",
+    "settingsLinkError": "Could not open the link",
+    "settingsLicenseLoadError": "Could not load the license text",
+    "settingsHotkeysSection": "Hotkeys",
+    "hotkeysTitle": "Keyboard hotkeys",
+    "hotkeysSubtitle": "Global and in-app key combinations",
+    "hotkeyActionNewEntry": "New entry",
+    "hotkeyActionFocusSearch": "Focus search",
+    "hotkeyActionShowWindow": "Show window",
+    "hotkeyActionGoBack": "Go back",
+    "hotkeyChange": "Change",
+    "hotkeyCurrent": "Current",
+    "hotkeyNotAssigned": "Not assigned",
+    "hotkeyReset": "Reset to defaults",
+    "hotkeyResetConfirmTitle": "Reset hotkeys?",
+    "hotkeyResetConfirmMessage": "All key combinations will be restored to their defaults.",
+    "hotkeyRecordTitle": "Press a key combination",
+    "hotkeyRecordHint": "Hold Ctrl, Alt, Shift or Win and press a key. Esc — cancel.",
+    "hotkeyModifierRequired": "The combination must include Ctrl, Alt or Win",
+    "hotkeyConflictTitle": "Combination already in use",
+    "hotkeyConflictMessage": "This combination is already used for \"{action}\". Swap the combinations?",
+    "@hotkeyConflictMessage": {
+        "placeholders": {
+            "action": {
+                "type": "String"
+            }
+        }
+    },
+    "hotkeySwap": "Swap",
+    "hotkeyOsRejected": "The system rejected this combination. It is probably reserved by another app.",
+    "hotkeySaveFailed": "Failed to save hotkeys",
+    "hotkeyRegisterFailed": "Could not register: {actions}. Assign a different combination.",
+    "@hotkeyRegisterFailed": {
+        "placeholders": {
+            "actions": {
+                "type": "String"
+            }
+        }
+    }
 }

@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Peer {
 
- String get alias; String get ip; int get port; String get fingerprint; bool get isPaired;
+ String get alias; DeviceIcon get deviceIcon; String get ip; int get port; String get fingerprint; bool get isPaired;
 /// Create a copy of Peer
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $PeerCopyWith<Peer> get copyWith => _$PeerCopyWithImpl<Peer>(this as Peer, _$ide
 @override
 bool operator ==(Object other) {
   final _this = this as Peer;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Peer&&(identical(other.alias, _this.alias) || other.alias == _this.alias)&&(identical(other.ip, _this.ip) || other.ip == _this.ip)&&(identical(other.port, _this.port) || other.port == _this.port)&&(identical(other.fingerprint, _this.fingerprint) || other.fingerprint == _this.fingerprint)&&(identical(other.isPaired, _this.isPaired) || other.isPaired == _this.isPaired));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Peer&&(identical(other.alias, _this.alias) || other.alias == _this.alias)&&(identical(other.deviceIcon, _this.deviceIcon) || other.deviceIcon == _this.deviceIcon)&&(identical(other.ip, _this.ip) || other.ip == _this.ip)&&(identical(other.port, _this.port) || other.port == _this.port)&&(identical(other.fingerprint, _this.fingerprint) || other.fingerprint == _this.fingerprint)&&(identical(other.isPaired, _this.isPaired) || other.isPaired == _this.isPaired));
 }
 
 
 @override
 int get hashCode {
   final _this = this as Peer;
-  return Object.hash(runtimeType,_this.alias,_this.ip,_this.port,_this.fingerprint,_this.isPaired);
+  return Object.hash(runtimeType,_this.alias,_this.deviceIcon,_this.ip,_this.port,_this.fingerprint,_this.isPaired);
 }
 
 @override
 String toString() {
   final _this = this as Peer;
-  return 'Peer(alias: ${_this.alias}, ip: ${_this.ip}, port: ${_this.port}, fingerprint: ${_this.fingerprint}, isPaired: ${_this.isPaired})';
+  return 'Peer(alias: ${_this.alias}, deviceIcon: ${_this.deviceIcon}, ip: ${_this.ip}, port: ${_this.port}, fingerprint: ${_this.fingerprint}, isPaired: ${_this.isPaired})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $PeerCopyWith<$Res>  {
   factory $PeerCopyWith(Peer value, $Res Function(Peer) _then) = _$PeerCopyWithImpl;
 @useResult
 $Res call({
- String alias, String ip, int port, String fingerprint, bool isPaired
+ String alias, DeviceIcon deviceIcon, String ip, int port, String fingerprint, bool isPaired
 });
 
 
@@ -68,10 +68,11 @@ class _$PeerCopyWithImpl<$Res>
 
 /// Create a copy of Peer
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? alias = null,Object? ip = null,Object? port = null,Object? fingerprint = null,Object? isPaired = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? alias = null,Object? deviceIcon = null,Object? ip = null,Object? port = null,Object? fingerprint = null,Object? isPaired = null,}) {
   return _then(Peer(
 alias: null == alias ? _self.alias : alias // ignore: cast_nullable_to_non_nullable
-as String,ip: null == ip ? _self.ip : ip // ignore: cast_nullable_to_non_nullable
+as String,deviceIcon: null == deviceIcon ? _self.deviceIcon : deviceIcon // ignore: cast_nullable_to_non_nullable
+as DeviceIcon,ip: null == ip ? _self.ip : ip // ignore: cast_nullable_to_non_nullable
 as String,port: null == port ? _self.port : port // ignore: cast_nullable_to_non_nullable
 as int,fingerprint: null == fingerprint ? _self.fingerprint : fingerprint // ignore: cast_nullable_to_non_nullable
 as String,isPaired: null == isPaired ? _self.isPaired : isPaired // ignore: cast_nullable_to_non_nullable
@@ -160,10 +161,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String alias,  String ip,  int port,  String fingerprint,  bool isPaired)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String alias,  DeviceIcon deviceIcon,  String ip,  int port,  String fingerprint,  bool isPaired)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Peer() when $default != null:
-return $default(_that.alias,_that.ip,_that.port,_that.fingerprint,_that.isPaired);case _:
+return $default(_that.alias,_that.deviceIcon,_that.ip,_that.port,_that.fingerprint,_that.isPaired);case _:
   return orElse();
 
 }
@@ -181,10 +182,10 @@ return $default(_that.alias,_that.ip,_that.port,_that.fingerprint,_that.isPaired
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String alias,  String ip,  int port,  String fingerprint,  bool isPaired)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String alias,  DeviceIcon deviceIcon,  String ip,  int port,  String fingerprint,  bool isPaired)  $default,) {final _that = this;
 switch (_that) {
 case _Peer():
-return $default(_that.alias,_that.ip,_that.port,_that.fingerprint,_that.isPaired);case _:
+return $default(_that.alias,_that.deviceIcon,_that.ip,_that.port,_that.fingerprint,_that.isPaired);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -201,10 +202,10 @@ return $default(_that.alias,_that.ip,_that.port,_that.fingerprint,_that.isPaired
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String alias,  String ip,  int port,  String fingerprint,  bool isPaired)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String alias,  DeviceIcon deviceIcon,  String ip,  int port,  String fingerprint,  bool isPaired)?  $default,) {final _that = this;
 switch (_that) {
 case _Peer() when $default != null:
-return $default(_that.alias,_that.ip,_that.port,_that.fingerprint,_that.isPaired);case _:
+return $default(_that.alias,_that.deviceIcon,_that.ip,_that.port,_that.fingerprint,_that.isPaired);case _:
   return null;
 
 }
@@ -216,10 +217,11 @@ return $default(_that.alias,_that.ip,_that.port,_that.fingerprint,_that.isPaired
 
 
 class _Peer implements Peer {
-  const _Peer({required this.alias, required this.ip, required this.port, required this.fingerprint, required this.isPaired});
+  const _Peer({required this.alias, this.deviceIcon = DeviceIcon.auto, required this.ip, required this.port, required this.fingerprint, required this.isPaired});
   
 
 @override final  String alias;
+@override@JsonKey() final  DeviceIcon deviceIcon;
 @override final  String ip;
 @override final  int port;
 @override final  String fingerprint;
@@ -235,18 +237,18 @@ _$PeerCopyWith<_Peer> get copyWith => __$PeerCopyWithImpl<_Peer>(this, _$identit
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Peer&&(identical(other.alias, alias) || other.alias == alias)&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.port, port) || other.port == port)&&(identical(other.fingerprint, fingerprint) || other.fingerprint == fingerprint)&&(identical(other.isPaired, isPaired) || other.isPaired == isPaired));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Peer&&(identical(other.alias, alias) || other.alias == alias)&&(identical(other.deviceIcon, deviceIcon) || other.deviceIcon == deviceIcon)&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.port, port) || other.port == port)&&(identical(other.fingerprint, fingerprint) || other.fingerprint == fingerprint)&&(identical(other.isPaired, isPaired) || other.isPaired == isPaired));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,alias,ip,port,fingerprint,isPaired);
+    return Object.hash(runtimeType,alias,deviceIcon,ip,port,fingerprint,isPaired);
 }
 
 @override
 String toString() {
-    return 'Peer(alias: $alias, ip: $ip, port: $port, fingerprint: $fingerprint, isPaired: $isPaired)';
+    return 'Peer(alias: $alias, deviceIcon: $deviceIcon, ip: $ip, port: $port, fingerprint: $fingerprint, isPaired: $isPaired)';
 }
 
 
@@ -257,7 +259,7 @@ abstract mixin class _$PeerCopyWith<$Res> implements $PeerCopyWith<$Res> {
   factory _$PeerCopyWith(_Peer value, $Res Function(_Peer) _then) = __$PeerCopyWithImpl;
 @override @useResult
 $Res call({
- String alias, String ip, int port, String fingerprint, bool isPaired
+ String alias, DeviceIcon deviceIcon, String ip, int port, String fingerprint, bool isPaired
 });
 
 
@@ -274,10 +276,11 @@ class __$PeerCopyWithImpl<$Res>
 
 /// Create a copy of Peer
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? alias = null,Object? ip = null,Object? port = null,Object? fingerprint = null,Object? isPaired = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? alias = null,Object? deviceIcon = null,Object? ip = null,Object? port = null,Object? fingerprint = null,Object? isPaired = null,}) {
   return _then(_Peer(
 alias: null == alias ? _self.alias : alias // ignore: cast_nullable_to_non_nullable
-as String,ip: null == ip ? _self.ip : ip // ignore: cast_nullable_to_non_nullable
+as String,deviceIcon: null == deviceIcon ? _self.deviceIcon : deviceIcon // ignore: cast_nullable_to_non_nullable
+as DeviceIcon,ip: null == ip ? _self.ip : ip // ignore: cast_nullable_to_non_nullable
 as String,port: null == port ? _self.port : port // ignore: cast_nullable_to_non_nullable
 as int,fingerprint: null == fingerprint ? _self.fingerprint : fingerprint // ignore: cast_nullable_to_non_nullable
 as String,isPaired: null == isPaired ? _self.isPaired : isPaired // ignore: cast_nullable_to_non_nullable

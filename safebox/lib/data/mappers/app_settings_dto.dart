@@ -4,9 +4,15 @@ import 'package:json_annotation/json_annotation.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/data/mappers/dto_utils.dart';
 import 'package:safebox/data/mappers/generator_defaults_dto.dart';
+import 'package:safebox/data/mappers/hotkey_config_dto.dart';
 import 'package:safebox/data/mappers/passphrase_defaults_dto.dart';
 import 'package:safebox/domain/entities/app_settings.dart';
+import 'package:safebox/domain/entities/device_icon.dart';
 import 'package:safebox/domain/entities/generator_defaults.dart';
+import 'package:safebox/domain/entities/hotkey_action.dart';
+import 'package:safebox/domain/entities/hotkey_config.dart';
+import 'package:safebox/domain/entities/hotkeys_defaults.dart';
+import 'package:safebox/domain/entities/nav_section.dart';
 import 'package:safebox/domain/entities/passphrase_defaults.dart';
 import 'package:safebox/domain/security/master_password_strength.dart';
 
@@ -17,10 +23,10 @@ final class AppSettingsDto {
   const AppSettingsDto({
     this.autoLockSeconds,
     this.biometricsEnabled,
-    this.enableHibpCheck = true,
     this.theme,
     this.accentColor,
     this.locale,
+    this.bottomNavSections,
     this.generatorDefaults,
     this.passphraseDefaults,
     this.lockOnBackground,
@@ -30,6 +36,8 @@ final class AppSettingsDto {
     this.autofillEnabled,
     this.autostartEnabled,
     this.deviceAlias,
+    this.deviceIcon,
+    this.hotkeys,
     this.isBackupCompleted = false,
     this.lastSyncedRevision,
     this.peerSyncCursors,
@@ -44,10 +52,10 @@ final class AppSettingsDto {
 
   final int? autoLockSeconds;
   final bool? biometricsEnabled;
-  final bool? enableHibpCheck;
   final String? theme;
   final String? accentColor;
   final String? locale;
+  final List<String>? bottomNavSections;
   final GeneratorDefaultsDto? generatorDefaults;
   final PassphraseDefaultsDto? passphraseDefaults;
   final bool? lockOnBackground;
@@ -57,6 +65,8 @@ final class AppSettingsDto {
   final bool? autofillEnabled;
   final bool? autostartEnabled;
   final String? deviceAlias;
+  final String? deviceIcon;
+  final Map<String, HotKeyConfigDto>? hotkeys;
   final bool isBackupCompleted;
   final int? lastSyncedRevision;
   final Map<String, int>? peerSyncCursors;
@@ -74,7 +84,6 @@ abstract final class AppSettingsMapper {
         ? null
         : Duration(seconds: dto.autoLockSeconds!),
     biometricsEnabled: dto.biometricsEnabled ?? false,
-    enableHibpCheck: dto.enableHibpCheck ?? false,
     theme: DtoUtils.enumOr(AppThemeMode.values, dto.theme, AppThemeMode.system),
     accentColor: DtoUtils.enumOr(
       AppAccentColor.values,
@@ -82,6 +91,7 @@ abstract final class AppSettingsMapper {
       AppAccentColor.purple,
     ),
     locale: dto.locale,
+    bottomNavSections: _navSectionsFromNames(dto.bottomNavSections),
     generatorDefaults: dto.generatorDefaults == null
         ? const GeneratorDefaults()
         : GeneratorDefaultsMapper.toEntity(dto.generatorDefaults!),
@@ -97,6 +107,12 @@ abstract final class AppSettingsMapper {
     autofillEnabled: dto.autofillEnabled ?? false,
     autostartEnabled: dto.autostartEnabled ?? false,
     deviceAlias: dto.deviceAlias ?? Platform.localHostname,
+    deviceIcon: DtoUtils.enumOr(
+      DeviceIcon.values,
+      dto.deviceIcon,
+      DeviceIcon.auto,
+    ),
+    hotkeys: _hotkeysFromDto(dto.hotkeys),
     isBackupCompleted: dto.isBackupCompleted,
     lastSyncedRevision: dto.lastSyncedRevision ?? 0,
     peerSyncCursors: dto.peerSyncCursors ?? const {},
@@ -111,10 +127,10 @@ abstract final class AppSettingsMapper {
   static AppSettingsDto fromEntity(AppSettings settings) => AppSettingsDto(
     autoLockSeconds: settings.autoLockTimeout?.inSeconds,
     biometricsEnabled: settings.biometricsEnabled,
-    enableHibpCheck: settings.enableHibpCheck,
     theme: settings.theme.name,
     accentColor: settings.accentColor.name,
     locale: settings.locale,
+    bottomNavSections: settings.bottomNavSections.map((s) => s.name).toList(),
     generatorDefaults: GeneratorDefaultsMapper.fromEntity(
       settings.generatorDefaults,
     ),
@@ -128,6 +144,11 @@ abstract final class AppSettingsMapper {
     autofillEnabled: settings.autofillEnabled,
     autostartEnabled: settings.autostartEnabled,
     deviceAlias: settings.deviceAlias,
+    deviceIcon: settings.deviceIcon.name,
+    hotkeys: {
+      for (final entry in settings.hotkeys.entries)
+        entry.key.name: HotKeyConfigMapper.fromEntity(entry.value),
+    },
     isBackupCompleted: settings.isBackupCompleted,
     lastSyncedRevision: settings.lastSyncedRevision,
     peerSyncCursors: settings.peerSyncCursors,
@@ -141,6 +162,37 @@ abstract final class AppSettingsMapper {
         .toIso8601String(),
   );
 
+  /// Мердж с дефолтами + отсев невалидных/дублирующихся сочетаний.
+  static Map<HotkeyAction, HotKeyConfig> _hotkeysFromDto(
+    Map<String, HotKeyConfigDto>? raw,
+  ) {
+    final parsed = <HotkeyAction, HotKeyConfig>{};
+    if (raw != null) {
+      for (final entry in raw.entries) {
+        for (final action in HotkeyAction.values) {
+          if (action.name != entry.key) continue;
+          final config = HotKeyConfigMapper.toEntity(entry.value);
+          if (config != null) parsed[action] = config;
+        }
+      }
+    }
+    final result = <HotkeyAction, HotKeyConfig>{};
+    final used = <String>{};
+    for (final action in HotkeyAction.values) {
+      final fallback = HotkeysDefaults.configs[action]!;
+      final candidate = parsed[action] ?? fallback;
+      if (used.add(candidate.signature)) {
+        result[action] = candidate;
+        continue;
+      }
+      if (used.add(fallback.signature)) {
+        result[action] = fallback;
+      }
+      // Иначе действие остаётся без сочетания (дубликат в файле).
+    }
+    return result;
+  }
+
   static MasterPasswordStrength? _strengthOrNull(String? name) {
     if (name == null) return null;
     for (final value in MasterPasswordStrength.values) {
@@ -152,5 +204,19 @@ abstract final class AppSettingsMapper {
   static DateTime? _dateOrNull(String? raw) {
     if (raw == null || raw.isEmpty) return null;
     return DateTime.tryParse(raw)?.toUtc();
+  }
+
+  static List<NavSection> _navSectionsFromNames(List<String>? names) {
+    if (names == null) return NavSection.defaultBottomBar;
+    final result = [
+      for (final section in NavSection.values)
+        if (names.contains(section.name)) section,
+    ];
+    if (result.length < NavSection.minBottomBar) {
+      return NavSection.defaultBottomBar;
+    }
+    return result.length <= NavSection.maxBottomBar
+        ? result
+        : result.sublist(0, NavSection.maxBottomBar);
   }
 }
