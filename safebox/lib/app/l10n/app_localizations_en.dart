@@ -105,6 +105,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonDone => 'Done';
 
   @override
+  String get selection => 'Selection';
+
+  @override
   String selectedCount(int count) {
     return 'Selected: $count';
   }

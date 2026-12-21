@@ -32,6 +32,7 @@
     "confirm": "Confirm",
     "commonContinue": "Continue",
     "commonDone": "Done",
+    "selection": "Selection",
     "selectedCount": "Selected: {count}",
     "@selectedCount": {
         "description": "Enter selected length",

@@ -55,7 +55,6 @@ class _NotesListScreenState extends ConsumerState<NotesListScreen> {
     _creating = false;
   });
 
-  /// Переключение правой панели с защитой несохранённых изменений.
   Future<void> _guardSwitch(VoidCallback apply) async {
     if (!_paneOpen) {
       apply();
@@ -128,52 +127,7 @@ class _NotesListScreenState extends ConsumerState<NotesListScreen> {
         final value = asyncState.value;
         final data = value is NotesListLoaded ? value : null;
         final selection = data?.isSelectionMode ?? false;
-        final selectedCount = data?.selectedIds.length ?? 0;
         return Scaffold(
-          appBar: AppBar(
-            leading: selection
-                ? IconButton(
-                    icon: const Icon(Icons.close),
-                    tooltip: context.l10n.close,
-                    onPressed: controller.toggleSelectionMode,
-                  )
-                : null,
-            title: selection
-                ? Text(context.l10n.selectedCount(selectedCount))
-                : null,
-            actions: selection
-                ? [
-                    IconButton(
-                      icon: const Icon(Icons.select_all),
-                      tooltip: context.l10n.checkAll,
-                      onPressed: (data?.isAllSelected ?? false)
-                          ? null
-                          : controller.selectAll,
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.delete_outline),
-                      color: Theme.of(context).colorScheme.error,
-                      tooltip: context.l10n.notesDelete,
-                      onPressed: selectedCount == 0
-                          ? null
-                          : controller.deleteSelected,
-                    ),
-                  ]
-                : [
-                    IconButton(
-                      icon: const Icon(Icons.delete_forever),
-                      color: Theme.of(context).colorScheme.error,
-                      tooltip: context.l10n.notesDelete,
-                      onPressed: data?.items.isNotEmpty == true
-                          ? () => _confirmDeleteAll(
-                              context,
-                              controller,
-                              data?.items.length ?? 0,
-                            )
-                          : null,
-                    ),
-                  ],
-          ),
           floatingActionButton:
               (selection || data == null || data.items.isEmpty || _paneOpen)
               ? null
@@ -219,32 +173,6 @@ class _NotesListScreenState extends ConsumerState<NotesListScreen> {
         );
       },
     );
-  }
-
-  Future<void> _confirmDeleteAll(
-    BuildContext context,
-    NotesListController controller,
-    int count,
-  ) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(context.l10n.notesDeleteAllConfirmTitle),
-        content: Text(context.l10n.notesDeleteAllConfirmMessage(count)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(context.l10n.cancel),
-          ),
-          FilledButton.tonal(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(context.l10n.notesDelete),
-          ),
-        ],
-      ),
-    );
-    if (!context.mounted || ok != true) return;
-    controller.deleteAll();
   }
 }
 

@@ -5,8 +5,33 @@ import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/entities/nav_section.dart';
 import 'package:safebox/features/auth/application/lock_controller.dart';
+import 'package:safebox/features/cards/application/cards_list_controller.dart';
+import 'package:safebox/features/cards/application/cards_list_state.dart';
+import 'package:safebox/features/cards/presentation/list/cards_app_bar_actions.dart';
+import 'package:safebox/features/cards/presentation/list/cards_selection_header.dart';
+import 'package:safebox/features/history/application/history_list_controller.dart';
+import 'package:safebox/features/history/application/history_list_state.dart';
+import 'package:safebox/features/history/presentation/history_app_bar_actions.dart';
+import 'package:safebox/features/history/presentation/history_selection_header.dart';
+import 'package:safebox/features/identities/application/identities_list_controller.dart';
+import 'package:safebox/features/identities/application/identities_list_state.dart';
+import 'package:safebox/features/identities/presentation/list/identities_app_bar_actions.dart';
+import 'package:safebox/features/identities/presentation/list/identities_selection_header.dart';
+import 'package:safebox/features/notes/application/notes_list_controller.dart';
+import 'package:safebox/features/notes/application/notes_list_state.dart';
+import 'package:safebox/features/notes/presentation/list/notes_app_bar_actions.dart';
+import 'package:safebox/features/notes/presentation/list/notes_selection_header.dart';
+import 'package:safebox/features/otp/application/otp_list_controller.dart';
+import 'package:safebox/features/otp/application/otp_list_state.dart';
+import 'package:safebox/features/otp/presentation/list/otp_app_bar_actions.dart';
+import 'package:safebox/features/otp/presentation/list/otp_selection_header.dart';
+import 'package:safebox/features/passwords/application/passwords_list_controller.dart';
+import 'package:safebox/features/passwords/application/passwords_list_state.dart';
+import 'package:safebox/features/passwords/presentation/list/passwords_app_bar_actions.dart';
+import 'package:safebox/features/passwords/presentation/list/passwords_selection_header.dart';
 import 'package:safebox/features/settings/application/settings_controller.dart';
 import 'package:safebox/features/settings/presentation/widgets/master_password_reminder_host.dart';
+import 'package:safebox/features/sync/presentation/sync_app_bar_actions.dart';
 import 'package:safebox/features/sync/presentation/widgets/pairing_dialog_host.dart';
 import 'package:safebox/shared/layout/breakpoints.dart';
 import 'package:safebox/shared/undo/undo_banner.dart';
@@ -26,6 +51,7 @@ class AppShell extends ConsumerWidget {
         (s) => s.value?.bottomNavSections ?? NavSection.defaultBottomBar,
       ),
     );
+    final selectionMode = _isSelectionMode(currentIndex, ref);
     return PairingDialogHost(
       child: MasterPasswordReminderHost(
         child: LayoutBuilder(
@@ -36,12 +62,14 @@ class AppShell extends ConsumerWidget {
                 navigationShell: navigationShell,
                 currentIndex: currentIndex,
                 sections: sections,
+                selectionMode: selectionMode,
                 ref: ref,
               );
             } else if (width < Breakpoints.wide) {
               return _RailShell(
                 navigationShell: navigationShell,
                 currentIndex: currentIndex,
+                selectionMode: selectionMode,
                 ref: ref,
                 extended: false,
               );
@@ -49,6 +77,7 @@ class AppShell extends ConsumerWidget {
               return _RailShell(
                 navigationShell: navigationShell,
                 currentIndex: currentIndex,
+                selectionMode: selectionMode,
                 ref: ref,
                 extended: true,
               );
@@ -60,15 +89,92 @@ class AppShell extends ConsumerWidget {
   }
 }
 
+bool _isSelectionMode(int index, WidgetRef ref) => switch (index) {
+  0 => ref.watch(
+    passwordsListControllerProvider.select(
+      (s) =>
+          s.value is PasswordsListLoaded &&
+          (s.value as PasswordsListLoaded).isSelectionMode,
+    ),
+  ),
+  1 => ref.watch(
+    otpListControllerProvider.select(
+      (s) =>
+          s.value is OtpListLoaded &&
+          (s.value as OtpListLoaded).isSelectionMode,
+    ),
+  ),
+  2 => ref.watch(
+    cardsListControllerProvider.select(
+      (s) =>
+          s.value is CardsListLoaded &&
+          (s.value as CardsListLoaded).isSelectionMode,
+    ),
+  ),
+  3 => ref.watch(
+    notesListControllerProvider.select(
+      (s) =>
+          s.value is NotesListLoaded &&
+          (s.value as NotesListLoaded).isSelectionMode,
+    ),
+  ),
+  4 => ref.watch(
+    identitiesListControllerProvider.select(
+      (s) =>
+          s.value is IdentitiesListLoaded &&
+          (s.value as IdentitiesListLoaded).isSelectionMode,
+    ),
+  ),
+  5 => ref.watch(
+    historyListControllerProvider.select(
+      (s) =>
+          s.value is HistoryListLoaded &&
+          (s.value as HistoryListLoaded).isSelectionMode,
+    ),
+  ),
+  _ => false,
+};
+
+List<Widget> _branchActions(int index) => switch (index) {
+  0 => const [PasswordsAppBarActions()],
+  1 => const [OtpAppBarActions()],
+  2 => const [CardsAppBarActions()],
+  3 => const [NotesAppBarActions()],
+  4 => const [IdentitiesAppBarActions()],
+  5 => const [HistoryAppBarActions()],
+  6 => const <Widget>[],
+  7 => const [SyncAppBarActions()],
+  _ => const <Widget>[],
+};
+
+AppBar _selectionAppBar(int index) {
+  final Widget header = switch (index) {
+    0 => const PasswordsSelectionHeader(),
+    1 => const OtpSelectionHeader(),
+    2 => const CardsSelectionHeader(),
+    3 => const NotesSelectionHeader(),
+    4 => const IdentitiesSelectionHeader(),
+    5 => const HistorySelectionHeader(),
+    _ => const SizedBox.shrink(),
+  };
+  return AppBar(
+    automaticallyImplyLeading: false,
+    titleSpacing: 0,
+    title: header,
+  );
+}
+
 class _CompactShell extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
   final int currentIndex;
   final List<NavSection> sections;
+  final bool selectionMode;
   final WidgetRef ref;
   const _CompactShell({
     required this.navigationShell,
     required this.currentIndex,
     required this.sections,
+    required this.selectionMode,
     required this.ref,
   });
 
@@ -82,43 +188,62 @@ class _CompactShell extends StatelessWidget {
     ];
 
     return Scaffold(
-      appBar: AppBar(
-        // На узких экранах title скрыт: контекст даёт подсвеченный таб.
-        title: width < Breakpoints.mobile
-            ? null
-            : Text(_getTitle(currentIndex, l10n)),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.search),
-            tooltip: l10n.searchAction,
-            onPressed: () => context.push('/vault/search'),
-          ),
-          IconButton(
-            icon: const Icon(Icons.lock_outline),
-            tooltip: l10n.lock,
-            onPressed: () => ref.read(lockControllerProvider.notifier).lock(),
-          ),
-          PopupMenuButton<int>(
-            icon: const Icon(Icons.more_vert),
-            tooltip: l10n.moreActions,
-            onSelected: (branch) => navigationShell.goBranch(branch),
-            itemBuilder: (context) => [
-              for (final section in menuSections)
-                PopupMenuItem(
-                  value: _sectionBranch(section),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(_sectionIcon(section), size: 20),
-                      const SizedBox(width: 12),
-                      Text(_sectionLabel(section, l10n)),
-                    ],
+      appBar: selectionMode
+          ? _selectionAppBar(currentIndex)
+          : AppBar(
+              title: width < Breakpoints.mobile
+                  ? null
+                  : Text(_getTitle(currentIndex, l10n)),
+              leading: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: _kActionSize,
+                    height: _kActionSize,
+                    child: PopupMenuButton<int>(
+                      icon: const Icon(Icons.more_vert),
+                      tooltip: l10n.moreActions,
+                      onSelected: (branch) => navigationShell.goBranch(branch),
+                      itemBuilder: (context) => [
+                        for (final section in menuSections)
+                          PopupMenuItem(
+                            value: _sectionBranch(section),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(_sectionIcon(section), size: 20),
+                                const SizedBox(width: 12),
+                                Text(_sectionLabel(section, l10n)),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-            ],
-          ),
-        ],
-      ),
+                  SizedBox(
+                    width: _kActionSize,
+                    height: _kActionSize,
+                    child: IconButton(
+                      icon: const Icon(Icons.lock_outline),
+                      tooltip: l10n.lock,
+                      onPressed: () =>
+                          ref.read(lockControllerProvider.notifier).lock(),
+                    ),
+                  ),
+                  SizedBox(
+                    width: _kActionSize,
+                    height: _kActionSize,
+                    child: IconButton(
+                      icon: const Icon(Icons.search),
+                      tooltip: l10n.searchAction,
+                      onPressed: () => context.push('/vault/search'),
+                    ),
+                  ),
+                ],
+              ),
+              leadingWidth: _kActionSize * 3,
+              actions: _branchActions(currentIndex),
+            ),
       body: Stack(
         children: [
           navigationShell,
@@ -133,6 +258,8 @@ class _CompactShell extends StatelessWidget {
     );
   }
 }
+
+const double _kActionSize = 48;
 
 class _CompactNavBar extends StatelessWidget {
   const _CompactNavBar({
@@ -155,8 +282,6 @@ class _CompactNavBar extends StatelessWidget {
     final navIndex = branches.indexOf(currentIndex);
     final hasSelection = navIndex >= 0;
 
-    // selectedIndex non-nullable: при отсутствии совпадения подсветку
-    // гасим визуально (прозрачный индикатор + unselected-цвета).
     Widget bar = NavigationBar(
       selectedIndex: hasSelection ? navIndex : 0,
       indicatorColor: hasSelection ? null : Colors.transparent,
@@ -198,11 +323,13 @@ class _CompactNavBar extends StatelessWidget {
 class _RailShell extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
   final int currentIndex;
+  final bool selectionMode;
   final WidgetRef ref;
   final bool extended;
   const _RailShell({
     required this.navigationShell,
     required this.currentIndex,
+    required this.selectionMode,
     required this.ref,
     required this.extended,
   });
@@ -268,16 +395,22 @@ class _RailShell extends StatelessWidget {
           const VerticalDivider(thickness: 1, width: 1),
           Expanded(
             child: Scaffold(
-              appBar: AppBar(
-                title: Text(_getTitle(currentIndex, context.l10n)),
-                actions: [
-                  IconButton(
-                    icon: const Icon(Icons.search),
-                    tooltip: context.l10n.searchAction,
-                    onPressed: () => context.push('/vault/search'),
-                  ),
-                ],
-              ),
+              appBar: selectionMode
+                  ? _selectionAppBar(currentIndex)
+                  : AppBar(
+                      title: Text(_getTitle(currentIndex, context.l10n)),
+                      leading: SizedBox(
+                        width: _kActionSize,
+                        height: _kActionSize,
+                        child: IconButton(
+                          icon: const Icon(Icons.search),
+                          tooltip: context.l10n.searchAction,
+                          onPressed: () => context.push('/vault/search'),
+                        ),
+                      ),
+                      leadingWidth: _kActionSize,
+                      actions: _branchActions(currentIndex),
+                    ),
               body: Stack(
                 children: [
                   navigationShell,

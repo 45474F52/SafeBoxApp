@@ -32,6 +32,7 @@
     "confirm": "Подтвердить",
     "commonContinue": "Продолжить",
     "commonDone": "Готово",
+    "selection": "Выбор",
     "selectedCount": "Выбрано: {count}",
     "minutesPrefix": "мин.",
     "secondsPrefix": "сек.",

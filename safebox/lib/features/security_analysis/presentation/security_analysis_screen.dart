@@ -18,7 +18,6 @@ final class SecurityAnalysisScreen extends ConsumerWidget {
     final state = ref.watch(securityAnalysisControllerProvider);
     final hibpState = ref.watch(hibpCheckControllerProvider);
 
-    // SnackBar на сетевую ошибку
     ref.listen<HibpCheckState>(hibpCheckControllerProvider, (prev, next) {
       if (!context.mounted) return;
 
@@ -88,8 +87,6 @@ final class _Body extends StatelessWidget {
   }
 }
 
-/// Секция HIBP: кнопка старта / прогресс / список утёкших паролей.
-/// Доступна всегда, запускается пользователем по кнопке.
 final class _HibpSection extends ConsumerWidget {
   const _HibpSection({required this.report, required this.hibpState});
   final SecurityReport report;
@@ -144,9 +141,11 @@ final class _HibpStartCard extends StatelessWidget {
               children: [
                 Icon(Icons.shield_outlined, color: theme.colorScheme.primary),
                 const SizedBox(width: 8),
-                Text(
-                  context.l10n.securityHibpTitle,
-                  style: theme.textTheme.titleMedium,
+                Expanded(
+                  child: Text(
+                    context.l10n.securityHibpTitle,
+                    style: theme.textTheme.titleMedium,
+                  ),
                 ),
               ],
             ),
@@ -309,8 +308,14 @@ final class _BreachedTile extends ConsumerWidget {
     final subtitle = item.url.isNotEmpty ? item.url : item.login;
     return ListTile(
       leading: const Icon(Icons.warning_amber_rounded, color: Colors.red),
-      title: Text(item.title.isNotEmpty ? item.title : item.login),
-      subtitle: subtitle.isEmpty ? null : Text(subtitle),
+      title: Text(
+        item.title.isNotEmpty ? item.title : item.login,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      subtitle: subtitle.isEmpty
+          ? null
+          : Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
       trailing: TextButton.icon(
         onPressed: () {
           try {
@@ -336,7 +341,6 @@ final class _ScoreHeader extends StatelessWidget {
 
     return Column(
       children: [
-        // Multi-segment circular indicator
         SizedBox(
           width: 140,
           height: 140,
@@ -376,7 +380,6 @@ final class _ScoreHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        // Summary text
         Text(
           context.l10n.securityGoodPasswords(report.goodCount, report.total),
           style: theme.textTheme.bodyLarge?.copyWith(
@@ -384,7 +387,6 @@ final class _ScoreHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        // Legend
         Wrap(
           spacing: 12,
           runSpacing: 8,
@@ -452,7 +454,7 @@ final class _SegmentedCirclePainter extends CustomPainter {
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.butt;
 
-    double startAngle = -90 * 3.14159 / 180; // Start from top
+    double startAngle = -90 * 3.14159 / 180;
 
     for (final segment in segments) {
       if (segment.count == 0) continue;
@@ -555,8 +557,14 @@ final class _PasswordTile extends ConsumerWidget {
     final subtitle = item.url.isNotEmpty ? item.url : item.login;
     return ListTile(
       leading: const Icon(Icons.vpn_key_outlined),
-      title: Text(item.title.isNotEmpty ? item.title : item.login),
-      subtitle: subtitle.isEmpty ? null : Text(subtitle),
+      title: Text(
+        item.title.isNotEmpty ? item.title : item.login,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      subtitle: subtitle.isEmpty
+          ? null
+          : Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
       trailing: TextButton(
         onPressed: () {
           try {

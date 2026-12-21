@@ -23,34 +23,42 @@ class DeviceIconDialog extends StatelessWidget {
 
     return AlertDialog(
       title: Text(context.l10n.settingsDeviceIcon),
-      content: SizedBox(
-        width: _kDialogWidth,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              context.l10n.settingsDeviceIconHint,
-              style: theme.textTheme.bodySmall,
-            ),
-            const SizedBox(height: 12),
-            GridView.count(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisCount: _kColumns,
-              mainAxisSpacing: _kGridGap,
-              crossAxisSpacing: _kGridGap,
-              childAspectRatio: 0.9,
-              children: [
-                for (final icon in DeviceIcon.values)
-                  _IconCell(
-                    icon: icon,
-                    selected: icon == initial,
-                    onTap: () => Navigator.of(context).pop(icon),
-                  ),
-              ],
-            ),
-          ],
+      content: SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _kDialogWidth),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                context.l10n.settingsDeviceIconHint,
+                style: theme.textTheme.bodySmall,
+              ),
+              const SizedBox(height: 12),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final itemWidth =
+                      (constraints.maxWidth - (_kColumns - 1) * _kGridGap) /
+                      _kColumns;
+                  return Wrap(
+                    spacing: _kGridGap,
+                    runSpacing: _kGridGap,
+                    children: [
+                      for (final icon in DeviceIcon.values)
+                        SizedBox(
+                          width: itemWidth,
+                          child: _IconCell(
+                            icon: icon,
+                            selected: icon == initial,
+                            onTap: () => Navigator.of(context).pop(icon),
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
+            ],
+          ),
         ),
       ),
       actions: [
@@ -89,37 +97,40 @@ class _IconCell extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(_kRadius),
           onTap: onTap,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: _kIconBox,
-                height: _kIconBox,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: selected
-                      ? scheme.primaryContainer
-                      : scheme.surfaceContainerHighest,
-                  border: Border.all(
-                    color: selected ? scheme.primary : Colors.transparent,
-                    width: _kBorder,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: _kIconBox,
+                  height: _kIconBox,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: selected
+                        ? scheme.primaryContainer
+                        : scheme.surfaceContainerHighest,
+                    border: Border.all(
+                      color: selected ? scheme.primary : Colors.transparent,
+                      width: _kBorder,
+                    ),
+                  ),
+                  child: Icon(
+                    icon.icon,
+                    size: _kIconSize,
+                    color: selected ? scheme.primary : scheme.onSurfaceVariant,
                   ),
                 ),
-                child: Icon(
-                  icon.icon,
-                  size: _kIconSize,
-                  color: selected ? scheme.primary : scheme.onSurfaceVariant,
+                const SizedBox(height: _kLabelGap),
+                Text(
+                  label,
+                  style: theme.textTheme.labelSmall,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
                 ),
-              ),
-              const SizedBox(height: _kLabelGap),
-              Text(
-                label,
-                style: theme.textTheme.labelSmall,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

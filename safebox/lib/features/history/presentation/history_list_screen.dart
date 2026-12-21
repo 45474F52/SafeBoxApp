@@ -33,58 +33,7 @@ class _HistoryListScreenState extends ConsumerState<HistoryListScreen> {
     final asyncState = ref.watch(historyListControllerProvider);
     final controller = ref.read(historyListControllerProvider.notifier);
 
-    final value = asyncState.value;
-    final loaded = value is HistoryListLoaded ? value : null;
-
-    final selection = loaded?.isSelectionMode ?? false;
-    final selectedCount = loaded?.selectedIds.length ?? 0;
-
     return Scaffold(
-      appBar: AppBar(
-        leading: (loaded?.isEmpty == false) && selection
-            ? IconButton(
-                icon: const Icon(Icons.close),
-                tooltip: context.l10n.commonClose,
-                onPressed: controller.toggleSelectionMode,
-              )
-            : null,
-        title: selection
-            ? Text(context.l10n.historySelectedCount(selectedCount))
-            : null,
-        actions: selection
-            ? [
-                IconButton(
-                  icon: const Icon(Icons.select_all),
-                  tooltip: context.l10n.historySelectAll,
-                  onPressed: (loaded?.isAllSelected ?? false)
-                      ? null
-                      : controller.selectAll,
-                ),
-                IconButton(
-                  icon: const Icon(Icons.restore),
-                  tooltip: context.l10n.historyRestore,
-                  onPressed: selectedCount == 0
-                      ? null
-                      : controller.restoreSelected,
-                ),
-                IconButton(
-                  icon: const Icon(Icons.delete_outline),
-                  color: Theme.of(context).colorScheme.error,
-                  tooltip: context.l10n.historyDelete,
-                  onPressed: selectedCount == 0
-                      ? null
-                      : controller.deleteSelected,
-                ),
-              ]
-            : [
-                if (loaded?.isEmpty == false)
-                  IconButton(
-                    icon: const Icon(Icons.checklist),
-                    tooltip: context.l10n.historySelect,
-                    onPressed: controller.toggleSelectionMode,
-                  ),
-              ],
-      ),
       body: asyncState.when(
         loading: () => const AppSkeletonList(
           itemCount: 8,
@@ -145,7 +94,7 @@ class _HistoryListScreenState extends ConsumerState<HistoryListScreen> {
     } else if (result.restored > 0) {
       message = context.l10n.historyRestoredCount(result.restored);
     } else {
-      return; // Полный провал — SnackBar покажет error-listener.
+      return;
     }
     ScaffoldMessenger.of(
       context,

@@ -105,6 +105,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get commonDone => 'Готово';
 
   @override
+  String get selection => 'Выбор';
+
+  @override
   String selectedCount(int count) {
     return 'Выбрано: $count';
   }

@@ -1,11 +1,9 @@
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/data/sync/pairing/qr_pairing_payload.dart';
 import 'package:safebox/domain/entities/peer.dart';
 import 'package:safebox/domain/entities/sync_decision.dart';
-import 'package:safebox/features/debug/presentation/log_screen.dart';
 import 'package:safebox/features/sync/application/sync_controller.dart';
 import 'package:safebox/features/sync/application/sync_error_messages.dart';
 import 'package:safebox/features/sync/application/sync_streams.dart';
@@ -70,7 +68,6 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
     final state = ref.watch(syncControllerProvider);
     final peers = ref.watch(syncPeersProvider);
 
-    // Снекбары: ошибки / информационные сообщения
     ref.listen(syncControllerProvider, (previous, next) {
       final key = next.messageKey;
       if (key == null || !mounted) return;
@@ -86,25 +83,6 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
     });
 
     return Scaffold(
-      appBar: AppBar(
-        actions: [
-          if (kDebugMode)
-            IconButton(
-              icon: const Icon(Icons.article_outlined),
-              tooltip: context.l10n.syncLogs,
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const LogsScreen()),
-              ),
-            ),
-          IconButton(
-            icon: const Icon(Icons.restart_alt),
-            tooltip: context.l10n.syncRestart,
-            onPressed: state.busy
-                ? null
-                : () => ref.read(syncControllerProvider.notifier).restart(),
-          ),
-        ],
-      ),
       body: CenteredFormLayout(
         maxWidth: 900,
         child: Column(
@@ -165,7 +143,6 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
   }
 }
 
-/// Отчёт принимающей стороны. Реактивный через Notifier + stream.
 class _IncomingReportSection extends ConsumerWidget {
   const _IncomingReportSection();
 

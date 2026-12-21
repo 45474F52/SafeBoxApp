@@ -20,8 +20,6 @@ import 'passwords_filter_bar.dart';
 import 'passwords_list_item.dart';
 import 'passwords_search_bar.dart';
 
-enum _PasswordsMenu { analysis, deleteAll }
-
 class PasswordsListScreen extends ConsumerStatefulWidget {
   const PasswordsListScreen({super.key});
 
@@ -141,67 +139,9 @@ class _PasswordsListScreenState extends ConsumerState<PasswordsListScreen> {
         final value = asyncState.value;
         final data = value is PasswordsListLoaded ? value : null;
         final selection = data?.isSelectionMode ?? false;
-        final selectedCount = data?.selectedIds.length ?? 0;
-        final hasItems = data != null && data.items.isNotEmpty;
         return Scaffold(
-          appBar: AppBar(
-            leading: selection
-                ? IconButton(
-                    icon: const Icon(Icons.close),
-                    tooltip: context.l10n.close,
-                    onPressed: controller.toggleSelectionMode,
-                  )
-                : null,
-            title: selection
-                ? Text(context.l10n.selectedCount(selectedCount))
-                : null,
-            actions: selection
-                ? [
-                    IconButton(
-                      icon: const Icon(Icons.select_all),
-                      tooltip: context.l10n.checkAll,
-                      onPressed: (data?.isAllSelected ?? false)
-                          ? null
-                          : controller.selectAll,
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.delete_outline),
-                      color: Theme.of(context).colorScheme.error,
-                      tooltip: context.l10n.passwordsDelete,
-                      onPressed: selectedCount == 0
-                          ? null
-                          : controller.deleteSelected,
-                    ),
-                  ]
-                : [
-                    // Меню показываем только когда есть активные пункты.
-                    if (hasItems)
-                      PopupMenuButton<_PasswordsMenu>(
-                        onSelected: (action) {
-                          switch (action) {
-                            case _PasswordsMenu.analysis:
-                              context.push('/vault/security');
-                            case _PasswordsMenu.deleteAll:
-                              _confirmDeleteAll(
-                                context,
-                                controller,
-                                data.items.length,
-                              );
-                          }
-                        },
-                        itemBuilder: (context) => [
-                          PopupMenuItem(
-                            value: _PasswordsMenu.analysis,
-                            child: Text(context.l10n.securityAnalysisTitle),
-                          ),
-                          PopupMenuItem(
-                            value: _PasswordsMenu.deleteAll,
-                            child: Text(context.l10n.passwordsDelete),
-                          ),
-                        ],
-                      ),
-                  ],
-          ),
+          // Заголовочный ряд (глобальные/локальные кнопки, режим выделения)
+          // рисует оболочка AppShell; своего AppBar у экрана больше нет.
           floatingActionButton:
               (selection || data == null || data.items.isEmpty || _paneOpen)
               ? null
@@ -247,32 +187,6 @@ class _PasswordsListScreenState extends ConsumerState<PasswordsListScreen> {
         );
       },
     );
-  }
-
-  Future<void> _confirmDeleteAll(
-    BuildContext context,
-    PasswordsListController controller,
-    int count,
-  ) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(context.l10n.passwordsDeleteAllConfirmTitle),
-        content: Text(context.l10n.passwordsDeleteAllConfirmMessage(count)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(context.l10n.cancel),
-          ),
-          FilledButton.tonal(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(context.l10n.passwordsDelete),
-          ),
-        ],
-      ),
-    );
-    if (!context.mounted || ok != true) return;
-    controller.deleteAll();
   }
 }
 

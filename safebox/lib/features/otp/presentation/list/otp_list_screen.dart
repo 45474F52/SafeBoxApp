@@ -2,16 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
-import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/features/otp/application/otp_list_controller.dart';
 import 'package:safebox/features/otp/application/otp_list_state.dart';
-import 'package:safebox/features/otp/application/otp_scan_controller.dart';
 import 'package:safebox/features/otp/presentation/edit/otp_edit_controller.dart';
 import 'package:safebox/features/otp/presentation/list/otp_active_chips.dart';
 import 'package:safebox/features/otp/presentation/list/otp_detail_pane.dart';
-import 'package:safebox/features/otp/presentation/scan/otp_scan_flow.dart';
-import 'package:safebox/features/otp/presentation/scan/otp_scan_messages.dart';
-import 'package:safebox/features/otp/presentation/scan/widgets/otp_qr_confirm_dialog.dart';
 import 'package:safebox/shared/hotkeys/new_entry_request.dart';
 import 'package:safebox/shared/layout/breakpoints.dart';
 import 'package:safebox/shared/layout/master_detail_scaffold.dart';
@@ -60,7 +55,6 @@ class _OtpListScreenState extends ConsumerState<OtpListScreen> {
     _creating = false;
   });
 
-  /// Переключение правой панели с защитой несохранённых изменений.
   Future<void> _guardSwitch(VoidCallback apply) async {
     if (!_paneOpen) {
       apply();
@@ -122,35 +116,6 @@ class _OtpListScreenState extends ConsumerState<OtpListScreen> {
     );
   }
 
-  Future<void> _scanQr() async {
-    final params = await scanOtpQr(context, ref);
-    if (!mounted || params == null) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (_) => OtpQrConfirmDialog(
-        issuer: params.issuer,
-        account: params.account,
-        algorithmLabel: otpAlgorithmLabel(context.l10n, params.algorithm),
-        digits: params.digits,
-        periodSeconds: params.periodSeconds,
-      ),
-    );
-    if (!mounted || confirmed != true) return;
-    final errorKey = await ref
-        .read(otpScanControllerProvider.notifier)
-        .save(params);
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          errorKey == null
-              ? context.l10n.otpQrAdded
-              : otpScanErrorMessage(context.l10n, errorKey),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -162,58 +127,7 @@ class _OtpListScreenState extends ConsumerState<OtpListScreen> {
         final value = asyncState.value;
         final data = value is OtpListLoaded ? value : null;
         final selection = data?.isSelectionMode ?? false;
-        final selectedCount = data?.selectedIds.length ?? 0;
         return Scaffold(
-          appBar: AppBar(
-            leading: selection
-                ? IconButton(
-                    icon: const Icon(Icons.close),
-                    tooltip: context.l10n.close,
-                    onPressed: controller.toggleSelectionMode,
-                  )
-                : null,
-            title: selection
-                ? Text(context.l10n.selectedCount(selectedCount))
-                : null,
-            actions: selection
-                ? [
-                    IconButton(
-                      icon: const Icon(Icons.select_all),
-                      tooltip: context.l10n.checkAll,
-                      onPressed: (data?.isAllSelected ?? false)
-                          ? null
-                          : controller.selectAll,
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.delete_outline),
-                      color: Theme.of(context).colorScheme.error,
-                      tooltip: context.l10n.otpDelete,
-                      onPressed: selectedCount == 0
-                          ? null
-                          : controller.deleteSelected,
-                    ),
-                  ]
-                : [
-                    if (PlatformExtensions.isMobile)
-                      IconButton(
-                        icon: const Icon(Icons.qr_code_scanner),
-                        tooltip: context.l10n.otpScanQr,
-                        onPressed: _scanQr,
-                      ),
-                    IconButton(
-                      icon: const Icon(Icons.delete_forever),
-                      color: Theme.of(context).colorScheme.error,
-                      tooltip: context.l10n.otpDelete,
-                      onPressed: data?.items.isNotEmpty == true
-                          ? () => _confirmDeleteAll(
-                              context,
-                              controller,
-                              data?.items.length ?? 0,
-                            )
-                          : null,
-                    ),
-                  ],
-          ),
           floatingActionButton:
               (selection || data == null || data.items.isEmpty || _paneOpen)
               ? null
@@ -259,32 +173,6 @@ class _OtpListScreenState extends ConsumerState<OtpListScreen> {
         );
       },
     );
-  }
-
-  Future<void> _confirmDeleteAll(
-    BuildContext context,
-    OtpListController controller,
-    int count,
-  ) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(context.l10n.otpDeleteAllConfirmTitle),
-        content: Text(context.l10n.otpDeleteAllConfirmMessage(count)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(context.l10n.cancel),
-          ),
-          FilledButton.tonal(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(context.l10n.otpDelete),
-          ),
-        ],
-      ),
-    );
-    if (!context.mounted || ok != true) return;
-    controller.deleteAll();
   }
 }
 

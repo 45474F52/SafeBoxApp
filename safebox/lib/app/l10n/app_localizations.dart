@@ -287,6 +287,12 @@ abstract class AppLocalizations {
   /// **'Done'**
   String get commonDone;
 
+  /// No description provided for @selection.
+  ///
+  /// In en, this message translates to:
+  /// **'Selection'**
+  String get selection;
+
   /// Enter selected length
   ///
   /// In en, this message translates to:
