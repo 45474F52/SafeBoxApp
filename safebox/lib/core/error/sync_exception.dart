@@ -95,6 +95,7 @@ abstract final class SyncErrorCode {
   static const syncBusy = 'sync_busy';
   static const tooLarge = 'too_large';
   static const interrupted = 'interrupted';
+  static const trustRevoked = 'trust_revoked';
 }
 
 SyncException syncExceptionFromCode(String? code) => switch (code) {
@@ -131,8 +132,7 @@ String syncErrorCode(SyncException e) => switch (e) {
   SyncBusyException() => SyncErrorCode.syncBusy,
   SyncPayloadTooLargeException() => SyncErrorCode.tooLarge,
   SyncInterruptException() => SyncErrorCode.interrupted,
-  // TODO: Handle this case.
-  SyncTrustRevokedException() => throw UnimplementedError(),
+  SyncTrustRevokedException() => SyncErrorCode.trustRevoked,
 };
 
 int syncErrorHttpStatus(SyncException e) => switch (e) {
@@ -150,8 +150,7 @@ int syncErrorHttpStatus(SyncException e) => switch (e) {
   SyncBusyException() => 429,
   SyncPayloadTooLargeException() => 413,
   SyncInterruptException() => 503,
-  // TODO: Handle this case.
-  SyncTrustRevokedException() => throw UnimplementedError(),
+  SyncTrustRevokedException() => 403,
 };
 
 /// Ключ ARB-строки; локализованный текст живёт в features/sync/application.

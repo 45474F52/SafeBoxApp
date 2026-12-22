@@ -4370,6 +4370,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get auditEventSyncFailed => 'Ошибка синхронизации';
 
   @override
+  String get auditEventCloudBackupCreated => 'Облачная резервная копия создана';
+
+  @override
+  String get auditEventCloudBackupRestored =>
+      'Восстановление из облачной копии выполнено';
+
+  @override
   String get passwordsFilterAdvanced => 'Фильтры';
 
   @override
@@ -4969,4 +4976,72 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shareQrUsed => 'Код уже использован';
+
+  @override
+  String get cloudBackupTitle => 'Облачный бэкап';
+
+  @override
+  String get cloudBackupFolder => 'Папка для бэкапа';
+
+  @override
+  String get cloudBackupFolderNotSet => 'Не выбрана';
+
+  @override
+  String get cloudBackupRun => 'Сделать бэкап сейчас';
+
+  @override
+  String get cloudBackupRestore => 'Восстановить из бэкапа';
+
+  @override
+  String get cloudBackupLast => 'Последний бэкап';
+
+  @override
+  String get cloudBackupNever => 'Никогда';
+
+  @override
+  String get cloudBackupPasswordTitle => 'Пароль бэкапа';
+
+  @override
+  String get cloudBackupRestorePasswordTitle => 'Введите пароль бэкапа';
+
+  @override
+  String get cloudBackupPasswordHint =>
+      'Этот пароль отличается от мастер-пароля. Он нигде не сохраняется. Запомните его, иначе вы не сможете восстановить бэкап.';
+
+  @override
+  String get cloudBackupPasswordTooShort =>
+      'Пароль должен быть не короче 8 символов';
+
+  @override
+  String get cloudBackupSuccess => 'Бэкап успешно сохранён';
+
+  @override
+  String get cloudBackupRestoreConfirmTitle => 'Восстановить бэкап?';
+
+  @override
+  String get cloudBackupRestoreConfirmHint =>
+      'Все текущие данные будут безвозвратно заменены данными из бэкапа.';
+
+  @override
+  String get cloudBackupRestoreSuccess => 'Бэкап успешно восстановлен';
+
+  @override
+  String get cloudBackupPasswordRequired => 'Введите пароль';
+
+  @override
+  String get cloudBackupSelectFile => 'Выбрать файл бэкапа';
+
+  @override
+  String get historyDeleteTitle => 'Удаление записей';
+
+  @override
+  String historyDeleteProgress(int processed, int total) {
+    return 'Удалено $processed из $total...';
+  }
+
+  @override
+  String get historyDeleteCancel => 'Отмена';
+
+  @override
+  String get historyDeleteCancelling => 'Отменяем...';
 }

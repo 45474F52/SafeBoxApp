@@ -16,6 +16,8 @@ enum AuditEventType {
   emergencyAccessActivated,
   syncCompleted,
   syncFailed,
+  cloudBackupCreated,
+  cloudBackupRestored,
 }
 
 @freezed

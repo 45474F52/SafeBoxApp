@@ -1242,6 +1242,8 @@
     "auditEventEmergencyAccessActivated": "Экстренный доступ активирован",
     "auditEventSyncCompleted": "Синхронизация завершена",
     "auditEventSyncFailed": "Ошибка синхронизации",
+    "auditEventCloudBackupCreated": "Облачная резервная копия создана",
+    "auditEventCloudBackupRestored": "Восстановление из облачной копии выполнено",
     "passwordsFilterAdvanced": "Фильтры",
     "passwordsFilterDateRange": "Диапазон дат",
     "passwordsFilterCreated": "Создан",
@@ -1492,5 +1494,26 @@
             }
         }
     },
-    "shareQrUsed": "Код уже использован"
+    "shareQrUsed": "Код уже использован",
+    "cloudBackupTitle": "Облачный бэкап",
+    "cloudBackupFolder": "Папка для бэкапа",
+    "cloudBackupFolderNotSet": "Не выбрана",
+    "cloudBackupRun": "Сделать бэкап сейчас",
+    "cloudBackupRestore": "Восстановить из бэкапа",
+    "cloudBackupLast": "Последний бэкап",
+    "cloudBackupNever": "Никогда",
+    "cloudBackupPasswordTitle": "Пароль бэкапа",
+    "cloudBackupRestorePasswordTitle": "Введите пароль бэкапа",
+    "cloudBackupPasswordHint": "Этот пароль отличается от мастер-пароля. Он нигде не сохраняется. Запомните его, иначе вы не сможете восстановить бэкап.",
+    "cloudBackupPasswordTooShort": "Пароль должен быть не короче 8 символов",
+    "cloudBackupSuccess": "Бэкап успешно сохранён",
+    "cloudBackupRestoreConfirmTitle": "Восстановить бэкап?",
+    "cloudBackupRestoreConfirmHint": "Все текущие данные будут безвозвратно заменены данными из бэкапа.",
+    "cloudBackupRestoreSuccess": "Бэкап успешно восстановлен",
+    "cloudBackupPasswordRequired": "Введите пароль",
+    "cloudBackupSelectFile": "Выбрать файл бэкапа",
+    "historyDeleteTitle": "Удаление записей",
+    "historyDeleteProgress": "Удалено {processed} из {total}...",
+    "historyDeleteCancel": "Отмена",
+    "historyDeleteCancelling": "Отменяем..."
 }

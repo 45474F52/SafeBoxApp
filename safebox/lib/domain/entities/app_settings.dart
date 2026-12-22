@@ -32,7 +32,6 @@ abstract class AppSettings with _$AppSettings {
     @Default("localhost") String deviceAlias,
     @Default(DeviceIcon.auto) DeviceIcon deviceIcon,
     @Default(HotkeysDefaults.configs) Map<HotkeyAction, HotKeyConfig> hotkeys,
-
     @Default(GeneratorDefaults()) GeneratorDefaults generatorDefaults,
     @Default(PassphraseDefaults()) PassphraseDefaults passphraseDefaults,
     @Default(false) bool isBackupCompleted,
@@ -42,5 +41,10 @@ abstract class AppSettings with _$AppSettings {
     DateTime? lastMasterPasswordChange,
     @Default(180) int masterPasswordReminderDays,
     DateTime? masterPasswordReminderShownAt,
+
+    // Cloud Backup Settings
+    String? cloudBackupFolderPath,
+    DateTime? lastCloudBackupAt,
+    @Default(5) int cloudBackupRetentionCount,
   }) = _AppSettings;
 }

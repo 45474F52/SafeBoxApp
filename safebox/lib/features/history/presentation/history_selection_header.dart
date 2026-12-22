@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/history/application/history_list_controller.dart';
 import 'package:safebox/features/history/application/history_list_state.dart';
+import 'package:safebox/features/history/presentation/history_delete_dialog.dart';
 
 class HistorySelectionHeader extends ConsumerWidget {
   const HistorySelectionHeader({super.key});
@@ -51,7 +52,16 @@ class HistorySelectionHeader extends ConsumerWidget {
           icon: const Icon(Icons.delete_outline),
           color: Theme.of(context).colorScheme.error,
           tooltip: context.l10n.historyDelete,
-          onPressed: selectedCount == 0 ? null : controller.deleteSelected,
+          onPressed: selectedCount == 0
+              ? null
+              : () {
+                  controller.deleteSelected();
+                  showDialog(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (_) => const HistoryDeleteDialog(),
+                  );
+                },
         ),
       ],
     );

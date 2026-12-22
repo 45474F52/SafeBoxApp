@@ -161,6 +161,21 @@ base class SyncAwareVaultRepository<T extends VaultItem>
     _notify(_type, withHistory: true);
   }
 
+  @override
+  Future<String> exportRawJson() => _inner.exportRawJson();
+
+  @override
+  Future<void> importRawJson(String json) async {
+    await _inner.importRawJson(json);
+    _notify(_type, withHistory: false);
+  }
+
+  @override
+  Future<void> clear() async {
+    await _inner.clear();
+    _notify(_type, withHistory: true);
+  }
+
   /// Применение удалённой версии — только данные.
   /// Журнал пишет SyncMergeEngine (addedBySync/updatedBySync/conflict);
   /// дубль здесь с action.updated перетирал корректную запись.

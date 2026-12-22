@@ -193,6 +193,35 @@ abstract base class VaultItemRepositoryBase<T extends VaultItem>
     await _persist(next, null, forgetIds: ids);
   });
 
+  @override
+  Future<String> exportRawJson() async {
+    final items = await _loaded();
+    return VaultJson.encodeAsync(
+      items.map(toJson).toList(growable: false),
+      entityType.name,
+    );
+  }
+
+  @override
+  Future<void> importRawJson(String json) => serialized(() async {
+    final items = await VaultJson.decodeListAsync(
+      json,
+      entityType.name,
+      fromJson,
+    );
+    await _storage.write(json);
+    _cache = items;
+    onMutated?.call();
+  });
+
+  @override
+  Future<void> clear() => serialized(() async {
+    final emptyJson = await VaultJson.encodeAsync([], entityType.name);
+    await _storage.write(emptyJson);
+    _cache = <T>[];
+    onMutated?.call();
+  });
+
   // --- internals ---
 
   Future<List<T>> _loaded() async => _cache ??= await _load();

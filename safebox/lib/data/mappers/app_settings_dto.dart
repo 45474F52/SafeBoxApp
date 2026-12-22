@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:json_annotation/json_annotation.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/data/mappers/dto_utils.dart';
@@ -45,6 +44,9 @@ final class AppSettingsDto {
     this.lastMasterPasswordChange,
     this.masterPasswordReminderDays,
     this.masterPasswordReminderShownAt,
+    this.cloudBackupFolderPath,
+    this.lastCloudBackupAt,
+    this.cloudBackupRetentionCount,
   });
 
   factory AppSettingsDto.fromJson(Map<String, dynamic> json) =>
@@ -71,9 +73,13 @@ final class AppSettingsDto {
   final int? lastSyncedRevision;
   final Map<String, int>? peerSyncCursors;
   final String? masterPasswordStrength;
-  final String? lastMasterPasswordChange; // ISO-8601 UTC
+  final String? lastMasterPasswordChange;
   final int? masterPasswordReminderDays;
-  final String? masterPasswordReminderShownAt; // ISO-8601 UTC
+  final String? masterPasswordReminderShownAt;
+
+  final String? cloudBackupFolderPath;
+  final String? lastCloudBackupAt;
+  final int? cloudBackupRetentionCount;
 
   Map<String, dynamic> toJson() => _$AppSettingsDtoToJson(this);
 }
@@ -122,6 +128,9 @@ abstract final class AppSettingsMapper {
     masterPasswordReminderShownAt: _dateOrNull(
       dto.masterPasswordReminderShownAt,
     ),
+    cloudBackupFolderPath: dto.cloudBackupFolderPath,
+    lastCloudBackupAt: _dateOrNull(dto.lastCloudBackupAt),
+    cloudBackupRetentionCount: dto.cloudBackupRetentionCount ?? 5,
   );
 
   static AppSettingsDto fromEntity(AppSettings settings) => AppSettingsDto(
@@ -160,9 +169,11 @@ abstract final class AppSettingsMapper {
     masterPasswordReminderShownAt: settings.masterPasswordReminderShownAt
         ?.toUtc()
         .toIso8601String(),
+    cloudBackupFolderPath: settings.cloudBackupFolderPath,
+    lastCloudBackupAt: settings.lastCloudBackupAt?.toUtc().toIso8601String(),
+    cloudBackupRetentionCount: settings.cloudBackupRetentionCount,
   );
 
-  /// Мердж с дефолтами + отсев невалидных/дублирующихся сочетаний.
   static Map<HotkeyAction, HotKeyConfig> _hotkeysFromDto(
     Map<String, HotKeyConfigDto>? raw,
   ) {
@@ -188,7 +199,6 @@ abstract final class AppSettingsMapper {
       if (used.add(fallback.signature)) {
         result[action] = fallback;
       }
-      // Иначе действие остаётся без сочетания (дубликат в файле).
     }
     return result;
   }

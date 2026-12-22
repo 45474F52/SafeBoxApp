@@ -105,6 +105,21 @@ final class SyncAwareHistoryRepository implements HistoryRepository {
     _notify();
   }
 
+  @override
+  Future<String> exportRawJson() => _inner.exportRawJson();
+
+  @override
+  Future<void> importRawJson(String json) async {
+    await _inner.importRawJson(json);
+    _notify();
+  }
+
+  @override
+  Future<void> clear() async {
+    await _inner.clear();
+    _notify();
+  }
+
   // ── sync-facing ──
 
   Future<void> applyRemote(List<HistoryEntry> entries) async {
@@ -117,23 +132,33 @@ final class SyncAwareHistoryRepository implements HistoryRepository {
     await _inner.forget(entityIds);
   }
 
+  /// Оптимизировано: один проход по отсортированному кэшу вместо N вызовов listByEntity
   Future<List<SyncTombstone>> _tombstonesFor(List<String> entityIds) async {
+    if (entityIds.isEmpty) return const [];
     final node = await _nodeId();
     final now = DateTime.now().toUtc();
+    final ids = entityIds.toSet();
+
+    // getRecent возвращает уже отсортированный список (новые сначала)
+    final allEntries = await _inner.getRecent(limit: 1 << 30);
+
     final result = <SyncTombstone>[];
-    for (final id in entityIds) {
-      final entries = await _inner.listByEntity(id);
-      if (entries.isEmpty) continue;
-      final entry = entries.first;
+    final seen = <String>{};
+    for (final entry in allEntries) {
+      if (!ids.contains(entry.entityId)) continue;
+      // Берем только самую свежую запись для каждого entityId
+      if (!seen.add(entry.entityId)) continue;
+
       result.add(
         SyncTombstone(
-          entityId: id,
+          entityId: entry.entityId,
           entityType: entry.entityType,
           vectorClock: VectorClock.incremented(entry.vectorClock, node),
           deletedAt: now,
           kind: SyncChangeKind.history,
         ),
       );
+      if (seen.length == ids.length) break;
     }
     return result;
   }

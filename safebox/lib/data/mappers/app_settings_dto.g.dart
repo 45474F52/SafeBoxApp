@@ -49,6 +49,10 @@ AppSettingsDto _$AppSettingsDtoFromJson(Map<String, dynamic> json) =>
           ?.toInt(),
       masterPasswordReminderShownAt:
           json['masterPasswordReminderShownAt'] as String?,
+      cloudBackupFolderPath: json['cloudBackupFolderPath'] as String?,
+      lastCloudBackupAt: json['lastCloudBackupAt'] as String?,
+      cloudBackupRetentionCount: (json['cloudBackupRetentionCount'] as num?)
+          ?.toInt(),
     );
 
 Map<String, dynamic> _$AppSettingsDtoToJson(AppSettingsDto instance) =>
@@ -77,4 +81,7 @@ Map<String, dynamic> _$AppSettingsDtoToJson(AppSettingsDto instance) =>
       'lastMasterPasswordChange': ?instance.lastMasterPasswordChange,
       'masterPasswordReminderDays': ?instance.masterPasswordReminderDays,
       'masterPasswordReminderShownAt': ?instance.masterPasswordReminderShownAt,
+      'cloudBackupFolderPath': ?instance.cloudBackupFolderPath,
+      'lastCloudBackupAt': ?instance.lastCloudBackupAt,
+      'cloudBackupRetentionCount': ?instance.cloudBackupRetentionCount,
     };

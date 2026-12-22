@@ -81,6 +81,32 @@ final class HistoryRepositoryImpl
   @override
   Future<void> deleteByEntity(String entityId) => forget([entityId]);
 
+  @override
+  Future<String> exportRawJson() async {
+    final items = await _loaded();
+    return VaultJson.encodeAsync(
+      items
+          .map((e) => HistoryEntryMapper.fromEntity(e).toJson())
+          .toList(growable: false),
+      'history',
+    );
+  }
+
+  @override
+  Future<void> importRawJson(String json) => serialized(() async {
+    final items = await VaultJson.decodeListAsync(
+      json,
+      'history',
+      (map) => HistoryEntryMapper.toEntity(HistoryEntryDto.fromJson(map)),
+    );
+    await _write(items);
+  });
+
+  @override
+  Future<void> clear() => serialized(() async {
+    await _write([]);
+  });
+
   Future<List<HistoryEntry>> _loaded() async => _cache ??= await _load();
 
   Future<List<HistoryEntry>> _load() async {

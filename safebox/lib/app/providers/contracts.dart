@@ -8,9 +8,12 @@ import 'package:safebox/core/crypto/vault_cipher.dart';
 import 'package:safebox/core/platform/screenshot_protection.dart';
 import 'package:safebox/core/services/file_save_service.dart';
 import 'package:safebox/core/utils/qr_image_decoder_port.dart';
+import 'package:safebox/data/services/cloud_backup_service.dart';
 import 'package:safebox/domain/export_import/encrypted_archive_reader.dart';
 import 'package:safebox/domain/export_import/encrypted_archive_writer.dart';
 import 'package:safebox/domain/export_import/export_service.dart';
+import 'package:safebox/domain/export_import/full_vault_backup_reader.dart';
+import 'package:safebox/domain/export_import/full_vault_backup_writer.dart';
 import 'package:safebox/domain/export_import/import_service.dart';
 import 'package:safebox/domain/export_import/settings_backup.dart';
 import 'package:safebox/domain/repositories/app_reset_repository.dart';
@@ -216,6 +219,26 @@ final encryptedArchiveWriterProvider = Provider<EncryptedArchiveWriter>(
 
 final settingsBackupServiceProvider = Provider<SettingsBackupService>(
   (ref) => throw UnimplementedError('settingsBackupServiceProvider'),
+);
+
+// ── Cloud Backup ────────────────────────────────────────────────────────────
+
+final fullVaultBackupWriterProvider = Provider<FullVaultBackupWriter>(
+  (ref) => throw UnimplementedError(
+    'FullVaultBackupWriter: override is needed in app/providers',
+  ),
+);
+
+final fullVaultBackupReaderProvider = Provider<FullVaultBackupReader>(
+  (ref) => throw UnimplementedError(
+    'FullVaultBackupReader: override is needed in app/providers',
+  ),
+);
+
+final cloudBackupServiceProvider = Provider<CloudBackupService>(
+  (ref) => throw UnimplementedError(
+    'CloudBackupService: override is needed in app/providers',
+  ),
 );
 
 // ── Security / Scanner ──────────────────────────────────────────────────────

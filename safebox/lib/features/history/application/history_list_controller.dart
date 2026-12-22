@@ -17,6 +17,7 @@ import 'package:safebox/domain/repositories/passwords_repository.dart';
 import 'package:safebox/domain/repositories/vault_item_repository.dart';
 import 'package:safebox/domain/session/session_state.dart';
 import 'package:safebox/domain/vault/vault_revision.dart';
+import 'package:safebox/features/history/application/history_delete_progress.dart';
 import 'package:safebox/shared/undo/undo_controller.dart';
 
 import 'history_list_state.dart';
@@ -52,11 +53,14 @@ final class _RestoreChunk {
 class HistoryListController extends AsyncNotifier<HistoryListViewState> {
   /// Лента ограничена 100 записями → чанк 50 даёт ≥2 точки отмены
   /// на полный выбор одного типа. K перезаписей вместо N.
-  static const _restoreChunkSize = 50;
+  static const _restoreChunkSize = 10;
+  static const _deleteChunkSize = 10;
 
   bool _disposed = false;
   bool _restoring = false;
+  bool _deleting = false;
   bool _restoreCancelRequested = false;
+  bool _deleteCancelRequested = false;
 
   HistoryRepository get _history => ref.read(historyRepositoryProvider);
   PasswordsRepository get _passwords => ref.read(passwordsRepositoryProvider);
@@ -195,7 +199,6 @@ class HistoryListController extends AsyncNotifier<HistoryListViewState> {
     state = AsyncData(s.copyWith(errorMessageKey: null));
   }
 
-  /// forget() принимает entityId сущностей, а не id записей истории.
   Future<void> deleteSelected() async {
     final s = state.value;
     if (s is! HistoryListLoaded || s.selectedIds.isEmpty) return;
@@ -210,7 +213,7 @@ class HistoryListController extends AsyncNotifier<HistoryListViewState> {
       s.copyWith(isSelectionMode: false, selectedIds: const {}),
     );
 
-    await _forget(entityIds);
+    await _deleteInChunks(entityIds);
   }
 
   Future<void> deleteAll() async {
@@ -226,18 +229,59 @@ class HistoryListController extends AsyncNotifier<HistoryListViewState> {
       s.copyWith(isSelectionMode: false, selectedIds: const {}),
     );
 
-    await _forget(entityIds);
+    await _deleteInChunks(entityIds);
   }
 
-  Future<void> _forget(List<String> entityIds) async {
-    final history = _history;
-    final revision = _revision;
+  Future<void> _deleteInChunks(List<String> entityIds) async {
+    if (_deleting || entityIds.isEmpty) return;
+
+    _deleting = true;
+    _deleteCancelRequested = false;
+
+    // Держим progress-провайдер живым на время операции: autoDispose иначе
+    // убьёт его между чанками, как только диалог потеряет подписку.
+    final keepAlive = ref.listen<HistoryDeleteProgress?>(
+      historyDeleteProgressProvider,
+      (_, _) {},
+    );
+
+    final progress = ref.read(historyDeleteProgressProvider.notifier);
+    progress.begin(total: entityIds.length);
+
+    var processed = 0;
+    var failed = 0;
+    var cancelled = false;
 
     try {
-      await history.forget(entityIds);
-      revision.touchHistory();
-    } catch (_) {
-      _reportError('history.deleteFailed');
+      for (var i = 0; i < entityIds.length; i += _deleteChunkSize) {
+        if (_disposed) break;
+        if (_deleteCancelRequested ||
+            ref.read(sessionControllerProvider) is! SessionUnlocked) {
+          cancelled = _deleteCancelRequested;
+          break;
+        }
+        final chunk = entityIds.skip(i).take(_deleteChunkSize).toList();
+        try {
+          await _history.forget(chunk);
+          processed += chunk.length;
+        } catch (_) {
+          failed += chunk.length;
+        }
+        if (_disposed) break;
+        progress.update(processed: processed);
+      }
+    } finally {
+      _deleting = false;
+      if (!_disposed) {
+        progress.finish(
+          processed: processed,
+          failed: failed,
+          cancelled: cancelled,
+        );
+      }
+      keepAlive.close();
+      if (processed > 0) _revision.touchHistory();
+      if (failed > 0) _reportError('history.deleteFailed');
     }
   }
 
@@ -248,6 +292,12 @@ class HistoryListController extends AsyncNotifier<HistoryListViewState> {
     if (!_restoring) return;
     _restoreCancelRequested = true;
     ref.read(historyRestoreProgressProvider.notifier).markCancelRequested();
+  }
+
+  void cancelDelete() {
+    if (!_deleting) return;
+    _deleteCancelRequested = true;
+    ref.read(historyDeleteProgressProvider.notifier).markCancelRequested();
   }
 
   /// Откат выбранных записей. Один чанк = одна перезапись vault (+журнал).

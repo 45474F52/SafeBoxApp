@@ -6,6 +6,7 @@ import 'package:safebox/features/settings/application/settings_controller.dart';
 import 'package:safebox/features/settings/presentation/widgets/about_section.dart';
 import 'package:safebox/features/settings/presentation/widgets/appearance_section.dart';
 import 'package:safebox/features/settings/presentation/widgets/autofill_section.dart';
+import 'package:safebox/features/settings/presentation/widgets/cloud_backup_section.dart';
 import 'package:safebox/features/settings/presentation/widgets/data_section.dart';
 import 'package:safebox/features/settings/presentation/widgets/device_section.dart';
 import 'package:safebox/features/settings/presentation/widgets/hotkeys_section.dart';
@@ -38,6 +39,7 @@ class SettingsScreen extends ConsumerWidget {
             padding: const EdgeInsets.only(bottom: 24),
             children: [
               SecuritySection(settings: settings),
+              CloudBackupSection(settings: settings),
               DataSection(settings: settings),
               AutofillSection(settings: settings),
               AppearanceSection(settings: settings),

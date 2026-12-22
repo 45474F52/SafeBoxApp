@@ -300,7 +300,7 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
         context.l10n.auditEventVaultCleared,
       ),
       AuditEventType.backupCreated => _AuditVisual(
-        Icons.backup_outlined,
+        Icons.save_alt_outlined,
         Colors.blue.shade700,
         context.l10n.auditEventBackupCreated,
       ),
@@ -323,6 +323,16 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
         Icons.sync_problem_outlined,
         Colors.red.shade700,
         context.l10n.auditEventSyncFailed,
+      ),
+      AuditEventType.cloudBackupCreated => _AuditVisual(
+        Icons.cloud_upload_outlined,
+        Colors.blue.shade800,
+        context.l10n.auditEventCloudBackupCreated,
+      ),
+      AuditEventType.cloudBackupRestored => _AuditVisual(
+        Icons.cloud_done_outlined,
+        Colors.blue.shade800,
+        context.l10n.auditEventCloudBackupCreated,
       ),
     };
   }

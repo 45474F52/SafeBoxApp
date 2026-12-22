@@ -2230,6 +2230,8 @@
     "auditEventEmergencyAccessActivated": "Emergency access activated",
     "auditEventSyncCompleted": "Synchronization completed",
     "auditEventSyncFailed": "Synchronization error",
+    "auditEventCloudBackupCreated": "Cloud backup created",
+    "auditEventCloudBackupRestored": "Restoration from cloud backup completed",
     "passwordsFilterAdvanced": "Filters",
     "passwordsFilterDateRange": "Date range",
     "passwordsFilterCreated": "Created",
@@ -2493,5 +2495,36 @@
             }
         }
     },
-    "shareQrUsed": "This code has already been used"
+    "shareQrUsed": "This code has already been used",
+    "cloudBackupTitle": "Cloud Backup",
+    "cloudBackupFolder": "Backup Folder",
+    "cloudBackupFolderNotSet": "Not selected",
+    "cloudBackupRun": "Backup Now",
+    "cloudBackupRestore": "Restore from Backup",
+    "cloudBackupLast": "Last Backup",
+    "cloudBackupNever": "Never",
+    "cloudBackupPasswordTitle": "Backup Password",
+    "cloudBackupRestorePasswordTitle": "Enter Backup Password",
+    "cloudBackupPasswordHint": "This password is separate from your master password. It is not stored anywhere. Remember it, or you won't be able to restore your backup.",
+    "cloudBackupPasswordTooShort": "Password must be at least 8 characters",
+    "cloudBackupSuccess": "Backup saved successfully",
+    "cloudBackupRestoreConfirmTitle": "Restore Backup?",
+    "cloudBackupRestoreConfirmHint": "All current data will be permanently replaced by the backup data.",
+    "cloudBackupRestoreSuccess": "Backup restored successfully",
+    "cloudBackupPasswordRequired": "Password is required",
+    "cloudBackupSelectFile": "Select backup file",
+    "historyDeleteTitle": "Deleting entries",
+    "historyDeleteProgress": "Deleting {processed} of {total}...",
+    "@historyDeleteProgress": {
+        "placeholders": {
+            "processed": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "historyDeleteCancel": "Cancel",
+    "historyDeleteCancelling": "Cancelling..."
 }

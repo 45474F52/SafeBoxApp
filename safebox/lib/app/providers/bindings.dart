@@ -15,6 +15,8 @@ import 'package:safebox/data/crypto/brute_force_protector.dart';
 import 'package:safebox/data/export_import/encrypted_archive_reader_impl.dart';
 import 'package:safebox/data/export_import/encrypted_archive_writer_impl.dart';
 import 'package:safebox/data/export_import/export_service_impl.dart';
+import 'package:safebox/data/export_import/full_vault_backup_reader_impl.dart';
+import 'package:safebox/data/export_import/full_vault_backup_writer_impl.dart';
 import 'package:safebox/data/export_import/import_service_impl.dart';
 import 'package:safebox/data/export_import/settings_backup_service.dart';
 import 'package:safebox/data/hibp/hibp_checker_impl.dart';
@@ -34,6 +36,7 @@ import 'package:safebox/data/repositories/vault_repository_impl.dart';
 import 'package:safebox/data/scanner/qr_decoder_impl.dart';
 import 'package:safebox/data/scanner/qr_payload_classifier_impl.dart';
 import 'package:safebox/data/services/audit_logger.dart';
+import 'package:safebox/data/services/cloud_backup_service.dart';
 import 'package:safebox/data/services/file_save_service_impl.dart';
 import 'package:safebox/data/share/share_service.dart';
 import 'package:safebox/data/storage/encrypted_file_storage.dart';
@@ -227,6 +230,28 @@ final List<Override> bindings = <Override>[
     (ref) => AppResetRepositoryImpl(
       directory: ref.watch(appSupportDirProvider),
       secureStorage: const FlutterSecureStorage(),
+    ),
+  ),
+
+  // Cloud Backup.
+  fullVaultBackupWriterProvider.overrideWithValue(
+    const FullVaultBackupWriterImpl(),
+  ),
+  fullVaultBackupReaderProvider.overrideWithValue(
+    const FullVaultBackupReaderImpl(),
+  ),
+  cloudBackupServiceProvider.overrideWith(
+    (ref) => CloudBackupService(
+      passwords: ref.watch(passwordsRepositoryProvider),
+      cards: ref.watch(cardsRepositoryProvider),
+      notes: ref.watch(notesRepositoryProvider),
+      identities: ref.watch(identitiesRepositoryProvider),
+      otp: ref.watch(otpRepositoryProvider),
+      history: ref.watch(historyRepositoryProvider),
+      settings: ref.watch(settingsRepositoryProvider),
+      audit: ref.watch(auditLogRepositoryProvider),
+      writer: ref.watch(fullVaultBackupWriterProvider),
+      reader: ref.watch(fullVaultBackupReaderProvider),
     ),
   ),
 

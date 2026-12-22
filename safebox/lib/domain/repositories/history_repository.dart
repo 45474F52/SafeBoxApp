@@ -23,4 +23,8 @@ abstract interface class HistoryRepository implements VaultParticipant {
 
   /// Алиас forget([entityId]).
   Future<void> deleteByEntity(String entityId);
+
+  Future<String> exportRawJson();
+  Future<void> importRawJson(String json);
+  Future<void> clear();
 }

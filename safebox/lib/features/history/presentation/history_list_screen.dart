@@ -6,10 +6,9 @@ import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_empty_state.dart';
 import 'package:safebox/shared/widgets/app_error_retry.dart';
 import 'package:safebox/shared/widgets/app_skeleton_list.dart';
-
-import '../application/history_list_controller.dart';
-import '../application/history_list_state.dart';
-import '../application/history_restore_progress.dart';
+import 'package:safebox/features/history/application/history_list_controller.dart';
+import 'package:safebox/features/history/application/history_list_state.dart';
+import 'package:safebox/features/history/application/history_restore_progress.dart';
 import 'history_list_item.dart';
 import 'history_restore_dialog.dart';
 

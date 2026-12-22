@@ -4303,6 +4303,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get auditEventSyncFailed => 'Synchronization error';
 
   @override
+  String get auditEventCloudBackupCreated => 'Cloud backup created';
+
+  @override
+  String get auditEventCloudBackupRestored =>
+      'Restoration from cloud backup completed';
+
+  @override
   String get passwordsFilterAdvanced => 'Filters';
 
   @override
@@ -4884,4 +4891,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareQrUsed => 'This code has already been used';
+
+  @override
+  String get cloudBackupTitle => 'Cloud Backup';
+
+  @override
+  String get cloudBackupFolder => 'Backup Folder';
+
+  @override
+  String get cloudBackupFolderNotSet => 'Not selected';
+
+  @override
+  String get cloudBackupRun => 'Backup Now';
+
+  @override
+  String get cloudBackupRestore => 'Restore from Backup';
+
+  @override
+  String get cloudBackupLast => 'Last Backup';
+
+  @override
+  String get cloudBackupNever => 'Never';
+
+  @override
+  String get cloudBackupPasswordTitle => 'Backup Password';
+
+  @override
+  String get cloudBackupRestorePasswordTitle => 'Enter Backup Password';
+
+  @override
+  String get cloudBackupPasswordHint =>
+      'This password is separate from your master password. It is not stored anywhere. Remember it, or you won\'t be able to restore your backup.';
+
+  @override
+  String get cloudBackupPasswordTooShort =>
+      'Password must be at least 8 characters';
+
+  @override
+  String get cloudBackupSuccess => 'Backup saved successfully';
+
+  @override
+  String get cloudBackupRestoreConfirmTitle => 'Restore Backup?';
+
+  @override
+  String get cloudBackupRestoreConfirmHint =>
+      'All current data will be permanently replaced by the backup data.';
+
+  @override
+  String get cloudBackupRestoreSuccess => 'Backup restored successfully';
+
+  @override
+  String get cloudBackupPasswordRequired => 'Password is required';
+
+  @override
+  String get cloudBackupSelectFile => 'Select backup file';
+
+  @override
+  String get historyDeleteTitle => 'Deleting entries';
+
+  @override
+  String historyDeleteProgress(int processed, int total) {
+    return 'Deleting $processed of $total...';
+  }
+
+  @override
+  String get historyDeleteCancel => 'Cancel';
+
+  @override
+  String get historyDeleteCancelling => 'Cancelling...';
 }

@@ -7558,6 +7558,18 @@ abstract class AppLocalizations {
   /// **'Synchronization error'**
   String get auditEventSyncFailed;
 
+  /// No description provided for @auditEventCloudBackupCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud backup created'**
+  String get auditEventCloudBackupCreated;
+
+  /// No description provided for @auditEventCloudBackupRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoration from cloud backup completed'**
+  String get auditEventCloudBackupRestored;
+
   /// No description provided for @passwordsFilterAdvanced.
   ///
   /// In en, this message translates to:
@@ -8541,6 +8553,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This code has already been used'**
   String get shareQrUsed;
+
+  /// No description provided for @cloudBackupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud Backup'**
+  String get cloudBackupTitle;
+
+  /// No description provided for @cloudBackupFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup Folder'**
+  String get cloudBackupFolder;
+
+  /// No description provided for @cloudBackupFolderNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not selected'**
+  String get cloudBackupFolderNotSet;
+
+  /// No description provided for @cloudBackupRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup Now'**
+  String get cloudBackupRun;
+
+  /// No description provided for @cloudBackupRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from Backup'**
+  String get cloudBackupRestore;
+
+  /// No description provided for @cloudBackupLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last Backup'**
+  String get cloudBackupLast;
+
+  /// No description provided for @cloudBackupNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get cloudBackupNever;
+
+  /// No description provided for @cloudBackupPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup Password'**
+  String get cloudBackupPasswordTitle;
+
+  /// No description provided for @cloudBackupRestorePasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Backup Password'**
+  String get cloudBackupRestorePasswordTitle;
+
+  /// No description provided for @cloudBackupPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This password is separate from your master password. It is not stored anywhere. Remember it, or you won\'t be able to restore your backup.'**
+  String get cloudBackupPasswordHint;
+
+  /// No description provided for @cloudBackupPasswordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 8 characters'**
+  String get cloudBackupPasswordTooShort;
+
+  /// No description provided for @cloudBackupSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved successfully'**
+  String get cloudBackupSuccess;
+
+  /// No description provided for @cloudBackupRestoreConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Backup?'**
+  String get cloudBackupRestoreConfirmTitle;
+
+  /// No description provided for @cloudBackupRestoreConfirmHint.
+  ///
+  /// In en, this message translates to:
+  /// **'All current data will be permanently replaced by the backup data.'**
+  String get cloudBackupRestoreConfirmHint;
+
+  /// No description provided for @cloudBackupRestoreSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup restored successfully'**
+  String get cloudBackupRestoreSuccess;
+
+  /// No description provided for @cloudBackupPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Password is required'**
+  String get cloudBackupPasswordRequired;
+
+  /// No description provided for @cloudBackupSelectFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Select backup file'**
+  String get cloudBackupSelectFile;
+
+  /// No description provided for @historyDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting entries'**
+  String get historyDeleteTitle;
+
+  /// No description provided for @historyDeleteProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting {processed} of {total}...'**
+  String historyDeleteProgress(int processed, int total);
+
+  /// No description provided for @historyDeleteCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get historyDeleteCancel;
+
+  /// No description provided for @historyDeleteCancelling.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelling...'**
+  String get historyDeleteCancelling;
 }
 
 class _AppLocalizationsDelegate

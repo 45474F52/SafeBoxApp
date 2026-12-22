@@ -149,7 +149,7 @@ bool _readExact(int h, Pointer<Uint8> buf, int n) {
   var off = 0;
   final got = calloc<Uint32>();
   while (off < n) {
-    final ok = _readFile(h, buf.elementAt(off), n - off, got, nullptr);
+    final ok = _readFile(h, buf + off, n - off, got, nullptr);
     final read = got.value;
     if (ok == 0 || read == 0) {
       calloc.free(got);
@@ -165,7 +165,7 @@ bool _writeAll(int h, Pointer<Uint8> buf, int n) {
   var off = 0;
   final wr = calloc<Uint32>();
   while (off < n) {
-    final ok = _writeFile(h, buf.elementAt(off), n - off, wr, nullptr);
+    final ok = _writeFile(h, buf + off, n - off, wr, nullptr);
     if (ok == 0) {
       calloc.free(wr);
       return false;
