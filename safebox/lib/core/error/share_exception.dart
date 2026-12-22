@@ -11,6 +11,10 @@ final class ShareExpiredException extends ShareException {
   const ShareExpiredException() : super('share payload expired');
 }
 
+final class ShareReusedException extends ShareException {
+  const ShareReusedException() : super('share code already used');
+}
+
 final class ShareFormatException extends ShareException {
   const ShareFormatException() : super('malformed share payload');
 }

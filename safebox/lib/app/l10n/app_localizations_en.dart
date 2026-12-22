@@ -4865,4 +4865,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get legacyKitSharesMessage =>
       'Save these new shares in secure locations. Old shares are now invalid.';
+
+  @override
+  String shareExpiresInSeconds(int seconds) {
+    return 'Expires in $seconds s';
+  }
+
+  @override
+  String get shareQrExpired => 'Code expired';
+
+  @override
+  String get shareRefreshQr => 'Refresh QR';
+
+  @override
+  String shareWarningSeconds(int seconds) {
+    return 'Code is valid for $seconds seconds. Do not show it to others.';
+  }
+
+  @override
+  String get shareQrUsed => 'This code has already been used';
 }

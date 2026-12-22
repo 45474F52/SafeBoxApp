@@ -15,9 +15,6 @@ abstract class ShareReceiveViewState with _$ShareReceiveViewState {
     String? errorMessageKey,
   }) = _ShareReceiveViewState;
 
-  bool get canDecrypt =>
-      !isBusy && received == null && (qrData?.isNotEmpty ?? false);
-
   @override
   String toString() =>
       'ShareReceiveViewState(isBusy: $isBusy, isSaved: $isSaved, '

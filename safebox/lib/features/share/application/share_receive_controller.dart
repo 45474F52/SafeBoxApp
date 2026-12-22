@@ -14,30 +14,11 @@ class ShareReceiveController extends Notifier<ShareReceiveViewState> {
   @override
   ShareReceiveViewState build() => const ShareReceiveViewState();
 
-  void setQrData(String raw) {
+  /// Принимает QR и сразу расшифровывает: ключ внутри payload.
+  Future<void> setQrData(String raw) async {
     final trimmed = raw.trim();
-    if (trimmed.isEmpty) return;
-    state = ShareReceiveViewState(qrData: trimmed);
-  }
-
-  Future<void> decrypt(String decryptionKey) async {
-    final qr = state.qrData;
-    if (!state.canDecrypt || qr == null || decryptionKey.trim().isEmpty) return;
-    state = state.copyWith(isBusy: true, errorMessageKey: null);
-    try {
-      final received = await ref
-          .read(shareRepositoryProvider)
-          .receiveShare(qrData: qr, decryptionKey: decryptionKey.trim());
-      state = state.copyWith(isBusy: false, received: received);
-    } on ShareExpiredException {
-      _fail('shareExpired');
-    } on VaultException {
-      _fail('shareWrongKey');
-    } on ShareException {
-      _fail('shareInvalidQr');
-    } catch (_) {
-      _fail('shareInvalidQr');
-    }
+    if (trimmed.isEmpty || state.isBusy) return;
+    await _decrypt(trimmed);
   }
 
   Future<void> save() async {
@@ -47,12 +28,7 @@ class ShareReceiveController extends Notifier<ShareReceiveViewState> {
     try {
       await ref.read(shareRepositoryProvider).saveReceivedShare(received);
       // Payload не держим дольше необходимого.
-      state = state.copyWith(
-        isBusy: false,
-        isSaved: true,
-        qrData: null,
-        received: null,
-      );
+      state = state.copyWith(isBusy: false, isSaved: true, received: null);
     } catch (_) {
       _fail('shareSaveFailed');
     }
@@ -62,27 +38,44 @@ class ShareReceiveController extends Notifier<ShareReceiveViewState> {
   Future<void> decodeQrFromImage(String path) async {
     if (state.isBusy) return;
     state = state.copyWith(isBusy: true, errorMessageKey: null);
+    final String? raw;
     try {
       final bytes = await XFile(path).readAsBytes();
-      final raw = await ref.read(qrImageDecoderPortProvider).decode(bytes);
-      if (raw == null || raw.isEmpty) {
-        state = state.copyWith(
-          isBusy: false,
-          errorMessageKey: 'shareQrDecodeFailed',
-        );
-        return;
-      }
-      setQrData(raw);
+      raw = await ref.read(qrImageDecoderPortProvider).decode(bytes);
     } catch (_) {
-      state = state.copyWith(
-        isBusy: false,
-        errorMessageKey: 'shareQrDecodeFailed',
-      );
+      _fail('shareQrDecodeFailed');
+      return;
     }
+    if (raw == null || raw.isEmpty) {
+      _fail('shareQrDecodeFailed');
+      return;
+    }
+    await _decrypt(raw.trim());
   }
 
   void dismissError() => state = state.copyWith(errorMessageKey: null);
 
+  Future<void> _decrypt(String qr) async {
+    state = ShareReceiveViewState(qrData: qr, isBusy: true);
+    try {
+      final received = await ref
+          .read(shareRepositoryProvider)
+          .receiveShare(qrData: qr);
+      // Сырой QR больше не нужен: остаётся только превью.
+      state = state.copyWith(isBusy: false, received: received, qrData: null);
+    } on ShareExpiredException {
+      _fail('shareExpired');
+    } on ShareReusedException {
+      _fail('shareQrUsed');
+    } on VaultException {
+      _fail('shareInvalidQr');
+    } on ShareException {
+      _fail('shareInvalidQr');
+    } catch (_) {
+      _fail('shareInvalidQr');
+    }
+  }
+
   void _fail(String key) =>
-      state = state.copyWith(isBusy: false, errorMessageKey: key);
+      state = state.copyWith(isBusy: false, errorMessageKey: key, qrData: null);
 }

@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
@@ -34,7 +33,7 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
   void dispose() {
     _ticker?.cancel();
     super.dispose();
-    // Ticket (qrData + ключ) уничтожается autoDispose-провайдером при pop.
+    // Ticket (qrData с ключом внутри) уничтожается autoDispose-провайдером.
   }
 
   void _startTicker(ShareTicket ticket) {
@@ -42,20 +41,10 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
       if (!ticket.expiresAt.isAfter(DateTime.now().toUtc())) {
-        _ticker?.cancel();
-        Navigator.of(context).pop();
-        return;
+        _ticker?.cancel(); // истёк: экран остаётся, показываем «Обновить QR»
       }
       setState(() {});
     });
-  }
-
-  Future<void> _copyKey(String key) async {
-    await Clipboard.setData(ClipboardData(text: key));
-    if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(context.l10n.shareKeyCopied)));
   }
 
   String _resolveError(Object error) => error is ShareTooLargeException
@@ -82,7 +71,8 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
         data: (ticket) => ShareQrContent(
           ticket: ticket,
           remaining: ticket.expiresAt.difference(DateTime.now().toUtc()),
-          onCopyKey: () => _copyKey(ticket.decryptionKey),
+          onRefresh: () =>
+              ref.read(shareControllerProvider(_args).notifier).refresh(),
           onClose: () => Navigator.of(context).pop(),
         ),
       ),

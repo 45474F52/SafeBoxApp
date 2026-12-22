@@ -18,7 +18,15 @@ class ShareController extends AsyncNotifier<ShareTicket> {
   final ShareArgs _args;
 
   @override
-  Future<ShareTicket> build() {
+  Future<ShareTicket> build() => _create();
+
+  /// Перегенерация QR: новый ключ, новый nonce, новый TTL.
+  Future<void> refresh() async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(_create);
+  }
+
+  Future<ShareTicket> _create() {
     final type = VaultEntityType.values.asNameMap()[_args.entityType];
     if (type == null) throw const ShareFormatException();
     return ref

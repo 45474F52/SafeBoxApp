@@ -2474,5 +2474,24 @@
     "legacyKitDecisionUpdate": "Regenerate shares",
     "legacyKitDecisionDisable": "Disable emergency access",
     "legacyKitSharesTitle": "New Recovery Shares",
-    "legacyKitSharesMessage": "Save these new shares in secure locations. Old shares are now invalid."
+    "legacyKitSharesMessage": "Save these new shares in secure locations. Old shares are now invalid.",
+    "shareExpiresInSeconds": "Expires in {seconds} s",
+    "@shareExpiresInSeconds": {
+        "placeholders": {
+            "seconds": {
+                "type": "int"
+            }
+        }
+    },
+    "shareQrExpired": "Code expired",
+    "shareRefreshQr": "Refresh QR",
+    "shareWarningSeconds": "Code is valid for {seconds} seconds. Do not show it to others.",
+    "@shareWarningSeconds": {
+        "placeholders": {
+            "seconds": {
+                "type": "int"
+            }
+        }
+    },
+    "shareQrUsed": "This code has already been used"
 }

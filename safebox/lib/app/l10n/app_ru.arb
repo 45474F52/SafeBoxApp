@@ -1473,5 +1473,24 @@
     "legacyKitDecisionUpdate": "Обновить фрагменты",
     "legacyKitDecisionDisable": "Отключить аварийный доступ",
     "legacyKitSharesTitle": "Новые фрагменты восстановления",
-    "legacyKitSharesMessage": "Сохраните эти новые фрагменты в надежных местах. Старые фрагменты больше недействительны."
+    "legacyKitSharesMessage": "Сохраните эти новые фрагменты в надежных местах. Старые фрагменты больше недействительны.",
+    "shareExpiresInSeconds": "Истекает через {seconds} сек",
+    "@shareExpiresInSeconds": {
+        "placeholders": {
+            "seconds": {
+                "type": "int"
+            }
+        }
+    },
+    "shareQrExpired": "Код истёк",
+    "shareRefreshQr": "Обновить QR",
+    "shareWarningSeconds": "Код действует {seconds} секунд. Не показывайте его посторонним.",
+    "@shareWarningSeconds": {
+        "placeholders": {
+            "seconds": {
+                "type": "int"
+            }
+        }
+    },
+    "shareQrUsed": "Код уже использован"
 }

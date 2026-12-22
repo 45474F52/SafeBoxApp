@@ -1,13 +1,8 @@
-/// Одноразовый ключ (не VaultKey) показывается пользователю отдельно от QR.
+/// Одноразовый QR-код. Ключ расшифровки внутри payload (qrData).
 final class ShareTicket {
-  const ShareTicket({
-    required this.qrData,
-    required this.decryptionKey,
-    required this.expiresAt,
-  });
+  const ShareTicket({required this.qrData, required this.expiresAt});
 
   final String qrData;
-  final String decryptionKey;
   final DateTime expiresAt;
 
   @override

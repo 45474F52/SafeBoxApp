@@ -1,66 +1,84 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/core/share/share_config.dart';
 import 'package:safebox/domain/entities/share_ticket.dart';
+import 'package:safebox/shared/layout/responsive_builder.dart';
 
 class ShareQrContent extends StatelessWidget {
   const ShareQrContent({
     super.key,
     required this.ticket,
     required this.remaining,
-    required this.onCopyKey,
+    required this.onRefresh,
     required this.onClose,
   });
 
   final ShareTicket ticket;
   final Duration remaining;
-  final VoidCallback onCopyKey;
+  final VoidCallback onRefresh;
   final VoidCallback onClose;
-
-  static const _validMinutes = 5;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final expired = remaining.inMilliseconds <= 0;
+    final secondsLeft = remaining.isNegative ? 0 : remaining.inSeconds;
 
-    return SingleChildScrollView(
+    return CenteredScrollLayout(
       padding: const EdgeInsets.all(24),
       child: Column(
         children: [
-          Container(
-            color: Colors.white,
-            padding: const EdgeInsets.all(12),
-            child: QrImageView(
-              data: ticket.qrData,
-              version: QrVersions.auto,
-              size: 260,
-              errorCorrectionLevel: QrErrorCorrectLevel.L,
-              backgroundColor: Colors.white,
-            ),
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              Opacity(
+                opacity: expired ? 0.25 : 1,
+                child: Container(
+                  color: Colors.white,
+                  padding: const EdgeInsets.all(12),
+                  child: QrImageView(
+                    data: ticket.qrData,
+                    version: QrVersions.auto,
+                    size: 260,
+                    errorCorrectionLevel: QrErrorCorrectLevel.L,
+                    backgroundColor: Colors.white,
+                  ),
+                ),
+              ),
+              if (expired)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: scheme.surface,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    context.l10n.shareQrExpired,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
+            ],
           ),
           const SizedBox(height: 12),
-          Text(
-            context.l10n.shareExpiresIn(_formatLeft(remaining)),
-            style: theme.textTheme.bodySmall,
-          ),
-          const SizedBox(height: 24),
-          Text(context.l10n.shareKeyLabel, style: theme.textTheme.titleSmall),
-          const SizedBox(height: 8),
-          SelectableText(
-            ticket.decryptionKey,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontFamily: 'monospace',
-              letterSpacing: 1.2,
+          if (expired)
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: onRefresh,
+                icon: const Icon(Icons.refresh),
+                label: Text(context.l10n.shareRefreshQr),
+              ),
+            )
+          else
+            Text(
+              context.l10n.shareExpiresInSeconds(secondsLeft),
+              style: theme.textTheme.bodySmall,
             ),
-          ),
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            onPressed: onCopyKey,
-            icon: const Icon(Icons.copy_outlined),
-            label: Text(context.l10n.shareCopyKey),
-          ),
           const SizedBox(height: 24),
           Container(
             padding: const EdgeInsets.all(12),
@@ -74,7 +92,9 @@ class ShareQrContent extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    context.l10n.shareWarning(_validMinutes),
+                    context.l10n.shareWarningSeconds(
+                      ShareConfig.qrTtl.inSeconds,
+                    ),
                     style: TextStyle(color: scheme.onErrorContainer),
                   ),
                 ),
@@ -93,11 +113,4 @@ class ShareQrContent extends StatelessWidget {
       ),
     );
   }
-}
-
-String _formatLeft(Duration d) {
-  final total = d.isNegative ? 0 : d.inSeconds;
-  final m = (total ~/ 60).toString().padLeft(2, '0');
-  final sec = (total % 60).toString().padLeft(2, '0');
-  return '$m:$sec';
 }

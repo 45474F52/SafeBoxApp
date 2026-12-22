@@ -1,7 +1,7 @@
 import 'package:safebox/core/crypto/random_service.dart';
 import 'package:safebox/core/error/share_exception.dart';
+import 'package:safebox/core/share/share_config.dart';
 import 'package:safebox/data/mappers/share_item_codec.dart';
-import 'package:safebox/data/share/share_payload.dart';
 import 'package:safebox/data/share/share_service.dart';
 import 'package:safebox/domain/entities/bank_card.dart';
 import 'package:safebox/domain/entities/identity.dart';
@@ -52,7 +52,7 @@ final class ShareRepositoryImpl implements ShareRepository {
   Future<ShareTicket> createShare({
     required VaultEntityType entityType,
     required String entityId,
-    Duration validFor = const Duration(minutes: 5),
+    Duration validFor = ShareConfig.qrTtl,
   }) async {
     final item = await _repoFor(entityType).getById(entityId);
     if (item == null || item.isDeleted) {
@@ -63,25 +63,14 @@ final class ShareRepositoryImpl implements ShareRepository {
       data: _codec.encode(entityType, item),
       validFor: validFor,
     );
-    return ShareTicket(
-      qrData: result.qrData,
-      decryptionKey: result.decryptionKey,
-      expiresAt: result.expiresAt,
-    );
+    return ShareTicket(qrData: result.qrData, expiresAt: result.expiresAt);
   }
 
   @override
-  Future<ReceivedShare> receiveShare({
-    required String qrData,
-    required String decryptionKey,
-  }) async {
-    final json = await _shareService.decryptShare(
-      qrData: qrData,
-      decryptionKey: decryptionKey,
-    );
-    final payload = SharePayload.fromJson(json);
-    final type = _typeFromWire(payload.entityType);
-    final entity = _rebase(type, _codec.decode(type, payload.data));
+  Future<ReceivedShare> receiveShare({required String qrData}) async {
+    final decoded = await _shareService.decryptShare(qrData: qrData);
+    final type = _typeFromWire(decoded.entityType);
+    final entity = _rebase(type, _codec.decode(type, decoded.data));
     final preview = _codec.preview(type, entity);
     return ReceivedShare(
       entityType: type,

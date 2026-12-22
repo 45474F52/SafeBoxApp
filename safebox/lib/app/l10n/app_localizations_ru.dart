@@ -4950,4 +4950,23 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get legacyKitSharesMessage =>
       'Сохраните эти новые фрагменты в надежных местах. Старые фрагменты больше недействительны.';
+
+  @override
+  String shareExpiresInSeconds(int seconds) {
+    return 'Истекает через $seconds сек';
+  }
+
+  @override
+  String get shareQrExpired => 'Код истёк';
+
+  @override
+  String get shareRefreshQr => 'Обновить QR';
+
+  @override
+  String shareWarningSeconds(int seconds) {
+    return 'Код действует $seconds секунд. Не показывайте его посторонним.';
+  }
+
+  @override
+  String get shareQrUsed => 'Код уже использован';
 }

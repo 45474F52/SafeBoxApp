@@ -8511,6 +8511,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save these new shares in secure locations. Old shares are now invalid.'**
   String get legacyKitSharesMessage;
+
+  /// No description provided for @shareExpiresInSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires in {seconds} s'**
+  String shareExpiresInSeconds(int seconds);
+
+  /// No description provided for @shareQrExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Code expired'**
+  String get shareQrExpired;
+
+  /// No description provided for @shareRefreshQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh QR'**
+  String get shareRefreshQr;
+
+  /// No description provided for @shareWarningSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Code is valid for {seconds} seconds. Do not show it to others.'**
+  String shareWarningSeconds(int seconds);
+
+  /// No description provided for @shareQrUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'This code has already been used'**
+  String get shareQrUsed;
 }
 
 class _AppLocalizationsDelegate
