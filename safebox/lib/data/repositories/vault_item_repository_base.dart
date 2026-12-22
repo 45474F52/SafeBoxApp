@@ -1,5 +1,6 @@
 import 'package:safebox/core/error/vault_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
+import 'package:safebox/core/logging/perf_probe.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/data/mappers/vault_json.dart';
 import 'package:safebox/data/repositories/serialized_repository.dart';
@@ -26,7 +27,11 @@ abstract base class VaultItemRepositoryBase<T extends VaultItem>
   final EncryptedFileStorage _storage;
   final HistoryRepository _history;
   final void Function()? onMutated;
+
   List<T>? _cache;
+
+  /// Per-entry JSON-кэш: encode только изменённых записей.
+  final Map<String, _JsonCacheEntry<T>> _jsonCache = {};
 
   VaultEntityType get entityType;
   T fromJson(Map<String, dynamic> json);
@@ -41,7 +46,11 @@ abstract base class VaultItemRepositoryBase<T extends VaultItem>
   EncryptedFileStorage get storage => _storage;
 
   @override
-  void clearCache() => _cache = null;
+  void clearCache() {
+    _cache = null;
+    _jsonCache.clear();
+    _storage.clearCache();
+  }
 
   @override
   Future<void> warmUp() => refresh();
@@ -133,7 +142,6 @@ abstract base class VaultItemRepositoryBase<T extends VaultItem>
     final now = DateTime.now().toUtc();
     final next = [...items];
     final entries = <HistoryEntry>[];
-
     for (var i = 0; i < next.length; i++) {
       final item = next[i];
       if (item.isDeleted || !wanted.contains(item.id)) continue;
@@ -142,7 +150,6 @@ abstract base class VaultItemRepositoryBase<T extends VaultItem>
       next[i] = deleted;
       entries.add(_entry(deleted, HistoryAction.deleted, previous: before));
     }
-
     if (entries.isEmpty) return;
     await _persistMany(next, entries);
   });
@@ -163,7 +170,6 @@ abstract base class VaultItemRepositoryBase<T extends VaultItem>
     final next = [...await _loaded()];
     final indexById = {for (var i = 0; i < next.length; i++) next[i].id: i};
     final ids = <String>[];
-
     for (final item in items) {
       final index = indexById[item.id];
       if (index == null) {
@@ -175,7 +181,6 @@ abstract base class VaultItemRepositoryBase<T extends VaultItem>
         ids.add(item.id);
       }
     }
-
     if (ids.isEmpty) return;
     await _persist(next, null, forgetIds: ids);
   });
@@ -195,10 +200,9 @@ abstract base class VaultItemRepositoryBase<T extends VaultItem>
 
   @override
   Future<String> exportRawJson() async {
-    final items = await _loaded();
-    return VaultJson.encodeAsync(
-      items.map(toJson).toList(growable: false),
-      entityType.name,
+    final frames = _framesFor(await _loaded());
+    return VaultJson.joinArray(
+      frames.map((f) => f.json).toList(growable: false),
     );
   }
 
@@ -209,15 +213,14 @@ abstract base class VaultItemRepositoryBase<T extends VaultItem>
       entityType.name,
       fromJson,
     );
-    await _storage.write(json);
+    await _writeFrames(items);
     _cache = items;
     onMutated?.call();
   });
 
   @override
   Future<void> clear() => serialized(() async {
-    final emptyJson = await VaultJson.encodeAsync([], entityType.name);
-    await _storage.write(emptyJson);
+    await _writeFrames(<T>[]);
     _cache = <T>[];
     onMutated?.call();
   });
@@ -227,15 +230,56 @@ abstract base class VaultItemRepositoryBase<T extends VaultItem>
   Future<List<T>> _loaded() async => _cache ??= await _load();
 
   Future<List<T>> _load() async {
-    final raw = await _storage.read();
-    if (raw == null) return [];
-    return VaultJson.decodeListAsync(raw, entityType.name, fromJson);
+    final raws = await _storage.readEntries();
+    if (raws == null || raws.isEmpty) {
+      _jsonCache.clear();
+      return [];
+    }
+    final maps = await VaultJson.decodeMapsBatchAsync(raws, entityType.name);
+    final items = <T>[];
+    final cache = <String, _JsonCacheEntry<T>>{};
+    for (var i = 0; i < maps.length; i++) {
+      final item = fromJson(maps[i]);
+      items.add(item);
+      cache[item.id] = _JsonCacheEntry(item: item, json: raws[i]);
+    }
+    _jsonCache
+      ..clear()
+      ..addAll(cache);
+    return items;
   }
 
-  Future<String> _encode(List<T> items) => VaultJson.encodeAsync(
-    items.map(toJson).toList(growable: false),
-    entityType.name,
-  );
+  List<VaultEntryFrame> _framesFor(List<T> items) {
+    final probe = PerfProbe.start('json.encode <${entityType.name}>');
+    var encoded = 0;
+    final frames = <VaultEntryFrame>[];
+    for (final item in items) {
+      final cached = _jsonCache[item.id];
+      if (cached != null && cached.item == item) {
+        frames.add((id: item.id, json: cached.json));
+        continue;
+      }
+      frames.add((
+        id: item.id,
+        json: VaultJson.encode(toJson(item), entityType.name),
+      ));
+      encoded++;
+    }
+    probe?.stop({'items': items.length, 'encoded': encoded});
+    return frames;
+  }
+
+  Future<void> _writeFrames(List<T> next) async {
+    final frames = _framesFor(next);
+    await _storage.writeEntries(frames);
+    final cache = <String, _JsonCacheEntry<T>>{};
+    for (var i = 0; i < next.length; i++) {
+      cache[next[i].id] = _JsonCacheEntry(item: next[i], json: frames[i].json);
+    }
+    _jsonCache
+      ..clear()
+      ..addAll(cache);
+  }
 
   Future<void> _persist(
     List<T> next,
@@ -243,13 +287,13 @@ abstract base class VaultItemRepositoryBase<T extends VaultItem>
     List<String> forgetIds = const [],
   }) async {
     final previous = _cache ?? <T>[];
-    await _storage.write(await _encode(next));
+    await _writeFrames(next);
     try {
       if (entry != null) await _history.put(entry);
       if (forgetIds.isNotEmpty) await _history.forget(forgetIds);
     } catch (_) {
       try {
-        await _storage.write(await _encode(previous));
+        await _writeFrames(previous);
       } catch (_) {
         AppLogger.error('Vault <${entityType.name}>: rollback failed');
         throw VaultException('${entityType.name}: vault/history inconsistent');
@@ -262,12 +306,12 @@ abstract base class VaultItemRepositoryBase<T extends VaultItem>
 
   Future<void> _persistMany(List<T> next, List<HistoryEntry> entries) async {
     final previous = _cache ?? <T>[];
-    await _storage.write(await _encode(next));
+    await _writeFrames(next);
     try {
       await _history.putAll(entries);
     } catch (_) {
       try {
-        await _storage.write(await _encode(previous));
+        await _writeFrames(previous);
       } catch (_) {
         AppLogger.error('Vault <${entityType.name}>: rollback failed');
         throw VaultException('${entityType.name}: vault/history inconsistent');
@@ -289,4 +333,11 @@ abstract base class VaultItemRepositoryBase<T extends VaultItem>
         previous: previous == null ? null : Sensitive(snapshotOf(previous)),
         createdAt: DateTime.now().toUtc(),
       );
+}
+
+final class _JsonCacheEntry<T> {
+  const _JsonCacheEntry({required this.item, required this.json});
+
+  final T item;
+  final String json;
 }

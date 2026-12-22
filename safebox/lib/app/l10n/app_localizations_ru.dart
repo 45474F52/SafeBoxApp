@@ -5044,4 +5044,27 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get historyDeleteCancelling => 'Отменяем...';
+
+  @override
+  String historyDeletedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Удалено $count записи',
+      many: 'Удалено $count записей',
+      few: 'Удалено $count записи',
+      one: 'Удалена $count запись',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyDeleteCancelled(int deleted, int total) {
+    return 'Удаление отменено: удалено $deleted из $total';
+  }
+
+  @override
+  String historyTodayAt(String time) {
+    return 'Сегодня, $time';
+  }
 }

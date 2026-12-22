@@ -6,9 +6,11 @@ import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_empty_state.dart';
 import 'package:safebox/shared/widgets/app_error_retry.dart';
 import 'package:safebox/shared/widgets/app_skeleton_list.dart';
+import 'package:safebox/features/history/application/history_delete_progress.dart';
 import 'package:safebox/features/history/application/history_list_controller.dart';
 import 'package:safebox/features/history/application/history_list_state.dart';
 import 'package:safebox/features/history/application/history_restore_progress.dart';
+
 import 'history_list_item.dart';
 import 'history_restore_dialog.dart';
 
@@ -27,6 +29,10 @@ class _HistoryListScreenState extends ConsumerState<HistoryListScreen> {
     ref.listen<HistoryRestoreProgress?>(
       historyRestoreProgressProvider,
       _onRestoreProgress,
+    );
+    ref.listen<HistoryDeleteProgress?>(
+      historyDeleteProgressProvider,
+      _onDeleteProgress,
     );
 
     final asyncState = ref.watch(historyListControllerProvider);
@@ -83,6 +89,16 @@ class _HistoryListScreenState extends ConsumerState<HistoryListScreen> {
     }
   }
 
+  /// Диалог удаления закрывает себя сам; здесь — итог и очистка провайдера.
+  void _onDeleteProgress(
+    HistoryDeleteProgress? prev,
+    HistoryDeleteProgress? next,
+  ) {
+    if (!mounted || next == null || !next.isDone) return;
+    _showDeleteResult(next);
+    ref.read(historyDeleteProgressProvider.notifier).clear();
+  }
+
   void _showRestoreResult(HistoryRestoreProgress result) {
     final String message;
     if (result.cancelled) {
@@ -92,6 +108,23 @@ class _HistoryListScreenState extends ConsumerState<HistoryListScreen> {
       );
     } else if (result.restored > 0) {
       message = context.l10n.historyRestoredCount(result.restored);
+    } else {
+      return;
+    }
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _showDeleteResult(HistoryDeleteProgress result) {
+    final String message;
+    if (result.cancelled) {
+      message = context.l10n.historyDeleteCancelled(
+        result.deleted,
+        result.total,
+      );
+    } else if (result.deleted > 0) {
+      message = context.l10n.historyDeletedCount(result.deleted);
     } else {
       return;
     }

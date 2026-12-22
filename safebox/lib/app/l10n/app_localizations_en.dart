@@ -4959,4 +4959,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyDeleteCancelling => 'Cancelling...';
+
+  @override
+  String historyDeletedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries deleted',
+      one: '1 entry deleted',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String historyDeleteCancelled(int deleted, int total) {
+    return 'Deletion cancelled: $deleted of $total entries deleted';
+  }
+
+  @override
+  String historyTodayAt(String time) {
+    return 'Today, $time';
+  }
 }

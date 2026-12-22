@@ -51,10 +51,19 @@ final class _RestoreChunk {
 }
 
 class HistoryListController extends AsyncNotifier<HistoryListViewState> {
-  /// Лента ограничена 100 записями → чанк 50 даёт ≥2 точки отмены
-  /// на полный выбор одного типа. K перезаписей вместо N.
-  static const _restoreChunkSize = 10;
-  static const _deleteChunkSize = 10;
+  /// Сколько записей журнал отдаёт в ленту экрана.
+  static const _feedLimit = 1000;
+
+  /// «Удалить всё» работает по всему журналу, а не по ленте.
+  static const _allLimit = 1 << 30;
+
+  /// Целевое число чанков на операцию: 100 записей → 10×10, 1000 → 10×100.
+  /// Размер чанка вычисляется от объёма выборки, не константа.
+  static const _targetChunkCount = 10;
+
+  /// conflict-ветка восстанавливает по одной записи: крупный чанк надолго
+  /// блокирует отмену, поэтому режем мельче остальных.
+  static const _conflictChunkSize = 10;
 
   bool _disposed = false;
   bool _restoring = false;
@@ -71,6 +80,13 @@ class HistoryListController extends AsyncNotifier<HistoryListViewState> {
       ref.read(identitiesRepositoryProvider);
   VaultRevisionController get _revision =>
       ref.read(vaultRevisionProvider.notifier);
+
+  /// ceil(total / 10), минимум 1.
+  static int _chunkSizeFor(int total) {
+    if (total <= 0) return 1;
+    final size = (total / _targetChunkCount).ceil();
+    return size < 1 ? 1 : size;
+  }
 
   @override
   Future<HistoryListViewState> build() async {
@@ -102,21 +118,17 @@ class HistoryListController extends AsyncNotifier<HistoryListViewState> {
 
   Future<void> refresh() async {
     if (_disposed) return;
-
     if (ref.read(sessionControllerProvider) is! SessionUnlocked) return;
-
     final current = state.value;
     if (current is! HistoryListLoaded) return;
 
     state = AsyncData(
       current.copyWith(isRefreshing: true, refreshErrorKey: null),
     );
-
     try {
       final next = await _reload(isInitial: false);
       if (_disposed) return;
       if (ref.read(sessionControllerProvider) is! SessionUnlocked) return;
-
       state = AsyncData(
         next.copyWith(
           isRefreshing: false,
@@ -126,12 +138,10 @@ class HistoryListController extends AsyncNotifier<HistoryListViewState> {
       );
     } catch (_) {
       if (_disposed) return;
-
       if (ref.read(sessionControllerProvider) is! SessionUnlocked) {
         state = AsyncData(current.copyWith(isRefreshing: false));
         return;
       }
-
       state = AsyncData(
         current.copyWith(
           isRefreshing: false,
@@ -143,7 +153,6 @@ class HistoryListController extends AsyncNotifier<HistoryListViewState> {
 
   Future<void> retry() async {
     state = const AsyncLoading();
-
     try {
       final next = await _reload(isInitial: true);
       state = AsyncData(next);
@@ -157,7 +166,6 @@ class HistoryListController extends AsyncNotifier<HistoryListViewState> {
   void toggleSelectionMode() {
     final s = state.value;
     if (s is! HistoryListLoaded) return;
-
     state = AsyncData(
       s.copyWith(isSelectionMode: !s.isSelectionMode, selectedIds: const {}),
     );
@@ -166,17 +174,14 @@ class HistoryListController extends AsyncNotifier<HistoryListViewState> {
   void toggleSelection(String id) {
     final s = state.value;
     if (s is! HistoryListLoaded) return;
-
     final next = {...s.selectedIds};
     if (!next.remove(id)) next.add(id);
-
     state = AsyncData(s.copyWith(isSelectionMode: true, selectedIds: next));
   }
 
   void selectAll() {
     final s = state.value;
     if (s is! HistoryListLoaded) return;
-
     state = AsyncData(
       s.copyWith(
         isSelectionMode: true,
@@ -188,21 +193,19 @@ class HistoryListController extends AsyncNotifier<HistoryListViewState> {
   void clearSelection() {
     final s = state.value;
     if (s is! HistoryListLoaded || s.selectedIds.isEmpty) return;
-
     state = AsyncData(s.copyWith(selectedIds: const {}));
   }
 
   void dismissError() {
     final s = state.value;
     if (s is! HistoryListLoaded || s.errorMessageKey == null) return;
-
     state = AsyncData(s.copyWith(errorMessageKey: null));
   }
 
+  /// Удалить выбранные записи ленты.
   Future<void> deleteSelected() async {
     final s = state.value;
     if (s is! HistoryListLoaded || s.selectedIds.isEmpty) return;
-
     final entityIds = s.entries
         .where((e) => s.selectedIds.contains(e.id))
         .map((e) => e.entityId)
@@ -212,31 +215,46 @@ class HistoryListController extends AsyncNotifier<HistoryListViewState> {
     state = AsyncData(
       s.copyWith(isSelectionMode: false, selectedIds: const {}),
     );
-
     await _deleteInChunks(entityIds);
   }
 
+  /// Удалить ВЕСЬ журнал, включая записи за пределами ленты.
   Future<void> deleteAll() async {
+    if (_deleting) return;
     final s = state.value;
     if (s is! HistoryListLoaded || s.entries.isEmpty) return;
 
-    final entityIds = s.entries
+    final List<HistoryEntry> all;
+    try {
+      all = await _history.getRecent(limit: _allLimit);
+    } catch (_) {
+      _reportError('history.deleteFailed');
+      return;
+    }
+    if (_disposed || _deleting) return;
+    if (ref.read(sessionControllerProvider) is! SessionUnlocked) return;
+    if (all.isEmpty) return;
+
+    final entityIds = all
         .map((e) => e.entityId)
         .toSet()
         .toList(growable: false);
 
-    state = AsyncData(
-      s.copyWith(isSelectionMode: false, selectedIds: const {}),
-    );
-
+    final current = state.value;
+    if (current is HistoryListLoaded) {
+      state = AsyncData(
+        current.copyWith(isSelectionMode: false, selectedIds: const {}),
+      );
+    }
     await _deleteInChunks(entityIds);
   }
 
   Future<void> _deleteInChunks(List<String> entityIds) async {
     if (_deleting || entityIds.isEmpty) return;
-
     _deleting = true;
     _deleteCancelRequested = false;
+
+    final chunkSize = _chunkSizeFor(entityIds.length);
 
     // Держим progress-провайдер живым на время операции: autoDispose иначе
     // убьёт его между чанками, как только диалог потеряет подписку.
@@ -244,43 +262,43 @@ class HistoryListController extends AsyncNotifier<HistoryListViewState> {
       historyDeleteProgressProvider,
       (_, _) {},
     );
-
     final progress = ref.read(historyDeleteProgressProvider.notifier);
     progress.begin(total: entityIds.length);
 
-    var processed = 0;
+    var deleted = 0;
     var failed = 0;
     var cancelled = false;
 
     try {
-      for (var i = 0; i < entityIds.length; i += _deleteChunkSize) {
+      for (var i = 0; i < entityIds.length; i += chunkSize) {
         if (_disposed) break;
         if (_deleteCancelRequested ||
             ref.read(sessionControllerProvider) is! SessionUnlocked) {
           cancelled = _deleteCancelRequested;
           break;
         }
-        final chunk = entityIds.skip(i).take(_deleteChunkSize).toList();
+        final chunk = entityIds.skip(i).take(chunkSize).toList();
         try {
           await _history.forget(chunk);
-          processed += chunk.length;
+          deleted += chunk.length;
         } catch (_) {
           failed += chunk.length;
         }
         if (_disposed) break;
-        progress.update(processed: processed);
+        progress.update(processed: deleted + failed, deleted: deleted);
       }
     } finally {
       _deleting = false;
       if (!_disposed) {
         progress.finish(
-          processed: processed,
+          deleted: deleted,
+          total: entityIds.length,
           failed: failed,
           cancelled: cancelled,
         );
       }
       keepAlive.close();
-      if (processed > 0) _revision.touchHistory();
+      if (deleted > 0) _revision.touchHistory();
       if (failed > 0) _reportError('history.deleteFailed');
     }
   }
@@ -305,7 +323,6 @@ class HistoryListController extends AsyncNotifier<HistoryListViewState> {
   Future<void> restoreSelected() async {
     final s = state.value;
     if (s is! HistoryListLoaded || s.selectedIds.isEmpty || _restoring) return;
-
     final selected = s.entries
         .where((e) => s.selectedIds.contains(e.id))
         .toList(growable: false);
@@ -363,7 +380,10 @@ class HistoryListController extends AsyncNotifier<HistoryListViewState> {
     }
   }
 
+  /// Группы по (тип, ветка) — один чанк = один вызов репозитория,
+  /// поэтому чанков не может быть меньше числа групп.
   List<_RestoreChunk> _buildChunks(List<HistoryEntry> selected) {
+    final chunkSize = _chunkSizeFor(selected.length);
     final groups = <(VaultEntityType, _RestoreKind), List<HistoryEntry>>{};
     for (final entry in selected) {
       final key = (entry.entityType, _kindOf(entry));
@@ -372,12 +392,16 @@ class HistoryListController extends AsyncNotifier<HistoryListViewState> {
 
     final chunks = <_RestoreChunk>[];
     for (final MapEntry(:key, :value) in groups.entries) {
-      for (var i = 0; i < value.length; i += _restoreChunkSize) {
+      final size =
+          key.$2 == _RestoreKind.conflict && chunkSize > _conflictChunkSize
+          ? _conflictChunkSize
+          : chunkSize;
+      for (var i = 0; i < value.length; i += size) {
         chunks.add(
           _RestoreChunk(
             key.$1,
             key.$2,
-            value.skip(i).take(_restoreChunkSize).toList(growable: false),
+            value.skip(i).take(size).toList(growable: false),
           ),
         );
       }
@@ -409,6 +433,7 @@ class HistoryListController extends AsyncNotifier<HistoryListViewState> {
       case _RestoreKind.conflict:
         // Conflict редок: per-entry update(recordHistory: true) держит
         // запись журнала в data-слое, семантика 1:1 со старым кодом.
+        // Размер чанка ограничен _conflictChunkSize ради отзывчивой отмены.
         for (final entry in chunk.entries) {
           await _restorePrevious(
             entry.snapshot.value,
@@ -507,7 +532,6 @@ class HistoryListController extends AsyncNotifier<HistoryListViewState> {
     final byId = await _currentById(repo);
     final now = DateTime.now().toUtc();
     final items = <T>[];
-
     for (final entry in chunk.entries) {
       final snapshot = entry.previous?.value;
       final item = snapshot == null ? null : extract(snapshot);
@@ -516,7 +540,6 @@ class HistoryListController extends AsyncNotifier<HistoryListViewState> {
       }
       items.add(prepare(item, byId.containsKey(item.id) ? now : null));
     }
-
     await repo.saveAll(items);
     await _history.forget(chunk.entityIds);
   }
@@ -616,7 +639,6 @@ class HistoryListController extends AsyncNotifier<HistoryListViewState> {
           recordHistory: recordHistory,
         );
     }
-
     if (!recordHistory) await _history.deleteByEntity(entry.entityId);
   }
 
@@ -640,10 +662,8 @@ class HistoryListController extends AsyncNotifier<HistoryListViewState> {
   void _reportError(String messageKey) {
     if (_disposed) return;
     if (ref.read(sessionControllerProvider) is! SessionUnlocked) return;
-
     final s = state.value;
     if (s is! HistoryListLoaded) return;
-
     state = AsyncData(s.copyWith(errorMessageKey: messageKey));
   }
 
@@ -656,7 +676,7 @@ class HistoryListController extends AsyncNotifier<HistoryListViewState> {
   }
 
   Future<HistoryListLoaded> _reload({required bool isInitial}) async {
-    final entries = await _history.getRecent(limit: 100);
+    final entries = await _history.getRecent(limit: _feedLimit);
     return HistoryListLoaded(entries: entries, isRefreshing: !isInitial);
   }
 }

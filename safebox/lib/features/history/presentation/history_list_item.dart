@@ -28,7 +28,7 @@ class HistoryListItem extends StatelessWidget {
     final iconData = _getIcon(entry.action);
     final iconColor = _getIconColor(entry.action, scheme);
     final displayTitle = _getDisplayTitle(entry, context.l10n);
-    final timeLabel = _formatDate(entry.createdAt);
+    final timeLabel = _formatDate(entry.createdAt, context.l10n);
 
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
@@ -142,16 +142,18 @@ class HistoryListItem extends StatelessWidget {
     }
   }
 
-  String _formatDate(DateTime dt) {
+  String _formatDate(DateTime dt, AppLocalizations strings) {
     final now = DateTime.now();
     final isToday =
         dt.year == now.year && dt.month == now.month && dt.day == now.day;
+
     final time =
         '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
 
     if (isToday) {
-      return 'Сегодня, $time';
+      return strings.historyTodayAt(time);
     }
+
     return '${dt.day.toString().padLeft(2, '0')}.${dt.month.toString().padLeft(2, '0')}.${dt.year}, $time';
   }
 }

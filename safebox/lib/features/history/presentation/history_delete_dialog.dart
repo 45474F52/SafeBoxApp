@@ -6,6 +6,9 @@ import 'package:safebox/domain/session/session_state.dart';
 import 'package:safebox/features/history/application/history_delete_progress.dart';
 import 'package:safebox/features/history/application/history_list_controller.dart';
 
+/// Блокирующий прогресс массового удаления. Закрытие — по finish или lock.
+/// Итоговый snackbar и clear() — на экране (HistoryListScreen), иначе
+/// результат операции теряется до показа.
 class HistoryDeleteDialog extends ConsumerWidget {
   const HistoryDeleteDialog({super.key});
 
@@ -20,7 +23,6 @@ class HistoryDeleteDialog extends ConsumerWidget {
     ref.listen(historyDeleteProgressProvider, (_, next) {
       if (next != null && next.isDone && context.mounted) {
         Navigator.of(context).pop();
-        ref.read(historyDeleteProgressProvider.notifier).clear();
       }
     });
 

@@ -6,7 +6,6 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hashlib/hashlib.dart';
 import 'package:safebox/core/crypto/crypto_purpose.dart';
 import 'package:safebox/core/crypto/vault_cipher.dart';
-import 'package:safebox/core/crypto/vault_key.dart';
 import 'package:safebox/core/crypto/vault_metadata.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/data/mappers/brute_force_state_mapper.dart';
@@ -76,7 +75,6 @@ final class VaultIntegrityServiceImpl implements VaultIntegrityService {
         checkedAt: now,
       );
     }
-
     final items = <IntegrityItem>[];
     for (final spec in _specs) {
       items.add(await _checkEncrypted(spec));
@@ -84,7 +82,6 @@ final class VaultIntegrityServiceImpl implements VaultIntegrityService {
     items.add(await _checkMeta());
     items.add(await _checkSecurityState());
     items.addAll(await _checkOrphans());
-
     return IntegrityReport(items: items, checkedAt: DateTime.now().toUtc());
   }
 
@@ -92,17 +89,8 @@ final class VaultIntegrityServiceImpl implements VaultIntegrityService {
       File('${_directory.path}${Platform.pathSeparator}$name');
 
   Future<IntegrityItem> _checkEncrypted(_PurposeSpec spec) async {
-    final key = _keyGetter();
-    if (key == null) {
-      return IntegrityItem(
-        name: spec.file,
-        status: IntegrityStatus.failed,
-        messageKey: 'integrityReasonLocked',
-      );
-    }
-
-    // readRaw() вместо read(): read() при битом current перезаписывает
-    // его из .bak — диагностика не должна менять диск.
+    // inspect() — read-only: не восстанавливает current из bak,
+    // не трогает кэши. Диагностика не должна менять диск.
     final storage = EncryptedFileStorage(
       purpose: spec.purpose,
       fileName: spec.file,
@@ -110,86 +98,46 @@ final class VaultIntegrityServiceImpl implements VaultIntegrityService {
       cipher: _cipher,
       keyGetter: _keyGetter,
     );
-
-    try {
-      final raw = await storage.readRaw();
-      if (raw == null) {
-        return IntegrityItem(
-          name: spec.file,
-          status: IntegrityStatus.skipped,
-          messageKey: spec.inUse
-              ? 'integrityReasonMissing'
-              : 'integrityReasonUnused',
-        );
-      }
-      if (raw.trim().isEmpty) {
-        return IntegrityItem(
-          name: spec.file,
-          status: IntegrityStatus.ok,
-          messageKey: 'integrityReasonEmpty',
-        );
-      }
-
-      final plaintext = await _decryptOrNull(raw, key, spec.purpose);
-      if (plaintext != null) {
-        return IntegrityItem(
-          name: spec.file,
-          status: _isJson(plaintext)
-              ? IntegrityStatus.ok
-              : IntegrityStatus.failed,
-          messageKey: _isJson(plaintext)
-              ? 'integrityStatusOk'
-              : 'integrityReasonJsonInvalid',
-        );
-      }
-
-      final backup = _file('${spec.file}.bak');
-      if (await backup.exists()) {
-        final backupRaw = await backup.readAsString();
-        final restored = await _decryptOrNull(backupRaw, key, spec.purpose);
-        if (restored != null && _isJson(restored)) {
-          return IntegrityItem(
-            name: spec.file,
-            status: IntegrityStatus.warning,
-            messageKey: 'integrityReasonBackupUsed',
-          );
-        }
-      }
-
-      return IntegrityItem(
+    final check = await storage.inspect();
+    return switch (check) {
+      VaultContainerCheck.locked => IntegrityItem(
+        name: spec.file,
+        status: IntegrityStatus.failed,
+        messageKey: 'integrityReasonLocked',
+      ),
+      VaultContainerCheck.missing => IntegrityItem(
+        name: spec.file,
+        status: IntegrityStatus.skipped,
+        messageKey: spec.inUse
+            ? 'integrityReasonMissing'
+            : 'integrityReasonUnused',
+      ),
+      VaultContainerCheck.empty => IntegrityItem(
+        name: spec.file,
+        status: IntegrityStatus.ok,
+        messageKey: 'integrityReasonEmpty',
+      ),
+      VaultContainerCheck.ok => IntegrityItem(
+        name: spec.file,
+        status: IntegrityStatus.ok,
+        messageKey: 'integrityStatusOk',
+      ),
+      VaultContainerCheck.backupOk => IntegrityItem(
+        name: spec.file,
+        status: IntegrityStatus.warning,
+        messageKey: 'integrityReasonBackupUsed',
+      ),
+      VaultContainerCheck.corrupt => IntegrityItem(
         name: spec.file,
         status: IntegrityStatus.failed,
         messageKey: 'integrityReasonDecryptFailed',
-      );
-    } catch (e) {
-      AppLogger.error('Integrity read failed (${e.runtimeType})');
-      return IntegrityItem(
+      ),
+      VaultContainerCheck.readFailed => IntegrityItem(
         name: spec.file,
         status: IntegrityStatus.failed,
         messageKey: 'integrityReasonReadFailed',
-      );
-    }
-  }
-
-  Future<String?> _decryptOrNull(
-    String raw,
-    VaultKey key,
-    String purpose,
-  ) async {
-    try {
-      return await _cipher.decrypt(raw, key: key, purpose: purpose);
-    } catch (_) {
-      return null;
-    }
-  }
-
-  bool _isJson(String raw) {
-    try {
-      final decoded = jsonDecode(raw);
-      return decoded is List || decoded is Map<String, dynamic>;
-    } catch (_) {
-      return false;
-    }
+      ),
+    };
   }
 
   Future<IntegrityItem> _checkMeta() async {
@@ -248,9 +196,7 @@ final class VaultIntegrityServiceImpl implements VaultIntegrityService {
         messageKey: 'integrityReasonKeystoreUnavailable',
       );
     }
-
     final keyValid = macKey != null && macKey.length == _macKeyLength;
-
     try {
       if (!await file.exists()) {
         return IntegrityItem(
@@ -268,7 +214,6 @@ final class VaultIntegrityServiceImpl implements VaultIntegrityService {
           messageKey: 'integrityReasonMacInvalid',
         );
       }
-
       final envelope = jsonDecode(await file.readAsString());
       if (envelope is! Map<String, dynamic>) {
         return const IntegrityItem(
@@ -286,7 +231,6 @@ final class VaultIntegrityServiceImpl implements VaultIntegrityService {
           messageKey: 'integrityReasonJsonInvalid',
         );
       }
-
       final expected = HMAC(sha256).sign(macKey, utf8.encode(data)).bytes;
       if (!_constantTimeEqual(expected, base64Decode(mac))) {
         return const IntegrityItem(
@@ -295,7 +239,6 @@ final class VaultIntegrityServiceImpl implements VaultIntegrityService {
           messageKey: 'integrityReasonMacInvalid',
         );
       }
-
       final payload = jsonDecode(data);
       if (payload is! Map<String, dynamic>) {
         return const IntegrityItem(
@@ -305,7 +248,6 @@ final class VaultIntegrityServiceImpl implements VaultIntegrityService {
         );
       }
       bruteForceStateFromDto(BruteForceStateDto.fromJson(payload));
-
       return const IntegrityItem(
         name: _securityFileName,
         status: IntegrityStatus.ok,
@@ -328,8 +270,7 @@ final class VaultIntegrityServiceImpl implements VaultIntegrityService {
       await for (final entity in _directory.list()) {
         if (entity is! File) continue;
         final name = entity.uri.pathSegments.last;
-        // .bak — штатный продукт атомарной записи (tmp → bak → rename),
-        // его создаёт каждое сохранение настроек и sync-состояния.
+        // .bak — штатный продукт атомарной записи (tmp → bak → rename).
         // Осиротевшие — только .tmp и .new.
         if (name.endsWith('.tmp') || name.endsWith('.new')) {
           items.add(
@@ -351,7 +292,6 @@ final class VaultIntegrityServiceImpl implements VaultIntegrityService {
         ),
       );
     }
-
     if (items.isEmpty) {
       items.add(
         const IntegrityItem(

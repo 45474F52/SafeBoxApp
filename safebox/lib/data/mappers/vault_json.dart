@@ -2,10 +2,10 @@ import 'dart:convert';
 import 'dart:isolate';
 
 import 'package:safebox/core/error/vault_exception.dart';
+import 'package:safebox/core/logging/perf_probe.dart';
 
 abstract final class VaultJson {
   static const isolateItemCount = 500;
-
   static const _isolateRawChars = 256 * 1024;
 
   static List<T> decodeList<T>(
@@ -43,6 +43,25 @@ abstract final class VaultJson {
     }
   }
 
+  /// Пакетный decode per-entry JSON: один изолят на пачку,
+  /// через границу идут строки, не List<Map>.
+  static Future<List<Map<String, dynamic>>> decodeMapsBatchAsync(
+    List<String> raws,
+    String label,
+  ) async {
+    if (raws.isEmpty) return [];
+    final probe = PerfProbe.start('json.decodeBatch <$label>');
+    final total = raws.fold<int>(0, (a, s) => a + s.length);
+    final List<Map<String, dynamic>> maps;
+    if (total < _isolateRawChars) {
+      maps = _decodeMapsBatch(raws, label);
+    } else {
+      maps = await Isolate.run(() => _decodeMapsBatch(raws, label));
+    }
+    probe?.stop({'items': raws.length, 'chars': total});
+    return maps;
+  }
+
   static T decodeObject<T>(
     String raw,
     String label,
@@ -75,10 +94,24 @@ abstract final class VaultJson {
     return Isolate.run(() => encode(maps, label));
   }
 
+  /// Экспорт единым JSON-массивом из кэшированных per-entry строк.
+  static String joinArray(List<String> jsons) => '[${jsons.join(',')}]';
+
   static List<Map<String, dynamic>> _decodeMaps(String raw, String label) {
     try {
       final list = jsonDecode(raw) as List;
       return list.map((e) => e as Map<String, dynamic>).toList();
+    } catch (_) {
+      throw VaultException('$label: corrupt data');
+    }
+  }
+
+  static List<Map<String, dynamic>> _decodeMapsBatch(
+    List<String> raws,
+    String label,
+  ) {
+    try {
+      return [for (final raw in raws) jsonDecode(raw) as Map<String, dynamic>];
     } catch (_) {
       throw VaultException('$label: corrupt data');
     }

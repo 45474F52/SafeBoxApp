@@ -8679,6 +8679,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancelling...'**
   String get historyDeleteCancelling;
+
+  /// No description provided for @historyDeletedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 entry deleted} other{{count} entries deleted}}'**
+  String historyDeletedCount(int count);
+
+  /// No description provided for @historyDeleteCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Deletion cancelled: {deleted} of {total} entries deleted'**
+  String historyDeleteCancelled(int deleted, int total);
+
+  /// No description provided for @historyTodayAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, {time}'**
+  String historyTodayAt(String time);
 }
 
 class _AppLocalizationsDelegate

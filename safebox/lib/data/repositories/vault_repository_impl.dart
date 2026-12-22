@@ -51,32 +51,36 @@ final class VaultRepositoryImpl implements VaultRepository {
       for (final p in _participants) {
         await p.storage.cleanupTemp();
       }
-
-      // decrypt(old) → encrypt(new) → .new. current и .bak не тронуты.
+      // decrypt(old) → encrypt(new) пофреймово → .new.
+      // current и .bak не тронуты. Manifest пересобирается под newKey.
       for (final p in _participants) {
         final s = p.storage;
-        final raw = await s.readRaw();
-        if (raw == null || raw.isEmpty) continue;
-        final plaintext = await _cipher.decrypt(
-          raw,
+        final frames = await s.readRawFrames();
+        if (frames == null) continue;
+        final plains = await _cipher.decryptBatch(
+          frames.map((f) => f.payload).toList(growable: false),
           key: oldKey,
           purpose: s.purpose,
         );
-        final next = await _cipher.encrypt(
-          plaintext,
+        final next = await _cipher.encryptBatch(
+          plains,
           key: newKey,
           purpose: s.purpose,
         );
-        await s.stage(next);
+        await s.stageReencrypted(
+          frames: [
+            for (var i = 0; i < frames.length; i++)
+              (id: frames[i].id, payload: next[i]),
+          ],
+          newKey: newKey,
+        );
         staged.add(p);
       }
-
       // commit только если ВСЕ файлы staged.
       for (final p in staged) {
         await p.storage.commitStaged();
         committed.add(p);
       }
-
       // Кэши прогреем заново уже под новым ключом.
       await clearAll();
     } catch (e) {
@@ -117,9 +121,7 @@ final class VaultRepositoryImpl implements VaultRepository {
     await clearAll();
     // Верификация: каждый current обязан читаться СТАРЫМ ключом.
     for (final p in _participants) {
-      final raw = await p.storage.readRaw();
-      if (raw == null || raw.isEmpty) continue;
-      await _cipher.decrypt(raw, key: oldKey, purpose: p.storage.purpose);
+      await p.storage.verifyReadable(oldKey);
     }
   }
 

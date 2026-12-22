@@ -2526,5 +2526,32 @@
         }
     },
     "historyDeleteCancel": "Cancel",
-    "historyDeleteCancelling": "Cancelling..."
+    "historyDeleteCancelling": "Cancelling...",
+    "historyDeletedCount": "{count, plural, one{1 entry deleted} other{{count} entries deleted}}",
+    "@historyDeletedCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "historyDeleteCancelled": "Deletion cancelled: {deleted} of {total} entries deleted",
+    "@historyDeleteCancelled": {
+        "placeholders": {
+            "deleted": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "historyTodayAt": "Today, {time}",
+    "@historyTodayAt": {
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    }
 }

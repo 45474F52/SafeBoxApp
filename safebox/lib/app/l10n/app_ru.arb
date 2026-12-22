@@ -1515,5 +1515,8 @@
     "historyDeleteTitle": "Удаление записей",
     "historyDeleteProgress": "Удалено {processed} из {total}...",
     "historyDeleteCancel": "Отмена",
-    "historyDeleteCancelling": "Отменяем..."
+    "historyDeleteCancelling": "Отменяем...",
+    "historyDeletedCount": "{count, plural, one{Удалена {count} запись} few{Удалено {count} записи} many{Удалено {count} записей} other{Удалено {count} записи}}",
+    "historyDeleteCancelled": "Удаление отменено: удалено {deleted} из {total}",
+    "historyTodayAt": "Сегодня, {time}"
 }

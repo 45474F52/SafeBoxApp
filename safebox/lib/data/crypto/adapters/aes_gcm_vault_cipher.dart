@@ -49,8 +49,72 @@ final class AesGcmVaultCipher implements VaultCipher {
     }
   }
 
+  @override
+  Future<List<String>> encryptBatch(
+    List<Uint8List> plaintexts, {
+    required VaultKey key,
+    required String purpose,
+  }) async {
+    if (plaintexts.isEmpty) return const [];
+    final keyBytes = key.bytes;
+    if (keyBytes.length != 32) {
+      throw const VaultException('Invalid key length');
+    }
+    final total = plaintexts.fold<int>(0, (a, b) => a + b.length);
+    if (total < _isolateThresholdChars) {
+      return [
+        for (final block in plaintexts)
+          _encryptBytesSync(block, keyBytes, purpose),
+      ];
+    }
+    return Isolate.run(
+      () => [
+        for (final block in plaintexts)
+          _encryptBytesSync(block, keyBytes, purpose),
+      ],
+    );
+  }
+
+  @override
+  Future<List<Uint8List>> decryptBatch(
+    List<String> payloads, {
+    required VaultKey key,
+    required String purpose,
+  }) async {
+    if (payloads.isEmpty) return const [];
+    final keyBytes = key.bytes;
+    try {
+      final total = payloads.fold<int>(0, (a, s) => a + s.length);
+      if (total < _isolateThresholdChars) {
+        return [
+          for (final raw in payloads) _decryptBytesSync(raw, keyBytes, purpose),
+        ];
+      }
+      return await Isolate.run(
+        () => [
+          for (final raw in payloads) _decryptBytesSync(raw, keyBytes, purpose),
+        ],
+      );
+    } catch (e) {
+      AppLogger.error(
+        'AesGcmVaultCipher: batch decryption failed (${e.runtimeType})',
+      );
+      throw const VaultException('decryption failed');
+    }
+  }
+
   static String _encryptSync(
     String plaintext,
+    Uint8List keyBytes,
+    String purpose,
+  ) => _encryptBytesSync(
+    Uint8List.fromList(utf8.encode(plaintext)),
+    keyBytes,
+    purpose,
+  );
+
+  static String _encryptBytesSync(
+    Uint8List plain,
     Uint8List keyBytes,
     String purpose,
   ) {
@@ -65,12 +129,18 @@ final class AesGcmVaultCipher implements VaultCipher {
           Uint8List.fromList(utf8.encode(purpose)),
         ),
       );
-
-    final ct = gcm.process(Uint8List.fromList(utf8.encode(plaintext)));
+    final ct = gcm.process(plain);
     return VaultEnvelope(version: 1, iv: iv, ciphertext: ct).encode();
   }
 
-  static String _decryptSync(String raw, Uint8List keyBytes, String purpose) {
+  static String _decryptSync(String raw, Uint8List keyBytes, String purpose) =>
+      utf8.decode(_decryptBytesSync(raw, keyBytes, purpose));
+
+  static Uint8List _decryptBytesSync(
+    String raw,
+    Uint8List keyBytes,
+    String purpose,
+  ) {
     final envelope = VaultEnvelope.decode(raw);
     final gcm = GCMBlockCipher(AESEngine())
       ..init(
@@ -82,8 +152,7 @@ final class AesGcmVaultCipher implements VaultCipher {
           Uint8List.fromList(utf8.encode(purpose)),
         ),
       );
-
-    return utf8.decode(gcm.process(envelope.ciphertext));
+    return gcm.process(envelope.ciphertext);
   }
 
   static Uint8List _generateIv() {

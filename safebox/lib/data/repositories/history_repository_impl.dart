@@ -1,3 +1,4 @@
+import 'package:safebox/core/logging/perf_probe.dart';
 import 'package:safebox/data/mappers/history_entry_dto.dart';
 import 'package:safebox/data/mappers/vault_json.dart';
 import 'package:safebox/data/repositories/serialized_repository.dart';
@@ -13,13 +14,21 @@ final class HistoryRepositoryImpl
     : _storage = storage;
 
   final EncryptedFileStorage _storage;
+
   List<HistoryEntry>? _cache;
+
+  /// Кэш per-entry JSON по entityId (одна запись на сущность).
+  final Map<String, _JsonCacheEntry> _jsonCache = {};
 
   @override
   EncryptedFileStorage get storage => _storage;
 
   @override
-  void clearCache() => _cache = null;
+  void clearCache() {
+    _cache = null;
+    _jsonCache.clear();
+    _storage.clearCache();
+  }
 
   @override
   Future<void> warmUp() => serialized(() async {
@@ -83,12 +92,9 @@ final class HistoryRepositoryImpl
 
   @override
   Future<String> exportRawJson() async {
-    final items = await _loaded();
-    return VaultJson.encodeAsync(
-      items
-          .map((e) => HistoryEntryMapper.fromEntity(e).toJson())
-          .toList(growable: false),
-      'history',
+    final frames = _framesFor(await _loaded());
+    return VaultJson.joinArray(
+      frames.map((f) => f.json).toList(growable: false),
     );
   }
 
@@ -110,24 +116,70 @@ final class HistoryRepositoryImpl
   Future<List<HistoryEntry>> _loaded() async => _cache ??= await _load();
 
   Future<List<HistoryEntry>> _load() async {
-    final raw = await _storage.read();
-    if (raw == null) return [];
-    return VaultJson.decodeListAsync(
-      raw,
-      'history',
-      (json) => HistoryEntryMapper.toEntity(HistoryEntryDto.fromJson(json)),
-    );
+    final raws = await _storage.readEntries();
+    if (raws == null || raws.isEmpty) {
+      _jsonCache.clear();
+      return [];
+    }
+    final maps = await VaultJson.decodeMapsBatchAsync(raws, 'history');
+    final items = <HistoryEntry>[];
+    final cache = <String, _JsonCacheEntry>{};
+    for (var i = 0; i < maps.length; i++) {
+      final entry = HistoryEntryMapper.toEntity(
+        HistoryEntryDto.fromJson(maps[i]),
+      );
+      items.add(entry);
+      cache[entry.entityId] = _JsonCacheEntry(entry: entry, json: raws[i]);
+    }
+    _jsonCache
+      ..clear()
+      ..addAll(cache);
+    return items;
+  }
+
+  List<VaultEntryFrame> _framesFor(List<HistoryEntry> items) {
+    final probe = PerfProbe.start('json.encode <history>');
+    var encoded = 0;
+    final frames = <VaultEntryFrame>[];
+    for (final entry in items) {
+      final cached = _jsonCache[entry.entityId];
+      if (cached != null && cached.entry == entry) {
+        frames.add((id: entry.entityId, json: cached.json));
+        continue;
+      }
+      frames.add((
+        id: entry.entityId,
+        json: VaultJson.encode(
+          HistoryEntryMapper.fromEntity(entry).toJson(),
+          'history',
+        ),
+      ));
+      encoded++;
+    }
+    probe?.stop({'items': items.length, 'encoded': encoded});
+    return frames;
   }
 
   Future<void> _write(List<HistoryEntry> next) async {
-    await _storage.write(
-      await VaultJson.encodeAsync(
-        next
-            .map((e) => HistoryEntryMapper.fromEntity(e).toJson())
-            .toList(growable: false),
-        'history',
-      ),
-    );
+    final frames = _framesFor(next);
+    await _storage.writeEntries(frames);
+    final cache = <String, _JsonCacheEntry>{};
+    for (var i = 0; i < next.length; i++) {
+      cache[next[i].entityId] = _JsonCacheEntry(
+        entry: next[i],
+        json: frames[i].json,
+      );
+    }
+    _jsonCache
+      ..clear()
+      ..addAll(cache);
     _cache = next;
   }
+}
+
+final class _JsonCacheEntry {
+  const _JsonCacheEntry({required this.entry, required this.json});
+
+  final HistoryEntry entry;
+  final String json;
 }
