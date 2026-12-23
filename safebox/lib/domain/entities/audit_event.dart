@@ -18,6 +18,9 @@ enum AuditEventType {
   syncFailed,
   cloudBackupCreated,
   cloudBackupRestored,
+  crossDeviceAutofillRequest,
+  crossDeviceAutofillResult,
+  crossDeviceAutofillServed,
 }
 
 @freezed

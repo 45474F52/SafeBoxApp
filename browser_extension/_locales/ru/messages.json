@@ -1,0 +1,47 @@
+{
+    "extName": {
+        "message": "SafeBox Autofill"
+    },
+    "extShortName": {
+        "message": "SafeBox"
+    },
+    "extDescription": {
+        "message": "Автозаполнение SafeBox через native messaging. Учётные данные в расширении не хранятся."
+    },
+    "locked": {
+        "message": "SafeBox заблокирован"
+    },
+    "unlock": {
+        "message": "Разблокировать"
+    },
+    "starting": {
+        "message": "Запускаю SafeBox…"
+    },
+    "searching": {
+        "message": "Ищу на других устройствах…"
+    },
+    "notFound": {
+        "message": "Не найдено"
+    },
+    "noTitle": {
+        "message": "(без названия)"
+    },
+    "unlockTitle": {
+        "message": "Разблокировать SafeBox"
+    },
+    "unlockPlaceholder": {
+        "message": "Мастер-пароль"
+    },
+    "unlockSubmit": {
+        "message": "Разблокировать"
+    },
+    "unlockWrongPassword": {
+        "message": "Неверный пароль"
+    },
+    "unlockThrottled": {
+        "message": "Слишком часто, подождите"
+    },
+    "unlockUnavailable": {
+        "message": "Приложение недоступно"
+    }
+}

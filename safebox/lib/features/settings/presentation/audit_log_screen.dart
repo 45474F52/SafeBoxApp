@@ -332,7 +332,22 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
       AuditEventType.cloudBackupRestored => _AuditVisual(
         Icons.cloud_done_outlined,
         Colors.blue.shade800,
-        context.l10n.auditEventCloudBackupCreated,
+        context.l10n.auditEventCloudBackupRestored,
+      ),
+      AuditEventType.crossDeviceAutofillRequest => _AuditVisual(
+        Icons.devices_other_outlined,
+        Colors.blue.shade700,
+        context.l10n.auditEventCrossDeviceAutofillRequest,
+      ),
+      AuditEventType.crossDeviceAutofillResult => _AuditVisual(
+        Icons.manage_search_outlined,
+        Colors.blue.shade700,
+        context.l10n.auditEventCrossDeviceAutofillResult,
+      ),
+      AuditEventType.crossDeviceAutofillServed => _AuditVisual(
+        Icons.share_outlined,
+        Colors.orange.shade800,
+        context.l10n.auditEventCrossDeviceAutofillServed,
       ),
     };
   }

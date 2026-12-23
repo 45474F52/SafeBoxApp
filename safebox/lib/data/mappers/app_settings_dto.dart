@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:json_annotation/json_annotation.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/data/mappers/dto_utils.dart';
@@ -47,6 +48,8 @@ final class AppSettingsDto {
     this.cloudBackupFolderPath,
     this.lastCloudBackupAt,
     this.cloudBackupRetentionCount,
+    this.crossDeviceAutofillEnabled,
+    this.crossDeviceAutofillRequireConfirmation,
   });
 
   factory AppSettingsDto.fromJson(Map<String, dynamic> json) =>
@@ -76,10 +79,11 @@ final class AppSettingsDto {
   final String? lastMasterPasswordChange;
   final int? masterPasswordReminderDays;
   final String? masterPasswordReminderShownAt;
-
   final String? cloudBackupFolderPath;
   final String? lastCloudBackupAt;
   final int? cloudBackupRetentionCount;
+  final bool? crossDeviceAutofillEnabled;
+  final bool? crossDeviceAutofillRequireConfirmation;
 
   Map<String, dynamic> toJson() => _$AppSettingsDtoToJson(this);
 }
@@ -131,6 +135,9 @@ abstract final class AppSettingsMapper {
     cloudBackupFolderPath: dto.cloudBackupFolderPath,
     lastCloudBackupAt: _dateOrNull(dto.lastCloudBackupAt),
     cloudBackupRetentionCount: dto.cloudBackupRetentionCount ?? 5,
+    crossDeviceAutofillEnabled: dto.crossDeviceAutofillEnabled ?? false,
+    crossDeviceAutofillRequireConfirmation:
+        dto.crossDeviceAutofillRequireConfirmation ?? true,
   );
 
   static AppSettingsDto fromEntity(AppSettings settings) => AppSettingsDto(
@@ -172,6 +179,9 @@ abstract final class AppSettingsMapper {
     cloudBackupFolderPath: settings.cloudBackupFolderPath,
     lastCloudBackupAt: settings.lastCloudBackupAt?.toUtc().toIso8601String(),
     cloudBackupRetentionCount: settings.cloudBackupRetentionCount,
+    crossDeviceAutofillEnabled: settings.crossDeviceAutofillEnabled,
+    crossDeviceAutofillRequireConfirmation:
+        settings.crossDeviceAutofillRequireConfirmation,
   );
 
   static Map<HotkeyAction, HotKeyConfig> _hotkeysFromDto(
@@ -187,6 +197,7 @@ abstract final class AppSettingsMapper {
         }
       }
     }
+
     final result = <HotkeyAction, HotKeyConfig>{};
     final used = <String>{};
     for (final action in HotkeyAction.values) {

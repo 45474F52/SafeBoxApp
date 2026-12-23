@@ -5,6 +5,7 @@ import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/entities/nav_section.dart';
 import 'package:safebox/features/auth/application/lock_controller.dart';
+import 'package:safebox/features/autofill/presentation/widgets/cross_device_autofill_confirmation_host.dart';
 import 'package:safebox/features/cards/application/cards_list_controller.dart';
 import 'package:safebox/features/cards/application/cards_list_state.dart';
 import 'package:safebox/features/cards/presentation/list/cards_app_bar_actions.dart';
@@ -36,108 +37,7 @@ import 'package:safebox/features/sync/presentation/widgets/pairing_dialog_host.d
 import 'package:safebox/shared/layout/breakpoints.dart';
 import 'package:safebox/shared/undo/undo_banner.dart';
 
-/// Индексы веток StatefulShellRoute (см. app_router.dart):
-/// 0 - passwords, 1 - otp, 2 - cards, 3 - notes, 4 - identity,
-/// 5 - history, 6 - settings, 7 - sync.
-class AppShell extends ConsumerWidget {
-  final StatefulNavigationShell navigationShell;
-  const AppShell({super.key, required this.navigationShell});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final currentIndex = navigationShell.currentIndex;
-    final sections = ref.watch(
-      settingsControllerProvider.select(
-        (s) => s.value?.bottomNavSections ?? NavSection.defaultBottomBar,
-      ),
-    );
-    final selectionMode = _isSelectionMode(currentIndex, ref);
-    return PairingDialogHost(
-      child: LegacyKitDecisionHost(
-        child: MasterPasswordReminderHost(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final width = constraints.maxWidth;
-              if (width < Breakpoints.rail) {
-                return _CompactShell(
-                  navigationShell: navigationShell,
-                  currentIndex: currentIndex,
-                  sections: sections,
-                  selectionMode: selectionMode,
-                  ref: ref,
-                );
-              } else if (width < Breakpoints.wide) {
-                return _RailShell(
-                  navigationShell: navigationShell,
-                  currentIndex: currentIndex,
-                  selectionMode: selectionMode,
-                  ref: ref,
-                  extended: false,
-                );
-              } else {
-                return _RailShell(
-                  navigationShell: navigationShell,
-                  currentIndex: currentIndex,
-                  selectionMode: selectionMode,
-                  ref: ref,
-                  extended: true,
-                );
-              }
-            },
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-bool _isSelectionMode(int index, WidgetRef ref) => switch (index) {
-  0 => ref.watch(
-    passwordsListControllerProvider.select(
-      (s) =>
-          s.value is PasswordsListLoaded &&
-          (s.value as PasswordsListLoaded).isSelectionMode,
-    ),
-  ),
-  1 => ref.watch(
-    otpListControllerProvider.select(
-      (s) =>
-          s.value is OtpListLoaded &&
-          (s.value as OtpListLoaded).isSelectionMode,
-    ),
-  ),
-  2 => ref.watch(
-    cardsListControllerProvider.select(
-      (s) =>
-          s.value is CardsListLoaded &&
-          (s.value as CardsListLoaded).isSelectionMode,
-    ),
-  ),
-  3 => ref.watch(
-    notesListControllerProvider.select(
-      (s) =>
-          s.value is NotesListLoaded &&
-          (s.value as NotesListLoaded).isSelectionMode,
-    ),
-  ),
-  4 => ref.watch(
-    identitiesListControllerProvider.select(
-      (s) =>
-          s.value is IdentitiesListLoaded &&
-          (s.value as IdentitiesListLoaded).isSelectionMode,
-    ),
-  ),
-  5 => ref.watch(
-    historyListControllerProvider.select(
-      (s) =>
-          s.value is HistoryListLoaded &&
-          (s.value as HistoryListLoaded).isSelectionMode,
-    ),
-  ),
-  _ => false,
-};
-
-List<Widget> _branchActions(int index) => switch (index) {
+List<Widget> branchActions(int index) => switch (index) {
   0 => const [PasswordsAppBarActions()],
   1 => const [OtpAppBarActions()],
   2 => const [CardsAppBarActions()],
@@ -149,7 +49,7 @@ List<Widget> _branchActions(int index) => switch (index) {
   _ => const <Widget>[],
 };
 
-AppBar _selectionAppBar(int index) {
+AppBar selectionAppBar(int index) {
   final Widget header = switch (index) {
     0 => const PasswordsSelectionHeader(),
     1 => const CardsSelectionHeader(),
@@ -166,12 +66,118 @@ AppBar _selectionAppBar(int index) {
   );
 }
 
+/// Индексы веток StatefulShellRoute (см. app_router.dart):
+/// 0 - passwords, 1 - otp, 2 - cards, 3 - notes, 4 - identity,
+/// 5 - history, 6 - settings, 7 - sync.
+class AppShell extends ConsumerWidget {
+  final StatefulNavigationShell navigationShell;
+
+  const AppShell({super.key, required this.navigationShell});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final currentIndex = navigationShell.currentIndex;
+    final sections = ref.watch(
+      settingsControllerProvider.select(
+        (s) => s.value?.bottomNavSections ?? NavSection.defaultBottomBar,
+      ),
+    );
+    final selectionMode = _isSelectionMode(currentIndex, ref);
+
+    return CrossDeviceAutofillConfirmationHost(
+      child: PairingDialogHost(
+        child: LegacyKitDecisionHost(
+          child: MasterPasswordReminderHost(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final width = constraints.maxWidth;
+                if (width < Breakpoints.rail) {
+                  return _CompactShell(
+                    navigationShell: navigationShell,
+                    currentIndex: currentIndex,
+                    sections: sections,
+                    selectionMode: selectionMode,
+                    ref: ref,
+                  );
+                } else if (width < Breakpoints.wide) {
+                  return _RailShell(
+                    navigationShell: navigationShell,
+                    currentIndex: currentIndex,
+                    selectionMode: selectionMode,
+                    ref: ref,
+                    extended: false,
+                  );
+                } else {
+                  return _RailShell(
+                    navigationShell: navigationShell,
+                    currentIndex: currentIndex,
+                    selectionMode: selectionMode,
+                    ref: ref,
+                    extended: true,
+                  );
+                }
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  bool _isSelectionMode(int index, WidgetRef ref) => switch (index) {
+    0 => ref.watch(
+      passwordsListControllerProvider.select(
+        (s) =>
+            s.value is PasswordsListLoaded &&
+            (s.value as PasswordsListLoaded).isSelectionMode,
+      ),
+    ),
+    1 => ref.watch(
+      otpListControllerProvider.select(
+        (s) =>
+            s.value is OtpListLoaded &&
+            (s.value as OtpListLoaded).isSelectionMode,
+      ),
+    ),
+    2 => ref.watch(
+      cardsListControllerProvider.select(
+        (s) =>
+            s.value is CardsListLoaded &&
+            (s.value as CardsListLoaded).isSelectionMode,
+      ),
+    ),
+    3 => ref.watch(
+      notesListControllerProvider.select(
+        (s) =>
+            s.value is NotesListLoaded &&
+            (s.value as NotesListLoaded).isSelectionMode,
+      ),
+    ),
+    4 => ref.watch(
+      identitiesListControllerProvider.select(
+        (s) =>
+            s.value is IdentitiesListLoaded &&
+            (s.value as IdentitiesListLoaded).isSelectionMode,
+      ),
+    ),
+    5 => ref.watch(
+      historyListControllerProvider.select(
+        (s) =>
+            s.value is HistoryListLoaded &&
+            (s.value as HistoryListLoaded).isSelectionMode,
+      ),
+    ),
+    _ => false,
+  };
+}
+
 class _CompactShell extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
   final int currentIndex;
   final List<NavSection> sections;
   final bool selectionMode;
   final WidgetRef ref;
+
   const _CompactShell({
     required this.navigationShell,
     required this.currentIndex,
@@ -191,7 +197,7 @@ class _CompactShell extends StatelessWidget {
 
     return Scaffold(
       appBar: selectionMode
-          ? _selectionAppBar(currentIndex)
+          ? selectionAppBar(currentIndex)
           : AppBar(
               title: width < Breakpoints.mobile
                   ? null
@@ -244,7 +250,7 @@ class _CompactShell extends StatelessWidget {
                 ],
               ),
               leadingWidth: _kActionSize * 3,
-              actions: _branchActions(currentIndex),
+              actions: branchActions(currentIndex),
             ),
       body: Stack(
         children: [
@@ -318,6 +324,7 @@ class _CompactNavBar extends StatelessWidget {
         child: bar,
       );
     }
+
     return bar;
   }
 }
@@ -328,6 +335,7 @@ class _RailShell extends StatelessWidget {
   final bool selectionMode;
   final WidgetRef ref;
   final bool extended;
+
   const _RailShell({
     required this.navigationShell,
     required this.currentIndex,
@@ -398,7 +406,7 @@ class _RailShell extends StatelessWidget {
           Expanded(
             child: Scaffold(
               appBar: selectionMode
-                  ? _selectionAppBar(currentIndex)
+                  ? selectionAppBar(currentIndex)
                   : AppBar(
                       title: Text(_getTitle(currentIndex, context.l10n)),
                       leading: SizedBox(
@@ -411,7 +419,7 @@ class _RailShell extends StatelessWidget {
                         ),
                       ),
                       leadingWidth: _kActionSize,
-                      actions: _branchActions(currentIndex),
+                      actions: branchActions(currentIndex),
                     ),
               body: Stack(
                 children: [

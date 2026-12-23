@@ -7570,6 +7570,24 @@ abstract class AppLocalizations {
   /// **'Restoration from cloud backup completed'**
   String get auditEventCloudBackupRestored;
 
+  /// No description provided for @auditEventCrossDeviceAutofillRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Autofill request to other devices'**
+  String get auditEventCrossDeviceAutofillRequest;
+
+  /// No description provided for @auditEventCrossDeviceAutofillResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Autofill search result'**
+  String get auditEventCrossDeviceAutofillResult;
+
+  /// No description provided for @auditEventCrossDeviceAutofillServed.
+  ///
+  /// In en, this message translates to:
+  /// **'Password shared with another device'**
+  String get auditEventCrossDeviceAutofillServed;
+
   /// No description provided for @passwordsFilterAdvanced.
   ///
   /// In en, this message translates to:
@@ -8697,6 +8715,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Today, {time}'**
   String historyTodayAt(String time);
+
+  /// No description provided for @crossDeviceAutofillEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Request passwords from other devices'**
+  String get crossDeviceAutofillEnable;
+
+  /// No description provided for @crossDeviceAutofillEnableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If nothing is found locally, SafeBox asks your paired devices over the local network.'**
+  String get crossDeviceAutofillEnableHint;
+
+  /// No description provided for @crossDeviceAutofillRequireConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Require confirmation'**
+  String get crossDeviceAutofillRequireConfirmation;
+
+  /// No description provided for @crossDeviceAutofillRequireConfirmationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This device asks you before sharing a password with a paired device.'**
+  String get crossDeviceAutofillRequireConfirmationHint;
+
+  /// No description provided for @crossDeviceAutofillTimeoutLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lookup timeout'**
+  String get crossDeviceAutofillTimeoutLabel;
+
+  /// No description provided for @crossDeviceAutofillTimeoutHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed: 10 seconds for all devices. With confirmation enabled, allow up to 8 seconds.'**
+  String get crossDeviceAutofillTimeoutHint;
+
+  /// No description provided for @crossDeviceAutofillConfirmationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Password request'**
+  String get crossDeviceAutofillConfirmationTitle;
+
+  /// No description provided for @crossDeviceAutofillConfirmationMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{peer} asks for a password for {host}.'**
+  String crossDeviceAutofillConfirmationMessage(String peer, String host);
+
+  /// No description provided for @crossDeviceAutofillConfirmationAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get crossDeviceAutofillConfirmationAllow;
+
+  /// No description provided for @crossDeviceAutofillConfirmationDeny.
+  ///
+  /// In en, this message translates to:
+  /// **'Deny'**
+  String get crossDeviceAutofillConfirmationDeny;
+
+  /// No description provided for @crossDeviceAutofillConfirmationTimeLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-deny in {seconds} s'**
+  String crossDeviceAutofillConfirmationTimeLeft(int seconds);
+
+  /// No description provided for @crossDeviceAutofillHostBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Site: {host}'**
+  String crossDeviceAutofillHostBody(String host);
+
+  /// No description provided for @crossDeviceAutofillSearchingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found locally'**
+  String get crossDeviceAutofillSearchingTitle;
+
+  /// No description provided for @crossDeviceAutofillSearchingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching on other devices…'**
+  String get crossDeviceAutofillSearchingBody;
+
+  /// No description provided for @crossDeviceAutofillAddedLocally.
+  ///
+  /// In en, this message translates to:
+  /// **'Entry added locally'**
+  String get crossDeviceAutofillAddedLocally;
+
+  /// No description provided for @crossDeviceAutofillTapAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the input field again to autofill'**
+  String get crossDeviceAutofillTapAgain;
+
+  /// No description provided for @crossDeviceAutofillNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found on other devices'**
+  String get crossDeviceAutofillNotFound;
+
+  /// No description provided for @crossDeviceAutofillDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Request denied on the other device'**
+  String get crossDeviceAutofillDenied;
+
+  /// No description provided for @crossDeviceAutofillNoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer from other devices'**
+  String get crossDeviceAutofillNoAnswer;
+
+  /// No description provided for @crossDeviceAutofillFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not search on other devices'**
+  String get crossDeviceAutofillFailed;
+
+  /// No description provided for @crossDeviceAutofillUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Search on other devices is unavailable'**
+  String get crossDeviceAutofillUnavailable;
+
+  /// No description provided for @crossDeviceAutofillOpenApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open SafeBox to search on other devices'**
+  String get crossDeviceAutofillOpenApp;
+
+  /// No description provided for @crossDeviceAutofillDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Search on other devices is turned off'**
+  String get crossDeviceAutofillDisabled;
+
+  /// No description provided for @syncErrorAutofillDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'The other device denied the password request'**
+  String get syncErrorAutofillDenied;
 }
 
 class _AppLocalizationsDelegate

@@ -1,10 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">SafeBox</string>
-    <string name="shortcutScanQrShort">QR-скан</string>
-    <string name="shortcutScanQrLong">Скнировать QR</string>
-    <string name="shortcutNewPasswordShort">Пароль</string>
-    <string name="shortcutNewPasswordLong">Новый пароль</string>
-    <string name="shortcutSyncShort">Синхр.</string>
-    <string name="shortcutSyncLong">Синхронизация</string>
+  <string name="app_name">SafeBox</string>
+  <string name="shortcutScanQrShort">QR-скан</string>
+  <string name="shortcutScanQrLong">Скнировать QR</string>
+  <string name="shortcutNewPasswordShort">Пароль</string>
+  <string name="shortcutNewPasswordLong">Новый пароль</string>
+  <string name="shortcutSyncShort">Синхр.</string>
+  <string name="shortcutSyncLong">Синхронизация</string>
+  <string name="autofillUnlockTitle">Разблокировать SafeBox</string>
+  <string name="autofillUnlockSubtitle">Нажмите для ввода мастер-пароля</string>
+  <string name="autofillChannelStatus">Автозаполнение</string>
+  <string name="autofillChannelConfirm">Запросы автозаполнения</string>
+  <string name="autofillSearchingTitle">Локально не найдено</string>
+  <string name="autofillSearchingBody">Ищу на других устройствах…</string>
+  <string name="autofillOpenAppTitle">Откройте SafeBox</string>
+  <string name="autofillOpenAppBody">Откройте SafeBox, чтобы выполнить поиск на других устройствах</string>
 </resources>

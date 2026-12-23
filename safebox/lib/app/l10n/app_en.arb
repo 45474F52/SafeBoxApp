@@ -2232,6 +2232,9 @@
     "auditEventSyncFailed": "Synchronization error",
     "auditEventCloudBackupCreated": "Cloud backup created",
     "auditEventCloudBackupRestored": "Restoration from cloud backup completed",
+    "auditEventCrossDeviceAutofillRequest": "Autofill request to other devices",
+    "auditEventCrossDeviceAutofillResult": "Autofill search result",
+    "auditEventCrossDeviceAutofillServed": "Password shared with another device",
     "passwordsFilterAdvanced": "Filters",
     "passwordsFilterDateRange": "Date range",
     "passwordsFilterCreated": "Created",
@@ -2553,5 +2556,53 @@
                 "type": "String"
             }
         }
-    }
+    },
+    "crossDeviceAutofillEnable": "Request passwords from other devices",
+    "crossDeviceAutofillEnableHint": "If nothing is found locally, SafeBox asks your paired devices over the local network.",
+    "crossDeviceAutofillRequireConfirmation": "Require confirmation",
+    "crossDeviceAutofillRequireConfirmationHint": "This device asks you before sharing a password with a paired device.",
+    "crossDeviceAutofillTimeoutLabel": "Lookup timeout",
+    "crossDeviceAutofillTimeoutHint": "Fixed: 10 seconds for all devices. With confirmation enabled, allow up to 8 seconds.",
+    "crossDeviceAutofillConfirmationTitle": "Password request",
+    "crossDeviceAutofillConfirmationMessage": "{peer} asks for a password for {host}.",
+    "@crossDeviceAutofillConfirmationMessage": {
+        "placeholders": {
+            "peer": {
+                "type": "String"
+            },
+            "host": {
+                "type": "String"
+            }
+        }
+    },
+    "crossDeviceAutofillConfirmationAllow": "Allow",
+    "crossDeviceAutofillConfirmationDeny": "Deny",
+    "crossDeviceAutofillConfirmationTimeLeft": "Auto-deny in {seconds} s",
+    "@crossDeviceAutofillConfirmationTimeLeft": {
+        "placeholders": {
+            "seconds": {
+                "type": "int"
+            }
+        }
+    },
+    "crossDeviceAutofillHostBody": "Site: {host}",
+    "@crossDeviceAutofillHostBody": {
+        "placeholders": {
+            "host": {
+                "type": "String"
+            }
+        }
+    },
+    "crossDeviceAutofillSearchingTitle": "Not found locally",
+    "crossDeviceAutofillSearchingBody": "Searching on other devices…",
+    "crossDeviceAutofillAddedLocally": "Entry added locally",
+    "crossDeviceAutofillTapAgain": "Tap the input field again to autofill",
+    "crossDeviceAutofillNotFound": "Not found on other devices",
+    "crossDeviceAutofillDenied": "Request denied on the other device",
+    "crossDeviceAutofillNoAnswer": "No answer from other devices",
+    "crossDeviceAutofillFailed": "Could not search on other devices",
+    "crossDeviceAutofillUnavailable": "Search on other devices is unavailable",
+    "crossDeviceAutofillOpenApp": "Open SafeBox to search on other devices",
+    "crossDeviceAutofillDisabled": "Search on other devices is turned off",
+    "syncErrorAutofillDenied": "The other device denied the password request"
 }

@@ -39,6 +39,7 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
     // Source of truth — secure storage; UI-флаг мог разойтись.
     final enabled = await ref.read(biometricsRepositoryProvider).isEnabled();
     if (enabled == settings.biometricsEnabled) return settings;
+
     final synced = settings.copyWith(biometricsEnabled: enabled);
     try {
       await repo.save(synced);
@@ -84,6 +85,13 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
 
   Future<bool> setAutofillEnabled(bool value) =>
       _save((s) => s.copyWith(autofillEnabled: value));
+
+  /// Cross-device fallback. Таймаут не настраивается (SyncProtocol).
+  Future<bool> setCrossDeviceAutofillEnabled(bool value) =>
+      _save((s) => s.copyWith(crossDeviceAutofillEnabled: value));
+
+  Future<bool> setCrossDeviceAutofillRequireConfirmation(bool value) =>
+      _save((s) => s.copyWith(crossDeviceAutofillRequireConfirmation: value));
 
   Future<bool> setAutostartEnabled(bool value) async {
     try {
@@ -155,6 +163,7 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
       next[other] = old;
       probes[other] = old;
     }
+
     return _saveHotkeys(
       current,
       next,
@@ -186,6 +195,7 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
     final service = ref.read(hotkeyServiceProvider);
     final handlers = ref.read(hotkeyHandlersProvider);
     final done = <HotkeyAction>[];
+
     try {
       for (final entry in probes.entries) {
         await service.updateHotkey(

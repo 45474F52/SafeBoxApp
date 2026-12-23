@@ -5,12 +5,12 @@ import 'package:safebox/domain/entities/device_icon.dart';
 
 const double _kDialogWidth = 320;
 const double _kGridGap = 8;
+const double _kCellWidth = 68;
 const double _kIconBox = 40;
 const double _kIconSize = 22;
 const double _kLabelGap = 6;
 const double _kBorder = 2;
 const double _kRadius = 12;
-const int _kColumns = 4;
 
 class DeviceIconDialog extends StatelessWidget {
   const DeviceIconDialog({super.key, required this.initial});
@@ -35,27 +35,25 @@ class DeviceIconDialog extends StatelessWidget {
                 style: theme.textTheme.bodySmall,
               ),
               const SizedBox(height: 12),
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final itemWidth =
-                      (constraints.maxWidth - (_kColumns - 1) * _kGridGap) /
-                      _kColumns;
-                  return Wrap(
-                    spacing: _kGridGap,
-                    runSpacing: _kGridGap,
-                    children: [
-                      for (final icon in DeviceIcon.values)
-                        SizedBox(
-                          width: itemWidth,
-                          child: _IconCell(
-                            icon: icon,
-                            selected: icon == initial,
-                            onTap: () => Navigator.of(context).pop(icon),
-                          ),
+              // Wrap умеет считать intrinsics, в отличие от LayoutBuilder:
+              // AlertDialog меряет контент через IntrinsicWidth.
+              Center(
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: _kGridGap,
+                  runSpacing: _kGridGap,
+                  children: [
+                    for (final icon in DeviceIcon.values)
+                      SizedBox(
+                        width: _kCellWidth,
+                        child: _IconCell(
+                          icon: icon,
+                          selected: icon == initial,
+                          onTap: () => Navigator.of(context).pop(icon),
                         ),
-                    ],
-                  );
-                },
+                      ),
+                  ],
+                ),
               ),
             ],
           ),

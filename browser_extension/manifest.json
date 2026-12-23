@@ -1,10 +1,11 @@
 {
     "manifest_version": 3,
-    "name": "SafeBox Autofill",
-    "short_name": "SafeBox",
-    "version": "2.4.1",
+    "name": "__MSG_extName__",
+    "short_name": "__MSG_extShortName__",
+    "version": "2.5.1",
     "minimum_chrome_version": "116",
-    "description": "SafeBox autofill via native messaging. Credentials are not stored in the extension.",
+    "default_locale": "en",
+    "description": "__MSG_extDescription__",
     "homepage_url": "https://github.com/45474F52/SafeBoxApp",
     "icons": {
         "16": "icons/icon16.png",

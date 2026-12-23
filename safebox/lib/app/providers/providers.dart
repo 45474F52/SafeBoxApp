@@ -32,6 +32,7 @@ import 'package:safebox/data/sync/repositories/sync_aware_repositories.dart';
 import 'package:safebox/data/sync/transport/sync_http_client.dart';
 import 'package:safebox/data/sync/transport/sync_server.dart';
 import 'package:safebox/data/sync/transport/sync_session_registry.dart';
+import 'package:safebox/domain/autofill/cross_device_autofill_contracts.dart';
 import 'package:safebox/domain/entities/app_settings.dart';
 import 'package:safebox/domain/entities/device_icon.dart';
 import 'package:safebox/domain/entities/emergency_access_config.dart';
@@ -46,6 +47,7 @@ import 'package:safebox/domain/session/vault_busy.dart';
 import 'package:safebox/domain/vault/app_reset_epoch.dart';
 import 'package:safebox/domain/vault/vault_revision.dart';
 import 'package:safebox/features/autofill/application/autofill_controller.dart';
+import 'package:safebox/features/autofill/application/cross_device_autofill_confirmation_controller.dart';
 import 'package:safebox/features/security_analysis/application/security_analysis_controller.dart';
 import 'package:safebox/features/settings/application/master_password_reminder_controller.dart';
 import 'package:safebox/features/settings/application/settings_controller.dart';
@@ -57,7 +59,6 @@ final sessionControllerProvider =
     NotifierProvider<SessionController, SessionState>(SessionController.new);
 
 /// Критическая секция vault (смена мастера, экспорт).
-/// Auto-lock и manual lock обязаны пропускать такт, пока флаг поднят.
 final vaultBusyProvider = NotifierProvider<VaultBusyController, bool>(
   VaultBusyController.new,
 );
@@ -68,8 +69,7 @@ final vaultRevisionProvider =
       VaultRevisionController.new,
     );
 
-/// Счётчик полных сбросов. app-слой слушает его: пересоздаёт keepAlive
-/// провайдеры (в их инстансах остались мёртвые кэши) и уводит роутер.
+/// Счётчик полных сбросов.
 final appResetEpochProvider = NotifierProvider<AppResetEpoch, int>(
   AppResetEpoch.new,
 );
@@ -83,8 +83,6 @@ final emergencyAccessConfigProvider =
 
 // ── Sync server port (DI-холдер) ────────────────────────────────────────────
 
-/// Порт HTTP-сервера. Пишет сервис при старте, читают анонс и сопряжение.
-/// Держатель без зависимостей: чтение из замыканий не создаёт ребра к серверу.
 final class SyncServerPort {
   int value = 0;
 }
@@ -111,7 +109,6 @@ final appLocaleProvider = Provider<Locale?>((ref) {
 });
 
 /// Единственный источник темы — SettingsRepository.
-/// Читается и на лок-скрине: файл настроек не шифруется.
 final themeModeProvider = Provider<ThemeMode>((ref) {
   final mode =
       ref.watch(settingsControllerProvider.select((s) => s.value?.theme)) ??
@@ -135,10 +132,8 @@ final hotkeyServiceProvider = Provider<HotkeyService>((ref) {
 
 // ── Tray ────────────────────────────────────────────────────────────────────
 
-/// keepAlive: трей живёт всё время жизни приложения.
 final trayServiceProvider = Provider<TrayService>((ref) {
   final service = TrayService(
-    // read, не watch: инвалидация репозиториев не должна пересоздавать трей.
     settings: ref.read(settingsRepositoryProvider),
     initialLabels: trayLabelsFor(ref.read(appLocaleProvider)),
     isSessionUnlocked: () =>
@@ -146,6 +141,7 @@ final trayServiceProvider = Provider<TrayService>((ref) {
     lockSession: () => ref.read(sessionControllerProvider.notifier).lock(),
     beforeExit: () => ref.read(autofillControllerProvider.notifier).shutdown(),
   );
+
   ref.listen<Locale?>(appLocaleProvider, (_, locale) {
     service.updateLabels(trayLabelsFor(locale));
   });
@@ -205,7 +201,6 @@ final hibpCacheProvider = Provider<HibpCache>((ref) => HibpCache());
 
 // ── Sync infra ──────────────────────────────────────────────────────────────
 
-/// Имя устройства в LAN. Override в main при желании дать пользователю alias.
 final syncDeviceAliasProvider = Provider<String>(
   (ref) => ref.watch(
     settingsControllerProvider.select(
@@ -214,8 +209,6 @@ final syncDeviceAliasProvider = Provider<String>(
   ),
 );
 
-/// Иконка устройства в LAN. auto резолвится здесь (на отправителе):
-/// принимающий не знает платформу пира.
 final syncDeviceIconProvider = Provider<DeviceIcon>((ref) {
   final icon =
       ref.watch(
@@ -241,6 +234,13 @@ final syncHttpClientProvider = Provider<SyncHttpClient>((ref) {
   return client;
 });
 
+/// Подтверждение cross-device autofill: диалог в AppShell + уведомление.
+/// SyncServer зависит только от domain-контракта.
+final crossDeviceAutofillConfirmationServiceProvider =
+    Provider<CrossDeviceAutofillConfirmationService>(
+      (ref) => CrossDeviceAutofillConfirmationAdapter(ref: ref),
+    );
+
 final syncServerProvider = Provider<SyncServer>(
   (ref) => SyncServer(
     crypto: ref.watch(syncCryptoProvider),
@@ -249,11 +249,13 @@ final syncServerProvider = Provider<SyncServer>(
     alias: () => ref.read(syncDeviceAliasProvider),
     deviceIcon: () => ref.read(syncDeviceIconProvider),
     exchange: ref.watch(syncExchangeHandlerProvider),
+    settings: ref.watch(settingsRepositoryProvider),
+    passwords: ref.watch(passwordsRepositoryProvider),
+    audit: ref.watch(auditLogRepositoryProvider),
+    confirmation: ref.watch(crossDeviceAutofillConfirmationServiceProvider),
   ),
 );
 
-/// Сессионный счётчик ревизий → одно число для заглушки этапа 1.
-/// Этап 2 заменит вектором по VaultEntityType.
 final syncRevisionProvider = Provider<int>((ref) {
   final revision = ref.watch(vaultRevisionProvider);
   return revision.entities.values.fold<int>(0, (a, b) => a + b) +
@@ -265,7 +267,6 @@ final pairedDevicesProvider = FutureProvider<List<PairedDevice>>(
   (ref) => ref.watch(pairedDevicesRepositoryProvider).getAll(),
 );
 
-/// Только fingerprint'ы — для select() в UI этапа 3.
 final pairedFingerprintsProvider = Provider<Set<String>>(
   (ref) =>
       ref
@@ -326,7 +327,6 @@ final syncExchangeHandlerProvider = Provider<SyncExchangeHandler>(
 );
 
 /// Lifecycle: unlock → start, lock → stop + сброс кэша доверенных.
-/// Активируется одной строкой в composition root.
 final syncBootstrapProvider = Provider<void>((ref) {
   ref.listen<SessionState>(sessionControllerProvider, (previous, next) {
     final service = ref.read(syncServiceProvider);
@@ -364,7 +364,6 @@ Future<String> Function() syncNodeId(Ref ref) =>
 
 // ── Sync QR ─────────────────────────────────────────────────────────────────
 
-/// QR-payload текущего устройства. «Обновить код» = ref.invalidate.
 final syncQrPayloadProvider = FutureProvider.autoDispose<String>(
   (ref) => ref.watch(pairingServiceProvider).generateQrPayload(),
 );
@@ -383,7 +382,6 @@ final autofillMutationProvider = Provider<void Function()>((ref) {
 
 // ── App reset bootstrap ─────────────────────────────────────────────────────
 
-/// Активируется одной строкой в SafeBoxApp (по образцу syncBootstrapProvider).
 final appResetBootstrapProvider = Provider<void>((ref) {
   ref.listen<int>(appResetEpochProvider, (_, _) {
     _invalidateEverything(ref);
@@ -392,16 +390,12 @@ final appResetBootstrapProvider = Provider<void>((ref) {
 });
 
 void _invalidateEverything(Ref ref) {
-  // Крипто: BruteForceProtector держит в памяти счётчик и MAC-ключ, которых
-  // больше нет в keystore. Без пересоздания следующий createMasterPassword
-  // подпишет security_state.json утраченным ключом → tamper-lockout.
   ref.invalidate(masterKeyServiceProvider);
   ref.invalidate(sessionMasterKeyProvider);
   ref.invalidate(vaultCipherProvider);
   ref.invalidate(recoveryCryptoProvider);
   ref.invalidate(biometricsRepositoryProvider);
 
-  // Sync: identity-ключи, сессии, транспорты.
   ref.invalidate(syncCryptoProvider);
   ref.invalidate(syncSessionRegistryProvider);
   ref.invalidate(syncServiceProvider);
@@ -412,8 +406,8 @@ void _invalidateEverything(Ref ref) {
   ref.invalidate(syncStateRepositoryProvider);
   ref.invalidate(pairedDevicesRepositoryProvider);
   ref.invalidate(pairedDevicesProvider);
+  ref.invalidate(crossDeviceAutofillLookupProvider);
 
-  // Данные vault.
   ref.invalidate(historyRepositoryProvider);
   ref.invalidate(passwordsRepositoryProvider);
   ref.invalidate(cardsRepositoryProvider);
@@ -424,13 +418,11 @@ void _invalidateEverything(Ref ref) {
   ref.invalidate(vaultRevisionProvider);
   ref.invalidate(undoControllerProvider);
 
-  // UI-состояние.
   ref.invalidate(settingsControllerProvider);
   ref.invalidate(emergencyAccessRepositoryProvider);
   ref.invalidate(emergencyAccessConfigProvider);
   ref.invalidate(masterPasswordReminderControllerProvider);
 
-  // Настройки сброшены → защита скриншотов снова дефолтная (mobile).
   if (PlatformExtensions.isMobile) {
     unawaited(ref.read(screenshotProtectionProvider).setEnabled(true));
   }

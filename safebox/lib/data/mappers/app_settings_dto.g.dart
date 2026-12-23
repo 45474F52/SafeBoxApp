@@ -53,6 +53,9 @@ AppSettingsDto _$AppSettingsDtoFromJson(Map<String, dynamic> json) =>
       lastCloudBackupAt: json['lastCloudBackupAt'] as String?,
       cloudBackupRetentionCount: (json['cloudBackupRetentionCount'] as num?)
           ?.toInt(),
+      crossDeviceAutofillEnabled: json['crossDeviceAutofillEnabled'] as bool?,
+      crossDeviceAutofillRequireConfirmation:
+          json['crossDeviceAutofillRequireConfirmation'] as bool?,
     );
 
 Map<String, dynamic> _$AppSettingsDtoToJson(AppSettingsDto instance) =>
@@ -84,4 +87,7 @@ Map<String, dynamic> _$AppSettingsDtoToJson(AppSettingsDto instance) =>
       'cloudBackupFolderPath': ?instance.cloudBackupFolderPath,
       'lastCloudBackupAt': ?instance.lastCloudBackupAt,
       'cloudBackupRetentionCount': ?instance.cloudBackupRetentionCount,
+      'crossDeviceAutofillEnabled': ?instance.crossDeviceAutofillEnabled,
+      'crossDeviceAutofillRequireConfirmation':
+          ?instance.crossDeviceAutofillRequireConfirmation,
     };

@@ -11,11 +11,20 @@ import 'package:shelf_router/shelf_router.dart';
 import 'package:safebox/core/crypto/sync_crypto.dart';
 import 'package:safebox/core/error/sync_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
+import 'package:safebox/core/utils/autofill_host.dart';
+import 'package:safebox/data/mappers/cross_device_autofill_dto.dart';
 import 'package:safebox/data/mappers/sync_protocol_dto.dart';
 import 'package:safebox/data/sync/pairing/pairing_service_impl.dart';
 import 'package:safebox/data/sync/transport/sync_protocol.dart';
 import 'package:safebox/data/sync/transport/sync_session_registry.dart';
+import 'package:safebox/domain/autofill/cross_device_autofill_contracts.dart';
+import 'package:safebox/domain/entities/audit_event.dart';
 import 'package:safebox/domain/entities/device_icon.dart';
+import 'package:safebox/domain/entities/password_item.dart';
+import 'package:safebox/domain/repositories/audit_log_repository.dart';
+import 'package:safebox/domain/repositories/passwords_repository.dart';
+import 'package:safebox/domain/repositories/settings_repository.dart';
+import 'package:safebox_bridge/autofill_ipc.dart';
 
 /// HTTP-приёмник sync (LocalSend-схема: UDP-анонс + HTTP-обмен).
 /// Порт: 53318, при занятости — OS-assigned; фактический порт уходит в анонс.
@@ -27,12 +36,20 @@ final class SyncServer {
     required String Function() alias,
     required DeviceIcon Function() deviceIcon,
     required SyncExchangeHandler exchange,
+    required SettingsRepository settings,
+    required PasswordsRepository passwords,
+    required AuditLogRepository audit,
+    CrossDeviceAutofillConfirmationService? confirmation,
   }) : _crypto = crypto,
        _pairing = pairing,
        _registry = registry,
        _alias = alias,
        _deviceIcon = deviceIcon,
-       _exchange = exchange;
+       _exchange = exchange,
+       _settings = settings,
+       _passwords = passwords,
+       _audit = audit,
+       _confirmation = confirmation;
 
   final SyncCrypto _crypto;
   final PairingServiceImpl _pairing;
@@ -40,6 +57,12 @@ final class SyncServer {
   final String Function() _alias;
   final DeviceIcon Function() _deviceIcon;
   final SyncExchangeHandler _exchange;
+  final SettingsRepository _settings;
+  final PasswordsRepository _passwords;
+  final AuditLogRepository _audit;
+
+  /// null → подтверждение невозможно → fail closed.
+  final CrossDeviceAutofillConfirmationService? _confirmation;
 
   HttpServer? _server;
 
@@ -87,7 +110,8 @@ final class SyncServer {
       ..get(SyncProtocol.routePairStatus, _pairStatus)
       ..post(SyncProtocol.routePairReject, _pairReject)
       ..post(SyncProtocol.routeSync, _sync)
-      ..post(SyncProtocol.routeSyncAck, _syncAck);
+      ..post(SyncProtocol.routeSyncAck, _syncAck)
+      ..post(SyncProtocol.routeAutofillLookup, _autofillLookup);
     return const Pipeline().addMiddleware(_guard).addHandler(router.call);
   }
 
@@ -171,10 +195,106 @@ final class SyncServer {
     return _sealed(record.record, result.toJson(), SyncProtocol.aadAckResponse);
   }
 
+  /// Отдача одной записи доверенному пиру по уже шифрованному каналу.
+  Future<Response> _autofillLookup(Request request) async {
+    final inbound = await _session(
+      request,
+      SyncProtocol.aadAutofillLookupRequest,
+      limit: SyncProtocol.maxAutofillLookupBodyBytes,
+    );
+    final record = inbound.record;
+    final dto = CrossDeviceAutofillLookupRequestDto.fromJson(inbound.plain);
+    final host = autofillHost(dto.url);
+    if (host.isEmpty || !SyncProtocol.isValidRequestId(dto.requestId)) {
+      throw const SyncProtocolException();
+    }
+
+    final alias = SyncProtocol.sanitizeAlias(record.alias);
+    final settings = await _settings.get();
+    if (!settings.crossDeviceAutofillEnabled) {
+      await _auditServed(alias, host, found: false, reason: 'disabled');
+      throw const SyncAutofillDeniedException();
+    }
+
+    if (settings.crossDeviceAutofillRequireConfirmation) {
+      final confirmation = _confirmation;
+      var approved = false;
+      if (confirmation != null) {
+        try {
+          approved = await confirmation
+              .requestConfirmation(
+                peerAlias: alias,
+                host: host,
+                timeout: SyncProtocol.autofillConfirmationTimeout,
+              )
+              .timeout(
+                SyncProtocol.autofillConfirmationTimeout +
+                    const Duration(seconds: 1),
+                onTimeout: () => false,
+              );
+        } catch (e) {
+          AppLogger.warning('Autofill confirmation failed (${e.runtimeType})');
+          approved = false;
+        }
+      }
+      if (!approved) {
+        await _auditServed(alias, host, found: false, reason: 'denied');
+        throw const SyncAutofillDeniedException();
+      }
+    }
+
+    final items = await _passwords.getAll();
+    PasswordItem? best;
+    for (final item in items) {
+      if (item.deletedAt != null) continue;
+      if (!AutofillMatcher.matches(host, item.url)) continue;
+      if (autofillHost(item.url) == host) {
+        best = item;
+        break;
+      }
+      best ??= item;
+    }
+
+    await _auditServed(
+      alias,
+      host,
+      found: best != null,
+      reason: best != null ? 'found' : 'not_found',
+    );
+
+    final body = best == null
+        ? const CrossDeviceAutofillLookupResponseDto(found: false).toJson()
+        : CrossDeviceAutofillLookupResponseDto(
+            found: true,
+            id: best.id,
+            title: best.title,
+            login: best.login,
+            password: best.password.value,
+          ).toJson();
+
+    return _sealed(record, body, SyncProtocol.aadAutofillLookupResponse);
+  }
+
+  Future<void> _auditServed(
+    String alias,
+    String host, {
+    required bool found,
+    required String reason,
+  }) async {
+    try {
+      await _audit.log(
+        AuditEventType.crossDeviceAutofillServed,
+        details: 'peer=$alias, url=$host, found=$found, reason=$reason',
+      );
+    } catch (e) {
+      AppLogger.warning('Autofill audit failed (${e.runtimeType})');
+    }
+  }
+
   /// Конверт → своя identity → проверка доверенной сессии → расшифровка.
-  Future<_Inbound> _session(Request request, String route) async {
+  Future<_Inbound> _session(Request request, String route, {int? limit}) async {
     final envelope = SyncEnvelopeDto.fromJson(
-      await _body(request, SyncProtocol.maxSyncBodyBytes),
+      await _body(request, limit ?? SyncProtocol.maxSyncBodyBytes),
     );
     final identity = await _crypto.identity();
     if (envelope.fingerprint == identity.fingerprint) {

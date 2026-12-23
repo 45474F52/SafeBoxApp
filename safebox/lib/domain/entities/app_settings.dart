@@ -41,10 +41,12 @@ abstract class AppSettings with _$AppSettings {
     DateTime? lastMasterPasswordChange,
     @Default(180) int masterPasswordReminderDays,
     DateTime? masterPasswordReminderShownAt,
-
     // Cloud Backup Settings
     String? cloudBackupFolderPath,
     DateTime? lastCloudBackupAt,
     @Default(5) int cloudBackupRetentionCount,
+    // Cross-device autofill fallback.
+    @Default(false) bool crossDeviceAutofillEnabled,
+    @Default(true) bool crossDeviceAutofillRequireConfirmation,
   }) = _AppSettings;
 }

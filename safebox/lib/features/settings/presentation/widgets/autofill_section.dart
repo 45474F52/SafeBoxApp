@@ -18,9 +18,17 @@ class AutofillSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!PlatformExtensions.isDesktop) return const SizedBox.shrink();
-    final status = ref.watch(autofillControllerProvider);
+    final crossDevice = _crossDeviceTiles(context, ref);
 
+    // Mobile: только cross-device fallback, без desktop-обвязки.
+    if (!PlatformExtensions.isDesktop) {
+      return SettingsSection(
+        title: context.l10n.autofillSection,
+        children: crossDevice,
+      );
+    }
+
+    final status = ref.watch(autofillControllerProvider);
     final String statusText;
     switch (status) {
       case AutofillStatus.running:
@@ -58,6 +66,7 @@ class AutofillSection extends ConsumerWidget {
                 .setAutostartEnabled(v),
           ),
         ),
+        ...crossDevice,
         ListTile(
           leading: const Icon(Icons.info_outline),
           title: Text(context.l10n.autofillStatusTitle),
@@ -84,6 +93,38 @@ class AutofillSection extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  List<Widget> _crossDeviceTiles(BuildContext context, WidgetRef ref) {
+    final enabled = settings.crossDeviceAutofillEnabled;
+    final controller = ref.read(settingsControllerProvider.notifier);
+    return [
+      ListTile(
+        leading: const Icon(Icons.devices_other_outlined),
+        title: Text(context.l10n.crossDeviceAutofillEnable),
+        subtitle: Text(context.l10n.crossDeviceAutofillEnableHint),
+        trailing: Switch(
+          value: enabled,
+          onChanged: controller.setCrossDeviceAutofillEnabled,
+        ),
+      ),
+      ListTile(
+        leading: const Icon(Icons.verified_user_outlined),
+        title: Text(context.l10n.crossDeviceAutofillRequireConfirmation),
+        subtitle: Text(context.l10n.crossDeviceAutofillRequireConfirmationHint),
+        trailing: Switch(
+          value: settings.crossDeviceAutofillRequireConfirmation,
+          onChanged: enabled
+              ? controller.setCrossDeviceAutofillRequireConfirmation
+              : null,
+        ),
+      ),
+      ListTile(
+        leading: const Icon(Icons.timer_outlined),
+        title: Text(context.l10n.crossDeviceAutofillTimeoutLabel),
+        subtitle: Text(context.l10n.crossDeviceAutofillTimeoutHint),
+      ),
+    ];
   }
 
   Future<void> _openFolder(BuildContext context) async {

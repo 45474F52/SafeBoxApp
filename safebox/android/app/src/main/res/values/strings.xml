@@ -1,10 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">SafeBox</string>
-    <string name="shortcutScanQrShort">Scan QR</string>
-    <string name="shortcutScanQrLong">Scan QR code</string>
-    <string name="shortcutNewPasswordShort">Password</string>
-    <string name="shortcutNewPasswordLong">New password</string>
-    <string name="shortcutSyncShort">Sync</string>
-    <string name="shortcutSyncLong">Open sync</string>
+  <string name="app_name">SafeBox</string>
+  <string name="shortcutScanQrShort">Scan QR</string>
+  <string name="shortcutScanQrLong">Scan QR code</string>
+  <string name="shortcutNewPasswordShort">Password</string>
+  <string name="shortcutNewPasswordLong">New password</string>
+  <string name="shortcutSyncShort">Sync</string>
+  <string name="shortcutSyncLong">Open sync</string>
+  <string name="autofillUnlockTitle">Unlock SafeBox</string>
+  <string name="autofillUnlockSubtitle">Tap to enter your master password</string>
+  <string name="autofillChannelStatus">Autofill</string>
+  <string name="autofillChannelConfirm">Autofill requests</string>
+  <string name="autofillSearchingTitle">Not found locally</string>
+  <string name="autofillSearchingBody">Searching on other devices…</string>
+  <string name="autofillOpenAppTitle">Open SafeBox</string>
+  <string name="autofillOpenAppBody">Open SafeBox to search on other devices</string>
 </resources>

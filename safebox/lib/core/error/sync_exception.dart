@@ -79,6 +79,12 @@ final class SyncTrustRevokedException extends SyncException {
   const SyncTrustRevokedException();
 }
 
+/// Autofill-запрос отклонён принимающей стороной (выключено/не подтверждено).
+/// Доверие к пиру не меняется.
+final class SyncAutofillDeniedException extends SyncException {
+  const SyncAutofillDeniedException();
+}
+
 /// Коды на проводе (HTTP-тело {"error": code}).
 abstract final class SyncErrorCode {
   static const protocol = 'protocol';
@@ -96,6 +102,7 @@ abstract final class SyncErrorCode {
   static const tooLarge = 'too_large';
   static const interrupted = 'interrupted';
   static const trustRevoked = 'trust_revoked';
+  static const autofillDenied = 'autofill_denied';
 }
 
 SyncException syncExceptionFromCode(String? code) => switch (code) {
@@ -112,6 +119,7 @@ SyncException syncExceptionFromCode(String? code) => switch (code) {
   SyncErrorCode.syncBusy => const SyncBusyException(),
   SyncErrorCode.tooLarge => const SyncPayloadTooLargeException(),
   SyncErrorCode.interrupted => const SyncInterruptException(),
+  SyncErrorCode.autofillDenied => const SyncAutofillDeniedException(),
   _ => const SyncUnknownException(),
 };
 
@@ -133,12 +141,14 @@ String syncErrorCode(SyncException e) => switch (e) {
   SyncPayloadTooLargeException() => SyncErrorCode.tooLarge,
   SyncInterruptException() => SyncErrorCode.interrupted,
   SyncTrustRevokedException() => SyncErrorCode.trustRevoked,
+  SyncAutofillDeniedException() => SyncErrorCode.autofillDenied,
 };
 
 int syncErrorHttpStatus(SyncException e) => switch (e) {
   SyncProtocolException() || SyncCryptoException() => 400,
   SyncPairingRejectedException() ||
   SyncSasMismatchException() ||
+  SyncAutofillDeniedException() ||
   SyncNotTrustedException() => 403,
   SyncNoSessionException() => 409,
   SyncPairingExpiredException() => 410,
@@ -172,4 +182,5 @@ String syncErrorMessageKey(SyncException e) => switch (e) {
   SyncPayloadTooLargeException() => 'syncErrorTooLarge',
   SyncInterruptException() => 'syncErrorInterrupted',
   SyncTrustRevokedException() => 'syncErrorTrustRevoked',
+  SyncAutofillDeniedException() => 'syncErrorAutofillDenied',
 };

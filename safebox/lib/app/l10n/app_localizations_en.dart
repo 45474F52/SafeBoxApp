@@ -4310,6 +4310,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Restoration from cloud backup completed';
 
   @override
+  String get auditEventCrossDeviceAutofillRequest =>
+      'Autofill request to other devices';
+
+  @override
+  String get auditEventCrossDeviceAutofillResult => 'Autofill search result';
+
+  @override
+  String get auditEventCrossDeviceAutofillServed =>
+      'Password shared with another device';
+
+  @override
   String get passwordsFilterAdvanced => 'Filters';
 
   @override
@@ -4980,4 +4991,91 @@ class AppLocalizationsEn extends AppLocalizations {
   String historyTodayAt(String time) {
     return 'Today, $time';
   }
+
+  @override
+  String get crossDeviceAutofillEnable =>
+      'Request passwords from other devices';
+
+  @override
+  String get crossDeviceAutofillEnableHint =>
+      'If nothing is found locally, SafeBox asks your paired devices over the local network.';
+
+  @override
+  String get crossDeviceAutofillRequireConfirmation => 'Require confirmation';
+
+  @override
+  String get crossDeviceAutofillRequireConfirmationHint =>
+      'This device asks you before sharing a password with a paired device.';
+
+  @override
+  String get crossDeviceAutofillTimeoutLabel => 'Lookup timeout';
+
+  @override
+  String get crossDeviceAutofillTimeoutHint =>
+      'Fixed: 10 seconds for all devices. With confirmation enabled, allow up to 8 seconds.';
+
+  @override
+  String get crossDeviceAutofillConfirmationTitle => 'Password request';
+
+  @override
+  String crossDeviceAutofillConfirmationMessage(String peer, String host) {
+    return '$peer asks for a password for $host.';
+  }
+
+  @override
+  String get crossDeviceAutofillConfirmationAllow => 'Allow';
+
+  @override
+  String get crossDeviceAutofillConfirmationDeny => 'Deny';
+
+  @override
+  String crossDeviceAutofillConfirmationTimeLeft(int seconds) {
+    return 'Auto-deny in $seconds s';
+  }
+
+  @override
+  String crossDeviceAutofillHostBody(String host) {
+    return 'Site: $host';
+  }
+
+  @override
+  String get crossDeviceAutofillSearchingTitle => 'Not found locally';
+
+  @override
+  String get crossDeviceAutofillSearchingBody => 'Searching on other devices…';
+
+  @override
+  String get crossDeviceAutofillAddedLocally => 'Entry added locally';
+
+  @override
+  String get crossDeviceAutofillTapAgain =>
+      'Tap the input field again to autofill';
+
+  @override
+  String get crossDeviceAutofillNotFound => 'Not found on other devices';
+
+  @override
+  String get crossDeviceAutofillDenied => 'Request denied on the other device';
+
+  @override
+  String get crossDeviceAutofillNoAnswer => 'No answer from other devices';
+
+  @override
+  String get crossDeviceAutofillFailed => 'Could not search on other devices';
+
+  @override
+  String get crossDeviceAutofillUnavailable =>
+      'Search on other devices is unavailable';
+
+  @override
+  String get crossDeviceAutofillOpenApp =>
+      'Open SafeBox to search on other devices';
+
+  @override
+  String get crossDeviceAutofillDisabled =>
+      'Search on other devices is turned off';
+
+  @override
+  String get syncErrorAutofillDenied =>
+      'The other device denied the password request';
 }

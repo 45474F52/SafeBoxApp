@@ -1,23 +1,36 @@
 (() => {
-    const RU = (navigator.language || '').toLowerCase().startsWith('ru');
-    const T = RU
-        ? {
-            locked: 'SafeBox заблокирован', unlock: 'Разблокировать',
-            starting: 'Запускаю SafeBox…', noTitle: '(без названия)'
-        }
-        : {
-            locked: 'SafeBox is locked', unlock: 'Unlock',
-            starting: 'Starting SafeBox…', noTitle: '(no title)'
-        };
+    const t = (key) => chrome.i18n.getMessage(key);
+
     const USER_TYPES = new Set(['text', 'email', 'tel', '']);
     const MAX_RETRIES = 10;
+    // Не мигаем при быстром локальном совпадении.
+    const SEARCH_DELAY_MS = 280;
 
     let box = null, anchor = null, boxKind = null;
     let suppressUntil = 0, retryTimer = null, retries = 0;
+    let searchTimer = null, requestToken = 0;
+    let activeItems = null;
+
+    function clearSearchTimer() {
+        if (searchTimer) { clearTimeout(searchTimer); searchTimer = null; }
+    }
+
+    // Пароль живёт только пока открыт список.
+    function wipeItems() {
+        if (!activeItems) return;
+        for (const item of activeItems) {
+            item.password = '';
+            item.username = '';
+        }
+        activeItems = null;
+    }
 
     function remove() {
+        clearSearchTimer();
+        requestToken++;
         if (box) box.remove();
         box = null; anchor = null; boxKind = null;
+        wipeItems();
         if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
         retries = 0;
     }
@@ -26,8 +39,8 @@
 
     function isUser(el) {
         if (el?.tagName !== 'INPUT') return false;
-        const t = (el.type || 'text').toLowerCase();
-        if (!USER_TYPES.has(t)) return false;
+        const type = (el.type || 'text').toLowerCase();
+        if (!USER_TYPES.has(type)) return false;
         const ac = (el.getAttribute('autocomplete') || '').toLowerCase();
         if (ac === 'username' || ac === 'email') return true;
         const scope = el.form || document;
@@ -78,43 +91,64 @@
     function row(title, sub, onPick) {
         const r = document.createElement('div');
         r.className = 'safebox-autofill-item';
-        const t = document.createElement('div');
-        t.className = 'safebox-autofill-title';
-        t.textContent = title;
-        r.appendChild(t);
+        const titleNode = document.createElement('div');
+        titleNode.className = 'safebox-autofill-title';
+        titleNode.textContent = title;
+        r.appendChild(titleNode);
         if (sub) {
-            const s = document.createElement('div');
-            s.className = 'safebox-autofill-sub';
-            s.textContent = sub;
-            r.appendChild(s);
+            const subNode = document.createElement('div');
+            subNode.className = 'safebox-autofill-sub';
+            subNode.textContent = sub;
+            r.appendChild(subNode);
         }
         if (onPick) r.addEventListener('mousedown', (e) => { e.preventDefault(); onPick(); });
         return r;
     }
 
+    function statusRow(text, busy) {
+        const r = document.createElement('div');
+        r.className = 'safebox-autofill-status';
+        if (busy) {
+            const spinner = document.createElement('span');
+            spinner.className = 'safebox-autofill-spinner';
+            r.appendChild(spinner);
+        }
+        const label = document.createElement('span');
+        label.textContent = text;
+        r.appendChild(label);
+        return r;
+    }
+
     function render(field, data, kind) {
-        if (box && anchor === field && boxKind === kind) return;
+        if (box && anchor === field && boxKind === kind && kind !== 'list') return;
         if (box) box.remove();
+        wipeItems();
         anchor = field; boxKind = kind;
         box = document.createElement('div');
         box.className = 'safebox-autofill-dropdown';
 
-        if (kind === 'starting') {
-            box.appendChild(row(T.starting, null, null));
+        if (kind === 'searching') {
+            box.appendChild(statusRow(t('searching'), true));
+        } else if (kind === 'empty') {
+            box.appendChild(statusRow(t('notFound'), false));
+        } else if (kind === 'starting') {
+            box.appendChild(statusRow(t('starting'), true));
         } else if (kind === 'locked') {
-            box.appendChild(row(T.locked, null, null));
-            box.appendChild(row(T.unlock, null, () => {
+            box.appendChild(statusRow(t('locked'), false));
+            box.appendChild(row(t('unlock'), null, () => {
                 chrome.runtime.sendMessage({ type: 'safebox_unlock' });
                 remove();
             }));
         } else {
+            activeItems = data;
             for (const item of data) {
-                box.appendChild(row(item.title || item.username || T.noTitle, item.username || '', () => {
+                box.appendChild(row(item.title || item.username || t('noTitle'), item.username || '', () => {
                     fill(field, item);
                     remove();
                 }));
             }
         }
+
         document.body.appendChild(box);
         position();
     }
@@ -129,13 +163,26 @@
     }
 
     function lookup(field) {
-        chrome.runtime.sendMessage({ type: 'safebox_lookup', url: location.href }, (resp) => {
-            if (chrome.runtime.lastError || !resp) return;
+        clearSearchTimer();
+        const token = ++requestToken;
+
+        searchTimer = setTimeout(() => {
+            searchTimer = null;
+            if (token !== requestToken) return;
             if (document.activeElement !== field) return;
+            render(field, null, 'searching');
+        }, SEARCH_DELAY_MS);
+
+        chrome.runtime.sendMessage({ type: 'safebox_lookup', url: location.href }, (resp) => {
+            void chrome.runtime.lastError;
+            if (token !== requestToken) return;
+            clearSearchTimer();
+            if (!resp || document.activeElement !== field) { remove(); return; }
             if (resp.error === 'starting') { render(field, null, 'starting'); scheduleRetry(field); return; }
             if (resp.error === 'locked') { render(field, null, 'locked'); return; }
-            if (resp.error || !Array.isArray(resp.passwords) || !resp.passwords.length) { remove(); return; }
+            if (resp.error || !Array.isArray(resp.passwords)) { remove(); return; }
             retries = 0;
+            if (!resp.passwords.length) { render(field, null, 'empty'); return; }
             render(field, resp.passwords, 'list');
         });
     }
@@ -145,14 +192,23 @@
         if (Date.now() < suppressUntil) return;
         if (!isPw(el) && !isUser(el)) return;
         suppressBrowserAutofill(el);
+        if (anchor && anchor !== el) remove();
         lookup(el);
     });
+
+    document.addEventListener('focusout', (e) => {
+        if (!box) return;
+        const next = e.relatedTarget;
+        if (next && (box.contains(next) || next === anchor)) return;
+        remove();
+    }, true);
 
     document.addEventListener('pointerdown', (e) => {
         if (!box) return;
         if (box.contains(e.target) || e.target === anchor) return;
         remove();
     }, true);
+
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') remove(); });
 
     const reposition = () => { if (box) requestAnimationFrame(position); };
@@ -161,9 +217,9 @@
 
     chrome.runtime.onMessage.addListener((msg) => {
         if (msg?.type === 'safebox_unlocked' && anchor) {
-            const f = anchor;
+            const field = anchor;
             remove();
-            lookup(f);
+            lookup(field);
         }
     });
 })();

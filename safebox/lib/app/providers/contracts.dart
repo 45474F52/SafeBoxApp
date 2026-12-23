@@ -9,6 +9,7 @@ import 'package:safebox/core/platform/screenshot_protection.dart';
 import 'package:safebox/core/services/file_save_service.dart';
 import 'package:safebox/core/utils/qr_image_decoder_port.dart';
 import 'package:safebox/data/services/cloud_backup_service.dart';
+import 'package:safebox/domain/autofill/cross_device_autofill_contracts.dart';
 import 'package:safebox/domain/export_import/encrypted_archive_reader.dart';
 import 'package:safebox/domain/export_import/encrypted_archive_writer.dart';
 import 'package:safebox/domain/export_import/export_service.dart';
@@ -188,6 +189,15 @@ final qrImageDecoderPortProvider = Provider<QrImageDecoderPort>(
 final vaultIntegrityServiceProvider = Provider<VaultIntegrityService>(
   (ref) => throw UnimplementedError(
     'VaultIntegrityService: override is needed in app/providers',
+  ),
+);
+
+// ── Autofill ────────────────────────────────────────────────────────────────
+
+/// Cross-device fallback поверх существующего sync-транспорта.
+final crossDeviceAutofillLookupProvider = Provider<CrossDeviceAutofillLookup>(
+  (ref) => throw UnimplementedError(
+    'CrossDeviceAutofillLookup: override is needed in app/providers',
   ),
 );
 

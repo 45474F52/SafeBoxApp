@@ -1,0 +1,47 @@
+{
+    "extName": {
+        "message": "SafeBox Autofill"
+    },
+    "extShortName": {
+        "message": "SafeBox"
+    },
+    "extDescription": {
+        "message": "SafeBox autofill via native messaging. Credentials are not stored in the extension."
+    },
+    "locked": {
+        "message": "SafeBox is locked"
+    },
+    "unlock": {
+        "message": "Unlock"
+    },
+    "starting": {
+        "message": "Starting SafeBox…"
+    },
+    "searching": {
+        "message": "Searching on other devices…"
+    },
+    "notFound": {
+        "message": "Not found"
+    },
+    "noTitle": {
+        "message": "(no title)"
+    },
+    "unlockTitle": {
+        "message": "Unlock SafeBox"
+    },
+    "unlockPlaceholder": {
+        "message": "Master password"
+    },
+    "unlockSubmit": {
+        "message": "Unlock"
+    },
+    "unlockWrongPassword": {
+        "message": "Wrong password"
+    },
+    "unlockThrottled": {
+        "message": "Too many attempts, wait"
+    },
+    "unlockUnavailable": {
+        "message": "App is not available"
+    }
+}

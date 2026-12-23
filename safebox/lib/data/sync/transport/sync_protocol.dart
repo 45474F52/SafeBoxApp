@@ -15,16 +15,20 @@ abstract final class SyncProtocol {
   static const routePairReject = '/api/pair/reject';
   static const routeSync = '/api/sync';
   static const routeSyncAck = '/api/sync/ack';
+  static const routeAutofillLookup = '/api/autofill-lookup';
 
   /// AAD-маршруты: запрос и ответ не взаимозаменяемы (anti-reflection).
   static const aadSyncRequest = '/api/sync:req';
   static const aadSyncResponse = '/api/sync:res';
   static const aadAckRequest = '/api/sync/ack:req';
   static const aadAckResponse = '/api/sync/ack:res';
+  static const aadAutofillLookupRequest = '/api/autofill-lookup:req';
+  static const aadAutofillLookupResponse = '/api/autofill-lookup:res';
 
   static const phasePush = 'push';
   static const phasePull = 'pull';
   static const phaseCommit = 'commit';
+
   static const modeFull = 'full';
   static const modeSendOnly = 'sendOnly';
 
@@ -38,12 +42,22 @@ abstract final class SyncProtocol {
   static const syncHttpTimeout = Duration(seconds: 60);
   static const tombstoneRetention = Duration(days: 30);
 
+  /// Общий таймаут cross-device lookup на все peer. Не настраивается.
+  static const autofillLookupTimeout = Duration(seconds: 10);
+
+  /// Окно локального подтверждения. Меньше общего таймаута,
+  /// чтобы deny успел дойти до инициатора.
+  static const autofillConfirmationTimeout = Duration(seconds: 8);
+
+  static const maxAutofillLookupPeers = 3;
+
   static const maxSasAttempts = 3;
   static const maxPendingSessions = 8;
   static const maxPeers = 64;
   static const maxDatagramBytes = 2048;
   static const maxPairBodyBytes = 8 * 1024;
   static const maxSyncBodyBytes = 4 * 1024 * 1024;
+  static const maxAutofillLookupBodyBytes = 64 * 1024;
   static const maxAliasLength = 64;
   static const maxBatchItems = 100;
   static const maxBatchBytes = 512 * 1024;
@@ -56,6 +70,9 @@ abstract final class SyncProtocol {
       _fingerprintPattern.hasMatch(value);
 
   static bool isValidSessionId(String value) =>
+      _sessionIdPattern.hasMatch(value);
+
+  static bool isValidRequestId(String value) =>
       _sessionIdPattern.hasMatch(value);
 
   static bool isValidPort(int value) => value > 0 && value <= 65535;

@@ -8,6 +8,7 @@ import 'package:safebox/app/providers/contracts.dart';
 import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/core/crypto/crypto_purpose.dart';
 import 'package:safebox/core/crypto/random_service.dart';
+import 'package:safebox/data/autofill/cross_device_autofill_service.dart';
 import 'package:safebox/data/crypto/adapters/aes_gcm_vault_cipher.dart';
 import 'package:safebox/data/crypto/adapters/master_key_service_impl.dart';
 import 'package:safebox/data/crypto/adapters/recovery_crypto_impl.dart';
@@ -20,6 +21,7 @@ import 'package:safebox/data/export_import/full_vault_backup_writer_impl.dart';
 import 'package:safebox/data/export_import/import_service_impl.dart';
 import 'package:safebox/data/export_import/settings_backup_service.dart';
 import 'package:safebox/data/hibp/hibp_checker_impl.dart';
+import 'package:safebox/data/platform/notification_service.dart';
 import 'package:safebox/data/platform/screenshot_protection_impl.dart';
 import 'package:safebox/data/repositories/app_reset_repository_impl.dart';
 import 'package:safebox/data/repositories/biometrics_repository_impl.dart';
@@ -195,6 +197,29 @@ final List<Override> bindings = <Override>[
   ),
   fileSaveServiceProvider.overrideWithValue(FileSaveServiceImpl()),
 
+  // Notifications: Android-строки приходят из ARB, native только показывает.
+  notificationServiceProvider.overrideWith(
+    (ref) => NotificationService(
+      androidSender: Platform.isAndroid
+          ? ({
+              required int id,
+              required String title,
+              required String body,
+              required bool openApp,
+              required bool highPriority,
+            }) => ref
+                .read(autofillSyncProvider)
+                .showNotification(
+                  id: id,
+                  title: title,
+                  body: body,
+                  openApp: openApp,
+                  highPriority: highPriority,
+                )
+          : null,
+    ),
+  ),
+
   // Vault-repositories.
   historyRepositoryProvider.overrideWith(_historyFactory),
   passwordsRepositoryProvider.overrideWith(_passwordsFactory),
@@ -260,6 +285,17 @@ final List<Override> bindings = <Override>[
     final sync = ref.read(autofillSyncProvider);
     return () => unawaited(sync.invalidateCache());
   }),
+  crossDeviceAutofillLookupProvider.overrideWith(
+    (ref) => CrossDeviceAutofillService(
+      settings: ref.watch(settingsRepositoryProvider),
+      paired: ref.watch(pairedDevicesRepositoryProvider),
+      registry: ref.watch(syncSessionRegistryProvider),
+      client: ref.watch(syncHttpClientProvider),
+      crypto: ref.watch(syncCryptoProvider),
+      audit: ref.watch(auditLogRepositoryProvider),
+      isUnlocked: () => ref.read(sessionControllerProvider) is SessionUnlocked,
+    ),
+  ),
 
   // Export / Import.
   exportServiceProvider.overrideWith(

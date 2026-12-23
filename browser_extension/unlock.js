@@ -1,32 +1,32 @@
-const RU = (navigator.language || '').toLowerCase().startsWith('ru');
-const T = RU
-    ? {
-        title: 'Разблокировать SafeBox', ph: 'Мастер-пароль', go: 'Разблокировать',
-        wrong: 'Неверный пароль', throttled: 'Слишком часто, подождите', other: 'Приложение недоступно'
-    }
-    : {
-        title: 'Unlock SafeBox', ph: 'Master password', go: 'Unlock',
-        wrong: 'Wrong password', throttled: 'Too many attempts, wait', other: 'App is not available'
-    };
+const t = (key) => chrome.i18n.getMessage(key);
 
-document.getElementById('title').textContent = T.title;
+document.title = t('unlockTitle');
+document.getElementById('title').textContent = t('unlockTitle');
+
 const pw = document.getElementById('pw');
-pw.placeholder = T.ph;
+pw.placeholder = t('unlockPlaceholder');
+
 const go = document.getElementById('go');
-go.textContent = T.go;
+go.textContent = t('unlockSubmit');
+
 const err = document.getElementById('err');
 
 function submit() {
     err.textContent = '';
     go.disabled = true;
-    chrome.runtime.sendMessage({ type: 'safebox_unlock_submit', masterPassword: pw.value }, (resp) => {
+    const masterPassword = pw.value;
+    pw.value = '';
+    chrome.runtime.sendMessage({ type: 'safebox_unlock_submit', masterPassword }, (resp) => {
+        void chrome.runtime.lastError;
         go.disabled = false;
-        pw.value = '';
         if (resp?.ok) return;
-        err.textContent = resp?.error === 'wrong_password' ? T.wrong
-            : resp?.error === 'throttled' ? T.throttled : T.other;
+        err.textContent = resp?.error === 'wrong_password' ? t('unlockWrongPassword')
+            : resp?.error === 'throttled' ? t('unlockThrottled')
+                : t('unlockUnavailable');
         pw.focus();
     });
 }
+
 go.addEventListener('click', submit);
 pw.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
+pw.focus();

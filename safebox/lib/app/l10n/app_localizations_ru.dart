@@ -4377,6 +4377,18 @@ class AppLocalizationsRu extends AppLocalizations {
       'Восстановление из облачной копии выполнено';
 
   @override
+  String get auditEventCrossDeviceAutofillRequest =>
+      'Запрос автозаполнения к другим устройствам';
+
+  @override
+  String get auditEventCrossDeviceAutofillResult =>
+      'Результат поиска на других устройствах';
+
+  @override
+  String get auditEventCrossDeviceAutofillServed =>
+      'Пароль передан другому устройству';
+
+  @override
   String get passwordsFilterAdvanced => 'Фильтры';
 
   @override
@@ -5067,4 +5079,95 @@ class AppLocalizationsRu extends AppLocalizations {
   String historyTodayAt(String time) {
     return 'Сегодня, $time';
   }
+
+  @override
+  String get crossDeviceAutofillEnable =>
+      'Запрашивать пароли с других устройств';
+
+  @override
+  String get crossDeviceAutofillEnableHint =>
+      'Если локально ничего не найдено, SafeBox спросит сопряжённые устройства в локальной сети.';
+
+  @override
+  String get crossDeviceAutofillRequireConfirmation =>
+      'Требовать подтверждение';
+
+  @override
+  String get crossDeviceAutofillRequireConfirmationHint =>
+      'Это устройство спросит вас, прежде чем отдать пароль сопряжённому устройству.';
+
+  @override
+  String get crossDeviceAutofillTimeoutLabel => 'Таймаут поиска';
+
+  @override
+  String get crossDeviceAutofillTimeoutHint =>
+      'Фиксировано: 10 секунд на все устройства. С подтверждением закладывайте до 8 секунд.';
+
+  @override
+  String get crossDeviceAutofillConfirmationTitle => 'Запрос пароля';
+
+  @override
+  String crossDeviceAutofillConfirmationMessage(String peer, String host) {
+    return '$peer запрашивает пароль для $host.';
+  }
+
+  @override
+  String get crossDeviceAutofillConfirmationAllow => 'Разрешить';
+
+  @override
+  String get crossDeviceAutofillConfirmationDeny => 'Отклонить';
+
+  @override
+  String crossDeviceAutofillConfirmationTimeLeft(int seconds) {
+    return 'Автоотказ через $seconds с';
+  }
+
+  @override
+  String crossDeviceAutofillHostBody(String host) {
+    return 'Сайт: $host';
+  }
+
+  @override
+  String get crossDeviceAutofillSearchingTitle => 'Локально не найдено';
+
+  @override
+  String get crossDeviceAutofillSearchingBody => 'Ищу на других устройствах…';
+
+  @override
+  String get crossDeviceAutofillAddedLocally => 'Запись добавлена локально';
+
+  @override
+  String get crossDeviceAutofillTapAgain =>
+      'Повторно нажмите поле ввода, чтобы использовать автозаполнение';
+
+  @override
+  String get crossDeviceAutofillNotFound => 'На других устройствах не найдено';
+
+  @override
+  String get crossDeviceAutofillDenied =>
+      'Запрос отклонён на другом устройстве';
+
+  @override
+  String get crossDeviceAutofillNoAnswer =>
+      'Не удалось получить ответ от других устройств';
+
+  @override
+  String get crossDeviceAutofillFailed =>
+      'Не удалось выполнить поиск на других устройствах';
+
+  @override
+  String get crossDeviceAutofillUnavailable =>
+      'Поиск на других устройствах недоступен';
+
+  @override
+  String get crossDeviceAutofillOpenApp =>
+      'Откройте SafeBox, чтобы выполнить поиск на других устройствах';
+
+  @override
+  String get crossDeviceAutofillDisabled =>
+      'Поиск на других устройствах выключен';
+
+  @override
+  String get syncErrorAutofillDenied =>
+      'Другое устройство отклонило запрос пароля';
 }
