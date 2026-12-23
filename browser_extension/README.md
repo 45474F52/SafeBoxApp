@@ -12,14 +12,13 @@ Extension version — **2.0.1**.
 - [4. User Scenarios](#4-user-scenarios)
 - [5. Permissions and Rationale](#5-permissions-and-rationale)
 - [6. Extension Architecture](#6-extension-architecture)
-- [7. Manifest: Structure and Key Fields](#7-manifest-structure-and-key-fields)
-- [8. Scripts: background, content, popup](#8-scripts-background-content-popup)
-- [9. Browser APIs Used](#9-browser-apis-used)
-- [10. Protocol with safebox_bridge](#10-protocol-with-safebox_bridge)
-- [11. Build, Load, and Debug](#11-build-load-and-debug)
-- [12. Security and Limitations](#12-security-and-limitations)
-- [13. Repository Structure](#13-repository-structure)
-- [14. Related Documents](#14-related-documents)
+- [7. Scripts: background, content, popup](#7-scripts-background-content-popup)
+- [8. Browser APIs Used](#8-browser-apis-used)
+- [9. Protocol with safebox_bridge](#9-protocol-with-safebox_bridge)
+- [10. Build, Load, and Debug](#10-build-load-and-debug)
+- [11. Security and Limitations](#11-security-and-limitations)
+- [12. Repository Structure](#12-repository-structure)
+- [13. Related Documents](#13-related-documents)
 
 ---
 
@@ -48,7 +47,7 @@ The extension does not store the master password or credentials: they are passed
 
 ## 3. Installing the Extension
 
-The extension is distributed as an unpacked directory (no build is provided in the repository — see section [11](#11-build-load-and-debug)).
+The extension is distributed as an unpacked directory (no build is provided in the repository — see section [10](#10-build-load-and-debug)).
 
 1. Ensure that the native host `com.safebox.bridge` is installed and registered.
 2. Open the browser extensions page (for example, `edge://extensions`).
@@ -144,23 +143,7 @@ There is no `action` key in the manifest — there is no separate browser popup 
 
 ---
 
-## 7. Manifest: Structure and Key Fields
-
-File `manifest.json`:
-
-- `manifest_version: 3`
-- `name: "SafeBox Autofill"`
-- `version: "2.0.1"`
-- `description: "SafeBox autofill via native messaging."`
-- `permissions: ["nativeMessaging", "activeTab", "scripting", "storage", "tabs"]`
-- `host_permissions: ["http://127.0.0.1:1104/*"]`
-- `content_security_policy.extension_pages`: `script-src 'self'; object-src 'self'; connect-src 'self' http://127.0.0.1:1104 ws://127.0.0.1:1104`
-- `background.service_worker: "background.js"`
-- `content_scripts`: one block — `matches: ["http://*/*", "https://*/*"]`, `js: ["content.js"]`, `css: ["styles.css"]`, `run_at: "document_idle"`, `all_frames: true`
-
----
-
-## 8. Scripts: background, content, popup
+## 7. Scripts: background, content, popup
 
 ### `background.js` (service worker)
 
@@ -188,7 +171,7 @@ A page with a master password field, a button, and an error area; styles are emb
 
 ---
 
-## 9. Browser APIs Used
+## 8. Browser APIs Used
 
 - `chrome.runtime`: `sendMessage`, `onMessage`, `lastError`, `getURL`, `sendNativeMessage`.
 - `chrome.windows`: `create`, `remove`.
@@ -199,7 +182,7 @@ The reviewed scripts do not use `chrome.scripting`, `chrome.storage`, `chrome.ac
 
 ---
 
-## 10. Protocol with safebox_bridge
+## 9. Protocol with safebox_bridge
 
 ### Transport
 
@@ -264,7 +247,7 @@ sequenceDiagram
 
 ---
 
-## 11. Build, Load, and Debug
+## 10. Build, Load, and Debug
 
 **Build.** There are no build scripts or dependencies: the extension is loaded as an unpacked directory. Packaging (zip/crx) has not been worked out.
 
@@ -279,7 +262,7 @@ sequenceDiagram
 
 ---
 
-## 12. Security and Limitations
+## 11. Security and Limitations
 
 - **CSP** `extension_pages` allows scripts and objects only from `'self'`, and connections only from `'self'`, `http://127.0.0.1:1104`, and `ws://127.0.0.1:1104`.
 - **Master password** is passed only via `chrome.runtime.sendMessage` and native messaging; the field is cleared after sending.
@@ -290,7 +273,7 @@ sequenceDiagram
 
 ---
 
-## 13. Repository Structure
+## 12. Repository Structure
 
 ```plaintext
 browser_extension/
@@ -305,7 +288,7 @@ browser_extension/
 
 ---
 
-## 14. Related Documents
+## 13. Related Documents
 
 - [SafeBoxApp monorepo overview](../README.md)
 - [`safebox` main application](../safebox/README.md)

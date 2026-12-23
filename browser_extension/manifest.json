@@ -1,20 +1,22 @@
 {
     "manifest_version": 3,
     "name": "SafeBox Autofill",
-    "version": "2.0.1",
-    "description": "SafeBox autofill via native messaging.",
+    "short_name": "SafeBox",
+    "version": "2.4.1",
+    "minimum_chrome_version": "116",
+    "description": "SafeBox autofill via native messaging. Credentials are not stored in the extension.",
+    "homepage_url": "https://github.com/45474F52/SafeBoxApp",
+    "icons": {
+        "16": "icons/icon16.png",
+        "48": "icons/icon48.png",
+        "128": "icons/icon128.png"
+    },
     "permissions": [
         "nativeMessaging",
-        "activeTab",
-        "scripting",
-        "storage",
         "tabs"
     ],
-    "host_permissions": [
-        "http://127.0.0.1:1104/*"
-    ],
     "content_security_policy": {
-        "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'self' http://127.0.0.1:1104 ws://127.0.0.1:1104"
+        "extension_pages": "script-src 'self'; object-src 'self'"
     },
     "background": {
         "service_worker": "background.js"

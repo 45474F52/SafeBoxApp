@@ -12,14 +12,13 @@
 - [4. Пользовательские сценарии](#4-пользовательские-сценарии)
 - [5. Разрешения и их обоснование](#5-разрешения-и-их-обоснование)
 - [6. Архитектура расширения](#6-архитектура-расширения)
-- [7. Манифест: структура и ключевые поля](#7-манифест-структура-и-ключевые-поля)
-- [8. Скрипты: background, content, popup](#8-скрипты-background-content-popup)
-- [9. Используемые браузерные API](#9-используемые-браузерные-api)
-- [10. Протокол взаимодействия с safebox_bridge](#10-протокол-взаимодействия-с-safebox_bridge)
-- [11. Сборка, загрузка и отладка](#11-сборка-загрузка-и-отладка)
-- [12. Безопасность и ограничения](#12-безопасность-и-ограничения)
-- [13. Структура репозитория](#13-структура-репозитория)
-- [14. Связанные документы](#14-связанные-документы)
+- [7. Скрипты: background, content, popup](#7-скрипты-background-content-popup)
+- [8. Используемые браузерные API](#8-используемые-браузерные-api)
+- [9. Протокол взаимодействия с safebox_bridge](#9-протокол-взаимодействия-с-safebox_bridge)
+- [10. Сборка, загрузка и отладка](#10-сборка-загрузка-и-отладка)
+- [11. Безопасность и ограничения](#11-безопасность-и-ограничения)
+- [12. Структура репозитория](#12-структура-репозитория)
+- [13. Связанные документы](#13-связанные-документы)
 
 ---
 
@@ -48,7 +47,7 @@
 
 ## 3. Установка расширения
 
-Расширение распространяется как распакованный каталог (сборка в репозитории не предусмотрена — см. раздел [11](#11-сборка-загрузка-и-отладка)).
+Расширение распространяется как распакованный каталог (сборка в репозитории не предусмотрена — см. раздел [10](#10-сборка-загрузка-и-отладка)).
 
 1. Убедитесь, что установлен и зарегистрирован native host `com.safebox.bridge`.
 2. Откройте страницу управления расширениями (например, `edge://extensions`).
@@ -106,9 +105,7 @@
 | `content_scripts.matches` (`http://*/*`, `https://*/*`) | Инъекция `content.js` и `styles.css` во все HTTP/HTTPS-страницы. |
 | `content_scripts.all_frames: true` | Скрипт выполняется во всех фреймах. |
 | `content_scripts.run_at: document_idle` | Инъекция после загрузки документа. |
-| `content_security_policy.extension_pages` | `script-src 'self'`, `object-src 'self'`, `connect-src 'self' http://127.0.0.1:1104 ws://127.0.0.1:1104`. |
-
-Объявлены в манифесте, но в коде не используются и планируются к удалению: `activeTab`, `scripting`, `storage`, `host_permissions: http://127.0.0.1:1104/*`.
+| `content_security_policy.extension_pages` | `script-src 'self'`, `object-src 'self'` |
 
 ---
 
@@ -144,23 +141,7 @@ flowchart LR
 
 ---
 
-## 7. Манифест: структура и ключевые поля
-
-Файл `manifest.json`:
-
-- `manifest_version: 3`
-- `name: "SafeBox Autofill"`
-- `version: "2.0.1"`
-- `description: "SafeBox autofill via native messaging."`
-- `permissions: ["nativeMessaging", "activeTab", "scripting", "storage", "tabs"]`
-- `host_permissions: ["http://127.0.0.1:1104/*"]`
-- `content_security_policy.extension_pages`: `script-src 'self'; object-src 'self'; connect-src 'self' http://127.0.0.1:1104 ws://127.0.0.1:1104`
-- `background.service_worker: "background.js"`
-- `content_scripts`: один блок — `matches: ["http://*/*", "https://*/*"]`, `js: ["content.js"]`, `css: ["styles.css"]`, `run_at: "document_idle"`, `all_frames: true`
-
----
-
-## 8. Скрипты: background, content, popup
+## 7. Скрипты: background, content, popup
 
 ### `background.js` (service worker)
 
@@ -188,18 +169,16 @@ flowchart LR
 
 ---
 
-## 9. Используемые браузерные API
+## 8. Используемые браузерные API
 
 - `chrome.runtime`: `sendMessage`, `onMessage`, `lastError`, `getURL`, `sendNativeMessage`.
 - `chrome.windows`: `create`, `remove`.
 - `chrome.tabs`: `sendMessage`.
 - DOM/Web: `navigator.language`, `addEventListener` (`focusin`, `pointerdown`, `keydown`, `scroll`, `resize`), `createElement`, `getBoundingClientRect`, `requestAnimationFrame`, нативный сеттер `value`, `Event('input')`, `Event('change')`.
 
-В просмотренных скриптах не используются `chrome.scripting`, `chrome.storage`, `chrome.action`, `fetch`/`WebSocket` к `127.0.0.1:1104`.
-
 ---
 
-## 10. Протокол взаимодействия с safebox_bridge
+## 9. Протокол взаимодействия с safebox_bridge
 
 ### Транспорт
 
@@ -264,7 +243,7 @@ sequenceDiagram
 
 ---
 
-## 11. Сборка, загрузка и отладка
+## 10. Сборка, загрузка и отладка
 
 **Сборка.** Скриптов сборки и зависимостей нет: расширение загружается как распакованный каталог. Упаковка (zip/crx) не проработана.
 
@@ -279,9 +258,9 @@ sequenceDiagram
 
 ---
 
-## 12. Безопасность и ограничения
+## 11. Безопасность и ограничения
 
-- **CSP** `extension_pages` разрешает скрипты и объекты только с `'self'`, соединения — с `'self'`, `http://127.0.0.1:1104`, `ws://127.0.0.1:1104`.
+- **CSP** `extension_pages` разрешает скрипты и объекты только с `'self'`.
 - **Мастер-пароль** передаётся только через `chrome.runtime.sendMessage` и native messaging; после отправки поле очищается.
 - **Учётные данные не сохраняются** в расширении; список записей живёт только в DOM и удаляется при закрытии.
 - **Инъекция на все HTTP/HTTPS-страницы и все фреймы** (`all_frames: true`) — текущее намеренное поведение; ограничения по доменам не рассматриваются.
@@ -290,7 +269,7 @@ sequenceDiagram
 
 ---
 
-## 13. Структура репозитория
+## 12. Структура репозитория
 
 ```plaintext
 browser_extension/
@@ -305,7 +284,7 @@ browser_extension/
 
 ---
 
-## 14. Связанные документы
+## 13. Связанные документы
 
 - [Обзор монорепозитория SafeBoxApp](../README.ru.md)
 - [Основное приложение `safebox`](../safebox/README.ru.md)
