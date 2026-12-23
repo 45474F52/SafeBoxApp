@@ -18,8 +18,10 @@ final class AutofillNotificationTexts {
     required this.disabledTitle,
     required this.disabledBody,
     required this.confirmationTitle,
+    required this.incomingLockedTitle,
     required this.hostBody,
     required this.confirmationBody,
+    required this.incomingLockedBody,
   });
 
   final String searchingTitle;
@@ -35,8 +37,10 @@ final class AutofillNotificationTexts {
   final String disabledTitle;
   final String disabledBody;
   final String confirmationTitle;
+  final String incomingLockedTitle;
   final String Function(String host) hostBody;
   final String Function(String peer, String host) confirmationBody;
+  final String Function(String peer, String host) incomingLockedBody;
 }
 
 AutofillNotificationTexts autofillNotificationTexts(Locale? locale) {
@@ -60,8 +64,11 @@ AutofillNotificationTexts autofillNotificationTexts(Locale? locale) {
     disabledTitle: l10n.crossDeviceAutofillDisabled,
     disabledBody: l10n.crossDeviceAutofillEnableHint,
     confirmationTitle: l10n.crossDeviceAutofillConfirmationTitle,
+    incomingLockedTitle: l10n.crossDeviceAutofillIncomingLockedTitle,
     hostBody: (host) => l10n.crossDeviceAutofillHostBody(host),
     confirmationBody: (peer, host) =>
         l10n.crossDeviceAutofillConfirmationMessage(peer, host),
+    incomingLockedBody: (peer, host) =>
+        l10n.crossDeviceAutofillIncomingLockedMessage(peer, host),
   );
 }

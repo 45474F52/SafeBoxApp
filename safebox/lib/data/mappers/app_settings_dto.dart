@@ -50,6 +50,7 @@ final class AppSettingsDto {
     this.cloudBackupRetentionCount,
     this.crossDeviceAutofillEnabled,
     this.crossDeviceAutofillRequireConfirmation,
+    this.crossDeviceAutofillBackgroundEnabled,
   });
 
   factory AppSettingsDto.fromJson(Map<String, dynamic> json) =>
@@ -84,6 +85,7 @@ final class AppSettingsDto {
   final int? cloudBackupRetentionCount;
   final bool? crossDeviceAutofillEnabled;
   final bool? crossDeviceAutofillRequireConfirmation;
+  final bool? crossDeviceAutofillBackgroundEnabled;
 
   Map<String, dynamic> toJson() => _$AppSettingsDtoToJson(this);
 }
@@ -138,6 +140,8 @@ abstract final class AppSettingsMapper {
     crossDeviceAutofillEnabled: dto.crossDeviceAutofillEnabled ?? false,
     crossDeviceAutofillRequireConfirmation:
         dto.crossDeviceAutofillRequireConfirmation ?? true,
+    crossDeviceAutofillBackgroundEnabled:
+        dto.crossDeviceAutofillBackgroundEnabled ?? false,
   );
 
   static AppSettingsDto fromEntity(AppSettings settings) => AppSettingsDto(
@@ -182,6 +186,8 @@ abstract final class AppSettingsMapper {
     crossDeviceAutofillEnabled: settings.crossDeviceAutofillEnabled,
     crossDeviceAutofillRequireConfirmation:
         settings.crossDeviceAutofillRequireConfirmation,
+    crossDeviceAutofillBackgroundEnabled:
+        settings.crossDeviceAutofillBackgroundEnabled,
   );
 
   static Map<HotkeyAction, HotKeyConfig> _hotkeysFromDto(

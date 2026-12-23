@@ -28,6 +28,9 @@ import 'package:safebox/domain/sync/sync_service.dart';
 
 /// Обмен: push (батчи) → pull (батчи) → commit-ack.
 /// Применение идемпотентно по (id, VC); курсоры двигаются только при commit.
+///
+/// Транспорт (HTTP-сервер + discovery) принадлежит syncTransportBootstrapProvider
+/// и живёт независимо от сессии. start/stop управляют только слоем обмена.
 final class SyncServiceImpl implements SyncService {
   SyncServiceImpl({
     required SyncCrypto crypto,
@@ -93,26 +96,32 @@ final class SyncServiceImpl implements SyncService {
     try {
       await _crypto.identity();
       await _state.pruneTombstones(SyncProtocol.tombstoneRetention);
+      // Идемпотентно: транспорт уже поднят bootstrap'ом.
       await _server.start();
       _serverPort.value = _server.port;
       await _discovery.start();
       _running = true;
     } catch (e) {
-      await stop();
+      _running = false;
       if (e is SyncException) rethrow;
       AppLogger.error('Sync start failed (${e.runtimeType})');
       throw const SyncUnknownException();
     }
   }
 
+  /// Блокировка: останавливаем ТОЛЬКО обмен. Сессии и транспорт не трогаем.
+  ///
+  /// Каналы переживают lock/unlock намеренно: сервер и так отказывает во всех
+  /// маршрутах с данными при заблокированном vault (`isUnlocked` + null
+  /// exchange/passwords в фоновом режиме), поэтому живая сессия не даёт
+  /// доступа к секретам. Зато пир не теряет сессию из-за простой блокировки
+  /// и не обязан пересопрягаться после разблокировки.
+  ///
+  /// Уничтожение каналов происходит только при смерти процесса, сбросе
+  /// приложения (onDispose реестра) и явном cancelAll (forget/reset).
   @override
   Future<void> stop() async {
     _running = false;
-    _serverPort.value = 0;
-    await _discovery.stop();
-    await _server.stop();
-    await _pairing.cancelAll();
-    await _registry.destroyAll();
   }
 
   @override
@@ -152,6 +161,7 @@ final class SyncServiceImpl implements SyncService {
     final mode = decision == SyncDecision.sendOnly
         ? SyncProtocol.modeSendOnly
         : SyncProtocol.modeFull;
+
     final outgoing = await _collector.collect(
       localNodeId: identity.fingerprint,
       cursor: delta ? ackCursor : 0,
@@ -161,6 +171,7 @@ final class SyncServiceImpl implements SyncService {
       outgoing,
       (c) => _mapper.toDto(c).toJson(),
     );
+
     var report = SyncReport(pushed: outgoing.length);
     int? remoteStartRevision;
     _exchangeHandler.resetIncomingReport();
@@ -246,6 +257,7 @@ final class SyncServiceImpl implements SyncService {
       peerRevision: remoteRevision,
     );
     await _state.setAckCursor(peer.fingerprint, startRevision);
+
     final fresh = await _settings.get();
     await _settings.save(
       fresh.copyWith(
@@ -255,6 +267,7 @@ final class SyncServiceImpl implements SyncService {
             : fresh.peerSyncCursors,
       ),
     );
+
     _lastReport = report;
     AppLogger.info(
       'Sync done: pushed=${report.pushed} imported=${report.imported} '
@@ -263,6 +276,7 @@ final class SyncServiceImpl implements SyncService {
       'skippedDuplicate=${report.skippedDuplicate} '
       'conflicts=${report.conflicts.length}',
     );
+
     return SyncExchangeResult(
       status: 'ok',
       revision: remoteRevision,

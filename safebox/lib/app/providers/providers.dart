@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
+import 'package:safebox/app/l10n/autofill_notification_l10n.dart';
 import 'package:safebox/app/providers/contracts.dart';
 import 'package:safebox/app/router/app_router.dart';
 import 'package:safebox/app/theme/device_icon.dart';
@@ -17,6 +18,7 @@ import 'package:safebox/data/hibp/hibp_client.dart';
 import 'package:safebox/data/mappers/sync_payload_mapper.dart';
 import 'package:safebox/data/platform/autofill_sync_channel.dart';
 import 'package:safebox/data/platform/hotkey_service.dart';
+import 'package:safebox/data/platform/notification_service.dart';
 import 'package:safebox/data/platform/tray_service.dart';
 import 'package:safebox/data/security/asset_security_patterns_loader.dart';
 import 'package:safebox/data/sync/crypto/sync_crypto_impl.dart';
@@ -27,6 +29,7 @@ import 'package:safebox/data/sync/engine/sync_item_adapter.dart';
 import 'package:safebox/data/sync/engine/sync_item_adapters.dart';
 import 'package:safebox/data/sync/engine/sync_merge_engine.dart';
 import 'package:safebox/data/sync/pairing/pairing_service_impl.dart';
+import 'package:safebox/data/sync/receiver_heartbeat.dart';
 import 'package:safebox/data/sync/repositories/sync_aware_history_repository.dart';
 import 'package:safebox/data/sync/repositories/sync_aware_repositories.dart';
 import 'package:safebox/data/sync/transport/sync_http_client.dart';
@@ -234,27 +237,47 @@ final syncHttpClientProvider = Provider<SyncHttpClient>((ref) {
   return client;
 });
 
-/// Подтверждение cross-device autofill: диалог в AppShell + уведомление.
-/// SyncServer зависит только от domain-контракта.
+/// Подтверждение cross-device autofill: диалог в AppShell.
+/// Уведомление шлёт SyncServer через onLookupRequest — один сигнал на запрос.
 final crossDeviceAutofillConfirmationServiceProvider =
     Provider<CrossDeviceAutofillConfirmationService>(
       (ref) => CrossDeviceAutofillConfirmationAdapter(ref: ref),
     );
 
-final syncServerProvider = Provider<SyncServer>(
-  (ref) => SyncServer(
+/// Session-independent: exchange/passwords берутся лениво, в момент запроса.
+/// Иначе сервер пересоздавался бы на каждый lock/unlock и менял порт.
+/// passwords/exchange = null в фоне (BackgroundReceiver).
+final syncServerProvider = Provider<SyncServer>((ref) {
+  final server = SyncServer(
     crypto: ref.watch(syncCryptoProvider),
     pairing: ref.watch(pairingServiceProvider) as PairingServiceImpl,
     registry: ref.watch(syncSessionRegistryProvider),
     alias: () => ref.read(syncDeviceAliasProvider),
     deviceIcon: () => ref.read(syncDeviceIconProvider),
-    exchange: ref.watch(syncExchangeHandlerProvider),
+    exchange: () => ref.read(syncExchangeHandlerProvider),
     settings: ref.watch(settingsRepositoryProvider),
-    passwords: ref.watch(passwordsRepositoryProvider),
+    passwords: () => ref.read(passwordsRepositoryProvider),
     audit: ref.watch(auditLogRepositoryProvider),
+    isUnlocked: () => ref.read(sessionControllerProvider) is SessionUnlocked,
+    onLookupRequest: (peerAlias, host, locked) async {
+      final texts = autofillNotificationTexts(ref.read(appLocaleProvider));
+      await ref
+          .read(notificationServiceProvider)
+          .showAutofill(
+            id: kCrossDeviceAutofillConfirmationNotificationId,
+            title: locked ? texts.incomingLockedTitle : texts.confirmationTitle,
+            body: locked
+                ? texts.incomingLockedBody(peerAlias, host)
+                : texts.confirmationBody(peerAlias, host),
+            openApp: true,
+            highPriority: true,
+          );
+    },
     confirmation: ref.watch(crossDeviceAutofillConfirmationServiceProvider),
-  ),
-);
+  );
+  ref.onDispose(() => unawaited(server.stop()));
+  return server;
+});
 
 final syncRevisionProvider = Provider<int>((ref) {
   final revision = ref.watch(vaultRevisionProvider);
@@ -326,8 +349,39 @@ final syncExchangeHandlerProvider = Provider<SyncExchangeHandler>(
   ),
 );
 
-/// Lifecycle: unlock → start, lock → stop + сброс кэша доверенных.
+/// Транспорт живёт независимо от сессии: HTTP-сервер + UDP-анонс поднимаются
+/// один раз при старте приложения и гасятся только при выходе/сбросе.
+/// Пока транспорт жив, он пишет heartbeat — фоновый приёмник (Android)
+/// по нему понимает, что поднимать свой сервер не нужно.
+final syncTransportBootstrapProvider = Provider<void>((ref) {
+  final crypto = ref.watch(syncCryptoProvider);
+  final server = ref.watch(syncServerProvider);
+  final discovery = ref.watch(discoveryServiceProvider);
+  final port = ref.watch(syncServerPortProvider);
+  final dir = ref.watch(appSupportDirProvider);
+  final heartbeat = ReceiverHeartbeat.startWriter(dir);
+
+  unawaited(
+    _guard(() async {
+      await crypto.identity();
+      await server.start();
+      port.value = server.port;
+      await discovery.start();
+    }, 'transport start'),
+  );
+
+  ref.onDispose(() {
+    heartbeat.cancel();
+    unawaited(ReceiverHeartbeat.clear(dir));
+    port.value = 0;
+    unawaited(_guard(discovery.stop, 'transport stop discovery'));
+    unawaited(_guard(server.stop, 'transport stop server'));
+  });
+});
+
+/// Lifecycle обмена: unlock → start, lock → stop сессий (транспорт остаётся).
 final syncBootstrapProvider = Provider<void>((ref) {
+  ref.watch(syncTransportBootstrapProvider);
   ref.listen<SessionState>(sessionControllerProvider, (previous, next) {
     final service = ref.read(syncServiceProvider);
     if (next is SessionUnlocked) {
@@ -407,6 +461,7 @@ void _invalidateEverything(Ref ref) {
   ref.invalidate(pairedDevicesRepositoryProvider);
   ref.invalidate(pairedDevicesProvider);
   ref.invalidate(crossDeviceAutofillLookupProvider);
+  ref.invalidate(syncTransportBootstrapProvider);
 
   ref.invalidate(historyRepositoryProvider);
   ref.invalidate(passwordsRepositoryProvider);

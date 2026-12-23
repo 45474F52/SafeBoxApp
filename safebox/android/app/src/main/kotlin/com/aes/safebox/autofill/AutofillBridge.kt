@@ -58,7 +58,8 @@ object AutofillBridge {
       .also { it.setMethodCallHandler(::onMethodCall) }
   }
 
-  /// Activity уничтожена — движка больше нет, вызовы в Dart запрещены.
+  /// Activity уничтожена — движка больше нет. Вызовы в Dart запрещены,
+  /// foreground-сервис бессмысленен: гасим, чтобы не висело уведомление.
   fun detach() {
     channel?.setMethodCallHandler(null)
     channel = null
@@ -188,7 +189,7 @@ object AutofillBridge {
       remove(KEY_PENDING_HOST)
         .remove(KEY_PENDING_REQUEST_ID)
         .remove(KEY_PENDING_CREATED_AT)
-    }
+      }
   }
 
   private fun consumePending(ctx: Context): Map<String, Any> {

@@ -2,7 +2,7 @@
 <resources>
   <string name="app_name">SafeBox</string>
   <string name="shortcutScanQrShort">QR-скан</string>
-  <string name="shortcutScanQrLong">Скнировать QR</string>
+  <string name="shortcutScanQrLong">Сканировать QR</string>
   <string name="shortcutNewPasswordShort">Пароль</string>
   <string name="shortcutNewPasswordLong">Новый пароль</string>
   <string name="shortcutSyncShort">Синхр.</string>
@@ -15,4 +15,7 @@
   <string name="autofillSearchingBody">Ищу на других устройствах…</string>
   <string name="autofillOpenAppTitle">Откройте SafeBox</string>
   <string name="autofillOpenAppBody">Откройте SafeBox, чтобы выполнить поиск на других устройствах</string>
+  <string name="receiverChannelName">Приём автозаполнения</string>
+  <string name="receiverTitle">SafeBox готов</string>
+  <string name="receiverText">Ожидаю запросы автозаполнения от сопряжённых устройств</string>
 </resources>

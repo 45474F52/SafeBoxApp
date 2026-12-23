@@ -2562,7 +2562,7 @@
     "crossDeviceAutofillRequireConfirmation": "Require confirmation",
     "crossDeviceAutofillRequireConfirmationHint": "This device asks you before sharing a password with a paired device.",
     "crossDeviceAutofillTimeoutLabel": "Lookup timeout",
-    "crossDeviceAutofillTimeoutHint": "Fixed: 10 seconds for all devices. With confirmation enabled, allow up to 8 seconds.",
+    "crossDeviceAutofillTimeoutHint": "Fixed: 45 seconds for all devices. The confirmation window on this device is 40 seconds.",
     "crossDeviceAutofillConfirmationTitle": "Password request",
     "crossDeviceAutofillConfirmationMessage": "{peer} asks for a password for {host}.",
     "@crossDeviceAutofillConfirmationMessage": {
@@ -2604,5 +2604,33 @@
     "crossDeviceAutofillUnavailable": "Search on other devices is unavailable",
     "crossDeviceAutofillOpenApp": "Open SafeBox to search on other devices",
     "crossDeviceAutofillDisabled": "Search on other devices is turned off",
-    "syncErrorAutofillDenied": "The other device denied the password request"
+    "syncErrorAutofillDenied": "The other device denied the password request",
+    "crossDeviceAutofillLastLookup": "Last lookup",
+    "crossDeviceAutofillNever": "Not run yet",
+    "crossDeviceAutofillReasonFound": "found",
+    "crossDeviceAutofillReasonDisabled": "turned off",
+    "crossDeviceAutofillReasonLocked": "vault locked",
+    "crossDeviceAutofillReasonNoSession": "no session",
+    "crossDeviceAutofillReasonNotFound": "not found",
+    "crossDeviceAutofillReasonDenied": "denied",
+    "crossDeviceAutofillReasonTimeout": "timeout",
+    "crossDeviceAutofillReasonNetwork": "network",
+    "crossDeviceAutofillReasonProtocol": "protocol error",
+    "crossDeviceAutofillReasonError": "error",
+    "crossDeviceAutofillBackgroundEnable": "Receive requests in background",
+    "crossDeviceAutofillBackgroundEnableHint": "Keeps SafeBox running with a permanent notification so requests reach this device while the app is minimized. Passwords are never shared while the vault is locked.",
+    "crossDeviceAutofillDesktopReceiverTitle": "Receiving requests",
+    "crossDeviceAutofillDesktopReceiverHint": "SafeBox accepts requests while it is running — minimized to tray is enough.",
+    "crossDeviceAutofillIncomingLockedTitle": "Password request denied",
+    "crossDeviceAutofillIncomingLockedMessage": "{peer} asked for a password for {host}. Unlock SafeBox to allow it.",
+    "@crossDeviceAutofillIncomingLockedMessage": {
+        "placeholders": {
+            "peer": {
+                "type": "String"
+            },
+            "host": {
+                "type": "String"
+            }
+        }
+    }
 }

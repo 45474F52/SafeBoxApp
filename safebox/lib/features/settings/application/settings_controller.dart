@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth_android/local_auth_android.dart';
 import 'package:safebox/app/hotkeys/hotkey_handlers.dart';
@@ -9,6 +11,7 @@ import 'package:safebox/core/error/hotkey_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/data/platform/autostart_service.dart';
 import 'package:safebox/data/platform/hotkey_service.dart';
+import 'package:safebox/data/sync/background_receiver.dart';
 import 'package:safebox/domain/entities/app_settings.dart';
 import 'package:safebox/domain/entities/device_icon.dart';
 import 'package:safebox/domain/entities/hotkey_action.dart';
@@ -92,6 +95,27 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
 
   Future<bool> setCrossDeviceAutofillRequireConfirmation(bool value) =>
       _save((s) => s.copyWith(crossDeviceAutofillRequireConfirmation: value));
+
+  /// Android: удержание процесса foreground-сервисом для приёма запросов.
+  Future<bool> setCrossDeviceAutofillBackgroundEnabled(bool value) async {
+    final ok = await _save(
+      (s) => s.copyWith(crossDeviceAutofillBackgroundEnabled: value),
+    );
+    if (ok && Platform.isAndroid) {
+      try {
+        if (value) {
+          await BackgroundServiceManager.start();
+        } else {
+          await BackgroundServiceManager.stop();
+        }
+      } catch (e) {
+        AppLogger.warning(
+          'Background service toggle failed (${e.runtimeType})',
+        );
+      }
+    }
+    return ok;
+  }
 
   Future<bool> setAutostartEnabled(bool value) async {
     try {

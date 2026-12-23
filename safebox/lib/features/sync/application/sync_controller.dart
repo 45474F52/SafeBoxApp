@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/providers/contracts.dart';
+import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/core/error/sync_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/data/platform/notification_service.dart';
@@ -53,7 +54,6 @@ final class SyncController extends Notifier<SyncViewState> {
         return null;
       }
       final request = await pairing.requestPairing(peer);
-      // Пир за адресом из QR обязан совпадать с QR-fingerprint.
       if (request.fingerprint != peer.fingerprint) {
         await pairing.reject(request.sessionId);
         state = state.copyWith(
@@ -111,9 +111,7 @@ final class SyncController extends Notifier<SyncViewState> {
       final result = await ref
           .read(syncServiceProvider)
           .sync(peer, decision: decision);
-
       _report = result.report;
-
       unawaited(
         ref
             .read(notificationServiceProvider)
@@ -124,7 +122,6 @@ final class SyncController extends Notifier<SyncViewState> {
               peerAlias: peer.alias,
             ),
       );
-
       await ref
           .read(auditLogRepositoryProvider)
           .log(
@@ -134,7 +131,6 @@ final class SyncController extends Notifier<SyncViewState> {
                 'updated: ${result.report.updated}, '
                 'deleted: ${result.report.deleted}',
           );
-
       return result.report.hasConflicts
           ? 'syncResultConflicts'
           : 'syncResultOk';
@@ -149,9 +145,18 @@ final class SyncController extends Notifier<SyncViewState> {
     return 'syncDeviceForgotten';
   });
 
+  /// Транспорт принадлежит bootstrap'у, поэтому гасим его явно:
+  /// service.stop() больше не останавливает сервер и анонс.
   Future<void> restart() => _run(() async {
     final service = ref.read(syncServiceProvider);
+    final discovery = ref.read(discoveryServiceProvider);
+    final server = ref.read(syncServerProvider);
+    final port = ref.read(syncServerPortProvider);
+
     await service.stop();
+    port.value = 0;
+    await discovery.stop();
+    await server.stop();
     await service.start();
     return 'syncRestarted';
   });

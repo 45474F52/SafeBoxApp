@@ -62,6 +62,7 @@ import 'package:safebox/domain/repositories/otp_repository.dart';
 import 'package:safebox/domain/repositories/passwords_repository.dart';
 import 'package:safebox/domain/repositories/vault_repository.dart';
 import 'package:safebox/domain/session/session_state.dart';
+import 'package:safebox/features/autofill/application/cross_device_autofill_status_controller.dart';
 
 // ── Vault-repository factories ──────────────────────────────────────────────
 
@@ -285,17 +286,23 @@ final List<Override> bindings = <Override>[
     final sync = ref.read(autofillSyncProvider);
     return () => unawaited(sync.invalidateCache());
   }),
-  crossDeviceAutofillLookupProvider.overrideWith(
-    (ref) => CrossDeviceAutofillService(
+  crossDeviceAutofillLookupProvider.overrideWith((ref) {
+    final service = CrossDeviceAutofillService(
       settings: ref.watch(settingsRepositoryProvider),
       paired: ref.watch(pairedDevicesRepositoryProvider),
       registry: ref.watch(syncSessionRegistryProvider),
       client: ref.watch(syncHttpClientProvider),
       crypto: ref.watch(syncCryptoProvider),
       audit: ref.watch(auditLogRepositoryProvider),
+      pairing: ref.watch(pairingServiceProvider) as PairingServiceImpl,
+      discovery: ref.watch(discoveryServiceProvider),
       isUnlocked: () => ref.read(sessionControllerProvider) is SessionUnlocked,
-    ),
-  ),
+      onStatus: (status) =>
+          ref.read(crossDeviceAutofillStatusProvider.notifier).set(status),
+    );
+    ref.onDispose(service.dispose);
+    return service;
+  }),
 
   // Export / Import.
   exportServiceProvider.overrideWith(

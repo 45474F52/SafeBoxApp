@@ -8,19 +8,28 @@ import 'package:safebox/core/utils/autofill_host.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/data/mappers/cross_device_autofill_dto.dart';
 import 'package:safebox/data/mappers/sync_protocol_dto.dart';
+import 'package:safebox/data/sync/discovery/discovery_service_impl.dart';
+import 'package:safebox/data/sync/pairing/pairing_service_impl.dart';
 import 'package:safebox/data/sync/transport/sync_http_client.dart';
 import 'package:safebox/data/sync/transport/sync_protocol.dart';
 import 'package:safebox/data/sync/transport/sync_session_registry.dart';
 import 'package:safebox/domain/autofill/autofill_remote_result.dart';
 import 'package:safebox/domain/autofill/cross_device_autofill_contracts.dart';
+import 'package:safebox/domain/autofill/cross_device_autofill_status.dart';
 import 'package:safebox/domain/entities/audit_event.dart';
+import 'package:safebox/domain/entities/peer.dart';
 import 'package:safebox/domain/repositories/audit_log_repository.dart';
 import 'package:safebox/domain/repositories/paired_devices_repository.dart';
 import 'package:safebox/domain/repositories/settings_repository.dart';
+import 'package:safebox/domain/sync/discovery_service.dart';
 import 'package:uuid/uuid.dart';
 
 /// Fallback autofill поверх существующего sync-транспорта.
-/// Нового транспорта/криптоканала нет: только новый route + AAD.
+///
+/// Устойчивость к переходам пира (lock/unlock, перезапуск, фоновый приёмник):
+/// endpoint всегда берётся из актуального снимка discovery; при 409/refused
+/// мёртвая сессия выбрасывается и выполняется тихий reconnect доверенного
+/// пира (без SAS), затем запрос повторяется вторым проходом.
 final class CrossDeviceAutofillService implements CrossDeviceAutofillLookup {
   CrossDeviceAutofillService({
     required SettingsRepository settings,
@@ -29,14 +38,20 @@ final class CrossDeviceAutofillService implements CrossDeviceAutofillLookup {
     required SyncHttpClient client,
     required SyncCrypto crypto,
     required AuditLogRepository audit,
+    required PairingServiceImpl pairing,
+    required DiscoveryService discovery,
     required bool Function() isUnlocked,
+    void Function(CrossDeviceAutofillStatus status)? onStatus,
   }) : _settings = settings,
        _paired = paired,
        _registry = registry,
        _client = client,
        _crypto = crypto,
        _audit = audit,
-       _isUnlocked = isUnlocked;
+       _pairing = pairing,
+       _discovery = discovery,
+       _isUnlocked = isUnlocked,
+       _onStatus = onStatus;
 
   final SettingsRepository _settings;
   final PairedDevicesRepository _paired;
@@ -44,7 +59,14 @@ final class CrossDeviceAutofillService implements CrossDeviceAutofillLookup {
   final SyncHttpClient _client;
   final SyncCrypto _crypto;
   final AuditLogRepository _audit;
+  final PairingServiceImpl _pairing;
+  final DiscoveryService _discovery;
   final bool Function() _isUnlocked;
+  final void Function(CrossDeviceAutofillStatus status)? _onStatus;
+
+  static const _discoverySnapshotTimeout = Duration(seconds: 2);
+  static const _maxAttemptsPerPass = 2;
+  static const _maxPasses = 2;
 
   @override
   Future<AutofillRemoteResult?> lookup(String url) async =>
@@ -53,6 +75,17 @@ final class CrossDeviceAutofillService implements CrossDeviceAutofillLookup {
   @override
   Future<CrossDeviceAutofillOutcome> request(String url) async {
     final host = autofillHost(url);
+    final outcome = await _request(host);
+    await _report(host, outcome);
+    return outcome;
+  }
+
+  /// Освобождает ресурсы (вызывается из ref.onDispose биндинга).
+  void dispose() {
+    _client.close();
+  }
+
+  Future<CrossDeviceAutofillOutcome> _request(String host) async {
     if (host.isEmpty) {
       return const CrossDeviceAutofillOutcome(
         reason: CrossDeviceAutofillReason.protocol,
@@ -71,61 +104,147 @@ final class CrossDeviceAutofillService implements CrossDeviceAutofillLookup {
       );
     }
 
-    final peers = await _activePeers();
+    final deadline = DateTime.now().add(SyncProtocol.autofillLookupTimeout);
+    final identity = await _crypto.identity();
+
+    var peers = await _activePeers();
     if (peers.isEmpty) {
-      await _result(host, null, CrossDeviceAutofillReason.noSession);
       return const CrossDeviceAutofillOutcome(
         reason: CrossDeviceAutofillReason.noSession,
       );
     }
-
-    final identity = await _crypto.identity();
-    final requestId = const Uuid().v4();
 
     await _log(
       AuditEventType.crossDeviceAutofillRequest,
       'url=$host, peers=${peers.length}',
     );
 
-    final outcome = await _race(peers, host, requestId, identity.fingerprint);
+    var outcome = await _race(
+      peers,
+      host,
+      const Uuid().v4(),
+      identity.fingerprint,
+      deadline,
+    );
 
-    // Lock во время ожидания — результат наружу не отдаём.
+    // Второй проход: на первом мёртвые сессии были выброшены (_dropStale),
+    // теперь _activePeers выполнит тихий reconnect по свежему снимку.
+    final retryable =
+        outcome.reason == CrossDeviceAutofillReason.noSession ||
+        outcome.reason == CrossDeviceAutofillReason.network;
+    if (retryable && _isUnlocked() && DateTime.now().isBefore(deadline)) {
+      final refreshed = await _activePeers();
+      if (refreshed.isNotEmpty) {
+        AppLogger.info(
+          'Autofill: second pass after ${outcome.reason.wire}, '
+          'peers=${refreshed.length}',
+        );
+        final second = await _race(
+          refreshed,
+          host,
+          const Uuid().v4(),
+          identity.fingerprint,
+          deadline,
+        );
+        if (second.result != null ||
+            _priority(second.reason) > _priority(outcome.reason)) {
+          outcome = second;
+        }
+      }
+    }
+
     if (!_isUnlocked()) {
-      await _result(host, null, CrossDeviceAutofillReason.locked);
       return const CrossDeviceAutofillOutcome(
         reason: CrossDeviceAutofillReason.locked,
       );
     }
-
-    await _result(host, outcome.result?.peerAlias, outcome.reason);
     return outcome;
   }
 
+  /// Доверенные устройства + сверка endpoint'а с актуальным снимком discovery.
   Future<List<_PeerTarget>> _activePeers() async {
     final devices = await _paired.getAll();
+    if (devices.isEmpty) return const [];
+
+    final discovered = await _discoverySnapshot();
+    final byFingerprint = {
+      for (final peer in discovered) peer.fingerprint: peer,
+    };
+
     final result = <_PeerTarget>[];
     for (final device in devices) {
       if (result.length >= SyncProtocol.maxAutofillLookupPeers) break;
-      final record = _registry.confirmedByFingerprint(device.fingerprint);
+      final peer = byFingerprint[device.fingerprint];
+      var record = _registry.confirmedByFingerprint(device.fingerprint);
+
+      if (peer != null &&
+          (record == null ||
+              record.ip != peer.ip ||
+              record.port != peer.port)) {
+        record = await _silentRepair(peer);
+      }
+
       if (record == null) continue;
       if (record.channel.isDestroyed) continue;
       if (record.remotePublicKeyBase64 != device.publicKeyBase64) continue;
       if (!SyncProtocol.isValidPort(record.port)) continue;
-      result.add(_PeerTarget(alias: device.alias, record: record));
+      result.add(_PeerTarget(alias: device.alias, record: record, peer: peer));
     }
     return result;
   }
 
-  /// Общий таймаут на всех peer, первый found побеждает.
-  /// Поздние ответы игнорируются, completer всегда завершается.
+  /// Синхронный снимок: не ждём следующего изменения сети (анонсы
+  /// идентичны → стрим молчит). Fallback — разовая подписка на стрим.
+  Future<List<Peer>> _discoverySnapshot() async {
+    final impl = _discovery;
+    if (impl is DiscoveryServiceImpl) {
+      try {
+        return await impl.snapshot();
+      } catch (e) {
+        AppLogger.warning(
+          'Autofill discovery snapshot failed (${e.runtimeType})',
+        );
+        return const [];
+      }
+    }
+    try {
+      return await _discovery.peers.first.timeout(
+        _discoverySnapshotTimeout,
+        onTimeout: () => const <Peer>[],
+      );
+    } catch (_) {
+      return const <Peer>[];
+    }
+  }
+
+  Future<SyncSessionRecord?> _silentRepair(Peer peer) async {
+    try {
+      await _pairing.ensurePaired(peer, force: true, silent: true);
+      return _registry.confirmedByFingerprint(peer.fingerprint);
+    } on SyncNotTrustedException {
+      return null;
+    } catch (e) {
+      // Warning, а не debug: именно здесь раньше молча умирал reconnect.
+      AppLogger.warning(
+        'Autofill silent repair failed for ${peer.alias} (${e.runtimeType})',
+      );
+      return null;
+    }
+  }
+
+  /// Мёртвая сессия убирается сразу: следующий проход выполнит reconnect.
+  void _dropStale(String fingerprint) {
+    _registry.dropByFingerprint(fingerprint);
+  }
+
   Future<CrossDeviceAutofillOutcome> _race(
     List<_PeerTarget> peers,
     String host,
     String requestId,
     String fingerprint,
+    DateTime deadline,
   ) {
     final completer = Completer<CrossDeviceAutofillOutcome>();
-    final deadline = DateTime.now().add(SyncProtocol.autofillLookupTimeout);
     var remaining = peers.length;
     var worst = CrossDeviceAutofillReason.notFound;
     Timer? timer;
@@ -145,8 +264,16 @@ final class CrossDeviceAutofillService implements CrossDeviceAutofillLookup {
       }
     }
 
+    final left = deadline.difference(DateTime.now());
+    if (left <= Duration.zero) {
+      return Future.value(
+        const CrossDeviceAutofillOutcome(
+          reason: CrossDeviceAutofillReason.timeout,
+        ),
+      );
+    }
     timer = Timer(
-      SyncProtocol.autofillLookupTimeout,
+      left,
       () => finish(
         const CrossDeviceAutofillOutcome(
           reason: CrossDeviceAutofillReason.timeout,
@@ -177,13 +304,40 @@ final class CrossDeviceAutofillService implements CrossDeviceAutofillLookup {
   }
 
   Future<CrossDeviceAutofillOutcome> _query(
-    _PeerTarget peer,
+    _PeerTarget target,
     String host,
     String requestId,
     String fingerprint,
     DateTime deadline,
   ) async {
-    final record = peer.record;
+    var record = target.record;
+    var last = const CrossDeviceAutofillOutcome(
+      reason: CrossDeviceAutofillReason.error,
+    );
+    for (var attempt = 0; attempt < _maxAttemptsPerPass; attempt++) {
+      last = await _attempt(record, host, requestId, fingerprint, deadline);
+      if (last.result != null) return last;
+      final retryable =
+          last.reason == CrossDeviceAutofillReason.noSession ||
+          last.reason == CrossDeviceAutofillReason.network;
+      final peer = target.peer;
+      if (!retryable || peer == null || attempt == _maxAttemptsPerPass - 1) {
+        return last;
+      }
+      final fresh = await _silentRepair(peer);
+      if (fresh == null) return last;
+      record = fresh;
+    }
+    return last;
+  }
+
+  Future<CrossDeviceAutofillOutcome> _attempt(
+    SyncSessionRecord record,
+    String host,
+    String requestId,
+    String fingerprint,
+    DateTime deadline,
+  ) async {
     try {
       final left = deadline.difference(DateTime.now());
       if (left <= Duration.zero) {
@@ -277,7 +431,7 @@ final class CrossDeviceAutofillService implements CrossDeviceAutofillLookup {
           title: rawTitle.length > 512 ? rawTitle.substring(0, 512) : rawTitle,
           login: login,
           password: Sensitive(password),
-          peerAlias: SyncProtocol.sanitizeAlias(peer.alias),
+          peerAlias: SyncProtocol.sanitizeAlias(record.alias),
           host: host,
         ),
       );
@@ -290,6 +444,7 @@ final class CrossDeviceAutofillService implements CrossDeviceAutofillLookup {
         reason: CrossDeviceAutofillReason.denied,
       );
     } on SyncNoSessionException {
+      _dropStale(record.fingerprint);
       return const CrossDeviceAutofillOutcome(
         reason: CrossDeviceAutofillReason.noSession,
       );
@@ -298,10 +453,12 @@ final class CrossDeviceAutofillService implements CrossDeviceAutofillLookup {
         reason: CrossDeviceAutofillReason.timeout,
       );
     } on SyncNetworkException {
+      _dropStale(record.fingerprint);
       return const CrossDeviceAutofillOutcome(
         reason: CrossDeviceAutofillReason.network,
       );
     } on SyncNotRunningException {
+      _dropStale(record.fingerprint);
       return const CrossDeviceAutofillOutcome(
         reason: CrossDeviceAutofillReason.network,
       );
@@ -330,16 +487,25 @@ final class CrossDeviceAutofillService implements CrossDeviceAutofillLookup {
     _ => 0,
   };
 
-  Future<void> _result(
-    String host,
-    String? peerAlias,
-    CrossDeviceAutofillReason reason,
-  ) => _log(
-    AuditEventType.crossDeviceAutofillResult,
-    'found=${reason == CrossDeviceAutofillReason.found}, '
-    'peer=${peerAlias == null ? '-' : SyncProtocol.sanitizeAlias(peerAlias)}, '
-    'reason=${reason.wire}',
-  );
+  Future<void> _report(String host, CrossDeviceAutofillOutcome outcome) async {
+    final found = outcome.result != null;
+    final peerAlias = outcome.result?.peerAlias;
+    await _log(
+      AuditEventType.crossDeviceAutofillResult,
+      'found=$found, '
+      'peer=${peerAlias == null ? '-' : SyncProtocol.sanitizeAlias(peerAlias)}, '
+      'reason=${outcome.reason.wire}',
+    );
+    _onStatus?.call(
+      CrossDeviceAutofillStatus(
+        reason: outcome.reason,
+        host: host,
+        at: DateTime.now(),
+        peerAlias: peerAlias,
+        found: found,
+      ),
+    );
+  }
 
   Future<void> _log(AuditEventType type, String details) async {
     try {
@@ -351,8 +517,13 @@ final class CrossDeviceAutofillService implements CrossDeviceAutofillLookup {
 }
 
 final class _PeerTarget {
-  const _PeerTarget({required this.alias, required this.record});
+  const _PeerTarget({
+    required this.alias,
+    required this.record,
+    required this.peer,
+  });
 
   final String alias;
   final SyncSessionRecord record;
+  final Peer? peer;
 }

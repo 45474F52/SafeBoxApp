@@ -5,8 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
+import 'package:safebox/domain/autofill/autofill_remote_result.dart';
+import 'package:safebox/domain/autofill/cross_device_autofill_status.dart';
 import 'package:safebox/domain/entities/app_settings.dart';
 import 'package:safebox/features/autofill/application/autofill_controller.dart';
+import 'package:safebox/features/autofill/application/cross_device_autofill_status_controller.dart';
 import 'package:safebox/features/settings/application/settings_controller.dart';
 import 'package:safebox/features/settings/presentation/widgets/settings_feedback.dart';
 import 'package:safebox/features/settings/presentation/widgets/settings_section.dart';
@@ -98,6 +101,7 @@ class AutofillSection extends ConsumerWidget {
   List<Widget> _crossDeviceTiles(BuildContext context, WidgetRef ref) {
     final enabled = settings.crossDeviceAutofillEnabled;
     final controller = ref.read(settingsControllerProvider.notifier);
+    final last = ref.watch(crossDeviceAutofillStatusProvider);
     return [
       ListTile(
         leading: const Icon(Icons.devices_other_outlined),
@@ -119,13 +123,78 @@ class AutofillSection extends ConsumerWidget {
               : null,
         ),
       ),
+      if (Platform.isAndroid)
+        ListTile(
+          leading: const Icon(Icons.notifications_active_outlined),
+          title: Text(context.l10n.crossDeviceAutofillBackgroundEnable),
+          subtitle: Text(context.l10n.crossDeviceAutofillBackgroundEnableHint),
+          trailing: Switch(
+            value: settings.crossDeviceAutofillBackgroundEnabled,
+            onChanged: enabled
+                ? controller.setCrossDeviceAutofillBackgroundEnabled
+                : null,
+          ),
+        ),
+      if (PlatformExtensions.isDesktop)
+        ListTile(
+          leading: const Icon(Icons.desktop_windows_outlined),
+          title: Text(context.l10n.crossDeviceAutofillDesktopReceiverTitle),
+          subtitle: Text(context.l10n.crossDeviceAutofillDesktopReceiverHint),
+        ),
       ListTile(
         leading: const Icon(Icons.timer_outlined),
         title: Text(context.l10n.crossDeviceAutofillTimeoutLabel),
         subtitle: Text(context.l10n.crossDeviceAutofillTimeoutHint),
       ),
+      ListTile(
+        leading: const Icon(Icons.history_outlined),
+        title: Text(context.l10n.crossDeviceAutofillLastLookup),
+        subtitle: Text(
+          last == null
+              ? context.l10n.crossDeviceAutofillNever
+              : _lastLookupLine(context, last),
+        ),
+      ),
     ];
   }
+
+  String _lastLookupLine(BuildContext context, CrossDeviceAutofillStatus last) {
+    final time = _formatTime(last.at);
+    final reason = _reasonLabel(context, last.reason);
+    final peer = last.peerAlias == null ? '' : ' · ${last.peerAlias}';
+    return '$time · $reason$peer · ${last.host}';
+  }
+
+  String _formatTime(DateTime utc) {
+    final local = utc.toLocal();
+    String two(int value) => value.toString().padLeft(2, '0');
+    return '${two(local.day)}.${two(local.month)} '
+        '${two(local.hour)}:${two(local.minute)}:${two(local.second)}';
+  }
+
+  String _reasonLabel(BuildContext context, CrossDeviceAutofillReason reason) =>
+      switch (reason) {
+        CrossDeviceAutofillReason.found =>
+          context.l10n.crossDeviceAutofillReasonFound,
+        CrossDeviceAutofillReason.disabled =>
+          context.l10n.crossDeviceAutofillReasonDisabled,
+        CrossDeviceAutofillReason.locked =>
+          context.l10n.crossDeviceAutofillReasonLocked,
+        CrossDeviceAutofillReason.noSession =>
+          context.l10n.crossDeviceAutofillReasonNoSession,
+        CrossDeviceAutofillReason.notFound =>
+          context.l10n.crossDeviceAutofillReasonNotFound,
+        CrossDeviceAutofillReason.denied =>
+          context.l10n.crossDeviceAutofillReasonDenied,
+        CrossDeviceAutofillReason.timeout =>
+          context.l10n.crossDeviceAutofillReasonTimeout,
+        CrossDeviceAutofillReason.network =>
+          context.l10n.crossDeviceAutofillReasonNetwork,
+        CrossDeviceAutofillReason.protocol =>
+          context.l10n.crossDeviceAutofillReasonProtocol,
+        CrossDeviceAutofillReason.error =>
+          context.l10n.crossDeviceAutofillReasonError,
+      };
 
   Future<void> _openFolder(BuildContext context) async {
     final dir = File(Platform.resolvedExecutable).parent.path;

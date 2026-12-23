@@ -15,4 +15,7 @@
   <string name="autofillSearchingBody">Searching on other devices…</string>
   <string name="autofillOpenAppTitle">Open SafeBox</string>
   <string name="autofillOpenAppBody">Open SafeBox to search on other devices</string>
+  <string name="receiverChannelName">Autofill receiver</string>
+  <string name="receiverTitle">SafeBox is ready</string>
+  <string name="receiverText">Waiting for autofill requests from your paired devices</string>
 </resources>

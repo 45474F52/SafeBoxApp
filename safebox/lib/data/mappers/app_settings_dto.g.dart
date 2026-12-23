@@ -56,6 +56,8 @@ AppSettingsDto _$AppSettingsDtoFromJson(Map<String, dynamic> json) =>
       crossDeviceAutofillEnabled: json['crossDeviceAutofillEnabled'] as bool?,
       crossDeviceAutofillRequireConfirmation:
           json['crossDeviceAutofillRequireConfirmation'] as bool?,
+      crossDeviceAutofillBackgroundEnabled:
+          json['crossDeviceAutofillBackgroundEnabled'] as bool?,
     );
 
 Map<String, dynamic> _$AppSettingsDtoToJson(AppSettingsDto instance) =>
@@ -90,4 +92,6 @@ Map<String, dynamic> _$AppSettingsDtoToJson(AppSettingsDto instance) =>
       'crossDeviceAutofillEnabled': ?instance.crossDeviceAutofillEnabled,
       'crossDeviceAutofillRequireConfirmation':
           ?instance.crossDeviceAutofillRequireConfirmation,
+      'crossDeviceAutofillBackgroundEnabled':
+          ?instance.crossDeviceAutofillBackgroundEnabled,
     };

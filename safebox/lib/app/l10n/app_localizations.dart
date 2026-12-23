@@ -8749,7 +8749,7 @@ abstract class AppLocalizations {
   /// No description provided for @crossDeviceAutofillTimeoutHint.
   ///
   /// In en, this message translates to:
-  /// **'Fixed: 10 seconds for all devices. With confirmation enabled, allow up to 8 seconds.'**
+  /// **'Fixed: 45 seconds for all devices. The confirmation window on this device is 40 seconds.'**
   String get crossDeviceAutofillTimeoutHint;
 
   /// No description provided for @crossDeviceAutofillConfirmationTitle.
@@ -8859,6 +8859,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The other device denied the password request'**
   String get syncErrorAutofillDenied;
+
+  /// No description provided for @crossDeviceAutofillLastLookup.
+  ///
+  /// In en, this message translates to:
+  /// **'Last lookup'**
+  String get crossDeviceAutofillLastLookup;
+
+  /// No description provided for @crossDeviceAutofillNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Not run yet'**
+  String get crossDeviceAutofillNever;
+
+  /// No description provided for @crossDeviceAutofillReasonFound.
+  ///
+  /// In en, this message translates to:
+  /// **'found'**
+  String get crossDeviceAutofillReasonFound;
+
+  /// No description provided for @crossDeviceAutofillReasonDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'turned off'**
+  String get crossDeviceAutofillReasonDisabled;
+
+  /// No description provided for @crossDeviceAutofillReasonLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'vault locked'**
+  String get crossDeviceAutofillReasonLocked;
+
+  /// No description provided for @crossDeviceAutofillReasonNoSession.
+  ///
+  /// In en, this message translates to:
+  /// **'no session'**
+  String get crossDeviceAutofillReasonNoSession;
+
+  /// No description provided for @crossDeviceAutofillReasonNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'not found'**
+  String get crossDeviceAutofillReasonNotFound;
+
+  /// No description provided for @crossDeviceAutofillReasonDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'denied'**
+  String get crossDeviceAutofillReasonDenied;
+
+  /// No description provided for @crossDeviceAutofillReasonTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'timeout'**
+  String get crossDeviceAutofillReasonTimeout;
+
+  /// No description provided for @crossDeviceAutofillReasonNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'network'**
+  String get crossDeviceAutofillReasonNetwork;
+
+  /// No description provided for @crossDeviceAutofillReasonProtocol.
+  ///
+  /// In en, this message translates to:
+  /// **'protocol error'**
+  String get crossDeviceAutofillReasonProtocol;
+
+  /// No description provided for @crossDeviceAutofillReasonError.
+  ///
+  /// In en, this message translates to:
+  /// **'error'**
+  String get crossDeviceAutofillReasonError;
+
+  /// No description provided for @crossDeviceAutofillBackgroundEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive requests in background'**
+  String get crossDeviceAutofillBackgroundEnable;
+
+  /// No description provided for @crossDeviceAutofillBackgroundEnableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps SafeBox running with a permanent notification so requests reach this device while the app is minimized. Passwords are never shared while the vault is locked.'**
+  String get crossDeviceAutofillBackgroundEnableHint;
+
+  /// No description provided for @crossDeviceAutofillDesktopReceiverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiving requests'**
+  String get crossDeviceAutofillDesktopReceiverTitle;
+
+  /// No description provided for @crossDeviceAutofillDesktopReceiverHint.
+  ///
+  /// In en, this message translates to:
+  /// **'SafeBox accepts requests while it is running — minimized to tray is enough.'**
+  String get crossDeviceAutofillDesktopReceiverHint;
+
+  /// No description provided for @crossDeviceAutofillIncomingLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Password request denied'**
+  String get crossDeviceAutofillIncomingLockedTitle;
+
+  /// No description provided for @crossDeviceAutofillIncomingLockedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{peer} asked for a password for {host}. Unlock SafeBox to allow it.'**
+  String crossDeviceAutofillIncomingLockedMessage(String peer, String host);
 }
 
 class _AppLocalizationsDelegate

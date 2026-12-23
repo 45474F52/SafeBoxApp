@@ -203,6 +203,12 @@
         remove();
     }, true);
 
+    document.addEventListener('click', (e) => {
+        if (!box || !anchor) return;
+        if (e.target !== anchor) return;
+        if (boxKind === 'empty') lookup(anchor);
+    }, true);
+
     document.addEventListener('pointerdown', (e) => {
         if (!box) return;
         if (box.contains(e.target) || e.target === anchor) return;

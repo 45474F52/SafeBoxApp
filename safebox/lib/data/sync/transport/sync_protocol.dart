@@ -43,11 +43,12 @@ abstract final class SyncProtocol {
   static const tombstoneRetention = Duration(days: 30);
 
   /// Общий таймаут cross-device lookup на все peer. Не настраивается.
-  static const autofillLookupTimeout = Duration(seconds: 10);
+  /// 45 с: пользователю нужно время взять телефон и ответить.
+  static const autofillLookupTimeout = Duration(seconds: 45);
 
-  /// Окно локального подтверждения. Меньше общего таймаута,
-  /// чтобы deny успел дойти до инициатора.
-  static const autofillConfirmationTimeout = Duration(seconds: 8);
+  /// Окно локального подтверждения на принимающей стороне.
+  /// Меньше общего таймаута, чтобы deny/allow успел дойти до инициатора.
+  static const autofillConfirmationTimeout = Duration(seconds: 40);
 
   static const maxAutofillLookupPeers = 3;
 

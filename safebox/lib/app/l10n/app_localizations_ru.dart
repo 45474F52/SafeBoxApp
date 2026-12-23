@@ -5101,7 +5101,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get crossDeviceAutofillTimeoutHint =>
-      'Фиксировано: 10 секунд на все устройства. С подтверждением закладывайте до 8 секунд.';
+      'Фиксировано: 45 секунд на все устройства. Окно подтверждения на этом устройстве — 40 секунд.';
 
   @override
   String get crossDeviceAutofillConfirmationTitle => 'Запрос пароля';
@@ -5170,4 +5170,62 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get syncErrorAutofillDenied =>
       'Другое устройство отклонило запрос пароля';
+
+  @override
+  String get crossDeviceAutofillLastLookup => 'Последний поиск';
+
+  @override
+  String get crossDeviceAutofillNever => 'ещё не выполнялся';
+
+  @override
+  String get crossDeviceAutofillReasonFound => 'найден';
+
+  @override
+  String get crossDeviceAutofillReasonDisabled => 'выключен';
+
+  @override
+  String get crossDeviceAutofillReasonLocked => 'хранилище заблокировано';
+
+  @override
+  String get crossDeviceAutofillReasonNoSession => 'нет сессии';
+
+  @override
+  String get crossDeviceAutofillReasonNotFound => 'не найдено';
+
+  @override
+  String get crossDeviceAutofillReasonDenied => 'отклонён';
+
+  @override
+  String get crossDeviceAutofillReasonTimeout => 'тайм-аут';
+
+  @override
+  String get crossDeviceAutofillReasonNetwork => 'сеть';
+
+  @override
+  String get crossDeviceAutofillReasonProtocol => 'ошибка протокола';
+
+  @override
+  String get crossDeviceAutofillReasonError => 'ошибка';
+
+  @override
+  String get crossDeviceAutofillBackgroundEnable => 'Принимать запросы в фоне';
+
+  @override
+  String get crossDeviceAutofillBackgroundEnableHint =>
+      'Держит SafeBox запущенным с постоянным уведомлением, чтобы запросы доходили до свёрнутого приложения. При заблокированном хранилище пароли не передаются.';
+
+  @override
+  String get crossDeviceAutofillDesktopReceiverTitle => 'Приём запросов';
+
+  @override
+  String get crossDeviceAutofillDesktopReceiverHint =>
+      'SafeBox принимает запросы, пока приложение запущено — достаточно свернуть его в трей.';
+
+  @override
+  String get crossDeviceAutofillIncomingLockedTitle => 'Запрос пароля отклонён';
+
+  @override
+  String crossDeviceAutofillIncomingLockedMessage(String peer, String host) {
+    return '$peer запрашивал пароль для $host. Разблокируйте SafeBox, чтобы разрешить.';
+  }
 }

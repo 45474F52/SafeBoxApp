@@ -54,11 +54,9 @@ final class DiscoveryServiceImpl implements DiscoveryService {
 
   final _controller = StreamController<List<Peer>>.broadcast();
   final _entries = <String, _PeerEntry>{};
-
   RawDatagramSocket? _rxSocket;
   StreamSubscription<RawSocketEvent>? _rxSub;
   final List<RawDatagramSocket> _txSockets = [];
-
   Timer? _announceTimer;
   Timer? _sweepTimer;
   SyncIdentity? _identity;
@@ -69,12 +67,18 @@ final class DiscoveryServiceImpl implements DiscoveryService {
   @override
   Stream<List<Peer>> get peers => _controller.stream;
 
+  /// Актуальный снимок пиров БЕЗ ожидания следующего изменения сети.
+  ///
+  /// Зачем: stream эмитит только при изменении (идентичные анонсы гасятся
+  /// в _samePeers), поэтому подписка-на-один-раз может вернуть пусто при
+  /// живом пире. Cross-device lookup берёт endpoint только отсюда.
+  Future<List<Peer>> snapshot() async => _buildList(await _trusted());
+
   @override
   Future<void> start() async {
     if (_running) return;
     _identity = await _crypto.identity();
     await _multicastLock.acquire();
-
     final interfaces = await NetworkInterface.list(
       type: InternetAddressType.IPv4,
       includeLoopback: false,
@@ -101,7 +105,6 @@ final class DiscoveryServiceImpl implements DiscoveryService {
     rx.broadcastEnabled = true;
     rx.multicastHops = 1;
     rx.multicastLoopback = true;
-
     // Join без interface работает на всех платформах (интерфейс выбирает ОС).
     try {
       rx.joinMulticast(group);
@@ -122,7 +125,6 @@ final class DiscoveryServiceImpl implements DiscoveryService {
         }
       }
     }
-
     _rxSub = rx.listen(
       (event) => _onEvent(rx, event),
       onError: (Object e) =>
@@ -137,7 +139,6 @@ final class DiscoveryServiceImpl implements DiscoveryService {
         if (addr.isLoopback) continue;
         // Пропускаем виртуальные сети (VirtualBox/VMware).
         if (addr.address.startsWith('192.168.56.')) continue;
-
         try {
           final tx = await RawDatagramSocket.bind(
             addr,
@@ -168,7 +169,6 @@ final class DiscoveryServiceImpl implements DiscoveryService {
         }
       }
     }
-
     if (_txSockets.isEmpty) {
       AppLogger.warning('Discovery: no TX interfaces; announcements disabled');
     }
@@ -182,7 +182,6 @@ final class DiscoveryServiceImpl implements DiscoveryService {
     );
     _sweepTimer = Timer.periodic(SyncProtocol.sweepInterval, (_) => _sweep());
     _running = true;
-
     _announce();
     _emit();
     AppLogger.info('Discovery started on port ${SyncProtocol.discoveryPort}');
@@ -194,21 +193,18 @@ final class DiscoveryServiceImpl implements DiscoveryService {
     _announceTimer = null;
     _sweepTimer?.cancel();
     _sweepTimer = null;
-
     await _rxSub?.cancel();
     _rxSub = null;
     try {
       _rxSocket?.close();
     } catch (_) {}
     _rxSocket = null;
-
     for (final tx in _txSockets) {
       try {
         tx.close();
       } catch (_) {}
     }
     _txSockets.clear();
-
     _entries.clear();
     _running = false;
     await _multicastLock.release();
@@ -233,15 +229,12 @@ final class DiscoveryServiceImpl implements DiscoveryService {
       final dto = DiscoveryAnnouncementDto.fromJson(
         syncJsonMap(jsonDecode(utf8.decode(datagram.data))),
       );
-
       final self = _identity;
       if (self == null) return;
-
       if (dto.fingerprint == self.fingerprint) return;
       if (!SyncProtocol.isValidFingerprint(dto.fingerprint)) return;
       if (!SyncProtocol.isValidPort(dto.port)) return;
       if (!dto.version.startsWith('1.')) return;
-
       _upsert(dto, datagram.address.address);
     } catch (_) {
       // Мусор в multicast-группе — молча игнорируем.
@@ -251,7 +244,6 @@ final class DiscoveryServiceImpl implements DiscoveryService {
   void _upsert(DiscoveryAnnouncementDto dto, String ip) {
     final existing = _entries[dto.fingerprint];
     if (existing == null && _entries.length >= SyncProtocol.maxPeers) return;
-
     final alias = SyncProtocol.sanitizeAlias(dto.alias);
     final icon = DtoUtils.enumOr(
       DeviceIcon.values,
@@ -264,7 +256,6 @@ final class DiscoveryServiceImpl implements DiscoveryService {
         existing.ip != ip ||
         existing.port != dto.port ||
         existing.deviceIcon != icon;
-
     _entries[dto.fingerprint] = _PeerEntry(
       alias: alias,
       ip: ip,
@@ -279,27 +270,22 @@ final class DiscoveryServiceImpl implements DiscoveryService {
   void _sweep() {
     final now = DateTime.now();
     final dead = <String>[];
-
     _entries.forEach((key, entry) {
       if (now.difference(entry.lastSeen) > SyncProtocol.peerTimeout) {
         dead.add(key);
       }
     });
-
     for (final key in dead) {
       _entries.remove(key);
     }
-
     _emit();
   }
 
   void _announce() {
     final identity = _identity;
     final port = _port();
-
     if (_txSockets.isEmpty || identity == null) return;
     if (!SyncProtocol.isValidPort(port)) return;
-
     final payload = utf8.encode(
       jsonEncode(
         DiscoveryAnnouncementDto(
@@ -311,10 +297,8 @@ final class DiscoveryServiceImpl implements DiscoveryService {
         ).toJson(),
       ),
     );
-
     final group = InternetAddress(SyncProtocol.multicastGroup);
     final broadcast = InternetAddress(SyncProtocol.broadcastAddress);
-
     // Отправляем анонс через ВСЕ активные интерфейсы.
     for (final tx in _txSockets) {
       try {
@@ -343,34 +327,39 @@ final class DiscoveryServiceImpl implements DiscoveryService {
 
   Future<void> _publish({bool force = false}) async {
     if (_controller.isClosed) return;
-    var trusted = const <String, PairedDevice>{};
-    try {
-      final devices = await _paired.getAll();
-      trusted = {for (final d in devices) d.fingerprint: d};
-    } on SyncException catch (e) {
-      AppLogger.warning(
-        'Discovery: trusted list unavailable (${e.runtimeType})',
-      );
-    }
-    await _refreshStoredIcons(trusted);
-    final list =
-        _entries.values
-            .map(
-              (e) => Peer(
-                alias: e.alias,
-                ip: e.ip,
-                port: e.port,
-                fingerprint: e.fingerprint,
-                isPaired: trusted.containsKey(e.fingerprint),
-                deviceIcon: e.deviceIcon,
-              ),
-            )
-            .toList()
-          ..sort((a, b) => a.alias.compareTo(b.alias));
+    final list = _buildList(await _trusted());
+    await _refreshStoredIcons(await _trusted());
     if (!force && _samePeers(list, _last)) return;
     _last = list;
     _controller.add(list);
   }
+
+  Future<Map<String, PairedDevice>> _trusted() async {
+    try {
+      final devices = await _paired.getAll();
+      return {for (final d in devices) d.fingerprint: d};
+    } on SyncException catch (e) {
+      AppLogger.warning(
+        'Discovery: trusted list unavailable (${e.runtimeType})',
+      );
+      return const {};
+    }
+  }
+
+  List<Peer> _buildList(Map<String, PairedDevice> trusted) =>
+      _entries.values
+          .map(
+            (e) => Peer(
+              alias: e.alias,
+              ip: e.ip,
+              port: e.port,
+              fingerprint: e.fingerprint,
+              isPaired: trusted.containsKey(e.fingerprint),
+              deviceIcon: e.deviceIcon,
+            ),
+          )
+          .toList()
+        ..sort((a, b) => a.alias.compareTo(b.alias));
 
   /// Иконка сопряжённого устройства могла смениться на той стороне.
   /// auto (старая версия пира) не затирает сохранённую конкретную иконку.

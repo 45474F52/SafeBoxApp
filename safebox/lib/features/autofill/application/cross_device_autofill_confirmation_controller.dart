@@ -1,9 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:safebox/app/l10n/autofill_notification_l10n.dart';
 import 'package:safebox/app/providers/providers.dart';
-import 'package:safebox/data/platform/notification_service.dart';
 import 'package:safebox/domain/autofill/cross_device_autofill_contracts.dart';
 import 'package:safebox/domain/session/session_state.dart';
 import 'package:uuid/uuid.dart';
@@ -100,7 +98,8 @@ final class CrossDeviceAutofillConfirmationController
   }
 }
 
-/// Адаптер domain-контракта: уведомление + диалог. SyncServer про UI не знает.
+/// Адаптер domain-контракта: только диалог.
+/// Уведомление о входящем запросе шлёт SyncServer — иначе было бы два сигнала.
 final class CrossDeviceAutofillConfirmationAdapter
     implements CrossDeviceAutofillConfirmationService {
   CrossDeviceAutofillConfirmationAdapter({required Ref ref}) : _ref = ref;
@@ -114,20 +113,6 @@ final class CrossDeviceAutofillConfirmationAdapter
     required Duration timeout,
   }) async {
     if (_ref.read(sessionControllerProvider) is! SessionUnlocked) return false;
-
-    final texts = autofillNotificationTexts(_ref.read(appLocaleProvider));
-    unawaited(
-      _ref
-          .read(notificationServiceProvider)
-          .showAutofill(
-            id: kCrossDeviceAutofillConfirmationNotificationId,
-            title: texts.confirmationTitle,
-            body: texts.confirmationBody(peerAlias, host),
-            openApp: true,
-            highPriority: true,
-          ),
-    );
-
     return _ref
         .read(crossDeviceAutofillConfirmationProvider.notifier)
         .request(peerAlias: peerAlias, host: host, timeout: timeout);

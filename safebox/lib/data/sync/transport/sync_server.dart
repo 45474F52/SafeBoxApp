@@ -26,8 +26,12 @@ import 'package:safebox/domain/repositories/passwords_repository.dart';
 import 'package:safebox/domain/repositories/settings_repository.dart';
 import 'package:safebox_bridge/autofill_ipc.dart';
 
-/// HTTP-приёмник sync (LocalSend-схема: UDP-анонс + HTTP-обмен).
-/// Порт: 53318, при занятости — OS-assigned; фактический порт уходит в анонс.
+/// HTTP-приёмник sync.
+///
+/// В обычном режиме: полный функционал (info, pairing, sync, autofill-lookup).
+/// В фоновом режиме (BackgroundReceiver): passwords = null, exchange = null,
+/// isUnlocked = false — сервер только принимает pairing доверенных пиров
+/// и отвечает 403 на autofill-lookup + уведомление о входящем запросе.
 final class SyncServer {
   SyncServer({
     required SyncCrypto crypto,
@@ -35,10 +39,13 @@ final class SyncServer {
     required SyncSessionRegistry registry,
     required String Function() alias,
     required DeviceIcon Function() deviceIcon,
-    required SyncExchangeHandler exchange,
+    required SyncExchangeHandler Function()? exchange,
     required SettingsRepository settings,
-    required PasswordsRepository passwords,
+    required PasswordsRepository Function()? passwords,
     required AuditLogRepository audit,
+    required bool Function() isUnlocked,
+    required Future<void> Function(String peerAlias, String host, bool locked)
+    onLookupRequest,
     CrossDeviceAutofillConfirmationService? confirmation,
   }) : _crypto = crypto,
        _pairing = pairing,
@@ -49,6 +56,8 @@ final class SyncServer {
        _settings = settings,
        _passwords = passwords,
        _audit = audit,
+       _isUnlocked = isUnlocked,
+       _onLookupRequest = onLookupRequest,
        _confirmation = confirmation;
 
   final SyncCrypto _crypto;
@@ -56,12 +65,13 @@ final class SyncServer {
   final SyncSessionRegistry _registry;
   final String Function() _alias;
   final DeviceIcon Function() _deviceIcon;
-  final SyncExchangeHandler _exchange;
+  final SyncExchangeHandler Function()? _exchange;
+  final PasswordsRepository Function()? _passwords;
   final SettingsRepository _settings;
-  final PasswordsRepository _passwords;
   final AuditLogRepository _audit;
-
-  /// null → подтверждение невозможно → fail closed.
+  final bool Function() _isUnlocked;
+  final Future<void> Function(String peerAlias, String host, bool locked)
+  _onLookupRequest;
   final CrossDeviceAutofillConfirmationService? _confirmation;
 
   HttpServer? _server;
@@ -115,7 +125,6 @@ final class SyncServer {
     return const Pipeline().addMiddleware(_guard).addHandler(router.call);
   }
 
-  /// Только LAN/loopback + единый маппинг ошибок в коды протокола.
   Handler _guard(Handler inner) => (Request request) async {
     if (!_isPrivateSource(request)) {
       return _error(const SyncNotTrustedException(), status: 403);
@@ -172,9 +181,13 @@ final class SyncServer {
   }
 
   Future<Response> _sync(Request request) async {
+    // В фоне обмен данными невозможен.
+    final exchange = _exchange;
+    if (exchange == null) throw const SyncNotRunningException();
+    if (!_isUnlocked()) throw const SyncNotRunningException();
     final record = await _session(request, SyncProtocol.aadSyncRequest);
     final body = SyncBatchRequestDto.fromJson(record.plain);
-    final result = await _exchange.handleBatch(
+    final result = await exchange().handleBatch(
       body,
       remoteFingerprint: record.record.fingerprint,
     );
@@ -186,16 +199,18 @@ final class SyncServer {
   }
 
   Future<Response> _syncAck(Request request) async {
+    final exchange = _exchange;
+    if (exchange == null) throw const SyncNotRunningException();
+    if (!_isUnlocked()) throw const SyncNotRunningException();
     final record = await _session(request, SyncProtocol.aadAckRequest);
     final body = SyncAckRequestDto.fromJson(record.plain);
-    final result = await _exchange.handleAck(
+    final result = await exchange().handleAck(
       body,
       remoteFingerprint: record.record.fingerprint,
     );
     return _sealed(record.record, result.toJson(), SyncProtocol.aadAckResponse);
   }
 
-  /// Отдача одной записи доверенному пиру по уже шифрованному каналу.
   Future<Response> _autofillLookup(Request request) async {
     final inbound = await _session(
       request,
@@ -210,6 +225,19 @@ final class SyncServer {
     }
 
     final alias = SyncProtocol.sanitizeAlias(record.alias);
+    final passwords = _passwords;
+    // Фон: пароли недоступны, отдавать нечего.
+    final locked = passwords == null || !_isUnlocked();
+
+    AppLogger.info('Autofill lookup from $alias for $host (locked=$locked)');
+
+    await _notifyIncoming(alias, host, locked);
+
+    if (locked) {
+      await _auditServed(alias, host, found: false, reason: 'locked');
+      throw const SyncAutofillDeniedException();
+    }
+
     final settings = await _settings.get();
     if (!settings.crossDeviceAutofillEnabled) {
       await _auditServed(alias, host, found: false, reason: 'disabled');
@@ -243,7 +271,7 @@ final class SyncServer {
       }
     }
 
-    final items = await _passwords.getAll();
+    final items = await passwords().getAll();
     PasswordItem? best;
     for (final item in items) {
       if (item.deletedAt != null) continue;
@@ -275,6 +303,14 @@ final class SyncServer {
     return _sealed(record, body, SyncProtocol.aadAutofillLookupResponse);
   }
 
+  Future<void> _notifyIncoming(String alias, String host, bool locked) async {
+    try {
+      await _onLookupRequest(alias, host, locked);
+    } catch (e) {
+      AppLogger.warning('Autofill incoming notify failed (${e.runtimeType})');
+    }
+  }
+
   Future<void> _auditServed(
     String alias,
     String host, {
@@ -291,15 +327,12 @@ final class SyncServer {
     }
   }
 
-  /// Конверт → своя identity → проверка доверенной сессии → расшифровка.
   Future<_Inbound> _session(Request request, String route, {int? limit}) async {
     final envelope = SyncEnvelopeDto.fromJson(
       await _body(request, limit ?? SyncProtocol.maxSyncBodyBytes),
     );
     final identity = await _crypto.identity();
     if (envelope.fingerprint == identity.fingerprint) {
-      // Заголовок X-Device-Fingerprint протоколом не предусмотрен:
-      // автор запроса лежит в конверте. Свои запросы не обслуживаем.
       AppLogger.warning('self-request ignored');
       throw const SyncProtocolException();
     }

@@ -5012,7 +5012,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get crossDeviceAutofillTimeoutHint =>
-      'Fixed: 10 seconds for all devices. With confirmation enabled, allow up to 8 seconds.';
+      'Fixed: 45 seconds for all devices. The confirmation window on this device is 40 seconds.';
 
   @override
   String get crossDeviceAutofillConfirmationTitle => 'Password request';
@@ -5078,4 +5078,64 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get syncErrorAutofillDenied =>
       'The other device denied the password request';
+
+  @override
+  String get crossDeviceAutofillLastLookup => 'Last lookup';
+
+  @override
+  String get crossDeviceAutofillNever => 'Not run yet';
+
+  @override
+  String get crossDeviceAutofillReasonFound => 'found';
+
+  @override
+  String get crossDeviceAutofillReasonDisabled => 'turned off';
+
+  @override
+  String get crossDeviceAutofillReasonLocked => 'vault locked';
+
+  @override
+  String get crossDeviceAutofillReasonNoSession => 'no session';
+
+  @override
+  String get crossDeviceAutofillReasonNotFound => 'not found';
+
+  @override
+  String get crossDeviceAutofillReasonDenied => 'denied';
+
+  @override
+  String get crossDeviceAutofillReasonTimeout => 'timeout';
+
+  @override
+  String get crossDeviceAutofillReasonNetwork => 'network';
+
+  @override
+  String get crossDeviceAutofillReasonProtocol => 'protocol error';
+
+  @override
+  String get crossDeviceAutofillReasonError => 'error';
+
+  @override
+  String get crossDeviceAutofillBackgroundEnable =>
+      'Receive requests in background';
+
+  @override
+  String get crossDeviceAutofillBackgroundEnableHint =>
+      'Keeps SafeBox running with a permanent notification so requests reach this device while the app is minimized. Passwords are never shared while the vault is locked.';
+
+  @override
+  String get crossDeviceAutofillDesktopReceiverTitle => 'Receiving requests';
+
+  @override
+  String get crossDeviceAutofillDesktopReceiverHint =>
+      'SafeBox accepts requests while it is running — minimized to tray is enough.';
+
+  @override
+  String get crossDeviceAutofillIncomingLockedTitle =>
+      'Password request denied';
+
+  @override
+  String crossDeviceAutofillIncomingLockedMessage(String peer, String host) {
+    return '$peer asked for a password for $host. Unlock SafeBox to allow it.';
+  }
 }

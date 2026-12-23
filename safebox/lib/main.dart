@@ -17,6 +17,7 @@ import 'package:safebox/core/platform/notification_l10n.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/data/autofill/instance_lock.dart';
 import 'package:safebox/data/platform/notification_service.dart';
+import 'package:safebox/data/sync/background_receiver.dart';
 import 'package:safebox/features/autofill/application/autofill_controller.dart';
 import 'package:safebox/features/settings/application/settings_controller.dart';
 import 'package:window_manager/window_manager.dart' as native;
@@ -84,7 +85,6 @@ Future<void> main(List<String> args) async {
     }
 
     try {
-      // Возврат нативных регистраций после hot restart.
       await hotKeyManager.unregisterAll();
     } catch (e) {
       AppLogger.warning('Hotkey cleanup failed ($e)');
@@ -98,6 +98,22 @@ Future<void> main(List<String> args) async {
         window?.hide();
       } catch (e) {
         AppLogger.warning('Start in tray failed ($e)');
+      }
+    }
+  }
+
+  // Android: инициализируем flutter_background_service до runApp.
+  // Автозапуск на загрузке устройства управляется флагом в настройках.
+  if (Platform.isAndroid) {
+    final initialized = await BackgroundServiceManager.initialize();
+    if (initialized) {
+      try {
+        final settings = await container.read(settingsRepositoryProvider).get();
+        if (settings.crossDeviceAutofillBackgroundEnabled) {
+          unawaited(BackgroundServiceManager.start());
+        }
+      } catch (e) {
+        AppLogger.warning('Background service start failed (${e.runtimeType})');
       }
     }
   }

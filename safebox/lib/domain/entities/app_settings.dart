@@ -45,8 +45,10 @@ abstract class AppSettings with _$AppSettings {
     String? cloudBackupFolderPath,
     DateTime? lastCloudBackupAt,
     @Default(5) int cloudBackupRetentionCount,
-    // Cross-device autofill fallback.
+    // Cross-device autofill fallback (таймаут зашит в SyncProtocol).
     @Default(false) bool crossDeviceAutofillEnabled,
     @Default(true) bool crossDeviceAutofillRequireConfirmation,
+    // Android: foreground-сервис, удерживающий процесс для приёма запросов.
+    @Default(false) bool crossDeviceAutofillBackgroundEnabled,
   }) = _AppSettings;
 }

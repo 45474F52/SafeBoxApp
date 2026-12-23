@@ -111,12 +111,16 @@ final class PairingServiceImpl implements PairingService {
 
   // ─────────────────────────── инициатор ───────────────────────────
 
-  @override
-  Future<PairingRequest> requestPairing(Peer peer) async {
+  /// [silent] — программный тихий reconnect доверенного пира:
+  /// запись не помечается требующей подтверждения и не попадает в
+  /// список ожидающих (нет SAS-диалога).
+  Future<PairingRequest> requestPairing(
+    Peer peer, {
+    bool silent = false,
+  }) async {
     final identity = await _crypto.identity();
     final sessionId = const Uuid().v4();
     final nonce = _crypto.newNonce();
-
     final response = PairInitResponseDto.fromJson(
       await _client.postJson(
         peer.ip,
@@ -134,21 +138,18 @@ final class PairingServiceImpl implements PairingService {
         ).toJson(),
       ),
     );
-
     if (response.sessionId != sessionId) throw const SyncProtocolException();
     _validateRemote(
       publicKey: response.publicKey,
       fingerprint: response.fingerprint,
       nonce: response.nonce,
     );
-
     final channel = await _crypto.openSession(
       sessionId: sessionId,
       remotePublicKeyBase64: response.publicKey,
       localNonce: nonce,
       remoteNonce: response.nonce,
     );
-
     final record = SyncSessionRecord(
       sessionId: sessionId,
       fingerprint: response.fingerprint,
@@ -165,7 +166,6 @@ final class PairingServiceImpl implements PairingService {
         DeviceIcon.auto,
       ),
     );
-
     try {
       record.localApproved = await _isTrusted(
         response.fingerprint,
@@ -174,21 +174,22 @@ final class PairingServiceImpl implements PairingService {
       record.remoteApproved = false;
       _registry.dropByFingerprint(response.fingerprint);
       _registry.put(record);
-
-      record.requiresApproval = true;
+      record.requiresApproval = !silent;
     } catch (_) {
       _terminate(record, SyncSessionState.rejected);
       rethrow;
     }
-
     _emitPending();
     return record.toRequest();
   }
 
   @override
-  Future<PairedDevice> ensurePaired(Peer peer, {bool force = false}) async {
+  Future<PairedDevice> ensurePaired(
+    Peer peer, {
+    bool force = false,
+    bool silent = false,
+  }) async {
     if (force) _registry.dropByFingerprint(peer.fingerprint);
-
     final existing = _registry.confirmedByFingerprint(peer.fingerprint);
     if (existing != null &&
         existing.ip == peer.ip &&
@@ -196,12 +197,9 @@ final class PairingServiceImpl implements PairingService {
       final stored = await _paired.getByFingerprint(peer.fingerprint);
       if (stored != null) return stored;
     }
-
     final known = await _paired.getByFingerprint(peer.fingerprint);
     if (known == null) throw const SyncNotTrustedException();
-
-    final request = await requestPairing(peer);
-
+    final request = await requestPairing(peer, silent: silent);
     return approve(request.sessionId);
   }
 
@@ -210,9 +208,7 @@ final class PairingServiceImpl implements PairingService {
     final record = _require(sessionId);
     if (record.state == SyncSessionState.paired) return _persisted(record);
     _requirePending(record);
-
     record.localApproved = true;
-
     if (record.role == PairingRole.initiator) {
       final answer = PairStatusDto.fromJson(
         await _client.postJson(
@@ -242,7 +238,6 @@ final class PairingServiceImpl implements PairingService {
     } else {
       await _waitForPeer(record);
     }
-
     _emitPending();
     return _persisted(record);
   }
@@ -309,7 +304,6 @@ final class PairingServiceImpl implements PairingService {
     if (_registry.pendingCount >= SyncProtocol.maxPendingSessions) {
       throw const SyncPairingBusyException();
     }
-
     final identity = await _crypto.identity();
     final nonce = _crypto.newNonce();
     final channel = await _crypto.openSession(
@@ -318,7 +312,6 @@ final class PairingServiceImpl implements PairingService {
       localNonce: nonce,
       remoteNonce: dto.nonce,
     );
-
     final record = SyncSessionRecord(
       sessionId: dto.sessionId,
       fingerprint: dto.fingerprint,
@@ -335,20 +328,17 @@ final class PairingServiceImpl implements PairingService {
         DeviceIcon.auto,
       ),
     );
-
     try {
       final trusted = await _isTrusted(dto.fingerprint, dto.publicKey);
       record.localApproved = trusted;
       record.remoteApproved = false;
       _registry.dropByFingerprint(dto.fingerprint);
       _registry.put(record);
-
       record.requiresApproval = !trusted;
     } catch (_) {
       _terminate(record, SyncSessionState.rejected);
       rethrow;
     }
-
     _emitPending();
     return PairInitResponseDto(
       sessionId: dto.sessionId,
@@ -375,7 +365,6 @@ final class PairingServiceImpl implements PairingService {
       case SyncSessionState.pending:
         break;
     }
-
     if (!_constantTimeEquals(dto.sas, record.channel.sas)) {
       record.sasAttempts++;
       if (record.sasAttempts >= SyncProtocol.maxSasAttempts) {
@@ -385,7 +374,6 @@ final class PairingServiceImpl implements PairingService {
       }
       throw const SyncSasMismatchException();
     }
-
     record.remoteApproved = true;
     if (record.localApproved) {
       await _finalize(record);
@@ -435,7 +423,6 @@ final class PairingServiceImpl implements PairingService {
           ? const SyncPairingRejectedException()
           : const SyncPairingExpiredException();
     }
-
     while (DateTime.now().isBefore(record.expiresAt)) {
       await Future<void>.delayed(SyncProtocol.statusPollInterval);
       final answer = PairStatusDto.fromJson(
@@ -472,7 +459,6 @@ final class PairingServiceImpl implements PairingService {
     final existing = await _paired.getByFingerprint(record.fingerprint);
     final device = record.toDevice(pairedAt: existing?.pairedAt);
     await _paired.save(device);
-
     record.state = SyncSessionState.paired;
     record.localApproved = true;
     record.remoteApproved = true;
