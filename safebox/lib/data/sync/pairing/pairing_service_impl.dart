@@ -114,6 +114,7 @@ final class PairingServiceImpl implements PairingService {
   /// [silent] — программный тихий reconnect доверенного пира:
   /// запись не помечается требующей подтверждения и не попадает в
   /// список ожидающих (нет SAS-диалога).
+  @override
   Future<PairingRequest> requestPairing(
     Peer peer, {
     bool silent = false,

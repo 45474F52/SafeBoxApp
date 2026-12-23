@@ -66,7 +66,6 @@ final class CrossDeviceAutofillService implements CrossDeviceAutofillLookup {
 
   static const _discoverySnapshotTimeout = Duration(seconds: 2);
   static const _maxAttemptsPerPass = 2;
-  static const _maxPasses = 2;
 
   @override
   Future<AutofillRemoteResult?> lookup(String url) async =>

@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui';
-
 import 'package:flutter/widgets.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -33,7 +32,6 @@ import 'package:safebox/domain/entities/pairing_request.dart';
 Future<void> backgroundReceiverStart(ServiceInstance service) async {
   WidgetsFlutterBinding.ensureInitialized();
   DartPluginRegistrant.ensureInitialized();
-
   AppLogger.info('[BackgroundReceiver] onStart called');
 
   final Directory supportDir;
@@ -64,9 +62,6 @@ Future<void> backgroundReceiverStart(ServiceInstance service) async {
 /// порт и реестр сессий (split-brain, мигающий discovery).
 final class BackgroundReceiver {
   static const String _channelId = 'safebox_receiver';
-  static const String _channelName = 'Autofill receiver';
-  static const String _channelDescription =
-      'Shows when SafeBox is listening for autofill requests from paired devices';
   static const _monitorInterval = Duration(seconds: 3);
 
   SyncServer? _server;
@@ -116,23 +111,20 @@ final class BackgroundReceiver {
       final current = await settings.get();
       if (!current.crossDeviceAutofillBackgroundEnabled) return;
       if (!current.crossDeviceAutofillEnabled) return;
-
       AppLogger.info('[BackgroundReceiver] starting (main transport dead)');
+
       await _initNotifications();
 
       final crypto = SyncCryptoImpl(store: SyncIdentityStore());
       await crypto.identity();
-
       final alias = current.deviceAlias;
       final icon = current.deviceIcon;
-
       _registry = SyncSessionRegistry();
       _client = SyncHttpClient();
       final paired = PairedDevicesRepositoryImpl(
         storage: PlainJsonStorage(fileName: 'paired_devices.json'),
       );
       final audit = AuditLoggerImpl(appSupportDir: dir);
-
       _pairing = PairingServiceImpl(
         crypto: crypto,
         registry: _registry!,
@@ -142,7 +134,6 @@ final class BackgroundReceiver {
         deviceIcon: () => icon,
         port: () => _server?.port ?? SyncProtocol.preferredHttpPort,
       );
-
       _server = SyncServer(
         crypto: crypto,
         pairing: _pairing!,
@@ -159,9 +150,7 @@ final class BackgroundReceiver {
         },
         confirmation: null,
       );
-
       await _server!.start();
-
       _discovery = DiscoveryServiceImpl(
         crypto: crypto,
         paired: paired,
@@ -170,12 +159,10 @@ final class BackgroundReceiver {
         port: () => _server!.port,
       );
       await _discovery!.start();
-
       _pairingSub = _pairing!.pendingRequests.listen((_) {
         // В фоне SAS не показываем: доверенные reconnect тихий,
         // недоверенные игнорируются до открытия приложения.
       });
-
       _serverUp = true;
       AppLogger.info('[BackgroundReceiver] listening on port $port');
     } catch (e) {
@@ -206,7 +193,7 @@ final class BackgroundReceiver {
     try {
       final plugin = FlutterLocalNotificationsPlugin();
       final init = InitializationSettings(
-        android: AndroidInitializationSettings('ic_stat_safebox'),
+        android: AndroidInitializationSettings('vpn_key_24px'),
       );
       final ok = await plugin.initialize(settings: init);
       _notifications = plugin;
@@ -229,14 +216,16 @@ final class BackgroundReceiver {
     final texts = autofillNotificationTexts(null);
     final title = texts.incomingLockedTitle;
     final body = texts.incomingLockedBody(peerAlias, host);
+
     for (var attempt = 0; attempt < 2; attempt++) {
       try {
         final android = AndroidNotificationDetails(
-          _channelId,
-          _channelName,
-          channelDescription: _channelDescription,
+          'safebox_autofill_confirm',
+          'Autofill requests',
+          channelDescription: 'Incoming password requests from paired devices',
           importance: Importance.high,
           priority: Priority.high,
+          icon: 'vpn_key_24px',
           ongoing: false,
           autoCancel: true,
           styleInformation: BigTextStyleInformation(body, contentTitle: title),
@@ -253,7 +242,8 @@ final class BackgroundReceiver {
         return;
       } catch (e) {
         AppLogger.warning(
-          '[BackgroundReceiver] notification attempt $attempt failed: $e',
+          '[BackgroundReceiver] notification attempt $attempt failed '
+          '(${e.runtimeType}): $e',
         );
       }
     }
