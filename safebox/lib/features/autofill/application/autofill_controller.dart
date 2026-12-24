@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/autofill_notification_l10n.dart';
 import 'package:safebox/app/providers/contracts.dart';
@@ -73,11 +72,9 @@ final class AutofillController extends Notifier<AutofillStatus> {
     final vaultDir = ref.read(appSupportDirProvider).path;
 
     _saveSub = sync.saveRequests.listen(_handleSaveRequest);
-
     _unlockSub = sync.unlockRequests.listen((_) {
       ref.read(appRouterProvider).go('/login');
     });
-
     _crossDeviceSub = sync.crossDeviceLookupRequests.listen((request) {
       unawaited(
         _runCrossDeviceLookup(
@@ -86,17 +83,15 @@ final class AutofillController extends Notifier<AutofillStatus> {
       );
     });
 
-    ref.listen(sessionControllerProvider, (prev, next) async {
+    ref.listen<SessionState>(sessionControllerProvider, (prev, next) async {
       if (next is SessionUnlocked) {
         await sync.updateVaultKey(next.key, vaultDir: vaultDir);
+        await sync.invalidateCache();
         await _consumePendingLookup();
       } else if (prev is SessionUnlocked) {
         await sync.clearVaultKey();
       }
-    });
-
-    // Activity могла быть пересоздана при уже разблокированной сессии.
-    Future.microtask(_consumePendingLookup);
+    }, fireImmediately: true);
   }
 
   Future<void> _consumePendingLookup() async {
@@ -145,8 +140,8 @@ final class AutofillController extends Notifier<AutofillStatus> {
       final outcome = await ref
           .read(crossDeviceAutofillLookupProvider)
           .request(host);
-      final result = outcome.result;
 
+      final result = outcome.result;
       if (result != null) {
         final saved = await _persistRemote(result);
         if (saved == null) {
@@ -204,6 +199,7 @@ final class AutofillController extends Notifier<AutofillStatus> {
   /// переиспользуется — иначе конфликт identity/vector clock при sync).
   Future<PasswordItem?> _persistRemote(AutofillRemoteResult remote) async {
     if (ref.read(sessionControllerProvider) is! SessionUnlocked) return null;
+
     try {
       final repo = ref.read(passwordsRepositoryProvider);
       final host = autofillHost(remote.host);
@@ -225,6 +221,7 @@ final class AutofillController extends Notifier<AutofillStatus> {
             ? remote.title
             : (remote.login.isNotEmpty ? remote.login : host),
       );
+
       await repo.add(item);
       await ref.read(autofillSyncProvider).invalidateCache();
       return item;
@@ -247,8 +244,10 @@ final class AutofillController extends Notifier<AutofillStatus> {
       url: req.webDomain,
       title: req.webDomain.isNotEmpty ? req.webDomain : req.username,
     );
+
     try {
       await ref.read(passwordsRepositoryProvider).add(item);
+      await ref.read(autofillSyncProvider).invalidateCache();
     } catch (e) {
       AppLogger.error('Autofill save failed (${e.runtimeType})');
     }
@@ -260,20 +259,24 @@ final class AutofillController extends Notifier<AutofillStatus> {
       _pending = true;
       return;
     }
+
     _syncing = true;
     try {
       do {
         _pending = false;
         if (_shuttingDown) return;
+
         final enabled =
             ref.read(settingsControllerProvider).value?.autofillEnabled ??
             false;
         final want = enabled;
+
         if (want && _server == null) {
           await _start();
         } else if (!want && _server != null) {
           await _stop();
         }
+
         state = _server != null
             ? AutofillStatus.running
             : (enabled ? AutofillStatus.stopped : AutofillStatus.disabled);
@@ -290,6 +293,7 @@ final class AutofillController extends Notifier<AutofillStatus> {
       _server = server;
       _writeDiscovery(server);
       _writeInstall();
+
       try {
         final stamp = AutofillPaths.launchStampFile();
         if (stamp.existsSync()) stamp.deleteSync();
@@ -306,6 +310,7 @@ final class AutofillController extends Notifier<AutofillStatus> {
     _server = null;
     _deleteDiscovery();
     _deleteInstall();
+
     try {
       await s?.stop();
     } catch (e) {
@@ -338,6 +343,7 @@ final class AutofillController extends Notifier<AutofillStatus> {
     if (ref.read(sessionControllerProvider) is! SessionUnlocked) {
       return {'error': 'locked'};
     }
+
     try {
       final items = await ref.read(passwordsRepositoryProvider).getAll();
       final matched = items
@@ -350,9 +356,11 @@ final class AutofillController extends Notifier<AutofillStatus> {
             .read(crossDeviceAutofillLookupProvider)
             .lookup(url);
         if (remote == null) return {'passwords': []};
+
         if (ref.read(sessionControllerProvider) is! SessionUnlocked) {
           return {'error': 'locked'};
         }
+
         final saved = await _persistRemote(remote);
         return {
           'passwords': [
@@ -396,6 +404,7 @@ final class AutofillController extends Notifier<AutofillStatus> {
     final now = DateTime.now();
     final last = _lastUnlockAttempt;
     _lastUnlockAttempt = now;
+
     if (last != null &&
         now.difference(last) < const Duration(milliseconds: 1500)) {
       return {'error': 'throttled'};
