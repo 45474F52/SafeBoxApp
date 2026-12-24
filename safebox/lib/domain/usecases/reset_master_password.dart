@@ -15,9 +15,11 @@ enum ResetMasterPasswordStatus { success, failed }
 
 /// Происхождение oldKey.
 /// [knownPassword] — пользователь знает текущий пароль, guard не нужен.
-/// [emergencyRecovery] — reset без знания пароля (shares/мнемоника),
-/// разрешён только при активном emergency mode.
-enum ResetPasswordMode { knownPassword, emergencyRecovery }
+/// [mnemonicRecovery] — владелец восстанавливает доступ своей recovery-фразой:
+/// владение доказывает verifyKey, emergency mode не требуется.
+/// [emergencyRecovery] — reset по shares (Digital Emergency) без знания пароля:
+/// разрешён только при активном emergency mode (истёк период неактивности).
+enum ResetPasswordMode { knownPassword, mnemonicRecovery, emergencyRecovery }
 
 final class ResetMasterPasswordResult {
   const ResetMasterPasswordResult(
@@ -65,6 +67,13 @@ final class ResetMasterPassword {
     if (mode == ResetPasswordMode.emergencyRecovery &&
         !await _emergencyAccess.isEmergencyModeActive()) {
       throw AuthException('emergency_not_active');
+    }
+
+    // Reset без пароля: владение oldKey доказываем ДО перешифрования —
+    // чужая/устаревшая мнемоника не должна трогать файлы vault.
+    if (mode != ResetPasswordMode.knownPassword &&
+        !await _masterKey.verifyKey(oldKey)) {
+      throw AuthException('recovery_invalid_key');
     }
 
     EmergencyAccessConfig? legacyConfig;

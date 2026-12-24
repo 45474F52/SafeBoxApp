@@ -162,13 +162,6 @@ class ResetPasswordController extends Notifier<ResetPasswordState> {
     VaultKey? oldKey;
 
     try {
-      // P0 №4: fail fast до деривации ключа (Argon2).
-      if (!await ref
-          .read(emergencyAccessRepositoryProvider)
-          .isEmergencyModeActive()) {
-        return _fail('emergencyNotActive');
-      }
-
       final crypto = ref.read(recoveryCryptoProvider);
       if (!await crypto.validateMnemonic(Sensitive(mnemonic.trim()))) {
         return _fail('recoveryInvalidMnemonic');
@@ -185,10 +178,13 @@ class ResetPasswordController extends Notifier<ResetPasswordState> {
         biometrics: ref.read(biometricsRepositoryProvider),
       );
 
+      // Мнемоника — recovery владельца: emergency mode не требуется.
+      // Владение ключом проверяется через verifyKey внутри use case
+      // (до перешифрования vault).
       final result = await useCase(
         oldKey: oldKey,
         newPassword: newPassword,
-        mode: ResetPasswordMode.emergencyRecovery,
+        mode: ResetPasswordMode.mnemonicRecovery,
       );
 
       switch (result.status) {
