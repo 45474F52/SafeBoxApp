@@ -5274,4 +5274,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get resetPasswordUsbKeyWarning =>
       'If you sign in with a USB key: after this reset it becomes invalid. Rewrite it in Settings → Security.';
+
+  @override
+  String get usbKeyGrantDrive => 'Select USB drive';
 }

@@ -5364,4 +5364,7 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get resetPasswordUsbKeyWarning =>
       'Если вы входите по USB-ключу: после этого сброса он станет невалидным. Перезапишите его в Настройках → Безопасность.';
+
+  @override
+  String get usbKeyGrantDrive => 'Выбрать USB-накопитель';
 }

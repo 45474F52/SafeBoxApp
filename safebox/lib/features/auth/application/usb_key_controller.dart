@@ -1,21 +1,29 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/providers/contracts.dart';
 import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/core/error/auth_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
+import 'package:safebox/data/platform/android_usb_key_storage.dart';
+import 'package:safebox/data/platform/desktop_usb_key_storage.dart';
 import 'package:safebox/data/platform/usb_key_service.dart';
+import 'package:safebox/data/platform/usb_key_storage.dart';
 import 'package:safebox/domain/entities/usb_key_info.dart';
+
+final usbKeyStorageProvider = Provider<UsbKeyStorage>((ref) {
+  return Platform.isAndroid ? AndroidUsbKeyStorage() : DesktopUsbKeyStorage();
+});
 
 final usbKeyServiceProvider = Provider<UsbKeyService>((ref) {
   return UsbKeyService(
     cipher: ref.watch(vaultCipherProvider),
     masterKey: ref.watch(masterKeyServiceProvider),
     audit: ref.watch(auditLogRepositoryProvider),
+    storage: ref.watch(usbKeyStorageProvider),
   );
 });
 
-/// Подключённые флешки с ключом. LoginScreen инвалидирует по таймеру,
-/// настройки — после создания/удаления и по кнопке refresh.
 final usbKeyScanProvider = FutureProvider.autoDispose<List<UsbKeyLocation>>((
   ref,
 ) async {
@@ -56,7 +64,6 @@ final class UsbLoginController extends Notifier<bool> {
   @override
   bool build() => false;
 
-  /// null = успех (сессия открыта), иначе ошибка для UI.
   Future<UsbLoginFailure?> unlock({
     required String drivePath,
     required String pin,

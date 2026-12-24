@@ -75,19 +75,26 @@ class _UsbKeyCreateDialogState extends ConsumerState<UsbKeyCreateDialog> {
   }
 
   Future<void> _pickFolder() async {
-    final path = await FilePickerPlatform.instance.getDirectoryPath(
-      dialogTitle: context.l10n.usbKeyPickFolder,
-    );
-    if (path == null || !mounted) return;
-    final segments = path
-        .split(Platform.pathSeparator)
-        .where((s) => s.isNotEmpty);
-    final drive = UsbDrive(
-      path: path,
-      displayName: segments.isEmpty ? path : segments.last,
-    );
+    UsbDrive? drive;
+    if (Platform.isAndroid) {
+      drive = await ref.read(usbKeyStorageProvider).grantDrive();
+    } else {
+      final path = await FilePickerPlatform.instance.getDirectoryPath(
+        dialogTitle: context.l10n.usbKeyPickFolder,
+      );
+      if (path != null) {
+        final segments = path
+            .split(Platform.pathSeparator)
+            .where((s) => s.isNotEmpty);
+        drive = UsbDrive(
+          path: path,
+          displayName: segments.isEmpty ? path : segments.last,
+        );
+      }
+    }
+    if (drive == null || !mounted) return;
     setState(() {
-      _drives = [drive, ..._drives.where((d) => d.path != path)];
+      _drives = [drive!, ..._drives.where((d) => d.path != drive!.path)];
       _selected = drive;
     });
   }
@@ -212,8 +219,9 @@ class _UsbKeyCreateDialogState extends ConsumerState<UsbKeyCreateDialog> {
                     onChanged: _submitting
                         ? null
                         : (value) {
-                            if (value != null)
+                            if (value != null) {
                               setState(() => _selected = value);
+                            }
                           },
                     decoration: InputDecoration(
                       labelText: context.l10n.usbKeySelectDrive,
@@ -224,7 +232,11 @@ class _UsbKeyCreateDialogState extends ConsumerState<UsbKeyCreateDialog> {
                   child: TextButton.icon(
                     onPressed: _submitting ? null : _pickFolder,
                     icon: const Icon(Icons.folder_open),
-                    label: Text(context.l10n.usbKeyPickFolder),
+                    label: Text(
+                      Platform.isAndroid
+                          ? context.l10n.usbKeyGrantDrive
+                          : context.l10n.usbKeyPickFolder,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 8),

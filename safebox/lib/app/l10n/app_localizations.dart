@@ -9219,6 +9219,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'If you sign in with a USB key: after this reset it becomes invalid. Rewrite it in Settings → Security.'**
   String get resetPasswordUsbKeyWarning;
+
+  /// No description provided for @usbKeyGrantDrive.
+  ///
+  /// In en, this message translates to:
+  /// **'Select USB drive'**
+  String get usbKeyGrantDrive;
 }
 
 class _AppLocalizationsDelegate

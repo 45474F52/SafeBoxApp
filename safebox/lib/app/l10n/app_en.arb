@@ -2688,5 +2688,6 @@
     "usbKeyDeleteFailed": "Failed to delete the USB key",
     "usbKeySessionLocked": "Vault is locked",
     "usbKeyRotationWarning": "After a recovery reset with a new mnemonic (key rotation), the USB key becomes invalid and must be rewritten.",
-    "resetPasswordUsbKeyWarning": "If you sign in with a USB key: after this reset it becomes invalid. Rewrite it in Settings → Security."
+    "resetPasswordUsbKeyWarning": "If you sign in with a USB key: after this reset it becomes invalid. Rewrite it in Settings → Security.",
+    "usbKeyGrantDrive": "Select USB drive"
 }
