@@ -2,13 +2,12 @@ import 'package:desktop_drop/desktop_drop.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/app/theme/vault_entity_type.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
-import 'package:safebox/domain/usecases/import_passwords.dart';
-import 'package:safebox/features/settings/application/entity_labels.dart';
 import 'package:safebox/features/settings/application/import_controller.dart';
+import 'package:safebox/shared/layout/dialog_tokens.dart';
 
-/// Диалог импорта: выбор файла → прогресс (не закрывается) → отчёт.
 class ImportCsvDialog extends StatefulWidget {
   const ImportCsvDialog({super.key});
 
@@ -28,14 +27,13 @@ class _ImportCsvDialogState extends State<ImportCsvDialog> {
         final busy = async.isLoading;
         final state = async.value;
         final locked = busy || state is ImportSuccess;
-
         return PopScope(
           canPop: !busy,
           child: AlertDialog(
             scrollable: true,
             title: Text(context.l10n.import_title),
             content: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
+              constraints: const BoxConstraints(maxWidth: DialogTokens.large),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -53,7 +51,7 @@ class _ImportCsvDialogState extends State<ImportCsvDialog> {
                       for (final t in VaultEntityType.values)
                         DropdownMenuItem(
                           value: t,
-                          child: Text(entityTypeLabel(context.l10n, t)),
+                          child: Text(t.label(context.l10n)),
                         ),
                     ],
                   ),
@@ -175,7 +173,6 @@ class _ImportPickView extends StatelessWidget {
 
 class _ImportFailureText extends StatelessWidget {
   const _ImportFailureText({required this.messageKey});
-
   final String messageKey;
 
   @override
@@ -197,8 +194,7 @@ class _ImportFailureText extends StatelessWidget {
 
 class _ImportReport extends StatelessWidget {
   const _ImportReport({required this.result});
-
-  final ImportResult result;
+  final dynamic result;
 
   @override
   Widget build(BuildContext context) {

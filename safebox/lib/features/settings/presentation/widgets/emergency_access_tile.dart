@@ -24,9 +24,14 @@ class EmergencyAccessTile extends ConsumerWidget {
       icon = Icons.error_outline;
       iconColor = scheme.error;
     } else if (status.isLoading) {
-      subtitle = '—';
-      icon = Icons.chevron_right;
-      iconColor = scheme.onSurfaceVariant;
+      return ListTile(
+        leading: const Icon(Icons.family_restroom_outlined),
+        title: Text(context.l10n.settingsEmergencyAccess),
+        subtitle: const SizedBox(
+          height: 12,
+          child: LinearProgressIndicator(minHeight: 4),
+        ),
+      );
     } else if (config == null) {
       subtitle = context.l10n.emergencyStatusNotConfigured;
       icon = Icons.warning_amber;

@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:ui' as ui;
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -10,11 +9,12 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/app/providers/contracts.dart';
 import 'package:safebox/core/logging/app_logger.dart';
-import 'package:safebox/shared/layout/responsive_builder.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/features/recovery/application/emergency_setup_controller.dart';
+import 'package:safebox/shared/layout/responsive_builder.dart';
+import 'package:safebox/shared/theme/app_typography.dart';
 import 'package:safebox/shared/widgets/app_card.dart';
+import 'package:share_plus/share_plus.dart';
 
 class SharesScreen extends ConsumerStatefulWidget {
   const SharesScreen({super.key});
@@ -27,23 +27,19 @@ class _SharesScreenState extends ConsumerState<SharesScreen> {
   final Map<int, GlobalKey> _qrKeys = {
     for (var i = 0; i < 9; i++) i: GlobalKey(),
   };
-
   bool _isBusy = false;
 
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(emergencySetupControllerProvider);
-
     if (!state.hasGenerated) {
       return Scaffold(
         appBar: AppBar(title: Text(context.l10n.sharesTitle)),
         body: Center(child: Text(context.l10n.emergencyNotConfigured)),
       );
     }
-
     final shares = state.shares;
     final threshold = state.generatedThreshold;
-
     return Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.sharesTitle),
@@ -92,7 +88,6 @@ class _SharesScreenState extends ConsumerState<SharesScreen> {
                 ],
               ),
             ),
-
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Padding(
@@ -116,7 +111,6 @@ class _SharesScreenState extends ConsumerState<SharesScreen> {
                 ),
               ),
             ),
-
             Expanded(
               child: ListView.builder(
                 padding: const EdgeInsets.all(16),
@@ -144,7 +138,6 @@ class _SharesScreenState extends ConsumerState<SharesScreen> {
                 },
               ),
             ),
-
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               child: FilledButton(
@@ -160,7 +153,6 @@ class _SharesScreenState extends ConsumerState<SharesScreen> {
 
   Future<void> _guard(Future<void> Function() action) async {
     if (_isBusy) return;
-
     setState(() => _isBusy = true);
     try {
       await action();
@@ -214,7 +206,6 @@ class _SharesScreenState extends ConsumerState<SharesScreen> {
     } catch (e) {
       AppLogger.error('QR PNG save failed (${e.runtimeType})');
     }
-    // Фолбэк: текст фрагмента.
     await _saveTxt(index, data);
   }
 
@@ -232,7 +223,6 @@ class _SharesScreenState extends ConsumerState<SharesScreen> {
   Future<void> _sharePng(int index, String data) async {
     final title = context.l10n.emergencyShareTitle(index + 1);
     final png = await _renderPng(index);
-
     await SharePlus.instance.share(
       ShareParams(
         title: title,
@@ -254,7 +244,7 @@ class _SharesScreenState extends ConsumerState<SharesScreen> {
       ShareParams(
         title: context.l10n.emergencySharesTitle,
         text:
-            '${context.l10n.sharesShareAllText(shares.length, threshold)}\n\n$text',
+            '${context.l10n.sharesShareAllText(shares.length, threshold)}\n$text',
       ),
     );
   }
@@ -283,7 +273,6 @@ class _ShareCard extends StatelessWidget {
     required this.onSaveTxt,
     this.onSharePng,
   });
-
   final int index;
   final String share;
   final GlobalKey qrKey;
@@ -294,7 +283,6 @@ class _ShareCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: AppCard(
@@ -329,7 +317,6 @@ class _ShareCard extends StatelessWidget {
                 ],
               ),
             ),
-
             RepaintBoundary(
               key: qrKey,
               child: Container(
@@ -343,17 +330,15 @@ class _ShareCard extends StatelessWidget {
                 ),
               ),
             ),
-
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: SelectableText(
                 share,
                 maxLines: 3,
-                style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                style: AppTypography.mono(context),
                 textAlign: TextAlign.center,
               ),
             ),
-
             Padding(
               padding: const EdgeInsets.all(16),
               child: Wrap(

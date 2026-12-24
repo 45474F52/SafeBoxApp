@@ -16,6 +16,7 @@ import 'package:safebox/features/auth/application/usb_key_controller.dart';
 import 'package:safebox/features/auth/presentation/widgets/usb_pin_dialog.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_secure_field.dart';
+import 'package:safebox/shared/widgets/lockout_timer.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -30,10 +31,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _isLoading = false;
   bool _biometricsAttempted = false;
   String? _errorMessage;
-  DateTime? _lockoutEnd;
-  Timer? _lockTimer;
-  Timer? _usbScanTimer;
   int? _remainingAttempts;
+  Timer? _usbScanTimer;
+  late final LockoutTimer _lockout = LockoutTimer(
+    onTick: () {
+      if (mounted) setState(() {});
+    },
+  );
 
   @override
   void initState() {
@@ -43,7 +47,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   void dispose() {
-    _lockTimer?.cancel();
+    _lockout.dispose();
     _usbScanTimer?.cancel();
     _passwordController.dispose();
     super.dispose();
@@ -57,13 +61,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       context.go('/create-master');
       return;
     }
-
     if (UsbKeyService.isSupported) {
       _usbScanTimer = Timer.periodic(const Duration(seconds: 3), (_) {
         if (mounted) ref.invalidate(usbKeyScanProvider);
       });
     }
-
     final Duration? remaining;
     try {
       remaining = await service.passwordLockoutRemaining();
@@ -74,10 +76,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
     if (!mounted) return;
     if (remaining != null) {
-      _startLockout(remaining);
+      _lockout.start(remaining);
       return;
     }
-
     final available = await ref.read(biometricsLoginAvailableProvider.future);
     if (!mounted || !available || _biometricsAttempted) return;
     await _unlockWithBiometrics();
@@ -90,18 +91,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _isLoading = true;
       _errorMessage = null;
     });
-
     final messages = AndroidAuthMessages(
       signInTitle: context.l10n.biometricSignInTitle,
       signInHint: '',
       cancelButton: context.l10n.biometricCancelButton,
     );
-
     final errorKey = await ref
         .read(biometricsLoginControllerProvider.notifier)
         .unlock(reason: context.l10n.biometricSignInHint, messages: messages);
     if (!mounted) return;
-
     if (errorKey == null) {
       context.go('/vault/passwords');
       return;
@@ -125,20 +123,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       context.go('/vault/passwords');
       return;
     }
-    // Флешку могли вынуть; PIN-ошибки могли включить общий lockout.
     ref.invalidate(usbKeyScanProvider);
     final remaining = await ref
         .read(masterKeyServiceProvider)
         .passwordLockoutRemaining();
     if (!mounted || remaining == null) return;
-    _startLockout(remaining);
+    _lockout.start(remaining);
   }
 
   Future<void> _onSubmit() async {
-    if (_lockoutEnd != null) return;
+    if (_lockout.isActive) return;
     if (ref.read(usbLoginControllerProvider)) return;
     if (!_formKey.currentState!.validate()) return;
-
     setState(() {
       _isLoading = true;
       _errorMessage = null;
@@ -154,7 +150,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _passwordController.clear();
       final retryAfter = e.retryAfter;
       if (retryAfter != null) {
-        _startLockout(retryAfter);
+        _lockout.start(retryAfter);
+        setState(() {
+          _isLoading = false;
+          _remainingAttempts = null;
+          _errorMessage = null;
+        });
       } else {
         setState(() {
           _isLoading = false;
@@ -176,54 +177,23 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
-  void _startLockout(Duration retryAfter) {
-    _lockTimer?.cancel();
-    setState(() {
-      _isLoading = false;
-      _lockoutEnd = DateTime.now().add(retryAfter);
-      _remainingAttempts = null;
-      _errorMessage = null;
-    });
-    _lockTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted) return;
-      final end = _lockoutEnd;
-      if (end == null || !DateTime.now().isBefore(end)) {
-        _lockTimer?.cancel();
-        _lockTimer = null;
-        setState(() => _lockoutEnd = null);
-      } else {
-        setState(() {});
-      }
-    });
-  }
-
-  String _formatRetry(Duration left) {
-    final total = (left.inMilliseconds / 1000).ceil();
-    if (total < 60) return context.l10n.loginRetrySeconds(total);
-    return context.l10n.loginRetryClock(
-      (total ~/ 60).toString(),
-      (total % 60).toString().padLeft(2, '0'),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final biometricsAvailable =
         ref.watch(biometricsLoginAvailableProvider).value ?? false;
-    final lockEnd = _lockoutEnd;
-    final locked = lockEnd != null && DateTime.now().isBefore(lockEnd);
+    final locked = _lockout.isActive;
     final attemptsLeft = _remainingAttempts;
     final usbBusy = ref.watch(usbLoginControllerProvider);
     final usbLocations =
         ref.watch(usbKeyScanProvider).value ?? const <UsbKeyLocation>[];
+    final biometricsBusy = ref.watch(biometricsLoginControllerProvider);
 
     String? errorText = _errorMessage;
     if (locked) {
       errorText = context.l10n.loginLockedOut(
-        _formatRetry(lockEnd.difference(DateTime.now())),
+        formatLockoutRetry(context.l10n, _lockout.remaining),
       );
     }
-    final biometricsBusy = ref.watch(biometricsLoginControllerProvider);
 
     return Scaffold(
       body: SafeArea(

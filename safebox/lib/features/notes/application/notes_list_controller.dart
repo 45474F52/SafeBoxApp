@@ -57,6 +57,13 @@ class NotesListController extends AsyncNotifier<NotesListViewState> {
     return _reload(const NotesListFilters(), isInitial: true);
   }
 
+  void dismissRefreshError() {
+    final value = state.value;
+    if (value is NotesListLoaded && value.refreshErrorKey != null) {
+      state = AsyncData(value.copyWith(refreshErrorKey: null));
+    }
+  }
+
   Future<void> refresh() async {
     final current = state.value;
     if (current is! NotesListLoaded) return;

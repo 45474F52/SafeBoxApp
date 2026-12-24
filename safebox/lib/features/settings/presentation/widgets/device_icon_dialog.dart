@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/app/theme/device_icon.dart';
 import 'package:safebox/domain/entities/device_icon.dart';
+import 'package:safebox/shared/layout/dialog_tokens.dart';
 
-const double _kDialogWidth = 320;
 const double _kGridGap = 8;
 const double _kCellWidth = 68;
 const double _kIconBox = 40;
@@ -14,18 +14,16 @@ const double _kRadius = 12;
 
 class DeviceIconDialog extends StatelessWidget {
   const DeviceIconDialog({super.key, required this.initial});
-
   final DeviceIcon initial;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-
     return AlertDialog(
       title: Text(context.l10n.settingsDeviceIcon),
       content: SingleChildScrollView(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: _kDialogWidth),
+          constraints: const BoxConstraints(maxWidth: DialogTokens.small),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -35,8 +33,6 @@ class DeviceIconDialog extends StatelessWidget {
                 style: theme.textTheme.bodySmall,
               ),
               const SizedBox(height: 12),
-              // Wrap умеет считать intrinsics, в отличие от LayoutBuilder:
-              // AlertDialog меряет контент через IntrinsicWidth.
               Center(
                 child: Wrap(
                   alignment: WrapAlignment.center,
@@ -75,7 +71,6 @@ class _IconCell extends StatelessWidget {
     required this.selected,
     required this.onTap,
   });
-
   final DeviceIcon icon;
   final bool selected;
   final VoidCallback onTap;
@@ -85,7 +80,6 @@ class _IconCell extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final label = icon.label(context.l10n);
-
     return Semantics(
       button: true,
       selected: selected,

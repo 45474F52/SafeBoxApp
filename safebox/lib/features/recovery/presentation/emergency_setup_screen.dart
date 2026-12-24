@@ -7,15 +7,29 @@ import 'package:safebox/features/recovery/application/emergency_setup_controller
 import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_card.dart';
 import 'package:safebox/shared/widgets/app_confirm_dialog.dart';
+import 'package:safebox/shared/widgets/app_error_retry.dart';
 
 class EmergencySetupScreen extends ConsumerWidget {
   const EmergencySetupScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final configAsync = ref.watch(emergencyAccessConfigProvider);
+
+    if (configAsync.hasError) {
+      return Scaffold(
+        appBar: AppBar(title: Text(context.l10n.emergencyAccessSetup)),
+        body: AppErrorRetry(
+          message: context.l10n.emergencyConfigLoadFailed,
+          retryLabel: context.l10n.commonRetry,
+          onRetry: () => ref.invalidate(emergencyAccessConfigProvider),
+        ),
+      );
+    }
+
+    final active = configAsync.value;
     final state = ref.watch(emergencySetupControllerProvider);
     final controller = ref.read(emergencySetupControllerProvider.notifier);
-    final active = ref.watch(emergencyAccessConfigProvider).value;
 
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.emergencyAccessSetup)),

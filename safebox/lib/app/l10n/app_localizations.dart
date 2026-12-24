@@ -3946,6 +3946,12 @@ abstract class AppLocalizations {
   /// **'Documents'**
   String get identitiesSectionDocuments;
 
+  /// No description provided for @identitiesSectionAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get identitiesSectionAddress;
+
   /// No description provided for @identitiesSectionNotes.
   ///
   /// In en, this message translates to:
@@ -3981,6 +3987,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Phone'**
   String get identitiesFieldPhone;
+
+  /// No description provided for @identitiesFieldStreet.
+  ///
+  /// In en, this message translates to:
+  /// **'Street'**
+  String get identitiesFieldStreet;
+
+  /// No description provided for @identitiesFieldCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get identitiesFieldCity;
+
+  /// No description provided for @identitiesFieldRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Region'**
+  String get identitiesFieldRegion;
+
+  /// No description provided for @identitiesFieldPostalCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Postal'**
+  String get identitiesFieldPostalCode;
+
+  /// No description provided for @identitiesFieldCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get identitiesFieldCountry;
 
   /// No description provided for @identitiesFieldNotes.
   ///

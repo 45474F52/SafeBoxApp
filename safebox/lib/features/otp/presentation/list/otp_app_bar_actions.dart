@@ -8,11 +8,8 @@ import 'package:safebox/features/otp/application/otp_scan_controller.dart';
 import 'package:safebox/features/otp/presentation/scan/otp_scan_flow.dart';
 import 'package:safebox/features/otp/presentation/scan/otp_scan_messages.dart';
 import 'package:safebox/features/otp/presentation/scan/widgets/otp_qr_confirm_dialog.dart';
+import 'package:safebox/shared/widgets/app_confirm_dialog.dart';
 
-/// Локальные кнопки вкладки «OTP» для заголовочного ряда оболочки.
-/// QR-сканирование доступно ВСЕГДА на мобильных (это основной способ
-/// добавления первой записи); selection и «удалить всё» — только при
-/// непустом списке.
 class OtpAppBarActions extends ConsumerWidget {
   const OtpAppBarActions({super.key});
 
@@ -26,7 +23,6 @@ class OtpAppBarActions extends ConsumerWidget {
             : 0,
       ),
     );
-
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -89,19 +85,13 @@ class OtpAppBarActions extends ConsumerWidget {
   ) async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(context.l10n.otpDeleteAllConfirmTitle),
-        content: Text(context.l10n.otpDeleteAllConfirmMessage(count)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(context.l10n.cancel),
-          ),
-          FilledButton.tonal(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(context.l10n.otpDelete),
-          ),
-        ],
+      builder: (ctx) => AppConfirmDialog(
+        title: ctx.l10n.otpDeleteAllConfirmTitle,
+        message: ctx.l10n.otpDeleteAllConfirmMessage(count),
+        confirmLabel: ctx.l10n.otpDelete,
+        cancelLabel: ctx.l10n.cancel,
+        icon: Icons.delete_forever,
+        destructive: true,
       ),
     );
     if (!context.mounted || ok != true) return;

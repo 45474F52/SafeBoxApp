@@ -20,11 +20,13 @@ class DeviceSection extends ConsumerStatefulWidget {
 
 class _DeviceSectionState extends ConsumerState<DeviceSection> {
   final TextEditingController _aliasController = TextEditingController();
+  final FocusNode _aliasFocus = FocusNode();
 
   @override
   void initState() {
     super.initState();
     _aliasController.text = widget.settings.deviceAlias;
+    _aliasFocus.addListener(_onAliasFocusChange);
   }
 
   @override
@@ -39,23 +41,25 @@ class _DeviceSectionState extends ConsumerState<DeviceSection> {
 
   @override
   void dispose() {
+    _aliasFocus.removeListener(_onAliasFocusChange);
+    _aliasFocus.dispose();
     _aliasController.dispose();
     super.dispose();
   }
 
+  void _onAliasFocusChange() {
+    if (!_aliasFocus.hasFocus) {
+      _saveAlias(
+        ref.read(settingsControllerProvider.notifier),
+        _aliasController.text,
+      );
+    }
+  }
+
   void _saveAlias(SettingsController controller, String value) {
     final alias = value.trim();
-
-    if (_aliasController.text != alias) {
-      _aliasController.text = alias;
-    }
-
-    if (alias == widget.settings.deviceAlias) {
-      return;
-    }
-
-    FocusScope.of(context).unfocus();
-
+    if (_aliasController.text != alias) _aliasController.text = alias;
+    if (alias == widget.settings.deviceAlias) return;
     saveSetting(context, () => controller.setDeviceAlias(alias));
   }
 

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
+import 'package:safebox/shared/theme/app_typography.dart';
 import 'package:safebox/shared/widgets/app_card.dart';
 
 class NewMnemonicStep extends StatefulWidget {
@@ -12,7 +13,6 @@ class NewMnemonicStep extends StatefulWidget {
     required this.onConfirm,
     this.isSubmitting = false,
   });
-
   final Sensitive<String> mnemonic;
   final VoidCallback onConfirm;
   final bool isSubmitting;
@@ -27,6 +27,7 @@ class _NewMnemonicStepState extends State<NewMnemonicStep> {
 
   Future<void> _copy() async {
     await Clipboard.setData(ClipboardData(text: widget.mnemonic.value));
+    if (!mounted) return;
     setState(() => _copied = true);
     Future.delayed(const Duration(seconds: 2), () {
       if (mounted) setState(() => _copied = false);
@@ -36,7 +37,6 @@ class _NewMnemonicStepState extends State<NewMnemonicStep> {
   @override
   Widget build(BuildContext context) {
     final words = widget.mnemonic.value.split(' ');
-
     return AbsorbPointer(
       absorbing: widget.isSubmitting,
       child: CenteredScrollLayout(
@@ -72,7 +72,7 @@ class _NewMnemonicStepState extends State<NewMnemonicStep> {
                     Chip(
                       label: Text(
                         '${i + 1}. ${words[i]}',
-                        style: const TextStyle(fontFamily: 'monospace'),
+                        style: AppTypography.mono(context),
                       ),
                     ),
                 ],

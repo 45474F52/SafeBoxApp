@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/settings/application/reset_all_data_controller.dart';
+import 'package:safebox/shared/layout/dialog_tokens.dart';
 
-/// Чистый UI: возвращает true при подтверждённой фразе. Сброс — снаружи.
 class ResetDataDialog extends ConsumerStatefulWidget {
   const ResetDataDialog({super.key});
 
@@ -36,13 +36,12 @@ class _ResetDataDialogState extends ConsumerState<ResetDataDialog> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final errorText = _errorKey == null ? null : _message(_errorKey!);
-
     return AlertDialog(
       scrollable: true,
       icon: Icon(Icons.delete_forever_outlined, color: scheme.error),
       title: Text(context.l10n.resetDataTitle),
       content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 460),
+        constraints: const BoxConstraints(maxWidth: DialogTokens.small),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,

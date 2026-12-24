@@ -2,10 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/features/search/application/command_palette_controller.dart';
+import 'package:safebox/shared/utils/date_format.dart';
 import 'package:safebox/shared/widgets/app_error_retry.dart';
 import 'package:safebox/shared/widgets/app_skeleton_list.dart';
 
@@ -55,7 +55,6 @@ class _CommandPaletteScreenState extends ConsumerState<CommandPaletteScreen> {
     final state = async.value;
     final results = state?.results ?? const <CommandPaletteEntry>[];
     if (_highlight >= results.length) _highlight = 0;
-
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.escape): () => context.pop(),
@@ -98,32 +97,48 @@ class _CommandPaletteScreenState extends ConsumerState<CommandPaletteScreen> {
               ),
               data: (data) => switch ((
                 data.query.trim().isEmpty,
-                data.isSearching,
                 results.isEmpty,
               )) {
-                (true, _, _) => _Hint(
+                (true, _) => _Hint(
                   icon: Icons.search,
                   title: context.l10n.commandPaletteEmptyQueryTitle,
                   description: context.l10n.commandPaletteEmptyQueryDescription,
                 ),
-                (_, true, _) => const AppSkeletonList(
-                  itemCount: 4,
-                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                ),
-                (_, _, true) => _Hint(
-                  icon: Icons.search_off,
-                  title: context.l10n.commandPaletteNoResultsTitle,
-                  description: context.l10n.commandPaletteNoResultsDescription,
-                ),
-                _ => ListView.builder(
-                  padding: _Tokens.listPadding,
-                  itemCount: results.length,
-                  itemBuilder: (context, index) => _PaletteTile(
-                    key: ValueKey(results[index].id),
-                    entry: results[index],
-                    selected: index == _highlight,
-                    onTap: () => _open(results[index]),
-                  ),
+                (_, true) =>
+                  data.isSearching
+                      ? const AppSkeletonList(
+                          itemCount: 4,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+                        )
+                      : _Hint(
+                          icon: Icons.search_off,
+                          title: context.l10n.commandPaletteNoResultsTitle,
+                          description:
+                              context.l10n.commandPaletteNoResultsDescription,
+                        ),
+                _ => Stack(
+                  children: [
+                    ListView.builder(
+                      padding: _Tokens.listPadding,
+                      itemCount: results.length,
+                      itemBuilder: (context, index) => _PaletteTile(
+                        key: ValueKey(results[index].id),
+                        entry: results[index],
+                        selected: index == _highlight,
+                        onTap: () => _open(results[index]),
+                      ),
+                    ),
+                    if (data.isSearching)
+                      const Positioned(
+                        left: 0,
+                        right: 0,
+                        top: 0,
+                        child: LinearProgressIndicator(minHeight: 2),
+                      ),
+                  ],
                 ),
               },
             ),
@@ -141,7 +156,6 @@ class _PaletteTile extends StatelessWidget {
     required this.selected,
     required this.onTap,
   });
-
   final CommandPaletteEntry entry;
   final bool selected;
   final VoidCallback onTap;
@@ -151,10 +165,7 @@ class _PaletteTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final subtitle = entry.subtitle.isNotEmpty
         ? entry.subtitle
-        : DateFormat.yMMMd(
-            Localizations.localeOf(context).toLanguageTag(),
-          ).format(entry.updatedAt.toLocal());
-
+        : mediumDate(context, entry.updatedAt);
     return ListTile(
       selected: selected,
       selectedTileColor: scheme.surfaceContainerHighest,
@@ -185,7 +196,6 @@ class _Hint extends StatelessWidget {
     required this.title,
     required this.description,
   });
-
   final IconData icon;
   final String title;
   final String description;

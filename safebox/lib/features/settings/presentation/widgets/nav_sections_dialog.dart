@@ -2,10 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/entities/nav_section.dart';
+import 'package:safebox/shared/layout/dialog_tokens.dart';
 
 class NavSectionsDialog extends StatefulWidget {
   const NavSectionsDialog({super.key, required this.initial});
-
   final List<NavSection> initial;
 
   @override
@@ -31,11 +31,10 @@ class _NavSectionsDialogState extends State<NavSectionsDialog> {
     final theme = Theme.of(context);
     final canAdd = _selected.length < NavSection.maxBottomBar;
     final canRemove = _selected.length > NavSection.minBottomBar;
-
     return AlertDialog(
       title: Text(l10n.settingsNavPanel),
-      content: SizedBox(
-        width: 420,
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: DialogTokens.small),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,

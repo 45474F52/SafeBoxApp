@@ -2297,6 +2297,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get identitiesSectionDocuments => 'Documents';
 
   @override
+  String get identitiesSectionAddress => 'Address';
+
+  @override
   String get identitiesSectionNotes => 'Notes';
 
   @override
@@ -2313,6 +2316,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get identitiesFieldPhone => 'Phone';
+
+  @override
+  String get identitiesFieldStreet => 'Street';
+
+  @override
+  String get identitiesFieldCity => 'City';
+
+  @override
+  String get identitiesFieldRegion => 'Region';
+
+  @override
+  String get identitiesFieldPostalCode => 'Postal';
+
+  @override
+  String get identitiesFieldCountry => 'Country';
 
   @override
   String get identitiesFieldNotes => 'Notes';

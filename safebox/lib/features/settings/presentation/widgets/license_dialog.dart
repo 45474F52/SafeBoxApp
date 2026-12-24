@@ -1,19 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/shared/layout/dialog_tokens.dart';
 
-/// Показывает текст лицензии (MIT). Текст — юридический документ, не UI-строка,
-/// поэтому лежит в assets/files/LICENSE и не локализуется.
 class LicenseDialog extends StatelessWidget {
   const LicenseDialog({super.key, required this.text});
-
   final String text;
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
       title: Text(context.l10n.settingsLicense),
-      content: SizedBox(
-        width: 640,
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: DialogTokens.large),
         child: SingleChildScrollView(
           child: SelectableText(
             text,

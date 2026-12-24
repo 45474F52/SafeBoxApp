@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/shared/layout/dialog_tokens.dart';
 
-/// Подтверждение добавления из QR.
 class OtpQrConfirmDialog extends StatelessWidget {
   const OtpQrConfirmDialog({
     super.key,
@@ -11,7 +11,6 @@ class OtpQrConfirmDialog extends StatelessWidget {
     required this.digits,
     required this.periodSeconds,
   });
-
   final String issuer;
   final String account;
   final String algorithmLabel;
@@ -24,7 +23,7 @@ class OtpQrConfirmDialog extends StatelessWidget {
       scrollable: true,
       title: Text(context.l10n.otpQrConfirmTitle),
       content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 420),
+        constraints: const BoxConstraints(maxWidth: DialogTokens.small),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,7 +61,6 @@ class OtpQrConfirmDialog extends StatelessWidget {
 
 class _Row extends StatelessWidget {
   const _Row({required this.label, required this.value});
-
   final String label;
   final String value;
 

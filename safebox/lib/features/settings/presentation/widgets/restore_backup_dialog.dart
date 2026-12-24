@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/shared/layout/dialog_tokens.dart';
 import 'package:safebox/shared/widgets/app_secure_field.dart';
 
 class RestoreBackupDialog extends StatefulWidget {
@@ -40,27 +41,30 @@ class _RestoreBackupDialogState extends State<RestoreBackupDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       title: Text(context.l10n.cloudBackupRestore),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          OutlinedButton.icon(
-            onPressed: _pickFile,
-            icon: const Icon(Icons.folder_open),
-            label: Text(
-              _fileName ?? context.l10n.cloudBackupSelectFile,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: DialogTokens.small),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            OutlinedButton.icon(
+              onPressed: _pickFile,
+              icon: const Icon(Icons.folder_open),
+              label: Text(
+                _fileName ?? context.l10n.cloudBackupSelectFile,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
-          AppSecureField(
-            controller: _controller,
-            label: context.l10n.cloudBackupRestorePasswordTitle,
-            onChanged: (_) => setState(() => _error = null),
-            errorText: _error,
-          ),
-        ],
+            const SizedBox(height: 16),
+            AppSecureField(
+              controller: _controller,
+              label: context.l10n.cloudBackupRestorePasswordTitle,
+              onChanged: (_) => setState(() => _error = null),
+              errorText: _error,
+            ),
+          ],
+        ),
       ),
       actions: [
         TextButton(

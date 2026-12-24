@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/recovery/presentation/widgets/legacy_kit_dialogs.dart';
+import 'package:safebox/shared/widgets/app_snackbar.dart';
 
 enum LegacyKitFlowOutcome { regenerated, disabled, aborted }
 
@@ -48,13 +49,5 @@ void _showErrorSnackBar(BuildContext context, String key) {
     _ => context.l10n.resetPasswordFailed,
   };
 
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: Theme.of(context).colorScheme.errorContainer,
-        duration: const Duration(seconds: 2),
-      ),
-    );
+  AppSnackBar.error(context, message);
 }

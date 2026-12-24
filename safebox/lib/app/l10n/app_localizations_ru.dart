@@ -2345,6 +2345,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get identitiesSectionDocuments => 'Документы';
 
   @override
+  String get identitiesSectionAddress => 'Адрес';
+
+  @override
   String get identitiesSectionNotes => 'Заметки';
 
   @override
@@ -2361,6 +2364,21 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get identitiesFieldPhone => 'Телефон';
+
+  @override
+  String get identitiesFieldStreet => 'Улица';
+
+  @override
+  String get identitiesFieldCity => 'Город';
+
+  @override
+  String get identitiesFieldRegion => 'Регион';
+
+  @override
+  String get identitiesFieldPostalCode => 'Индекс';
+
+  @override
+  String get identitiesFieldCountry => 'Страна';
 
   @override
   String get identitiesFieldNotes => 'Заметки';
@@ -2926,7 +2944,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get emergencyConfigLoadFailed =>
-      'Не удалось загрузить аварийную конфигурацию';
+      'Не удалось загрузить настройки экстренного доступа';
 
   @override
   String get emergencyNotConfigured => 'Аварийный доступ не настроен';

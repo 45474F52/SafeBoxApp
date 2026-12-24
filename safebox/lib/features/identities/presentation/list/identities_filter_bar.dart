@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/identities/application/identities_list_state.dart';
+import 'package:safebox/shared/widgets/app_menu_chip.dart';
 
 class IdentitiesFilterBar extends StatelessWidget {
   const IdentitiesFilterBar({
@@ -46,107 +47,47 @@ class IdentitiesFilterBar extends StatelessWidget {
             onSelected: (_) => onHasPhoneToggle(),
           ),
           const SizedBox(width: 8),
-          _TagMenu(
+          AppMenuChip<String>(
             selected: filters.selectedTag,
-            tags: availableTags,
-            allLabel: context.l10n.identitiesFilterAllTags,
+            currentLabel:
+                filters.selectedTag ?? context.l10n.identitiesFilterAllTags,
             onSelected: onTagChanged,
+            options: [
+              AppMenuChipOption(
+                value: null,
+                label: context.l10n.identitiesFilterAllTags,
+              ),
+              for (final t in availableTags)
+                AppMenuChipOption(value: t, label: t),
+            ],
           ),
           const SizedBox(width: 8),
-          _SortMenu(
-            selected: filters.sortBy,
-            onSelected: onSortChanged,
-            labels: (
-              nameAsc: context.l10n.identitiesSortName,
-              updatedAtDesc: context.l10n.identitiesSortUpdated,
-            ),
+          AppMenuChip<IdentitiesSortBy>(
+            selected: null,
+            highlightWhenSelected: false,
+            currentLabel: _sortLabel(context, filters.sortBy),
+            onSelected: (v) {
+              if (v != null) onSortChanged(v);
+            },
+            options: [
+              AppMenuChipOption(
+                value: IdentitiesSortBy.nameAsc,
+                label: context.l10n.identitiesSortName,
+              ),
+              AppMenuChipOption(
+                value: IdentitiesSortBy.updatedAtDesc,
+                label: context.l10n.identitiesSortUpdated,
+              ),
+            ],
           ),
         ],
       ),
     );
   }
-}
 
-class _TagMenu extends StatelessWidget {
-  const _TagMenu({
-    required this.selected,
-    required this.tags,
-    required this.allLabel,
-    required this.onSelected,
-  });
-
-  final String? selected;
-  final List<String> tags;
-  final String allLabel;
-  final ValueChanged<String?> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    return PopupMenuButton<String?>(
-      child: FilterChip(
-        label: Text(selected ?? allLabel),
-        selected: selected != null,
-        onSelected: (_) {},
-      ),
-      itemBuilder: (context) => [
-        PopupMenuItem<String?>(
-          value: null,
-          onTap: () => onSelected(null),
-          child: Text(allLabel),
-        ),
-        ...tags.map(
-          (t) => PopupMenuItem<String?>(
-            value: t,
-            onTap: () => onSelected(t),
-            child: Text(t),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _SortMenu extends StatelessWidget {
-  const _SortMenu({
-    required this.selected,
-    required this.onSelected,
-    required this.labels,
-  });
-
-  final IdentitiesSortBy selected;
-  final ValueChanged<IdentitiesSortBy> onSelected;
-  final ({String nameAsc, String updatedAtDesc}) labels;
-
-  @override
-  Widget build(BuildContext context) {
-    return PopupMenuButton<IdentitiesSortBy>(
-      tooltip: '',
-      child: FilterChip(
-        label: Text(_currentLabel()),
-        selected: false,
-        onSelected: (_) {},
-      ),
-      itemBuilder: (context) => [
-        PopupMenuItem(
-          value: IdentitiesSortBy.nameAsc,
-          onTap: () => onSelected(IdentitiesSortBy.nameAsc),
-          child: Text(labels.nameAsc),
-        ),
-        PopupMenuItem(
-          value: IdentitiesSortBy.updatedAtDesc,
-          onTap: () => onSelected(IdentitiesSortBy.updatedAtDesc),
-          child: Text(labels.updatedAtDesc),
-        ),
-      ],
-    );
-  }
-
-  String _currentLabel() {
-    switch (selected) {
-      case IdentitiesSortBy.nameAsc:
-        return labels.nameAsc;
-      case IdentitiesSortBy.updatedAtDesc:
-        return labels.updatedAtDesc;
-    }
-  }
+  String _sortLabel(BuildContext context, IdentitiesSortBy sort) =>
+      switch (sort) {
+        IdentitiesSortBy.nameAsc => context.l10n.identitiesSortName,
+        IdentitiesSortBy.updatedAtDesc => context.l10n.identitiesSortUpdated,
+      };
 }

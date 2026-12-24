@@ -88,6 +88,17 @@ final class IdentitiesEditController extends Notifier<IdentitiesEditViewState> {
       _updateDraft((d) => d.copyWith(middleName: v));
   void setEmail(String v) => _updateDraft((d) => d.copyWith(email: v));
   void setPhone(String v) => _updateDraft((d) => d.copyWith(phone: v));
+  void setStreet(String v) =>
+      _updateDraft((d) => d.copyWith(address: d.address.copyWith(street: v)));
+  void setCity(String v) =>
+      _updateDraft((d) => d.copyWith(address: d.address.copyWith(city: v)));
+  void setRegion(String v) =>
+      _updateDraft((d) => d.copyWith(address: d.address.copyWith(region: v)));
+  void setPostalCode(String v) => _updateDraft(
+    (d) => d.copyWith(address: d.address.copyWith(postalCode: v)),
+  );
+  void setCountry(String v) =>
+      _updateDraft((d) => d.copyWith(address: d.address.copyWith(country: v)));
   void setNotes(Sensitive<String>? v) =>
       _updateDraft((d) => d.copyWith(notes: v));
 

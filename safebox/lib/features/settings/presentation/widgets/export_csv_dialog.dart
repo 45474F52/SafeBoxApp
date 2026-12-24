@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/app/theme/vault_entity_type.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
-import 'package:safebox/features/settings/application/entity_labels.dart';
+import 'package:safebox/shared/layout/dialog_tokens.dart';
 
 final class ExportCsvOptions {
   const ExportCsvOptions({
@@ -9,7 +10,6 @@ final class ExportCsvOptions {
     required this.fieldDelimiter,
     required this.withBom,
   });
-
   final VaultEntityType entityType;
   final String fieldDelimiter;
   final bool withBom;
@@ -68,7 +68,7 @@ class _ExportCsvDialogState extends State<ExportCsvDialog> {
       scrollable: true,
       title: Text(context.l10n.exportCsvTitle),
       content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560),
+        constraints: const BoxConstraints(maxWidth: DialogTokens.large),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -84,7 +84,7 @@ class _ExportCsvDialogState extends State<ExportCsvDialog> {
                 for (final t in VaultEntityType.values)
                   DropdownMenuItem(
                     value: t,
-                    child: Text(entityTypeLabel(context.l10n, t)),
+                    child: Text(t.label(context.l10n)),
                   ),
               ],
             ),
@@ -148,7 +148,6 @@ class _ExportCsvDialogState extends State<ExportCsvDialog> {
           child: Text(context.l10n.cancel),
         ),
         FilledButton(
-          // Было value.isEmpty — невалидный разделитель ('"', \r, \n) проходил.
           onPressed: _isValid
               ? () => Navigator.of(context).pop(
                   ExportCsvOptions(

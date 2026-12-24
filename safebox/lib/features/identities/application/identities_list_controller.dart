@@ -57,6 +57,13 @@ class IdentitiesListController extends AsyncNotifier<IdentitiesListViewState> {
     return _reload(const IdentitiesListFilters(), isInitial: true);
   }
 
+  void dismissRefreshError() {
+    final value = state.value;
+    if (value is IdentitiesListLoaded && value.refreshErrorKey != null) {
+      state = AsyncData(value.copyWith(refreshErrorKey: null));
+    }
+  }
+
   Future<void> refresh() async {
     final current = state.value;
     if (current is! IdentitiesListLoaded) return;

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/cards/application/cards_list_state.dart';
+import 'package:safebox/shared/widgets/app_menu_chip.dart';
 
 class CardsFilterBar extends StatelessWidget {
   const CardsFilterBar({
@@ -42,153 +43,61 @@ class CardsFilterBar extends StatelessWidget {
             onSelected: (_) => onExpiringToggle(),
           ),
           const SizedBox(width: 8),
-          _BankMenu(
+          AppMenuChip<String>(
             selected: filters.selectedBank,
-            banks: availableBanks,
-            allLabel: context.l10n.cardsFilterAllBanks,
+            currentLabel:
+                filters.selectedBank ?? context.l10n.cardsFilterAllBanks,
             onSelected: onBankChanged,
+            options: [
+              AppMenuChipOption(
+                value: null,
+                label: context.l10n.cardsFilterAllBanks,
+              ),
+              for (final b in availableBanks)
+                AppMenuChipOption(value: b, label: b),
+            ],
           ),
           const SizedBox(width: 8),
-          _TagMenu(
+          AppMenuChip<String>(
             selected: filters.selectedTag,
-            tags: availableTags,
-            allLabel: context.l10n.cardsFilterAllTags,
+            currentLabel:
+                filters.selectedTag ?? context.l10n.cardsFilterAllTags,
             onSelected: onTagChanged,
+            options: [
+              AppMenuChipOption(
+                value: null,
+                label: context.l10n.cardsFilterAllTags,
+              ),
+              for (final t in availableTags)
+                AppMenuChipOption(value: t, label: t),
+            ],
           ),
           const SizedBox(width: 8),
-          _SortMenu(
-            selected: filters.sortBy,
-            onSelected: onSortChanged,
-            labels: (
-              nameAsc: context.l10n.cardsSortName,
-              updatedAtDesc: context.l10n.cardsSortUpdated,
-            ),
+          AppMenuChip<CardsSortBy>(
+            selected: null,
+            highlightWhenSelected: false,
+            currentLabel: _sortLabel(context, filters.sortBy),
+            onSelected: (v) {
+              if (v != null) onSortChanged(v);
+            },
+            options: [
+              AppMenuChipOption(
+                value: CardsSortBy.nameAsc,
+                label: context.l10n.cardsSortName,
+              ),
+              AppMenuChipOption(
+                value: CardsSortBy.updatedAtDesc,
+                label: context.l10n.cardsSortUpdated,
+              ),
+            ],
           ),
         ],
       ),
     );
   }
-}
 
-class _BankMenu extends StatelessWidget {
-  const _BankMenu({
-    required this.selected,
-    required this.banks,
-    required this.allLabel,
-    required this.onSelected,
-  });
-
-  final String? selected;
-  final List<String> banks;
-  final String allLabel;
-  final ValueChanged<String?> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    return PopupMenuButton<String?>(
-      child: FilterChip(
-        label: Text(selected ?? allLabel),
-        selected: selected != null,
-        onSelected: (_) {},
-      ),
-      itemBuilder: (context) => [
-        PopupMenuItem<String?>(
-          value: null,
-          onTap: () => onSelected(null),
-          child: Text(allLabel),
-        ),
-        ...banks.map(
-          (b) => PopupMenuItem<String?>(
-            value: b,
-            onTap: () => onSelected(b),
-            child: Text(b),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _TagMenu extends StatelessWidget {
-  const _TagMenu({
-    required this.selected,
-    required this.tags,
-    required this.allLabel,
-    required this.onSelected,
-  });
-
-  final String? selected;
-  final List<String> tags;
-  final String allLabel;
-  final ValueChanged<String?> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    return PopupMenuButton<String?>(
-      child: FilterChip(
-        label: Text(selected ?? allLabel),
-        selected: selected != null,
-        onSelected: (_) {},
-      ),
-      itemBuilder: (context) => [
-        PopupMenuItem<String?>(
-          value: null,
-          onTap: () => onSelected(null),
-          child: Text(allLabel),
-        ),
-        ...tags.map(
-          (t) => PopupMenuItem<String?>(
-            value: t,
-            onTap: () => onSelected(t),
-            child: Text(t),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _SortMenu extends StatelessWidget {
-  const _SortMenu({
-    required this.selected,
-    required this.onSelected,
-    required this.labels,
-  });
-
-  final CardsSortBy selected;
-  final ValueChanged<CardsSortBy> onSelected;
-  final ({String nameAsc, String updatedAtDesc}) labels;
-
-  @override
-  Widget build(BuildContext context) {
-    return PopupMenuButton<CardsSortBy>(
-      tooltip: '',
-      child: FilterChip(
-        label: Text(_currentLabel()),
-        selected: false,
-        onSelected: (_) {},
-      ),
-      itemBuilder: (context) => [
-        PopupMenuItem(
-          value: CardsSortBy.nameAsc,
-          onTap: () => onSelected(CardsSortBy.nameAsc),
-          child: Text(labels.nameAsc),
-        ),
-        PopupMenuItem(
-          value: CardsSortBy.updatedAtDesc,
-          onTap: () => onSelected(CardsSortBy.updatedAtDesc),
-          child: Text(labels.updatedAtDesc),
-        ),
-      ],
-    );
-  }
-
-  String _currentLabel() {
-    switch (selected) {
-      case CardsSortBy.nameAsc:
-        return labels.nameAsc;
-      case CardsSortBy.updatedAtDesc:
-        return labels.updatedAtDesc;
-    }
-  }
+  String _sortLabel(BuildContext context, CardsSortBy sort) => switch (sort) {
+    CardsSortBy.nameAsc => context.l10n.cardsSortName,
+    CardsSortBy.updatedAtDesc => context.l10n.cardsSortUpdated,
+  };
 }

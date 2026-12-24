@@ -5,7 +5,7 @@ class AppSkeletonList extends StatefulWidget {
   const AppSkeletonList({
     super.key,
     this.itemCount = 5,
-    this.itemHeight = 72.0,
+    this.itemHeight = 88,
     this.padding = EdgeInsets.zero,
   });
 

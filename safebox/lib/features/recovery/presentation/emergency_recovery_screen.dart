@@ -16,6 +16,7 @@ import 'package:safebox/features/recovery/presentation/widgets/new_mnemonic_step
 import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_card.dart';
 import 'package:safebox/shared/widgets/app_password_field.dart';
+import 'package:safebox/shared/widgets/app_snackbar.dart';
 import 'package:safebox/shared/widgets/app_text_field.dart';
 import 'package:safebox/shared/widgets/app_error_retry.dart';
 import 'package:safebox/shared/widgets/app_form_skeleton.dart';
@@ -544,17 +545,11 @@ class _EmergencyRecoveryScreenState
   }
 
   void _toast(String message, {bool isError = false}) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: isError
-              ? Theme.of(context).colorScheme.errorContainer
-              : Theme.of(context).colorScheme.primaryContainer,
-          duration: const Duration(seconds: 2),
-        ),
-      );
+    if (isError) {
+      AppSnackBar.error(context, message);
+    } else {
+      AppSnackBar.success(context, message);
+    }
   }
 
   String _msg(String key) => switch (key) {

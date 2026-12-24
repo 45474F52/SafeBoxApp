@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
@@ -16,7 +15,6 @@ class ShareScreen extends ConsumerStatefulWidget {
     required this.entityType,
     required this.entityId,
   });
-
   final String entityType;
   final String entityId;
 
@@ -25,27 +23,13 @@ class ShareScreen extends ConsumerStatefulWidget {
 }
 
 class _ShareScreenState extends ConsumerState<ShareScreen> {
-  Timer? _ticker;
-
   ShareArgs get _args =>
       (entityType: widget.entityType, entityId: widget.entityId);
 
   @override
   void dispose() {
-    _ticker?.cancel();
+    // Ticket (qrData с ключом) уничтожается autoDispose-провайдером.
     super.dispose();
-    // Ticket (qrData с ключом внутри) уничтожается autoDispose-провайдером.
-  }
-
-  void _startTicker(ShareTicket ticket) {
-    _ticker?.cancel();
-    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted) return;
-      if (!ticket.expiresAt.isAfter(DateTime.now().toUtc())) {
-        _ticker?.cancel(); // истёк: экран остаётся, показываем «Обновить QR»
-      }
-      setState(() {});
-    });
   }
 
   String _resolveError(Object error) => error is ShareTooLargeException
@@ -54,10 +38,6 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(shareControllerProvider(_args), (prev, next) {
-      final ticket = next.value;
-      if (ticket != null && prev?.value == null) _startTicker(ticket);
-    });
     final state = ref.watch(shareControllerProvider(_args));
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.shareTitle)),
@@ -68,9 +48,8 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
           onRetry: () => ref.invalidate(shareControllerProvider(_args)),
           onClose: () => Navigator.of(context).pop(),
         ),
-        data: (ticket) => ShareQrContent(
+        data: (ticket) => _ShareQrCountdown(
           ticket: ticket,
-          remaining: ticket.expiresAt.difference(DateTime.now().toUtc()),
           onRefresh: () =>
               ref.read(shareControllerProvider(_args).notifier).refresh(),
           onClose: () => Navigator.of(context).pop(),
@@ -78,4 +57,45 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
       ),
     );
   }
+}
+
+/// Локальный countdown: тикает только этот виджет, экран с QR не ребилдится.
+class _ShareQrCountdown extends StatefulWidget {
+  const _ShareQrCountdown({
+    required this.ticket,
+    required this.onRefresh,
+    required this.onClose,
+  });
+  final ShareTicket ticket;
+  final VoidCallback onRefresh;
+  final VoidCallback onClose;
+
+  @override
+  State<_ShareQrCountdown> createState() => _ShareQrCountdownState();
+}
+
+class _ShareQrCountdownState extends State<_ShareQrCountdown> {
+  Timer? _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ShareQrContent(
+    ticket: widget.ticket,
+    remaining: widget.ticket.expiresAt.difference(DateTime.now().toUtc()),
+    onRefresh: widget.onRefresh,
+    onClose: widget.onClose,
+  );
 }

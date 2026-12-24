@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/notes/application/notes_list_controller.dart';
 import 'package:safebox/features/notes/application/notes_list_state.dart';
+import 'package:safebox/shared/widgets/app_confirm_dialog.dart';
 
 class NotesAppBarActions extends ConsumerWidget {
   const NotesAppBarActions({super.key});
@@ -18,7 +19,6 @@ class NotesAppBarActions extends ConsumerWidget {
       ),
     );
     if (count == 0) return const SizedBox.shrink();
-
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -44,19 +44,13 @@ class NotesAppBarActions extends ConsumerWidget {
   ) async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(context.l10n.notesDeleteAllConfirmTitle),
-        content: Text(context.l10n.notesDeleteAllConfirmMessage(count)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(context.l10n.cancel),
-          ),
-          FilledButton.tonal(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(context.l10n.notesDelete),
-          ),
-        ],
+      builder: (ctx) => AppConfirmDialog(
+        title: ctx.l10n.notesDeleteAllConfirmTitle,
+        message: ctx.l10n.notesDeleteAllConfirmMessage(count),
+        confirmLabel: ctx.l10n.notesDelete,
+        cancelLabel: ctx.l10n.cancel,
+        icon: Icons.delete_forever,
+        destructive: true,
       ),
     );
     if (!context.mounted || ok != true) return;

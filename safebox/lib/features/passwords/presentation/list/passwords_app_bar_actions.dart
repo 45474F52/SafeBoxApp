@@ -5,8 +5,6 @@ import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/passwords/application/passwords_list_controller.dart';
 import 'package:safebox/features/passwords/application/passwords_list_state.dart';
 
-/// Локальные кнопки вкладки «Пароли» для заголовочного ряда оболочки:
-/// анализ безопасности и вход в режим выделения. Скрыты при пустом списке.
 class PasswordsAppBarActions extends ConsumerWidget {
   const PasswordsAppBarActions({super.key});
 
@@ -20,7 +18,6 @@ class PasswordsAppBarActions extends ConsumerWidget {
       ),
     );
     if (!hasItems) return const SizedBox.shrink();
-
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

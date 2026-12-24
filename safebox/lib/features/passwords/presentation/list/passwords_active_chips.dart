@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart' hide FilterChip;
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/passwords/application/passwords_list_state.dart';
+import 'package:safebox/shared/utils/date_format.dart';
 import 'package:safebox/shared/widgets/filter_chip.dart';
 
 class PasswordsActiveChips extends StatelessWidget {
@@ -11,7 +12,6 @@ class PasswordsActiveChips extends StatelessWidget {
     required this.onClearHasTotp,
     required this.onClearStrength,
   });
-
   final PasswordsListFilters filters;
   final VoidCallback onClearDateRange;
   final VoidCallback onClearHasTotp;
@@ -20,11 +20,10 @@ class PasswordsActiveChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final chips = <Widget>[];
-
     if (filters.dateRange != null) {
       final r = filters.dateRange!;
       final label =
-          '${_fmt(r.start)} — ${_fmt(r.end)} '
+          '${shortDate(context, r.start)} — ${shortDate(context, r.end)} '
           '(${filters.dateField == PasswordsDateField.createdAt ? context.l10n.passwordsFilterCreated : context.l10n.passwordsFilterUpdated})';
       chips.add(FilterChip(label: label, onDeleted: onClearDateRange));
     }
@@ -48,9 +47,7 @@ class PasswordsActiveChips extends StatelessWidget {
       };
       chips.add(FilterChip(label: label, onDeleted: onClearStrength));
     }
-
     if (chips.isEmpty) return const SizedBox.shrink();
-
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: SingleChildScrollView(
@@ -59,7 +56,4 @@ class PasswordsActiveChips extends StatelessWidget {
       ),
     );
   }
-
-  String _fmt(DateTime d) =>
-      '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}';
 }

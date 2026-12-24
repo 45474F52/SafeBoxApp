@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:safebox/shared/layout/dialog_tokens.dart';
 
-/// Dumb-подтверждение: примитивы + возврат bool через pop.
 class AppConfirmDialog extends StatelessWidget {
   const AppConfirmDialog({
     super.key,
@@ -11,7 +11,6 @@ class AppConfirmDialog extends StatelessWidget {
     this.icon,
     this.destructive = false,
   });
-
   final String title;
   final String message;
   final String confirmLabel;
@@ -26,7 +25,7 @@ class AppConfirmDialog extends StatelessWidget {
       scrollable: true,
       title: Text(title),
       content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 420),
+        constraints: const BoxConstraints(maxWidth: DialogTokens.small),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,

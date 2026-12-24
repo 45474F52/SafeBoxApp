@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/settings/presentation/widgets/about_links.dart';
+import 'package:safebox/shared/layout/dialog_tokens.dart';
 
 class ContactsDialog extends StatelessWidget {
   const ContactsDialog({super.key});
@@ -10,8 +11,8 @@ class ContactsDialog extends StatelessWidget {
     return AlertDialog(
       title: Text(context.l10n.settingsContacts),
       contentPadding: const EdgeInsets.symmetric(vertical: 12),
-      content: SizedBox(
-        width: 360,
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: DialogTokens.small),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

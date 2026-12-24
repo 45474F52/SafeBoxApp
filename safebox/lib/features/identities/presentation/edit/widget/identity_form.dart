@@ -16,7 +16,6 @@ class IdentityForm extends ConsumerStatefulWidget {
     required this.state,
     required this.controller,
   });
-
   final IdentitiesEditViewState state;
   final IdentitiesEditController controller;
 
@@ -30,6 +29,11 @@ class _IdentityFormState extends ConsumerState<IdentityForm> {
   late final TextEditingController _middleNameCtl;
   late final TextEditingController _emailCtl;
   late final TextEditingController _phoneCtl;
+  late final TextEditingController _streetCtl;
+  late final TextEditingController _cityCtl;
+  late final TextEditingController _regionCtl;
+  late final TextEditingController _postalCtl;
+  late final TextEditingController _countryCtl;
   late final TextEditingController _notesCtl;
 
   @override
@@ -41,6 +45,11 @@ class _IdentityFormState extends ConsumerState<IdentityForm> {
     _middleNameCtl = TextEditingController(text: d.middleName);
     _emailCtl = TextEditingController(text: d.email);
     _phoneCtl = TextEditingController(text: d.phone);
+    _streetCtl = TextEditingController(text: d.address.street);
+    _cityCtl = TextEditingController(text: d.address.city);
+    _regionCtl = TextEditingController(text: d.address.region);
+    _postalCtl = TextEditingController(text: d.address.postalCode);
+    _countryCtl = TextEditingController(text: d.address.country);
     _notesCtl = TextEditingController(text: d.notes?.value ?? '');
   }
 
@@ -51,6 +60,11 @@ class _IdentityFormState extends ConsumerState<IdentityForm> {
     _middleNameCtl.dispose();
     _emailCtl.dispose();
     _phoneCtl.dispose();
+    _streetCtl.dispose();
+    _cityCtl.dispose();
+    _regionCtl.dispose();
+    _postalCtl.dispose();
+    _countryCtl.dispose();
     _notesCtl.dispose();
     super.dispose();
   }
@@ -59,19 +73,22 @@ class _IdentityFormState extends ConsumerState<IdentityForm> {
   void didUpdateWidget(covariant IdentityForm oldWidget) {
     super.didUpdateWidget(oldWidget);
     final d = widget.state.draft;
-
     _sync(_firstNameCtl, d.firstName);
     _sync(_lastNameCtl, d.lastName);
     _sync(_middleNameCtl, d.middleName);
     _sync(_emailCtl, d.email);
     _sync(_phoneCtl, d.phone);
+    _sync(_streetCtl, d.address.street);
+    _sync(_cityCtl, d.address.city);
+    _sync(_regionCtl, d.address.region);
+    _sync(_postalCtl, d.address.postalCode);
+    _sync(_countryCtl, d.address.country);
     _sync(_notesCtl, d.notes?.value ?? '');
   }
 
   @override
   Widget build(BuildContext context) {
     final errors = widget.state.errors;
-
     return ListView(
       padding: const EdgeInsets.all(16),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -107,7 +124,6 @@ class _IdentityFormState extends ConsumerState<IdentityForm> {
           textInputAction: TextInputAction.next,
           onChanged: widget.controller.setMiddleName,
         ),
-
         const SizedBox(height: 24),
         _SectionHeader(title: context.l10n.identitiesSectionContacts),
         AppTextField(
@@ -125,7 +141,58 @@ class _IdentityFormState extends ConsumerState<IdentityForm> {
           textInputAction: TextInputAction.next,
           onChanged: widget.controller.setPhone,
         ),
-
+        const SizedBox(height: 24),
+        _SectionHeader(title: context.l10n.identitiesSectionAddress),
+        AppTextField(
+          controller: _streetCtl,
+          label: context.l10n.identitiesFieldStreet,
+          textInputAction: TextInputAction.next,
+          onChanged: widget.controller.setStreet,
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(
+              child: AppTextField(
+                controller: _cityCtl,
+                label: context.l10n.identitiesFieldCity,
+                textInputAction: TextInputAction.next,
+                onChanged: widget.controller.setCity,
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: AppTextField(
+                controller: _regionCtl,
+                label: context.l10n.identitiesFieldRegion,
+                textInputAction: TextInputAction.next,
+                onChanged: widget.controller.setRegion,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(
+              child: AppTextField(
+                controller: _postalCtl,
+                label: context.l10n.identitiesFieldPostalCode,
+                keyboardType: TextInputType.number,
+                textInputAction: TextInputAction.next,
+                onChanged: widget.controller.setPostalCode,
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: AppTextField(
+                controller: _countryCtl,
+                label: context.l10n.identitiesFieldCountry,
+                onChanged: widget.controller.setCountry,
+              ),
+            ),
+          ],
+        ),
         const SizedBox(height: 24),
         _SectionHeader(title: context.l10n.identitiesSectionDocuments),
         ...widget.state.draft.documents.asMap().entries.map((entry) {
@@ -145,7 +212,6 @@ class _IdentityFormState extends ConsumerState<IdentityForm> {
           icon: const Icon(Icons.add),
           label: Text(context.l10n.identitiesAddDocument),
         ),
-
         const SizedBox(height: 24),
         _SectionHeader(title: context.l10n.identitiesSectionNotes),
         AppTextField(
@@ -206,8 +272,6 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
-/// Отдельный StatefulWidget для строки документа, чтобы управлять своими
-/// TextEditingController и не сбрасывать курсор при перерисовке списка.
 class _DocumentRow extends StatefulWidget {
   const _DocumentRow({
     required this.index,
@@ -215,7 +279,6 @@ class _DocumentRow extends StatefulWidget {
     required this.onChanged,
     required this.onRemove,
   });
-
   final int index;
   final IdentityDocument doc;
   final ValueChanged<IdentityDocument> onChanged;

@@ -57,6 +57,13 @@ class PasswordsListController extends AsyncNotifier<PasswordsListViewState> {
     return _reload(const PasswordsListFilters(), isInitial: true);
   }
 
+  void dismissRefreshError() {
+    final value = state.value;
+    if (value is PasswordsListLoaded && value.refreshErrorKey != null) {
+      state = AsyncData(value.copyWith(refreshErrorKey: null));
+    }
+  }
+
   Future<void> refresh() async {
     final current = state.value;
     if (current is! PasswordsListLoaded) return;

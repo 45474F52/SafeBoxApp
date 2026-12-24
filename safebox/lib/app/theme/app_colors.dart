@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 /// Универсальный класс для работы с цветами приложения.
-/// 
+///
 /// Все цвета автоматически адаптируются под светлую/тёмную тему.
 /// Для изменения главного цвета приложения - измените [primaryColor] в [AppTheme].
 class AppColors {
@@ -215,21 +215,6 @@ class AppColors {
   }) {
     return Theme.of(context).brightness == Brightness.dark ? dark : light;
   }
-
-  /// Получить цвет для strength indicator (пароли)
-  static Color getPasswordStrengthColor(double strength) {
-    if (strength >= 0.8) return Colors.green;
-    if (strength >= 0.5) return Colors.orange;
-    return Colors.red;
-  }
-
-  /// Получить цвет для таймера OTP
-  static Color getOtpTimerColor(int secondsLeft) {
-    if (secondsLeft < 5) return Colors.red;
-    if (secondsLeft < 10) return Colors.orange;
-    if (secondsLeft < 15) return Colors.amber;
-    return Colors.green;
-  }
 }
 
 /// Extension для удобного доступа к цветам из BuildContext
@@ -253,7 +238,8 @@ class AppColorsHelper {
   Color get textPrimary => AppColors.getTextPrimary(_context);
   Color get textSecondary => AppColors.getTextSecondary(_context);
   Color get textOnPrimary => AppColors.getTextOnPrimary(_context);
-  Color get textOnPrimaryContainer => AppColors.getTextOnPrimaryContainer(_context);
+  Color get textOnPrimaryContainer =>
+      AppColors.getTextOnPrimaryContainer(_context);
   Color get textError => AppColors.getTextError(_context);
   Color get textOnErrorContainer => AppColors.getTextOnErrorContainer(_context);
   Color get textDisabled => AppColors.getTextDisabled(_context);
@@ -262,7 +248,8 @@ class AppColorsHelper {
   Color get iconPrimary => AppColors.getIconPrimary(_context);
   Color get iconSecondary => AppColors.getIconSecondary(_context);
   Color get iconOnPrimary => AppColors.getIconOnPrimary(_context);
-  Color get iconOnPrimaryContainer => AppColors.getIconOnPrimaryContainer(_context);
+  Color get iconOnPrimaryContainer =>
+      AppColors.getIconOnPrimaryContainer(_context);
   Color get iconError => AppColors.getIconError(_context);
   Color get iconDisabled => AppColors.getIconDisabled(_context);
 

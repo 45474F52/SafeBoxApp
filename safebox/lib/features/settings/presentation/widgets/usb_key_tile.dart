@@ -9,6 +9,8 @@ import 'package:safebox/domain/entities/usb_key_info.dart';
 import 'package:safebox/features/auth/application/usb_key_controller.dart';
 import 'package:safebox/features/settings/presentation/widgets/settings_feedback.dart';
 import 'package:safebox/features/settings/presentation/widgets/usb_key_create_dialog.dart';
+import 'package:safebox/shared/widgets/app_confirm_dialog.dart';
+import 'package:safebox/shared/widgets/app_snackbar.dart';
 
 /// Секция «USB-ключ» внутри SecuritySection.
 /// Desktop (Windows/Linux) — полная работа; остальные платформы — «в разработке».
@@ -44,34 +46,25 @@ class _UsbKeyTileState extends ConsumerState<UsbKeyTile> {
         : loc.info.label;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (_) => AlertDialog(
-        title: Text(context.l10n.usbKeyDeleteConfirmTitle),
-        content: Text(context.l10n.usbKeyDeleteConfirm(label)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(context.l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(context.l10n.usbKeyDelete),
-          ),
-        ],
+      builder: (ctx) => AppConfirmDialog(
+        title: ctx.l10n.usbKeyDeleteConfirmTitle,
+        message: ctx.l10n.usbKeyDeleteConfirm(label),
+        confirmLabel: ctx.l10n.usbKeyDelete,
+        cancelLabel: ctx.l10n.cancel,
+        icon: Icons.usb_off,
+        destructive: true,
       ),
     );
     if (!mounted || confirmed != true) return;
-
     setState(() => _busy = true);
     try {
       await ref.read(usbKeyServiceProvider).deleteUsbKey(loc.drivePath);
       if (!mounted) return;
       ref.invalidate(usbKeyScanProvider);
-      showSettingsMessage(context, context.l10n.usbKeyDeletedMsg);
+      AppSnackBar.success(context, context.l10n.usbKeyDeletedMsg);
     } catch (e) {
       AppLogger.error('UsbKey delete failed (${e.runtimeType})');
-      if (mounted) {
-        showSettingsMessage(context, context.l10n.usbKeyDeleteFailed);
-      }
+      if (mounted) AppSnackBar.error(context, context.l10n.usbKeyDeleteFailed);
     } finally {
       if (mounted) setState(() => _busy = false);
     }

@@ -4,6 +4,7 @@ import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/security/master_password_strength.dart';
 import 'package:safebox/domain/security/master_password_strength_service.dart';
 import 'package:safebox/features/settings/application/change_master_password_controller.dart';
+import 'package:safebox/shared/layout/dialog_tokens.dart';
 import 'package:safebox/shared/widgets/app_secure_field.dart';
 import 'package:safebox/shared/widgets/master_password_strength_bar.dart';
 
@@ -93,7 +94,7 @@ class _ChangeMasterPasswordDialogState
         scrollable: true,
         title: Text(context.l10n.changeMasterPasswordTitle),
         content: ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 420, maxWidth: 1024),
+          constraints: const BoxConstraints(maxWidth: DialogTokens.large),
           child: AbsorbPointer(
             absorbing: state.isSubmitting,
             child: Column(

@@ -2,14 +2,14 @@ import 'package:desktop_drop/desktop_drop.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/app/theme/vault_entity_type.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/features/settings/application/encrypted_archive_import_controller.dart';
-import 'package:safebox/features/settings/application/entity_labels.dart';
 import 'package:safebox/features/settings/presentation/widgets/import_report.dart';
+import 'package:safebox/shared/layout/dialog_tokens.dart';
 import 'package:safebox/shared/widgets/app_secure_field.dart';
 
-/// Диалог импорта архива: тип → файл → пароль → отчёт.
 class ImportArchiveDialog extends ConsumerStatefulWidget {
   const ImportArchiveDialog({super.key});
 
@@ -51,14 +51,13 @@ class _ImportArchiveDialogState extends ConsumerState<ImportArchiveDialog> {
     final busy = async.isLoading;
     final state = async.value;
     final typeLocked = busy || state is ArchiveImportSuccess;
-
     return PopScope(
       canPop: !busy,
       child: AlertDialog(
         scrollable: true,
         title: Text(context.l10n.importArchiveTitle),
         content: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
+          constraints: const BoxConstraints(maxWidth: DialogTokens.large),
           child: DropTarget(
             onDragDone: (details) {
               if (!PlatformExtensions.isDesktop) return;
@@ -82,7 +81,7 @@ class _ImportArchiveDialogState extends ConsumerState<ImportArchiveDialog> {
                     for (final t in VaultEntityType.values)
                       DropdownMenuItem(
                         value: t,
-                        child: Text(entityTypeLabel(context.l10n, t)),
+                        child: Text(t.label(context.l10n)),
                       ),
                   ],
                 ),
@@ -171,7 +170,6 @@ class _PasswordStep extends StatelessWidget {
     required this.errorKey,
     required this.onChanged,
   });
-
   final TextEditingController text;
   final String? errorKey;
   final void Function(String) onChanged;
@@ -261,7 +259,6 @@ class _PickView extends StatelessWidget {
 
 class _FailureText extends StatelessWidget {
   const _FailureText({required this.messageKey});
-
   final String messageKey;
 
   @override

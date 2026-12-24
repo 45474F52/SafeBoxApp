@@ -56,6 +56,13 @@ class OtpListController extends AsyncNotifier<OtpListViewState> {
     return _reload(const OtpListFilters(), isInitial: true);
   }
 
+  void dismissRefreshError() {
+    final value = state.value;
+    if (value is OtpListLoaded && value.refreshErrorKey != null) {
+      state = AsyncData(value.copyWith(refreshErrorKey: null));
+    }
+  }
+
   Future<void> refresh() async {
     final current = state.value;
     if (current is! OtpListLoaded) return;

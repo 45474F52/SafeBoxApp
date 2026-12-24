@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,13 +11,11 @@ import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/domain/entities/usb_key_info.dart';
 import 'package:safebox/domain/session/session_state.dart';
 import 'package:safebox/features/auth/application/usb_key_controller.dart';
+import 'package:safebox/shared/layout/dialog_tokens.dart';
 import 'package:safebox/shared/widgets/app_secure_field.dart';
 
-/// Создание USB-ключа. [existing] != null — режим перезаписи.
-/// pop(true) = ключ записан.
 class UsbKeyCreateDialog extends ConsumerStatefulWidget {
   const UsbKeyCreateDialog({super.key, this.existing});
-
   final UsbKeyLocation? existing;
 
   @override
@@ -29,7 +26,6 @@ class _UsbKeyCreateDialogState extends ConsumerState<UsbKeyCreateDialog> {
   final _pin = TextEditingController();
   final _repeat = TextEditingController();
   final _label = TextEditingController();
-
   List<UsbDrive> _drives = [];
   UsbDrive? _selected;
   bool _loadingDrives = true;
@@ -119,7 +115,6 @@ class _UsbKeyCreateDialogState extends ConsumerState<UsbKeyCreateDialog> {
       setState(() => _errorKey = 'usbKeySessionLocked');
       return;
     }
-
     setState(() {
       _submitting = true;
       _errorKey = null;
@@ -129,7 +124,7 @@ class _UsbKeyCreateDialogState extends ConsumerState<UsbKeyCreateDialog> {
           .read(usbKeyServiceProvider)
           .createUsbKey(
             drivePath: drive.path,
-            key: session.key, // ключ сессии, сервис его НЕ обнуляет
+            key: session.key,
             pin: pin,
             label: _label.text,
           );
@@ -165,7 +160,6 @@ class _UsbKeyCreateDialogState extends ConsumerState<UsbKeyCreateDialog> {
     final errorText = _errorKey == null
         ? null
         : usbKeyMessage(context.l10n, _errorKey!);
-
     return PopScope(
       canPop: !_submitting,
       child: AlertDialog(
@@ -176,7 +170,10 @@ class _UsbKeyCreateDialogState extends ConsumerState<UsbKeyCreateDialog> {
               : context.l10n.usbKeyCreateTitle,
         ),
         content: ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 420, maxWidth: 640),
+          constraints: const BoxConstraints(
+            minWidth: 420,
+            maxWidth: DialogTokens.large,
+          ),
           child: AbsorbPointer(
             absorbing: _submitting,
             child: Column(

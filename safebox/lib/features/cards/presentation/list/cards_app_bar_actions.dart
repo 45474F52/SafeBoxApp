@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/cards/application/cards_list_controller.dart';
 import 'package:safebox/features/cards/application/cards_list_state.dart';
+import 'package:safebox/shared/widgets/app_confirm_dialog.dart';
 
 class CardsAppBarActions extends ConsumerWidget {
   const CardsAppBarActions({super.key});
@@ -18,7 +19,6 @@ class CardsAppBarActions extends ConsumerWidget {
       ),
     );
     if (count == 0) return const SizedBox.shrink();
-
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -44,19 +44,13 @@ class CardsAppBarActions extends ConsumerWidget {
   ) async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(context.l10n.cardsDeleteAllConfirmTitle),
-        content: Text(context.l10n.cardsDeleteAllConfirmMessage(count)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: Text(context.l10n.cancel),
-          ),
-          FilledButton.tonal(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(context.l10n.cardsDelete),
-          ),
-        ],
+      builder: (ctx) => AppConfirmDialog(
+        title: ctx.l10n.cardsDeleteAllConfirmTitle,
+        message: ctx.l10n.cardsDeleteAllConfirmMessage(count),
+        confirmLabel: ctx.l10n.cardsDelete,
+        cancelLabel: ctx.l10n.cancel,
+        icon: Icons.delete_forever,
+        destructive: true,
       ),
     );
     if (!context.mounted || ok != true) return;

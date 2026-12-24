@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/shared/layout/dialog_tokens.dart';
 import 'package:safebox/shared/widgets/app_secure_field.dart';
 
-/// Чистый UI: возвращает введённый мастер-пароль через pop.
 class BiometricsPasswordDialog extends StatefulWidget {
   const BiometricsPasswordDialog({super.key});
 
@@ -35,7 +35,7 @@ class _BiometricsPasswordDialogState extends State<BiometricsPasswordDialog> {
       scrollable: true,
       title: Text(context.l10n.biometricsConfirmTitle),
       content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 420),
+        constraints: const BoxConstraints(maxWidth: DialogTokens.small),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,

@@ -13,6 +13,7 @@ import 'package:safebox/shared/layout/master_detail_scaffold.dart';
 import 'package:safebox/shared/widgets/app_empty_state.dart';
 import 'package:safebox/shared/widgets/app_error_retry.dart';
 import 'package:safebox/shared/widgets/app_skeleton_list.dart';
+import 'package:safebox/shared/widgets/app_snackbar.dart';
 import 'package:safebox/shared/widgets/unsaved_changes_dialog.dart';
 import 'package:safebox/shared/widgets/vault_fab.dart';
 import 'notes_filter_bar.dart';
@@ -142,32 +143,36 @@ class _NotesListScreenState extends ConsumerState<NotesListScreen> {
               onClose: () => _guardSwitch(_clearPane),
               onDeleted: _clearPane,
             ),
-            master: asyncState.when(
-              loading: () => const AppSkeletonList(
-                itemCount: 5,
-                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              ),
-              error: (error, stackTrace) => AppErrorRetry(
-                message: context.l10n.notesLoadError,
-                retryLabel: context.l10n.commonRetry,
-                onRetry: controller.retry,
-              ),
-              data: (viewState) => switch (viewState) {
-                NotesListLoading() => const AppSkeletonList(
+            master: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 180),
+              switchInCurve: Curves.easeOutCubic,
+              child: asyncState.when(
+                loading: () => const AppSkeletonList(
                   itemCount: 5,
                   padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 ),
-                NotesListError(messageKey: _) => AppErrorRetry(
+                error: (error, stackTrace) => AppErrorRetry(
                   message: context.l10n.notesLoadError,
                   retryLabel: context.l10n.commonRetry,
                   onRetry: controller.retry,
                 ),
-                NotesListLoaded() => _NotesBody(
-                  data: viewState,
-                  onOpen: (id) => _openItem(id, wide),
-                  onCreate: () => _create(wide),
-                ),
-              },
+                data: (viewState) => switch (viewState) {
+                  NotesListLoading() => const AppSkeletonList(
+                    itemCount: 5,
+                    padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  ),
+                  NotesListError(messageKey: _) => AppErrorRetry(
+                    message: context.l10n.notesLoadError,
+                    retryLabel: context.l10n.commonRetry,
+                    onRetry: controller.retry,
+                  ),
+                  NotesListLoaded() => _NotesBody(
+                    data: viewState,
+                    onOpen: (id) => _openItem(id, wide),
+                    onCreate: () => _create(wide),
+                  ),
+                },
+              ),
             ),
           ),
         );
@@ -199,9 +204,8 @@ class _NotesBody extends ConsumerWidget {
       ),
       (_, next) {
         if (next == null) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.notesRefreshFailed)),
-        );
+        AppSnackBar.error(context, context.l10n.notesRefreshFailed);
+        controller.dismissRefreshError();
       },
     );
     return Column(
@@ -264,46 +268,41 @@ class _NotesListView extends ConsumerWidget {
     final controller = ref.read(notesListControllerProvider.notifier);
     return RefreshIndicator(
       onRefresh: controller.refresh,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final medium = Breakpoints.isMedium(constraints.maxWidth);
-          return Stack(
-            children: [
-              ListView.builder(
-                padding: EdgeInsets.fromLTRB(
-                  medium ? 24 : 8,
-                  8,
-                  medium ? 24 : 8,
-                  VaultFabTokens.listBottomPadding,
+      child: Stack(
+        children: [
+          ListView.builder(
+            padding: const EdgeInsets.fromLTRB(
+              16,
+              8,
+              16,
+              VaultFabTokens.listBottomPadding,
+            ),
+            itemCount: data.items.length,
+            itemBuilder: (context, index) {
+              final item = data.items[index];
+              return RepaintBoundary(
+                child: NotesListItem(
+                  key: ValueKey(item.id),
+                  item: item,
+                  isSelectionMode: data.isSelectionMode,
+                  isSelected: data.selectedIds.contains(item.id),
+                  onTap: () => data.isSelectionMode
+                      ? controller.toggleSelection(item.id)
+                      : onOpen(item.id),
+                  onLongPress: () => controller.toggleSelection(item.id),
+                  onDelete: () => controller.delete(item),
                 ),
-                itemCount: data.items.length,
-                itemBuilder: (context, index) {
-                  final item = data.items[index];
-                  return RepaintBoundary(
-                    child: NotesListItem(
-                      key: ValueKey(item.id),
-                      item: item,
-                      isSelectionMode: data.isSelectionMode,
-                      isSelected: data.selectedIds.contains(item.id),
-                      onTap: () => data.isSelectionMode
-                          ? controller.toggleSelection(item.id)
-                          : onOpen(item.id),
-                      onLongPress: () => controller.toggleSelection(item.id),
-                      onDelete: () => controller.delete(item),
-                    ),
-                  );
-                },
-              ),
-              if (data.isRefreshing)
-                const Positioned(
-                  left: 0,
-                  right: 0,
-                  top: 0,
-                  child: LinearProgressIndicator(minHeight: 2),
-                ),
-            ],
-          );
-        },
+              );
+            },
+          ),
+          if (data.isRefreshing)
+            const Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              child: LinearProgressIndicator(minHeight: 2),
+            ),
+        ],
       ),
     );
   }

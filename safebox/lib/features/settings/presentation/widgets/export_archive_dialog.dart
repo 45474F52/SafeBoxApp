@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/app/theme/vault_entity_type.dart';
 import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/features/settings/application/encrypted_archive_export_controller.dart';
-import 'package:safebox/features/settings/application/entity_labels.dart';
+import 'package:safebox/shared/layout/dialog_tokens.dart';
 import 'package:safebox/shared/widgets/app_secure_field.dart';
 
 final class ExportArchiveOptions {
@@ -11,12 +12,10 @@ final class ExportArchiveOptions {
     required this.entityType,
     required this.password,
   });
-
   final VaultEntityType entityType;
   final String password;
 }
 
-/// Чистый UI: возвращает тип и пароль архива через pop. Экспорт — снаружи.
 class ExportArchiveDialog extends ConsumerStatefulWidget {
   const ExportArchiveDialog({super.key});
 
@@ -55,12 +54,11 @@ class _ExportArchiveDialogState extends ConsumerState<ExportArchiveDialog> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final errorText = _errorKey == null ? null : _message(_errorKey!);
-
     return AlertDialog(
       scrollable: true,
       title: Text(context.l10n.exportArchiveTitle),
       content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 420),
+        constraints: const BoxConstraints(maxWidth: DialogTokens.small),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -76,7 +74,7 @@ class _ExportArchiveDialogState extends ConsumerState<ExportArchiveDialog> {
                 for (final t in VaultEntityType.values)
                   DropdownMenuItem(
                     value: t,
-                    child: Text(entityTypeLabel(context.l10n, t)),
+                    child: Text(t.label(context.l10n)),
                   ),
               ],
             ),

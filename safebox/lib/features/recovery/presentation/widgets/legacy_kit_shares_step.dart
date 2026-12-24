@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
+import 'package:safebox/shared/theme/app_typography.dart';
 import 'package:safebox/shared/widgets/app_card.dart';
 
 class LegacyKitSharesStep extends StatelessWidget {
@@ -10,7 +11,6 @@ class LegacyKitSharesStep extends StatelessWidget {
     required this.shares,
     required this.onDone,
   });
-
   final List<Sensitive<String>> shares;
   final VoidCallback onDone;
 
@@ -74,10 +74,7 @@ class LegacyKitSharesStep extends StatelessWidget {
                       Expanded(
                         child: SelectableText(
                           shares[index].value,
-                          style: const TextStyle(
-                            fontFamily: 'monospace',
-                            fontSize: 12,
-                          ),
+                          style: AppTypography.mono(context),
                         ),
                       ),
                     ],

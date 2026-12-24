@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/passwords/application/passwords_list_state.dart';
+import 'package:safebox/shared/widgets/app_menu_chip.dart';
 
 class PasswordsFilterBar extends StatelessWidget {
   const PasswordsFilterBar({
@@ -26,7 +27,6 @@ class PasswordsFilterBar extends StatelessWidget {
         filters.dateRange != null ||
         filters.hasTotp != null ||
         filters.strengthFilter != PasswordsStrengthFilter.all;
-
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -37,21 +37,42 @@ class PasswordsFilterBar extends StatelessWidget {
             onSelected: (_) => onFavoritesToggle(),
           ),
           const SizedBox(width: 8),
-          _TagMenu(
+          AppMenuChip<String>(
             selected: filters.selectedTag,
-            tags: availableTags,
-            allLabel: context.l10n.passwordsFilterAllTags,
+            currentLabel:
+                filters.selectedTag ?? context.l10n.passwordsFilterAllTags,
             onSelected: onTagChanged,
+            options: [
+              AppMenuChipOption(
+                value: null,
+                label: context.l10n.passwordsFilterAllTags,
+              ),
+              for (final t in availableTags)
+                AppMenuChipOption(value: t, label: t),
+            ],
           ),
           const SizedBox(width: 8),
-          _SortMenu(
-            selected: filters.sortBy,
-            onSelected: onSortChanged,
-            labels: (
-              nameAsc: context.l10n.passwordsSortName,
-              updatedAtDesc: context.l10n.passwordsSortUpdated,
-              strengthDesc: context.l10n.passwordsSortStrength,
-            ),
+          AppMenuChip<PasswordsSortBy>(
+            selected: null,
+            highlightWhenSelected: false,
+            currentLabel: _sortLabel(context, filters.sortBy),
+            onSelected: (v) {
+              if (v != null) onSortChanged(v);
+            },
+            options: [
+              AppMenuChipOption(
+                value: PasswordsSortBy.nameAsc,
+                label: context.l10n.passwordsSortName,
+              ),
+              AppMenuChipOption(
+                value: PasswordsSortBy.updatedAtDesc,
+                label: context.l10n.passwordsSortUpdated,
+              ),
+              AppMenuChipOption(
+                value: PasswordsSortBy.strengthDesc,
+                label: context.l10n.passwordsSortStrength,
+              ),
+            ],
           ),
           const SizedBox(width: 8),
           FilterChip(
@@ -68,95 +89,11 @@ class PasswordsFilterBar extends StatelessWidget {
       ),
     );
   }
-}
 
-class _TagMenu extends StatelessWidget {
-  const _TagMenu({
-    required this.selected,
-    required this.tags,
-    required this.allLabel,
-    required this.onSelected,
-  });
-
-  final String? selected;
-  final List<String> tags;
-  final String allLabel;
-  final ValueChanged<String?> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    return PopupMenuButton<String?>(
-      child: FilterChip(
-        label: Text(selected ?? allLabel),
-        selected: selected != null,
-        onSelected: (_) {},
-      ),
-      itemBuilder: (context) => [
-        PopupMenuItem<String?>(
-          value: null,
-          onTap: () => onSelected(null),
-          child: Text(allLabel),
-        ),
-        ...tags.map(
-          (t) => PopupMenuItem<String?>(
-            value: t,
-            onTap: () => onSelected(t),
-            child: Text(t),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _SortMenu extends StatelessWidget {
-  const _SortMenu({
-    required this.selected,
-    required this.onSelected,
-    required this.labels,
-  });
-
-  final PasswordsSortBy selected;
-  final ValueChanged<PasswordsSortBy> onSelected;
-  final ({String nameAsc, String updatedAtDesc, String strengthDesc}) labels;
-
-  @override
-  Widget build(BuildContext context) {
-    return PopupMenuButton<PasswordsSortBy>(
-      tooltip: '',
-      child: FilterChip(
-        label: Text(_currentLabel()),
-        selected: false,
-        onSelected: (_) {},
-      ),
-      itemBuilder: (context) => [
-        PopupMenuItem(
-          value: PasswordsSortBy.nameAsc,
-          onTap: () => onSelected(PasswordsSortBy.nameAsc),
-          child: Text(labels.nameAsc),
-        ),
-        PopupMenuItem(
-          value: PasswordsSortBy.updatedAtDesc,
-          onTap: () => onSelected(PasswordsSortBy.updatedAtDesc),
-          child: Text(labels.updatedAtDesc),
-        ),
-        PopupMenuItem(
-          value: PasswordsSortBy.strengthDesc,
-          onTap: () => onSelected(PasswordsSortBy.strengthDesc),
-          child: Text(labels.strengthDesc),
-        ),
-      ],
-    );
-  }
-
-  String _currentLabel() {
-    switch (selected) {
-      case PasswordsSortBy.nameAsc:
-        return labels.nameAsc;
-      case PasswordsSortBy.updatedAtDesc:
-        return labels.updatedAtDesc;
-      case PasswordsSortBy.strengthDesc:
-        return labels.strengthDesc;
-    }
-  }
+  String _sortLabel(BuildContext context, PasswordsSortBy sort) =>
+      switch (sort) {
+        PasswordsSortBy.nameAsc => context.l10n.passwordsSortName,
+        PasswordsSortBy.updatedAtDesc => context.l10n.passwordsSortUpdated,
+        PasswordsSortBy.strengthDesc => context.l10n.passwordsSortStrength,
+      };
 }

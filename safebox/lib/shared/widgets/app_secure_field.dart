@@ -154,11 +154,21 @@ class _AppSecureFieldState extends State<AppSecureField> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         field,
-        const SizedBox(height: 8),
-        SecureKeyboard(
-          onChar: _insert,
-          onBackspace: _backspace,
-          onDone: _finish,
+        AnimatedSize(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: 8),
+              SecureKeyboard(
+                onChar: _insert,
+                onBackspace: _backspace,
+                onDone: _finish,
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -192,11 +202,7 @@ class _AppSecureFieldState extends State<AppSecureField> {
           )
         : null;
 
-    final menuActions = <_FieldAction>[
-      if (generate != null) generate,
-      if (copy != null) copy,
-      if (clear != null) clear,
-    ];
+    final menuActions = <_FieldAction>[?generate, ?copy, ?clear];
 
     // MediaQuery вместо LayoutBuilder: поле живёт в AlertDialog'ах,
     // а они меряют контент интринсиками — LayoutBuilder там падает.

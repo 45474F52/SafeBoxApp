@@ -4,10 +4,9 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/app/theme/vault_entity_type.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
-import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/features/share/application/share_receive_controller.dart';
 import 'package:safebox/features/share/application/share_receive_view_state.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
@@ -144,11 +143,11 @@ class _ShareReceiveScreenState extends ConsumerState<ShareReceiveScreen> {
               const SizedBox(height: 8),
               Card(
                 child: ListTile(
-                  leading: Icon(_iconFor(received.entityType)),
+                  leading: Icon(received.entityType.icon),
                   title: Text(received.title),
                   subtitle: Text(
                     received.subtitle ??
-                        _typeLabel(context.l10n, received.entityType),
+                        received.entityType.label(context.l10n),
                   ),
                 ),
               ),
@@ -170,19 +169,3 @@ class _ShareReceiveScreenState extends ConsumerState<ShareReceiveScreen> {
     );
   }
 }
-
-IconData _iconFor(VaultEntityType type) => switch (type) {
-  VaultEntityType.password => Icons.password,
-  VaultEntityType.card => Icons.credit_card,
-  VaultEntityType.note => Icons.sticky_note_2_outlined,
-  VaultEntityType.identity => Icons.badge_outlined,
-  VaultEntityType.otp => Icons.timer_outlined,
-};
-
-String _typeLabel(AppLocalizations s, VaultEntityType type) => switch (type) {
-  VaultEntityType.password => s.shareTypePassword,
-  VaultEntityType.card => s.shareTypeCard,
-  VaultEntityType.note => s.shareTypeNote,
-  VaultEntityType.identity => s.shareTypeIdentity,
-  VaultEntityType.otp => s.shareTypeOtp,
-};

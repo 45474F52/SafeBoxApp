@@ -11,8 +11,6 @@ import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_error_retry.dart';
 import 'package:safebox/shared/widgets/app_skeleton_list.dart';
 
-/// Категорийные цвета, адаптированные под brightness
-/// (паттерн AppColors.getSuccess/getWarning: dark — светлее, light — темнее).
 ({Color reused, Color compromised, Color old, Color good}) _categoryColors(
   BuildContext context,
 ) {
@@ -36,7 +34,6 @@ final class SecurityAnalysisScreen extends ConsumerWidget {
     final hibpState = ref.watch(hibpCheckControllerProvider);
     ref.listen(securityAnalysisControllerProvider, (prev, next) {
       if (next.hasError && !(prev?.hasError ?? false)) {
-        // Детали — только в логгер, не в UI.
         AppLogger.error('Security analysis failed (${next.error.runtimeType})');
       }
     });
@@ -44,9 +41,7 @@ final class SecurityAnalysisScreen extends ConsumerWidget {
       if (!context.mounted) return;
       final msg = hibpErrorMessage(next, context.l10n);
       if (msg == null) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(msg), behavior: SnackBarBehavior.floating),
-      );
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
       ref.read(hibpCheckControllerProvider.notifier).dismissError();
     });
     return Scaffold(
@@ -68,7 +63,6 @@ final class SecurityAnalysisScreen extends ConsumerWidget {
 
 final class _Body extends StatelessWidget {
   const _Body({required this.report, required this.hibpState});
-
   final SecurityReport report;
   final HibpCheckState hibpState;
 
@@ -109,7 +103,6 @@ final class _Body extends StatelessWidget {
 
 final class _HibpSection extends ConsumerWidget {
   const _HibpSection({required this.report, required this.hibpState});
-
   final SecurityReport report;
   final HibpCheckState hibpState;
 
@@ -145,7 +138,6 @@ final class _HibpSection extends ConsumerWidget {
 
 final class _HibpStartCard extends StatelessWidget {
   const _HibpStartCard({required this.onStart});
-
   final VoidCallback onStart;
 
   @override
@@ -193,7 +185,6 @@ final class _HibpProgress extends StatelessWidget {
     required this.total,
     required this.onCancel,
   });
-
   final int checked;
   final int total;
   final VoidCallback onCancel;
@@ -237,7 +228,6 @@ final class _HibpProgress extends StatelessWidget {
 
 final class _HibpAllClearCard extends StatelessWidget {
   const _HibpAllClearCard({required this.onRestart});
-
   final VoidCallback onRestart;
 
   @override
@@ -245,7 +235,6 @@ final class _HibpAllClearCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final good = _categoryColors(context).good;
     return Card(
-      // 0.08 в dark невидим — поднимаем альфу.
       color: good.withValues(alpha: isDark ? 0.18 : 0.10),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -272,7 +261,6 @@ final class _HibpResultsCard extends StatelessWidget {
     required this.totalChecked,
     required this.onRestart,
   });
-
   final List<PasswordItem> breached;
   final int totalChecked;
   final VoidCallback onRestart;
@@ -327,7 +315,6 @@ final class _HibpResultsCard extends StatelessWidget {
 
 final class _BreachedTile extends ConsumerWidget {
   const _BreachedTile({super.key, required this.item});
-
   final PasswordItem item;
 
   @override
@@ -363,7 +350,6 @@ final class _BreachedTile extends ConsumerWidget {
 
 final class _ScoreHeader extends StatelessWidget {
   const _ScoreHeader({required this.report});
-
   final SecurityReport report;
 
   @override
@@ -461,7 +447,6 @@ final class _Segment {
     required this.color,
     required this.label,
   });
-
   final int count;
   final Color color;
   final String label;
@@ -470,7 +455,6 @@ final class _Segment {
 final class _SegmentedCirclePainter extends CustomPainter {
   _SegmentedCirclePainter({required this.segments})
     : total = segments.fold(0, (sum, s) => sum + s.count);
-
   final List<_Segment> segments;
   final int total;
 
@@ -506,7 +490,6 @@ final class _SegmentedCirclePainter extends CustomPainter {
 
 final class _LegendItem extends StatelessWidget {
   const _LegendItem({required this.color, required this.label});
-
   final Color color;
   final String label;
 
@@ -533,7 +516,6 @@ final class _Section extends StatelessWidget {
     required this.items,
     required this.accent,
   });
-
   final String title;
   final List<PasswordItem> items;
   final Color accent;
@@ -579,7 +561,6 @@ final class _Section extends StatelessWidget {
 
 final class _PasswordTile extends ConsumerWidget {
   const _PasswordTile({super.key, required this.item});
-
   final PasswordItem item;
 
   @override

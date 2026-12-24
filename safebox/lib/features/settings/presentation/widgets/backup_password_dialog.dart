@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/shared/layout/dialog_tokens.dart';
 import 'package:safebox/shared/widgets/app_secure_field.dart';
 
 class BackupPasswordDialog extends StatefulWidget {
@@ -23,20 +24,23 @@ class _BackupPasswordDialogState extends State<BackupPasswordDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       title: Text(context.l10n.cloudBackupPasswordTitle),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(context.l10n.cloudBackupPasswordHint),
-          const SizedBox(height: 16),
-          AppSecureField(
-            controller: _controller,
-            label: context.l10n.cloudBackupPasswordTitle,
-            onChanged: (_) => setState(() => _error = null),
-            errorText: _error,
-            autofocus: true,
-          ),
-        ],
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: DialogTokens.small),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(context.l10n.cloudBackupPasswordHint),
+            const SizedBox(height: 16),
+            AppSecureField(
+              controller: _controller,
+              label: context.l10n.cloudBackupPasswordTitle,
+              onChanged: (_) => setState(() => _error = null),
+              errorText: _error,
+              autofocus: true,
+            ),
+          ],
+        ),
       ),
       actions: [
         TextButton(

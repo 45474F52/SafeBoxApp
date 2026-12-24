@@ -59,6 +59,13 @@ class CardsListController extends AsyncNotifier<CardsListViewState> {
     return _reload(const CardsListFilters(), isInitial: true);
   }
 
+  void dismissRefreshError() {
+    final value = state.value;
+    if (value is CardsListLoaded && value.refreshErrorKey != null) {
+      state = AsyncData(value.copyWith(refreshErrorKey: null));
+    }
+  }
+
   Future<void> refresh() async {
     final current = state.value;
     if (current is! CardsListLoaded) return;

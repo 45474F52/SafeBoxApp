@@ -100,6 +100,7 @@ class _CreateMasterPasswordScreenState
     final mnemonic = ref.read(createMasterControllerProvider).mnemonic;
     if (mnemonic == null) return;
     await Clipboard.setData(ClipboardData(text: mnemonic.value));
+    if (!mounted) return;
     setState(() => _isCopied = true);
     Future.delayed(const Duration(seconds: 2), () {
       if (mounted) setState(() => _isCopied = false);

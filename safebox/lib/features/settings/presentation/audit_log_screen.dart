@@ -4,9 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/entities/audit_event.dart';
 import 'package:safebox/features/settings/application/audit_log_controller.dart';
-import 'package:safebox/features/settings/presentation/widgets/settings_feedback.dart';
+import 'package:safebox/shared/utils/date_format.dart';
+import 'package:safebox/shared/widgets/app_confirm_dialog.dart';
+import 'package:safebox/shared/widgets/app_empty_state.dart';
 import 'package:safebox/shared/widgets/app_error_retry.dart';
 import 'package:safebox/shared/widgets/app_skeleton_list.dart';
+import 'package:safebox/shared/widgets/app_snackbar.dart';
 
 enum AuditLogFilter { all, logins, errors, changes }
 
@@ -76,34 +79,35 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                 data: (data) {
                   final events = _applyFilter(data.events, _filter);
 
+                  if (events.isEmpty) {
+                    return AppEmptyState(
+                      icon: Icons.history_outlined,
+                      title: context.l10n.auditLogEmpty,
+                    );
+                  }
                   return Column(
                     children: [
                       Expanded(
-                        child: events.isEmpty
-                            ? Center(child: Text(context.l10n.auditLogEmpty))
-                            : ListView.builder(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 4,
-                                ),
-                                itemCount: events.length,
-                                itemBuilder: (context, index) {
-                                  final event = events[index];
-                                  final visual = _visual(
-                                    event.type,
-                                    Theme.of(context).colorScheme,
-                                  );
+                        child: ListView.builder(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          itemCount: events.length,
+                          itemBuilder: (context, index) {
+                            final event = events[index];
+                            final visual = _visual(
+                              event.type,
+                              Theme.of(context).colorScheme,
+                            );
 
-                                  return ListTile(
-                                    leading: Icon(
-                                      visual.icon,
-                                      color: visual.color,
-                                    ),
-                                    title: Text(visual.label),
-                                    subtitle: Text(_subtitle(event)),
-                                  );
-                                },
-                              ),
+                            return ListTile(
+                              leading: Icon(visual.icon, color: visual.color),
+                              title: Text(visual.label),
+                              subtitle: Text(_subtitle(event)),
+                            );
+                          },
+                        ),
                       ),
                       if (data.errorKey != null)
                         Padding(
@@ -158,36 +162,25 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        title: Text(context.l10n.auditLogClearConfirmTitle),
-        content: Text(context.l10n.auditLogClearConfirmMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(context.l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(context.l10n.auditLogClearConfirm),
-          ),
-        ],
+      builder: (ctx) => AppConfirmDialog(
+        title: ctx.l10n.auditLogClearConfirmTitle,
+        message: ctx.l10n.auditLogClearConfirmMessage,
+        confirmLabel: ctx.l10n.auditLogClearConfirm,
+        cancelLabel: ctx.l10n.cancel,
+        icon: Icons.delete_forever_outlined,
+        destructive: true,
       ),
     );
-
     if (confirmed != true || !context.mounted) return;
-
     final errorKey = await ref
         .read(auditLogControllerProvider.notifier)
         .clear();
-
     if (!context.mounted) return;
-
-    showSettingsMessage(
-      context,
-      errorKey == null
-          ? context.l10n.auditLogCleared
-          : context.l10n.auditLogClearFailed,
-    );
+    if (errorKey == null) {
+      AppSnackBar.success(context, context.l10n.auditLogCleared);
+    } else {
+      AppSnackBar.error(context, context.l10n.auditLogClearFailed);
+    }
   }
 
   List<AuditEvent> _applyFilter(
@@ -250,21 +243,12 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
   }
 
   String _subtitle(AuditEvent event) {
-    final time = _formatTimestamp(event.timestamp);
+    final time = shortDateTime(context, event.timestamp);
     final details = event.details;
 
     if (details == null || details.isEmpty) return time;
 
     return '$time • $details';
-  }
-
-  String _formatTimestamp(DateTime utc) {
-    final local = utc.toLocal();
-
-    String two(int value) => value.toString().padLeft(2, '0');
-
-    return '${two(local.day)}.${two(local.month)}.${local.year} '
-        '${two(local.hour)}:${two(local.minute)}';
   }
 
   _AuditVisual _visual(AuditEventType type, ColorScheme scheme) {

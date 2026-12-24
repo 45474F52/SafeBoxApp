@@ -9,6 +9,7 @@ import 'package:safebox/features/settings/presentation/hotkey_labels.dart';
 import 'package:safebox/features/settings/presentation/widgets/settings_feedback.dart';
 import 'package:safebox/features/settings/presentation/widgets/hotkey_record_dialog.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
+import 'package:safebox/shared/widgets/app_confirm_dialog.dart';
 import 'package:safebox/shared/widgets/app_error_retry.dart';
 import 'package:safebox/shared/widgets/app_skeleton_list.dart';
 
@@ -117,21 +118,13 @@ class HotkeysScreen extends ConsumerWidget {
   Future<void> _reset(BuildContext context, WidgetRef ref) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(dialogContext.l10n.hotkeyResetConfirmTitle),
-        content: Text(dialogContext.l10n.hotkeyResetConfirmMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(
-              MaterialLocalizations.of(dialogContext).cancelButtonLabel,
-            ),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(dialogContext.l10n.hotkeyReset),
-          ),
-        ],
+      builder: (ctx) => AppConfirmDialog(
+        title: ctx.l10n.hotkeyResetConfirmTitle,
+        message: ctx.l10n.hotkeyResetConfirmMessage,
+        confirmLabel: ctx.l10n.hotkeyReset,
+        cancelLabel: MaterialLocalizations.of(ctx).cancelButtonLabel,
+        icon: Icons.restart_alt,
+        destructive: true,
       ),
     );
     if (!context.mounted || confirmed != true) return;

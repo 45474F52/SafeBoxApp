@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/entities/sync_report.dart';
+import 'package:safebox/shared/theme/app_typography.dart';
 
 class SyncReportCard extends StatelessWidget {
   const SyncReportCard({super.key, required this.report, this.onDismiss});
-
   final SyncReport report;
   final VoidCallback? onDismiss;
 
@@ -61,7 +61,7 @@ class SyncReportCard extends StatelessWidget {
                   child: Text(
                     '• ${conflict.title} → '
                     '${conflict.winnerNodeId.substring(0, 8)}',
-                    style: const TextStyle(fontSize: 12),
+                    style: AppTypography.mono(context),
                   ),
                 ),
             ],

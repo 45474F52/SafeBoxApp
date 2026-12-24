@@ -4,11 +4,10 @@ import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/entities/hotkey_config.dart';
 import 'package:safebox/domain/entities/hotkeys_defaults.dart';
 import 'package:safebox/features/settings/presentation/hotkey_labels.dart';
+import 'package:safebox/shared/layout/dialog_tokens.dart';
 
-/// Диалог записи сочетания. Возвращает HotKeyConfig или null (отмена/Esc).
 class HotkeyRecordDialog extends StatefulWidget {
   const HotkeyRecordDialog({super.key, this.initial});
-
   final HotKeyConfig? initial;
 
   @override
@@ -26,7 +25,6 @@ class _HotkeyRecordDialogState extends State<HotkeyRecordDialog> {
     PhysicalKeyboardKey.metaLeft,
     PhysicalKeyboardKey.metaRight,
   };
-
   HotKeyConfig? _captured;
   Set<HotkeyModifier> _pressed = {};
   bool _modifierMissing = false;
@@ -55,7 +53,6 @@ class _HotkeyRecordDialogState extends State<HotkeyRecordDialog> {
       return KeyEventResult.handled;
     }
     if (event is KeyRepeatEvent) return KeyEventResult.handled;
-
     final modifiers = _currentModifiers();
     if (_modifierKeys.contains(event.physicalKey)) {
       setState(() => _pressed = modifiers);
@@ -87,36 +84,38 @@ class _HotkeyRecordDialogState extends State<HotkeyRecordDialog> {
         : _pressed.isEmpty
         ? s.hotkeyRecordHint
         : '${_pressed.map(hotkeyModifierLabel).join(' + ')} + …';
-
     return AlertDialog(
       title: Text(s.hotkeyRecordTitle),
-      content: Focus(
-        autofocus: true,
-        onKeyEvent: _onKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (widget.initial != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Text(
-                  '${s.hotkeyCurrent}: ${hotkeyComboLabel(widget.initial!)}',
-                  style: theme.textTheme.bodySmall,
-                ),
-              ),
-            Text(preview, style: theme.textTheme.titleMedium),
-            if (_modifierMissing)
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Text(
-                  s.hotkeyModifierRequired,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.error,
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: DialogTokens.small),
+        child: Focus(
+          autofocus: true,
+          onKeyEvent: _onKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (widget.initial != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    '${s.hotkeyCurrent}: ${hotkeyComboLabel(widget.initial!)}',
+                    style: theme.textTheme.bodySmall,
                   ),
                 ),
-              ),
-          ],
+              Text(preview, style: theme.textTheme.titleMedium),
+              if (_modifierMissing)
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Text(
+                    s.hotkeyModifierRequired,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.error,
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
       actions: [
