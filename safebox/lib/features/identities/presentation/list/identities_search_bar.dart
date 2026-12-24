@@ -65,7 +65,6 @@ class _IdentitiesSearchBarState extends State<IdentitiesSearchBar> {
                 },
               ),
         hintText: context.l10n.identitiesSearchHint,
-        border: const OutlineInputBorder(),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 12,

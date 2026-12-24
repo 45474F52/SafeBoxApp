@@ -10,7 +10,10 @@ const double _tagsLineHeight = 20;
 
 const SizedBox _tagsGap = SizedBox(height: 4);
 const EdgeInsets _rowMargin = EdgeInsets.symmetric(vertical: 4);
-const EdgeInsets _rowPadding = EdgeInsets.symmetric(horizontal: 16);
+const EdgeInsets _rowPadding = EdgeInsets.symmetric(
+  horizontal: 16,
+  vertical: 8,
+);
 const BorderRadius _rowRadius = BorderRadius.all(Radius.circular(12));
 const SizedBox _hGap = SizedBox(width: 12);
 const SizedBox _vGap = SizedBox(height: 2);
@@ -49,7 +52,7 @@ class NotesListItem extends ConsumerWidget {
         onLongPress: onLongPress,
         onSecondaryTap: () => _showContextMenu(context),
         child: Container(
-          height: _rowContentHeight,
+          constraints: const BoxConstraints(minHeight: _rowContentHeight),
           padding: _rowPadding,
           alignment: Alignment.center,
           child: Row(
@@ -179,16 +182,16 @@ class _TagsLine extends StatelessWidget {
   const _TagsLine({required this.tags});
 
   final List<String> tags;
-
   static const _maxVisible = 3;
 
   @override
   Widget build(BuildContext context) {
     final visible = tags.take(_maxVisible).toList(growable: false);
     final extra = tags.length - visible.length;
-
+    // Высота растёт вместе с textScale — иначе чипы клиппятся при 1.3+.
+    final height = MediaQuery.textScalerOf(context).scale(_tagsLineHeight);
     return SizedBox(
-      height: _tagsLineHeight,
+      height: height,
       width: double.infinity,
       child: ClipRect(
         child: OverflowBox(

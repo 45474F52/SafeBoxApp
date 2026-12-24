@@ -6,6 +6,8 @@ import 'package:safebox/features/cards/presentation/edit/cards_edit_view_state.d
 import 'package:safebox/features/cards/presentation/edit/widgets/card_form.dart';
 import 'package:safebox/features/share/presentation/share_screen.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
+import 'package:safebox/shared/widgets/app_form_skeleton.dart';
+import 'package:safebox/shared/widgets/app_responsive_dialog.dart';
 
 /// Правая панель master-detail: форма карты без Scaffold и роута.
 class CardsDetailPane extends ConsumerStatefulWidget {
@@ -64,7 +66,7 @@ class _CardsDetailPaneState extends ConsumerState<CardsDetailPane> {
     final state = ref.watch(cardsEditControllerProvider(widget.id));
     final ctl = ref.read(cardsEditControllerProvider(widget.id).notifier);
     if (state.isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const AppFormSkeleton();
     }
     final d = state.draft;
     final title = state.mode == CardsEditMode.create
@@ -99,14 +101,10 @@ class _CardsDetailPaneState extends ConsumerState<CardsDetailPane> {
                       : () {
                           showDialog(
                             context: context,
-                            builder: (ctx) => Dialog(
-                              child: SizedBox(
-                                width: 800,
-                                height: 680,
-                                child: ShareScreen(
-                                  entityType: 'card',
-                                  entityId: widget.id!,
-                                ),
+                            builder: (ctx) => AppResponsiveDialog(
+                              child: ShareScreen(
+                                entityType: 'card',
+                                entityId: widget.id!,
                               ),
                             ),
                           );

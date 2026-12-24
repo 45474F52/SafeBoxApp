@@ -89,7 +89,10 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                                 itemCount: events.length,
                                 itemBuilder: (context, index) {
                                   final event = events[index];
-                                  final visual = _visual(event.type);
+                                  final visual = _visual(
+                                    event.type,
+                                    Theme.of(context).colorScheme,
+                                  );
 
                                   return ListTile(
                                     leading: Icon(
@@ -264,116 +267,116 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
         '${two(local.hour)}:${two(local.minute)}';
   }
 
-  _AuditVisual _visual(AuditEventType type) {
+  _AuditVisual _visual(AuditEventType type, ColorScheme scheme) {
     return switch (type) {
       AuditEventType.unlockSuccess => _AuditVisual(
         Icons.lock_open,
-        Colors.green.shade700,
+        scheme.primary,
         context.l10n.auditEventUnlockSuccess,
       ),
       AuditEventType.unlockFailure => _AuditVisual(
         Icons.lock_outline,
-        Colors.red.shade700,
+        scheme.error,
         context.l10n.auditEventUnlockFailure,
       ),
       AuditEventType.lockoutTriggered => _AuditVisual(
         Icons.block,
-        Colors.red.shade700,
+        scheme.error,
         context.l10n.auditEventLockoutTriggered,
       ),
       AuditEventType.masterPasswordCreated => _AuditVisual(
         Icons.key,
-        Colors.blue.shade700,
+        scheme.secondary,
         context.l10n.auditEventMasterPasswordCreated,
       ),
       AuditEventType.masterPasswordChanged => _AuditVisual(
         Icons.password,
-        Colors.blue.shade700,
+        scheme.secondary,
         context.l10n.auditEventMasterPasswordChanged,
       ),
       AuditEventType.biometricsEnabled => _AuditVisual(
         Icons.fingerprint,
-        Colors.green.shade700,
+        scheme.primary,
         context.l10n.auditEventBiometricsEnabled,
       ),
       AuditEventType.biometricsDisabled => _AuditVisual(
         Icons.lock,
-        Colors.blue.shade700,
+        scheme.secondary,
         context.l10n.auditEventBiometricsDisabled,
       ),
       AuditEventType.usbKeyCreated => _AuditVisual(
         Icons.usb,
-        Colors.green.shade700,
+        scheme.primary,
         context.l10n.auditEventUsbKeyCreated,
       ),
       AuditEventType.usbKeyDeleted => _AuditVisual(
         Icons.usb_off,
-        Colors.blue.shade700,
+        scheme.secondary,
         context.l10n.auditEventUsbKeyDeleted,
       ),
       AuditEventType.usbUnlockSuccess => _AuditVisual(
         Icons.lock_open,
-        Colors.green.shade700,
+        scheme.primary,
         context.l10n.auditEventUsbUnlockSuccess,
       ),
       AuditEventType.usbUnlockFailure => _AuditVisual(
         Icons.lock_outline,
-        Colors.red.shade700,
+        scheme.error,
         context.l10n.auditEventUsbUnlockFailure,
       ),
       AuditEventType.vaultCleared => _AuditVisual(
         Icons.delete_forever_outlined,
-        Colors.red.shade700,
+        scheme.error,
         context.l10n.auditEventVaultCleared,
       ),
       AuditEventType.backupCreated => _AuditVisual(
         Icons.save_alt_outlined,
-        Colors.blue.shade700,
+        scheme.secondary,
         context.l10n.auditEventBackupCreated,
       ),
       AuditEventType.backupRestored => _AuditVisual(
         Icons.restore_outlined,
-        Colors.blue.shade700,
+        scheme.secondary,
         context.l10n.auditEventBackupRestored,
       ),
       AuditEventType.emergencyAccessActivated => _AuditVisual(
         Icons.emergency_outlined,
-        Colors.red.shade700,
+        scheme.error,
         context.l10n.auditEventEmergencyAccessActivated,
       ),
       AuditEventType.syncCompleted => _AuditVisual(
         Icons.sync,
-        Colors.green.shade700,
+        scheme.primary,
         context.l10n.auditEventSyncCompleted,
       ),
       AuditEventType.syncFailed => _AuditVisual(
         Icons.sync_problem_outlined,
-        Colors.red.shade700,
+        scheme.error,
         context.l10n.auditEventSyncFailed,
       ),
       AuditEventType.cloudBackupCreated => _AuditVisual(
         Icons.cloud_upload_outlined,
-        Colors.blue.shade800,
+        scheme.secondary,
         context.l10n.auditEventCloudBackupCreated,
       ),
       AuditEventType.cloudBackupRestored => _AuditVisual(
         Icons.cloud_done_outlined,
-        Colors.blue.shade800,
+        scheme.secondary,
         context.l10n.auditEventCloudBackupRestored,
       ),
       AuditEventType.crossDeviceAutofillRequest => _AuditVisual(
         Icons.devices_other_outlined,
-        Colors.blue.shade700,
+        scheme.secondary,
         context.l10n.auditEventCrossDeviceAutofillRequest,
       ),
       AuditEventType.crossDeviceAutofillResult => _AuditVisual(
         Icons.manage_search_outlined,
-        Colors.blue.shade700,
+        scheme.secondary,
         context.l10n.auditEventCrossDeviceAutofillResult,
       ),
       AuditEventType.crossDeviceAutofillServed => _AuditVisual(
         Icons.share_outlined,
-        Colors.orange.shade800,
+        scheme.tertiary,
         context.l10n.auditEventCrossDeviceAutofillServed,
       ),
     };

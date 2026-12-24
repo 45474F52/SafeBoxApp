@@ -7,14 +7,11 @@ import 'package:safebox/shared/widgets/secure_keyboard_scope.dart';
 /// Защищённое поле ввода для Sensitive (пароли, CVV, TOTP-секрет,
 /// мастер-пароль, номер карты).
 ///
-/// Mobile + secureKeyboardEnabled: своя клавиатура, системный IME
-/// не открывается (TextInputType.none). Desktop / выключенный тумблер:
-/// системная клавиатура с жёстким отключением подсказок, автокоррекции,
-/// autofill и обучения IME.
-///
-/// [obscure] — стартовое состояние скрытия, [showToggle] — кнопка показа.
-/// Для «не секрет, но нельзя запоминать» (мнемоника):
-/// obscure: false, showToggle: false — всегда системная клавиатура.
+/// На узких окнах (мобильные ≤400) генерация/копирование/очистка
+/// уходят в меню «⋮», чтобы не сдавливать подпись поля.
+/// Внимание: внутри НЕ может быть LayoutBuilder/IntrinsicWidth-зависимых
+/// виджетов — поле используется в AlertDialog, который меряет контент
+/// через интринсики.
 class AppSecureField extends StatefulWidget {
   const AppSecureField({
     super.key,
@@ -61,7 +58,6 @@ class AppSecureField extends StatefulWidget {
 
   /// visiblePassword по умолчанию; для number/CVV передаём numeric.
   final TextInputType keyboardType;
-
   final bool obscure;
   final bool showToggle;
 
@@ -73,6 +69,10 @@ class AppSecureField extends StatefulWidget {
 }
 
 class _AppSecureFieldState extends State<AppSecureField> {
+  /// Ширина ОКНА, ниже которой суффикс-действия сворачиваются в меню.
+  /// Поле на мобильных = окно − 32, т.е. 400 ≈ поле 368.
+  static const _compactWindowWidth = 400.0;
+
   late final FocusNode _focusNode = FocusNode();
   late bool _obscure = widget.obscure;
 
@@ -112,7 +112,6 @@ class _AppSecureFieldState extends State<AppSecureField> {
     final value = widget.controller.value;
     final text = value.text;
     final sel = value.selection;
-
     if (!sel.isValid) {
       if (text.isEmpty) return;
       _apply(text.substring(0, text.length - 1), text.length - 1);
@@ -146,40 +145,113 @@ class _AppSecureFieldState extends State<AppSecureField> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final custom = _useCustomKeyboard;
     final showKeyboard = custom && _focusNode.hasFocus;
+    final field = _buildField(context);
+    if (!showKeyboard) return field;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        field,
+        const SizedBox(height: 8),
+        SecureKeyboard(
+          onChar: _insert,
+          onBackspace: _backspace,
+          onDone: _finish,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildField(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final custom = _useCustomKeyboard;
+    final l10n = context.l10n;
+
+    final generate = widget.onGenerate == null
+        ? null
+        : _FieldAction(
+            icon: Icons.casino_outlined,
+            label: l10n.fieldGenerate,
+            onPressed: widget.readOnly ? null : widget.onGenerate,
+          );
+    final copy = widget.onCopy == null
+        ? null
+        : _FieldAction(
+            icon: Icons.copy_outlined,
+            label: l10n.fieldCopy,
+            onPressed: widget.onCopy,
+          );
+    final clear = (!widget.readOnly && widget.onClear != null)
+        ? _FieldAction(
+            icon: Icons.close,
+            label: l10n.fieldClear,
+            onPressed: widget.onClear,
+            color: scheme.onSurfaceVariant,
+          )
+        : null;
+
+    final menuActions = <_FieldAction>[
+      if (generate != null) generate,
+      if (copy != null) copy,
+      if (clear != null) clear,
+    ];
+
+    // MediaQuery вместо LayoutBuilder: поле живёт в AlertDialog'ах,
+    // а они меряют контент интринсиками — LayoutBuilder там падает.
+    final windowWidth =
+        MediaQuery.maybeSizeOf(context)?.width ?? double.infinity;
+    final compact = windowWidth < _compactWindowWidth && menuActions.length > 1;
+
+    Widget iconButton(_FieldAction a) => IconButton(
+      tooltip: a.label,
+      icon: Icon(a.icon),
+      color: a.color,
+      visualDensity: VisualDensity.compact,
+      onPressed: a.onPressed,
+    );
 
     final suffix = <Widget>[
       if (widget.extraSuffix != null) widget.extraSuffix!,
-      if (widget.onGenerate != null)
-        IconButton(
-          tooltip: context.l10n.fieldGenerate,
-          icon: const Icon(Icons.casino_outlined),
-          onPressed: widget.readOnly ? null : widget.onGenerate,
-        ),
+      if (generate != null && !compact) iconButton(generate),
       if (widget.showToggle)
         IconButton(
-          tooltip: _obscure ? context.l10n.fieldShow : context.l10n.fieldHide,
+          tooltip: _obscure ? l10n.fieldShow : l10n.fieldHide,
           icon: Icon(_obscure ? Icons.visibility_off : Icons.visibility),
+          visualDensity: VisualDensity.compact,
           onPressed: () => setState(() => _obscure = !_obscure),
         ),
-      if (widget.onCopy != null)
-        IconButton(
-          tooltip: context.l10n.fieldCopy,
-          icon: const Icon(Icons.copy_outlined),
-          onPressed: widget.onCopy,
-        ),
-      if (!widget.readOnly && widget.onClear != null)
-        IconButton(
-          tooltip: context.l10n.fieldClear,
-          icon: const Icon(Icons.close),
-          color: scheme.onSurfaceVariant,
-          onPressed: widget.onClear,
+      if (copy != null && !compact) iconButton(copy),
+      if (clear != null && !compact) iconButton(clear),
+      if (compact)
+        PopupMenuButton<int>(
+          tooltip: l10n.moreActions,
+          icon: const Icon(Icons.more_vert),
+          onSelected: (i) => menuActions[i].onPressed?.call(),
+          itemBuilder: (_) => [
+            for (var i = 0; i < menuActions.length; i++)
+              PopupMenuItem<int>(
+                value: i,
+                enabled: menuActions[i].onPressed != null,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      menuActions[i].icon,
+                      size: 20,
+                      color: menuActions[i].color ?? scheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 12),
+                    Text(menuActions[i].label),
+                  ],
+                ),
+              ),
+          ],
         ),
     ];
 
-    final field = TextFormField(
+    return TextFormField(
       controller: widget.controller,
       focusNode: _focusNode,
       onChanged: widget.onChanged,
@@ -208,21 +280,19 @@ class _AppSecureFieldState extends State<AppSecureField> {
             : Row(mainAxisSize: MainAxisSize.min, children: suffix),
       ),
     );
-
-    if (!showKeyboard) return field;
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        field,
-        const SizedBox(height: 8),
-        SecureKeyboard(
-          onChar: _insert,
-          onBackspace: _backspace,
-          onDone: _finish,
-        ),
-      ],
-    );
   }
+}
+
+class _FieldAction {
+  const _FieldAction({
+    required this.icon,
+    required this.label,
+    this.onPressed,
+    this.color,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onPressed;
+  final Color? color;
 }

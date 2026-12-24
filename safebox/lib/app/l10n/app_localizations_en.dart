@@ -5277,4 +5277,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get usbKeyGrantDrive => 'Select USB drive';
+
+  @override
+  String get securityAnalysisLoadError => 'Security analysis failed';
+
+  @override
+  String get cloudBackupErrorStorage =>
+      'File system error. Check the backup folder.';
+
+  @override
+  String get cloudBackupErrorDecrypt =>
+      'Failed to decrypt backup: wrong password or corrupted file.';
+
+  @override
+  String get cloudBackupErrorGeneric => 'Backup operation failed.';
 }

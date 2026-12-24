@@ -64,7 +64,6 @@ class _PasswordsSearchBarState extends State<PasswordsSearchBar> {
                 },
               ),
         hintText: context.l10n.passwordsSearchHint,
-        border: const OutlineInputBorder(),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 12,

@@ -6,6 +6,7 @@ import 'package:safebox/features/identities/presentation/edit/identities_edit_co
 import 'package:safebox/features/identities/presentation/edit/identities_edit_view_state.dart';
 import 'package:safebox/features/identities/presentation/edit/widget/identity_form.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
+import 'package:safebox/shared/widgets/app_form_skeleton.dart';
 import 'package:safebox/shared/widgets/unsaved_changes_dialog.dart';
 
 class IdentitiesEditScreen extends ConsumerStatefulWidget {
@@ -133,7 +134,7 @@ class _IdentitiesEditScreenState extends ConsumerState<IdentitiesEditScreen> {
         ),
 
         body: state.isLoading
-            ? const Center(child: CircularProgressIndicator())
+            ? const AppFormSkeleton()
             : CenteredFormLayout(
                 child: IdentityForm(state: state, controller: ctl),
               ),

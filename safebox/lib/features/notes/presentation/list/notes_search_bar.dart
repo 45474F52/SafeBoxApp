@@ -65,7 +65,6 @@ class _NotesSearchBarState extends State<NotesSearchBar> {
                 },
               ),
         hintText: context.l10n.notesSearchHint,
-        border: const OutlineInputBorder(),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 12,

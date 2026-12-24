@@ -9225,6 +9225,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select USB drive'**
   String get usbKeyGrantDrive;
+
+  /// No description provided for @securityAnalysisLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Security analysis failed'**
+  String get securityAnalysisLoadError;
+
+  /// No description provided for @cloudBackupErrorStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'File system error. Check the backup folder.'**
+  String get cloudBackupErrorStorage;
+
+  /// No description provided for @cloudBackupErrorDecrypt.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to decrypt backup: wrong password or corrupted file.'**
+  String get cloudBackupErrorDecrypt;
+
+  /// No description provided for @cloudBackupErrorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup operation failed.'**
+  String get cloudBackupErrorGeneric;
 }
 
 class _AppLocalizationsDelegate

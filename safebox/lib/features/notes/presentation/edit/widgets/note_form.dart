@@ -24,9 +24,7 @@ class _NoteFormState extends ConsumerState<NoteForm> {
   @override
   void initState() {
     super.initState();
-
     final d = widget.state.draft;
-
     _titleCtl = TextEditingController(text: d.title);
     _contentCtl = TextEditingController(text: d.content.value);
   }
@@ -41,9 +39,7 @@ class _NoteFormState extends ConsumerState<NoteForm> {
   @override
   void didUpdateWidget(covariant NoteForm oldWidget) {
     super.didUpdateWidget(oldWidget);
-
     final d = widget.state.draft;
-
     _sync(_titleCtl, d.title);
     _sync(_contentCtl, d.content.value);
   }
@@ -51,7 +47,6 @@ class _NoteFormState extends ConsumerState<NoteForm> {
   @override
   Widget build(BuildContext context) {
     final errors = widget.state.errors;
-
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -71,7 +66,6 @@ class _NoteFormState extends ConsumerState<NoteForm> {
             },
           ),
           const SizedBox(height: 16),
-
           ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 200),
             child: TextField(
@@ -81,21 +75,22 @@ class _NoteFormState extends ConsumerState<NoteForm> {
               textAlignVertical: TextAlignVertical.top,
               keyboardType: TextInputType.multiline,
               textInputAction: TextInputAction.newline,
+              // Полная SecureField-политика для секретного контента.
               enableSuggestions: false,
               autocorrect: false,
               enableIMEPersonalizedLearning: false,
               autofillHints: const [],
+              smartDashesType: SmartDashesType.disabled,
+              smartQuotesType: SmartQuotesType.disabled,
               decoration: InputDecoration(
                 labelText: context.l10n.notesFieldContent,
                 alignLabelWithHint: true,
-                border: const OutlineInputBorder(),
               ),
               onChanged: (value) {
                 widget.controller.setContent(Sensitive(value));
               },
             ),
           ),
-
           const SizedBox(height: 16),
           TagsField(
             tags: widget.state.draft.tags,
@@ -117,7 +112,6 @@ class _NoteFormState extends ConsumerState<NoteForm> {
 
   void _sync(TextEditingController ctl, String value) {
     if (ctl.text == value) return;
-
     ctl.value = TextEditingValue(
       text: value,
       selection: TextSelection.collapsed(offset: value.length),

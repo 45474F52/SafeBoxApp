@@ -7,6 +7,8 @@ import 'package:safebox/features/otp/presentation/edit/widgets/otp_form.dart';
 import 'package:safebox/features/otp/presentation/scan/otp_scan_flow.dart';
 import 'package:safebox/features/share/presentation/share_screen.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
+import 'package:safebox/shared/widgets/app_form_skeleton.dart';
+import 'package:safebox/shared/widgets/app_responsive_dialog.dart';
 
 /// Правая панель master-detail: форма OTP без Scaffold и роута.
 class OtpDetailPane extends ConsumerStatefulWidget {
@@ -73,7 +75,7 @@ class _OtpDetailPaneState extends ConsumerState<OtpDetailPane> {
     final state = ref.watch(otpEditControllerProvider(widget.id));
     final ctl = ref.read(otpEditControllerProvider(widget.id).notifier);
     if (state.isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const AppFormSkeleton();
     }
     final d = state.draft;
     final title = state.mode == OtpEditMode.create
@@ -108,14 +110,10 @@ class _OtpDetailPaneState extends ConsumerState<OtpDetailPane> {
                       : () {
                           showDialog(
                             context: context,
-                            builder: (ctx) => Dialog(
-                              child: SizedBox(
-                                width: 800,
-                                height: 680,
-                                child: ShareScreen(
-                                  entityType: 'otp',
-                                  entityId: widget.id!,
-                                ),
+                            builder: (ctx) => AppResponsiveDialog(
+                              child: ShareScreen(
+                                entityType: 'otp',
+                                entityId: widget.id!,
                               ),
                             ),
                           );

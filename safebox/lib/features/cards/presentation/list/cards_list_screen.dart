@@ -276,7 +276,6 @@ class _CardsListView extends ConsumerWidget {
                   medium ? 24 : 8,
                   VaultFabTokens.listBottomPadding,
                 ),
-                itemExtent: medium ? kCardRowExtent * 1.1 : kCardRowExtent,
                 itemCount: data.items.length,
                 itemBuilder: (context, index) {
                   final item = data.items[index];

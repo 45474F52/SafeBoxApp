@@ -118,7 +118,6 @@ class _OtpFormState extends ConsumerState<OtpForm> {
           initialValue: d.algorithm,
           decoration: InputDecoration(
             labelText: context.l10n.otpFieldAlgorithm,
-            border: const OutlineInputBorder(),
           ),
           items: [
             for (final a in _algorithmOptions(d.algorithm))
@@ -144,7 +143,6 @@ class _OtpFormState extends ConsumerState<OtpForm> {
           ),
         ),
         const SizedBox(height: 16),
-        // Период read-only: значение из entity сохраняем как есть (импорт).
         TextFormField(
           key: ValueKey(d.periodSeconds),
           initialValue: '${d.periodSeconds}',
@@ -152,7 +150,6 @@ class _OtpFormState extends ConsumerState<OtpForm> {
           decoration: InputDecoration(
             labelText: context.l10n.otpFieldPeriod,
             suffixText: context.l10n.otpSecondsSuffix,
-            border: const OutlineInputBorder(),
           ),
         ),
         const SizedBox(height: 16),

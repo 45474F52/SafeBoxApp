@@ -6,6 +6,7 @@ import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/core/error/sync_exception.dart';
 import 'package:safebox/features/sync/application/sync_error_messages.dart';
 import 'package:safebox/shared/widgets/app_error_retry.dart';
+import 'package:safebox/shared/widgets/app_form_skeleton.dart';
 
 /// «Показать QR»: публичный payload текущего устройства.
 /// Refresh перечитывает ip/port/identity без ротации ключей.
@@ -23,7 +24,7 @@ class QrPairingScreen extends ConsumerWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: _maxWidth),
           child: payload.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => const AppFormSkeleton(fieldCount: 2),
             error: (error, _) => AppErrorRetry(
               message: error is SyncException
                   ? syncErrorMessage(context.l10n, error)

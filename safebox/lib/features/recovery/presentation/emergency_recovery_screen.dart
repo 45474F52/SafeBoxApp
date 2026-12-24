@@ -17,6 +17,8 @@ import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_card.dart';
 import 'package:safebox/shared/widgets/app_password_field.dart';
 import 'package:safebox/shared/widgets/app_text_field.dart';
+import 'package:safebox/shared/widgets/app_error_retry.dart';
+import 'package:safebox/shared/widgets/app_form_skeleton.dart';
 
 class EmergencyRecoveryScreen extends ConsumerStatefulWidget {
   const EmergencyRecoveryScreen({super.key});
@@ -67,9 +69,12 @@ class _EmergencyRecoveryScreenState
       child: Scaffold(
         appBar: AppBar(title: Text(context.l10n.emergencyRecoveryTitle)),
         body: state.config.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (_, _) =>
-              Center(child: Text(context.l10n.emergencyConfigLoadFailed)),
+          loading: () => const AppFormSkeleton(),
+          error: (_, _) => AppErrorRetry(
+            message: context.l10n.emergencyConfigLoadFailed,
+            retryLabel: context.l10n.commonRetry,
+            onRetry: () => ref.invalidate(emergencyRecoveryControllerProvider),
+          ),
           data: (config) {
             if (state.step == 2 && state.newShares.isNotEmpty) {
               return LegacyKitSharesStep(
@@ -77,7 +82,6 @@ class _EmergencyRecoveryScreenState
                 onDone: () => context.go('/login'),
               );
             }
-
             if (state.step == 1 && state.newMnemonic != null) {
               return NewMnemonicStep(
                 mnemonic: state.newMnemonic!,
@@ -85,11 +89,9 @@ class _EmergencyRecoveryScreenState
                 onConfirm: () => _confirmNewMnemonic(),
               );
             }
-
             if (config == null || !config.isEnabled) {
               return Center(child: Text(context.l10n.emergencyNotConfigured));
             }
-
             return _buildForm(state);
           },
         ),
@@ -183,6 +185,7 @@ class _EmergencyRecoveryScreenState
                       controller: _manualShare,
                       label: context.l10n.manualShare,
                       hint: context.l10n.manualShareHint,
+                      sensitive: true,
                       onChanged: (_) {},
                       onSubmitted: (_) => _addManualShare(controller),
                       textInputAction: TextInputAction.done,

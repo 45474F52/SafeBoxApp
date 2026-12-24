@@ -5,6 +5,8 @@ import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/recovery/application/backup_controller.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_card.dart';
+import 'package:safebox/shared/widgets/app_error_retry.dart';
+import 'package:safebox/shared/widgets/app_form_skeleton.dart';
 
 class BackupScreen extends ConsumerWidget {
   const BackupScreen({super.key});
@@ -12,12 +14,15 @@ class BackupScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(backupControllerProvider);
-
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.backupTitle)),
       body: async.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => Center(child: Text(context.l10n.backupLoadError)),
+        loading: () => const AppFormSkeleton(),
+        error: (_, _) => AppErrorRetry(
+          message: context.l10n.backupLoadError,
+          retryLabel: context.l10n.commonRetry,
+          onRetry: () => ref.invalidate(backupControllerProvider),
+        ),
         data: (s) => _Body(state: s),
       ),
     );
@@ -26,39 +31,38 @@ class BackupScreen extends ConsumerWidget {
 
 class _Body extends ConsumerWidget {
   const _Body({required this.state});
+
   final BackupState state;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.read(backupControllerProvider.notifier);
     final words = state.mnemonic.value.split(' ');
-
     return CenteredScrollLayout(
       maxWidth: 640,
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!state.isSaved)
-            AppCard(
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.warning_amber_rounded,
-                    color: Theme.of(context).colorScheme.error,
+          // Предупреждение всегда: фраза на экране в обоих состояниях.
+          AppCard(
+            child: Row(
+              children: [
+                Icon(
+                  Icons.warning_amber_rounded,
+                  color: Theme.of(context).colorScheme.error,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    context.l10n.backupWarningWriteDown,
+                    style: Theme.of(context).textTheme.bodyMedium,
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      context.l10n.backupWarningWriteDown,
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
-          if (!state.isSaved) const SizedBox(height: 16),
-
+          ),
+          const SizedBox(height: 16),
           AppCard(
             child: Wrap(
               spacing: 8,
@@ -75,7 +79,6 @@ class _Body extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 16),
-
           OutlinedButton.icon(
             onPressed: state.isCopied ? null : () => controller.copy(),
             icon: Icon(state.isCopied ? Icons.check : Icons.copy),
@@ -83,9 +86,8 @@ class _Body extends ConsumerWidget {
               state.isCopied ? context.l10n.copied : context.l10n.copy,
             ),
           ),
-
+          const SizedBox(height: 16),
           if (!state.isSaved) ...[
-            const SizedBox(height: 24),
             CheckboxListTile(
               value: state.isConfirmed,
               onChanged: state.isSubmitting

@@ -6,6 +6,8 @@ import 'package:safebox/features/identities/presentation/edit/identities_edit_vi
 import 'package:safebox/features/identities/presentation/edit/widget/identity_form.dart';
 import 'package:safebox/features/share/presentation/share_screen.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
+import 'package:safebox/shared/widgets/app_form_skeleton.dart';
+import 'package:safebox/shared/widgets/app_responsive_dialog.dart';
 
 /// Правая панель master-detail: форма личности без Scaffold и роута.
 class IdentitiesDetailPane extends ConsumerStatefulWidget {
@@ -70,7 +72,7 @@ class _IdentitiesDetailPaneState extends ConsumerState<IdentitiesDetailPane> {
     final state = ref.watch(identitiesEditControllerProvider(widget.id));
     final ctl = ref.read(identitiesEditControllerProvider(widget.id).notifier);
     if (state.isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const AppFormSkeleton();
     }
     final d = state.draft;
     final fullName = [
@@ -108,14 +110,10 @@ class _IdentitiesDetailPaneState extends ConsumerState<IdentitiesDetailPane> {
                       : () {
                           showDialog(
                             context: context,
-                            builder: (ctx) => Dialog(
-                              child: SizedBox(
-                                width: 800,
-                                height: 680,
-                                child: ShareScreen(
-                                  entityType: 'identity',
-                                  entityId: widget.id!,
-                                ),
+                            builder: (ctx) => AppResponsiveDialog(
+                              child: ShareScreen(
+                                entityType: 'identity',
+                                entityId: widget.id!,
                               ),
                             ),
                           );

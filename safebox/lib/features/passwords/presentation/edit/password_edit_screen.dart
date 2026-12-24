@@ -7,6 +7,7 @@ import 'package:safebox/features/passwords/presentation/edit/passwords_edit_cont
 import 'package:safebox/features/passwords/presentation/edit/passwords_edit_view_state.dart';
 import 'package:safebox/features/passwords/presentation/edit/widgets/password_form.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
+import 'package:safebox/shared/widgets/app_form_skeleton.dart';
 import 'package:safebox/shared/widgets/unsaved_changes_dialog.dart';
 
 class PasswordsEditScreen extends ConsumerStatefulWidget {
@@ -132,7 +133,7 @@ class _PasswordsEditScreenState extends ConsumerState<PasswordsEditScreen> {
           ],
         ),
         body: state.isLoading
-            ? const Center(child: CircularProgressIndicator())
+            ? const AppFormSkeleton()
             : CenteredFormLayout(
                 child: PasswordForm(
                   state: state,

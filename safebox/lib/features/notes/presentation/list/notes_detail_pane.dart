@@ -6,6 +6,8 @@ import 'package:safebox/features/notes/presentation/edit/notes_edit_view_state.d
 import 'package:safebox/features/notes/presentation/edit/widgets/note_form.dart';
 import 'package:safebox/features/share/presentation/share_screen.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
+import 'package:safebox/shared/widgets/app_form_skeleton.dart';
+import 'package:safebox/shared/widgets/app_responsive_dialog.dart';
 
 /// Правая панель master-detail: форма заметки без Scaffold и роута.
 class NotesDetailPane extends ConsumerStatefulWidget {
@@ -64,7 +66,7 @@ class _NotesDetailPaneState extends ConsumerState<NotesDetailPane> {
     final state = ref.watch(notesEditControllerProvider(widget.id));
     final ctl = ref.read(notesEditControllerProvider(widget.id).notifier);
     if (state.isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const AppFormSkeleton();
     }
     final title = state.mode == NotesEditMode.create
         ? context.l10n.notesEditTitleNew
@@ -96,14 +98,10 @@ class _NotesDetailPaneState extends ConsumerState<NotesDetailPane> {
                       : () {
                           showDialog(
                             context: context,
-                            builder: (ctx) => Dialog(
-                              child: SizedBox(
-                                width: 800,
-                                height: 680,
-                                child: ShareScreen(
-                                  entityType: 'note',
-                                  entityId: widget.id!,
-                                ),
+                            builder: (ctx) => AppResponsiveDialog(
+                              child: ShareScreen(
+                                entityType: 'note',
+                                entityId: widget.id!,
                               ),
                             ),
                           );

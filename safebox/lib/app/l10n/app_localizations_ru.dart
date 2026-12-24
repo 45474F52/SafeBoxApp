@@ -5367,4 +5367,20 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get usbKeyGrantDrive => 'Выбрать USB-накопитель';
+
+  @override
+  String get securityAnalysisLoadError =>
+      'Не удалось выполнить анализ безопасности';
+
+  @override
+  String get cloudBackupErrorStorage =>
+      'Ошибка файловой системы. Проверьте папку резервных копий.';
+
+  @override
+  String get cloudBackupErrorDecrypt =>
+      'Не удалось расшифровать копию: неверный пароль или повреждённый файл.';
+
+  @override
+  String get cloudBackupErrorGeneric =>
+      'Операция с резервной копией не удалась.';
 }

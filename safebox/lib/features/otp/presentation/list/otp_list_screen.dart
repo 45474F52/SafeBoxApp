@@ -263,7 +263,6 @@ class _OtpListView extends ConsumerWidget {
                   medium ? 24 : 8,
                   VaultFabTokens.listBottomPadding,
                 ),
-                itemExtent: medium ? kOtpRowExtent * 1.1 : kOtpRowExtent,
                 itemCount: data.items.length,
                 itemBuilder: (context, index) {
                   final item = data.items[index];

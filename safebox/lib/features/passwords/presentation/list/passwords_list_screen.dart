@@ -322,9 +322,6 @@ class _PasswordsListView extends ConsumerWidget {
                   medium ? 24 : 8,
                   VaultFabTokens.listBottomPadding,
                 ),
-                itemExtent: medium
-                    ? kPasswordRowExtent * 1.1
-                    : kPasswordRowExtent,
                 itemCount: data.items.length,
                 itemBuilder: (context, index) {
                   final item = data.items[index];

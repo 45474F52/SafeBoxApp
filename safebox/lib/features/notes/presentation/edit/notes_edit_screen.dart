@@ -6,6 +6,7 @@ import 'package:safebox/features/notes/presentation/edit/notes_edit_controller.d
 import 'package:safebox/features/notes/presentation/edit/notes_edit_view_state.dart';
 import 'package:safebox/features/notes/presentation/edit/widgets/note_form.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
+import 'package:safebox/shared/widgets/app_form_skeleton.dart';
 import 'package:safebox/shared/widgets/unsaved_changes_dialog.dart';
 
 class NotesEditScreen extends ConsumerStatefulWidget {
@@ -126,7 +127,7 @@ class _NotesEditScreenState extends ConsumerState<NotesEditScreen> {
         ),
 
         body: state.isLoading
-            ? const Center(child: CircularProgressIndicator())
+            ? const AppFormSkeleton()
             : CenteredFormLayout(
                 child: NoteForm(state: state, controller: ctl),
               ),

@@ -35,7 +35,8 @@ class _PasswordsFilterSheetState extends State<PasswordsFilterSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    // Скролл обязателен: landscape и низкие окна иначе переполняют Column.
+    return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         24,
         24,
@@ -110,36 +111,31 @@ class _PasswordsFilterSheetState extends State<PasswordsFilterSheet> {
             contentPadding: EdgeInsets.zero,
           ),
           const SizedBox(height: 16),
-          // Strength
+          // Strength: Wrap + ChoiceChip — 4 сегмента не влезали на ≤360dp.
           Text(
             context.l10n.passwordsFilterStrength,
             style: Theme.of(context).textTheme.titleSmall,
           ),
           const SizedBox(height: 8),
-          SegmentedButton<PasswordsStrengthFilter>(
-            segments: [
-              ButtonSegment(
-                value: PasswordsStrengthFilter.all,
-                label: Text(context.l10n.passwordsFilterStrengthAll),
-              ),
-              ButtonSegment(
-                value: PasswordsStrengthFilter.weak,
-                label: Text(context.l10n.passwordsFilterStrengthWeak),
-              ),
-              ButtonSegment(
-                value: PasswordsStrengthFilter.medium,
-                label: Text(context.l10n.passwordsFilterStrengthMedium),
-              ),
-              ButtonSegment(
-                value: PasswordsStrengthFilter.strong,
-                label: Text(context.l10n.passwordsFilterStrengthStrong),
-              ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final filter in PasswordsStrengthFilter.values)
+                ChoiceChip(
+                  label: Text(_strengthLabel(filter)),
+                  selected: _strength == filter,
+                  onSelected: (_) => setState(() => _strength = filter),
+                ),
             ],
-            selected: {_strength},
-            onSelectionChanged: (v) => setState(() => _strength = v.first),
           ),
           const SizedBox(height: 24),
-          Row(
+          // Wrap вместо Row: на узких экранах кнопки переносятся.
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            alignment: WrapAlignment.end,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               TextButton(
                 onPressed: () {
@@ -148,12 +144,10 @@ class _PasswordsFilterSheetState extends State<PasswordsFilterSheet> {
                 },
                 child: Text(context.l10n.passwordsResetFilters),
               ),
-              const Spacer(),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
                 child: Text(context.l10n.cancel),
               ),
-              const SizedBox(width: 8),
               FilledButton(
                 onPressed: () {
                   widget.onApply(
@@ -174,6 +168,15 @@ class _PasswordsFilterSheetState extends State<PasswordsFilterSheet> {
       ),
     );
   }
+
+  String _strengthLabel(PasswordsStrengthFilter f) => switch (f) {
+    PasswordsStrengthFilter.all => context.l10n.passwordsFilterStrengthAll,
+    PasswordsStrengthFilter.weak => context.l10n.passwordsFilterStrengthWeak,
+    PasswordsStrengthFilter.medium =>
+      context.l10n.passwordsFilterStrengthMedium,
+    PasswordsStrengthFilter.strong =>
+      context.l10n.passwordsFilterStrengthStrong,
+  };
 
   String _formatDate(DateTime d) =>
       '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}';

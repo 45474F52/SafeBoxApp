@@ -276,9 +276,6 @@ class _IdentitiesListView extends ConsumerWidget {
                   medium ? 24 : 8,
                   VaultFabTokens.listBottomPadding,
                 ),
-                itemExtent: medium
-                    ? kIdentityRowExtent * 1.1
-                    : kIdentityRowExtent,
                 itemCount: data.items.length,
                 itemBuilder: (context, index) {
                   final item = data.items[index];

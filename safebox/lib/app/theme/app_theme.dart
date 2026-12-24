@@ -83,6 +83,18 @@ class AppTheme {
         ),
       ),
 
+      // FilledButton (включая .tonal): единая форма с остальными кнопками.
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          enabledMouseCursor: SystemMouseCursors.click,
+          disabledMouseCursor: SystemMouseCursors.forbidden,
+          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12.0),
+          ),
+        ),
+      ),
+
       // Поля ввода
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -126,7 +138,9 @@ class AppTheme {
         backgroundColor: colorScheme.surfaceContainerHighest,
         contentTextStyle: TextStyle(color: colorScheme.onSurface),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12.0),
+        ),
       ),
 
       // Чекбоксы
@@ -238,6 +252,18 @@ class AppTheme {
         ),
       ),
 
+      // FilledButton (включая .tonal): единая форма с остальными кнопками.
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          enabledMouseCursor: SystemMouseCursors.click,
+          disabledMouseCursor: SystemMouseCursors.forbidden,
+          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12.0),
+          ),
+        ),
+      ),
+
       // Поля ввода
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -281,7 +307,9 @@ class AppTheme {
         backgroundColor: colorScheme.surfaceContainerHighest,
         contentTextStyle: TextStyle(color: colorScheme.onSurface),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.0)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12.0),
+        ),
       ),
 
       // Чекбоксы

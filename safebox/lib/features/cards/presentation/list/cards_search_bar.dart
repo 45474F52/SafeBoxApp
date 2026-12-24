@@ -65,7 +65,6 @@ class _CardsSearchBarState extends State<CardsSearchBar> {
                 },
               ),
         hintText: context.l10n.cardsSearchHint,
-        border: const OutlineInputBorder(),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 12,

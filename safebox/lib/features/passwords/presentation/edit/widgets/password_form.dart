@@ -143,6 +143,7 @@ class _PasswordFormState extends ConsumerState<PasswordForm> {
           label: context.l10n.passwordsFieldNotes,
           maxLines: 4,
           minLines: 2,
+          sensitive: true,
           onChanged: (value) {
             widget.controller.setNotes(Sensitive(value));
           },

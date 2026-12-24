@@ -1,12 +1,15 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
-import 'package:safebox/features/generator/presentation/generator_dialog.dart';
+import 'package:safebox/domain/entities/generator_result.dart';
 import 'package:safebox/features/passwords/presentation/edit/passwords_edit_controller.dart';
 import 'package:safebox/features/passwords/presentation/edit/passwords_edit_view_state.dart';
 import 'package:safebox/features/passwords/presentation/edit/widgets/password_form.dart';
 import 'package:safebox/features/share/presentation/share_screen.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
+import 'package:safebox/shared/widgets/app_form_skeleton.dart';
+import 'package:safebox/shared/widgets/app_responsive_dialog.dart';
 
 /// Правая панель master-detail: форма записи без Scaffold и роута.
 class PasswordsDetailPane extends ConsumerStatefulWidget {
@@ -64,18 +67,17 @@ class _PasswordsDetailPaneState extends ConsumerState<PasswordsDetailPane> {
   };
 
   Future<void> _openGenerator() async {
-    final generated = await showGeneratorDialog(
-      context,
-      initialFromState: ref
-          .read(passwordsEditControllerProvider(widget.id))
-          .draft
-          .password
-          .value,
+    final result = await context.push<GeneratorResult>(
+      '/generator',
+      extra: true,
     );
-    if (!mounted || generated == null) return;
+    if (!mounted || result == null) return;
     ref
         .read(passwordsEditControllerProvider(widget.id).notifier)
-        .applyGeneratedPassword(generated);
+        .applyGeneratedPassword(
+          result.value.value,
+          passphraseEntropyBits: result.passphraseEntropyBits,
+        );
   }
 
   @override
@@ -87,7 +89,7 @@ class _PasswordsDetailPaneState extends ConsumerState<PasswordsDetailPane> {
     final state = ref.watch(passwordsEditControllerProvider(widget.id));
     final ctl = ref.read(passwordsEditControllerProvider(widget.id).notifier);
     if (state.isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const AppFormSkeleton();
     }
     final title = state.mode == PasswordsEditMode.create
         ? context.l10n.passwordsEditTitleNew
@@ -119,14 +121,10 @@ class _PasswordsDetailPaneState extends ConsumerState<PasswordsDetailPane> {
                       : () {
                           showDialog(
                             context: context,
-                            builder: (ctx) => Dialog(
-                              child: SizedBox(
-                                width: 800,
-                                height: 680,
-                                child: ShareScreen(
-                                  entityType: 'password',
-                                  entityId: widget.id!,
-                                ),
+                            builder: (ctx) => AppResponsiveDialog(
+                              child: ShareScreen(
+                                entityType: 'password',
+                                entityId: widget.id!,
                               ),
                             ),
                           );

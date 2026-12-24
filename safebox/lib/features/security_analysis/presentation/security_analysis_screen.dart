@@ -8,7 +8,24 @@ import 'package:safebox/domain/security/security_report.dart';
 import 'package:safebox/features/security_analysis/application/hibp_check_controller.dart';
 import 'package:safebox/features/security_analysis/application/security_analysis_controller.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
+import 'package:safebox/shared/widgets/app_error_retry.dart';
 import 'package:safebox/shared/widgets/app_skeleton_list.dart';
+
+/// Категорийные цвета, адаптированные под brightness
+/// (паттерн AppColors.getSuccess/getWarning: dark — светлее, light — темнее).
+({Color reused, Color compromised, Color old, Color good}) _categoryColors(
+  BuildContext context,
+) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  return (
+    reused: isDark ? Colors.orange.shade300 : Colors.orange.shade800,
+    compromised: isDark
+        ? Colors.deepOrange.shade300
+        : Colors.deepOrange.shade700,
+    old: isDark ? Colors.amber.shade300 : Colors.amber.shade800,
+    good: isDark ? Colors.green.shade400 : Colors.green.shade700,
+  );
+}
 
 final class SecurityAnalysisScreen extends ConsumerWidget {
   const SecurityAnalysisScreen({super.key});
@@ -17,28 +34,29 @@ final class SecurityAnalysisScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(securityAnalysisControllerProvider);
     final hibpState = ref.watch(hibpCheckControllerProvider);
-
+    ref.listen(securityAnalysisControllerProvider, (prev, next) {
+      if (next.hasError && !(prev?.hasError ?? false)) {
+        // Детали — только в логгер, не в UI.
+        AppLogger.error('Security analysis failed (${next.error.runtimeType})');
+      }
+    });
     ref.listen<HibpCheckState>(hibpCheckControllerProvider, (prev, next) {
       if (!context.mounted) return;
-
       final msg = hibpErrorMessage(next, context.l10n);
       if (msg == null) return;
-
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(msg), behavior: SnackBarBehavior.floating),
       );
-
       ref.read(hibpCheckControllerProvider.notifier).dismissError();
     });
-
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.securityAnalysisTitle)),
       body: state.when(
         data: (report) => _Body(report: report, hibpState: hibpState),
-        loading: () => AppSkeletonList(),
-        error: (e, st) => _ErrorView(
-          error: e,
-          stacktrace: st,
+        loading: () => const AppSkeletonList(),
+        error: (e, st) => AppErrorRetry(
+          message: context.l10n.securityAnalysisLoadError,
+          retryLabel: context.l10n.commonRetry,
           onRetry: () {
             ref.read(securityAnalysisControllerProvider.notifier).refresh();
           },
@@ -50,11 +68,13 @@ final class SecurityAnalysisScreen extends ConsumerWidget {
 
 final class _Body extends StatelessWidget {
   const _Body({required this.report, required this.hibpState});
+
   final SecurityReport report;
   final HibpCheckState hibpState;
 
   @override
   Widget build(BuildContext context) {
+    final colors = _categoryColors(context);
     return CenteredFormLayout(
       maxWidth: 900,
       child: ListView(
@@ -72,12 +92,12 @@ final class _Body extends StatelessWidget {
           _Section(
             title: context.l10n.securitySectionReused,
             items: report.reused,
-            accent: Colors.orange,
+            accent: colors.reused,
           ),
           _Section(
             title: context.l10n.securitySectionOld,
             items: report.old,
-            accent: Colors.amber.shade800,
+            accent: colors.old,
           ),
           const SizedBox(height: 16),
           _Recommendations(),
@@ -89,6 +109,7 @@ final class _Body extends StatelessWidget {
 
 final class _HibpSection extends ConsumerWidget {
   const _HibpSection({required this.report, required this.hibpState});
+
   final SecurityReport report;
   final HibpCheckState hibpState;
 
@@ -130,7 +151,6 @@ final class _HibpStartCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -181,7 +201,6 @@ final class _HibpProgress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final progress = total > 0 ? checked / total : 0.0;
-
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -218,17 +237,21 @@ final class _HibpProgress extends StatelessWidget {
 
 final class _HibpAllClearCard extends StatelessWidget {
   const _HibpAllClearCard({required this.onRestart});
+
   final VoidCallback onRestart;
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final good = _categoryColors(context).good;
     return Card(
-      color: Colors.green.withValues(alpha: 0.08),
+      // 0.08 в dark невидим — поднимаем альфу.
+      color: good.withValues(alpha: isDark ? 0.18 : 0.10),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            const Icon(Icons.check_circle_outline, color: Colors.green),
+            Icon(Icons.check_circle_outline, color: good),
             const SizedBox(width: 12),
             Expanded(child: Text(context.l10n.securityHibpAllClear)),
             TextButton.icon(
@@ -249,13 +272,16 @@ final class _HibpResultsCard extends StatelessWidget {
     required this.totalChecked,
     required this.onRestart,
   });
+
   final List<PasswordItem> breached;
   final int totalChecked;
   final VoidCallback onRestart;
 
   @override
   Widget build(BuildContext context) {
-    final accent = Colors.red.shade900;
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = scheme.error;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -263,7 +289,7 @@ final class _HibpResultsCard extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: accent.withValues(alpha: 0.12),
+            color: accent.withValues(alpha: isDark ? 0.18 : 0.12),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Row(
@@ -301,13 +327,17 @@ final class _HibpResultsCard extends StatelessWidget {
 
 final class _BreachedTile extends ConsumerWidget {
   const _BreachedTile({super.key, required this.item});
+
   final PasswordItem item;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final subtitle = item.url.isNotEmpty ? item.url : item.login;
     return ListTile(
-      leading: const Icon(Icons.warning_amber_rounded, color: Colors.red),
+      leading: Icon(
+        Icons.warning_amber_rounded,
+        color: Theme.of(context).colorScheme.error,
+      ),
       title: Text(
         item.title.isNotEmpty ? item.title : item.login,
         maxLines: 1,
@@ -333,12 +363,13 @@ final class _BreachedTile extends ConsumerWidget {
 
 final class _ScoreHeader extends StatelessWidget {
   const _ScoreHeader({required this.report});
+
   final SecurityReport report;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-
+    final colors = _categoryColors(context);
     return Column(
       children: [
         SizedBox(
@@ -354,22 +385,22 @@ final class _ScoreHeader extends StatelessWidget {
                 ),
                 _Segment(
                   count: report.reused.length,
-                  color: Colors.orange,
+                  color: colors.reused,
                   label: context.l10n.securitySectionReused,
                 ),
                 _Segment(
                   count: report.compromised.length,
-                  color: Colors.deepOrange,
+                  color: colors.compromised,
                   label: context.l10n.securitySectionCompromised,
                 ),
                 _Segment(
                   count: report.old.length,
-                  color: Colors.amber.shade800,
+                  color: colors.old,
                   label: context.l10n.securitySectionOld,
                 ),
                 _Segment(
                   count: report.goodCount,
-                  color: Colors.green,
+                  color: colors.good,
                   label: context.l10n.securityGoodPasswords(
                     report.goodCount,
                     report.total,
@@ -397,21 +428,21 @@ final class _ScoreHeader extends StatelessWidget {
                   '${context.l10n.securitySectionWeak}: ${report.weak.length}',
             ),
             _LegendItem(
-              color: Colors.orange,
+              color: colors.reused,
               label:
                   '${context.l10n.securitySectionReused}: ${report.reused.length}',
             ),
             _LegendItem(
-              color: Colors.deepOrange,
+              color: colors.compromised,
               label:
                   '${context.l10n.securitySectionCompromised}: ${report.compromised.length}',
             ),
             _LegendItem(
-              color: Colors.amber.shade800,
+              color: colors.old,
               label: '${context.l10n.securitySectionOld}: ${report.old.length}',
             ),
             _LegendItem(
-              color: Colors.green,
+              color: colors.good,
               label: context.l10n.securityGoodPasswords(
                 report.goodCount,
                 report.total,
@@ -430,6 +461,7 @@ final class _Segment {
     required this.color,
     required this.label,
   });
+
   final int count;
   final Color color;
   final String label;
@@ -445,7 +477,6 @@ final class _SegmentedCirclePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (total == 0) return;
-
     final center = Offset(size.width / 2, size.height / 2);
     final radius = size.width / 2;
     final strokeWidth = radius * 0.25;
@@ -453,15 +484,11 @@ final class _SegmentedCirclePainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.butt;
-
     double startAngle = -90 * 3.14159 / 180;
-
     for (final segment in segments) {
       if (segment.count == 0) continue;
-
       final sweepAngle = (segment.count / total) * 2 * 3.14159;
       paint.color = segment.color;
-
       canvas.drawArc(
         Rect.fromCircle(center: center, radius: radius - strokeWidth / 2),
         startAngle,
@@ -469,7 +496,6 @@ final class _SegmentedCirclePainter extends CustomPainter {
         false,
         paint,
       );
-
       startAngle += sweepAngle;
     }
   }
@@ -480,6 +506,7 @@ final class _SegmentedCirclePainter extends CustomPainter {
 
 final class _LegendItem extends StatelessWidget {
   const _LegendItem({required this.color, required this.label});
+
   final Color color;
   final String label;
 
@@ -506,6 +533,7 @@ final class _Section extends StatelessWidget {
     required this.items,
     required this.accent,
   });
+
   final String title;
   final List<PasswordItem> items;
   final Color accent;
@@ -513,6 +541,7 @@ final class _Section extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Column(
@@ -522,7 +551,7 @@ final class _Section extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: accent.withValues(alpha: 0.12),
+              color: accent.withValues(alpha: isDark ? 0.18 : 0.12),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
@@ -550,6 +579,7 @@ final class _Section extends StatelessWidget {
 
 final class _PasswordTile extends ConsumerWidget {
   const _PasswordTile({super.key, required this.item});
+
   final PasswordItem item;
 
   @override
@@ -599,42 +629,6 @@ final class _Recommendations extends StatelessWidget {
             Text('• ${context.l10n.securityRecOld}'),
           ],
         ),
-      ),
-    );
-  }
-}
-
-final class _ErrorView extends StatelessWidget {
-  const _ErrorView({
-    required this.error,
-    required this.stacktrace,
-    required this.onRetry,
-  });
-  final Object error;
-  final StackTrace stacktrace;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.error_outline, size: 48),
-          const SizedBox(height: 8),
-          Text('$error', style: TextStyle(fontSize: 10, color: Colors.grey)),
-          const SizedBox(height: 8),
-          Text(
-            '$stacktrace',
-            style: TextStyle(fontSize: 10, color: Colors.grey),
-          ),
-          const SizedBox(height: 8),
-          ElevatedButton.icon(
-            onPressed: onRetry,
-            icon: const Icon(Icons.refresh),
-            label: Text(context.l10n.retry),
-          ),
-        ],
       ),
     );
   }

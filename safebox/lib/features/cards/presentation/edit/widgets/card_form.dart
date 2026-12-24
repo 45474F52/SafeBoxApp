@@ -127,6 +127,7 @@ class _CardFormState extends ConsumerState<CardForm> {
           label: context.l10n.cardsFieldNotes,
           maxLines: 4,
           minLines: 2,
+          sensitive: true,
           onChanged: (value) {
             widget.controller.setNotes(Sensitive(value));
           },

@@ -148,15 +148,16 @@ class _ExportCsvDialogState extends State<ExportCsvDialog> {
           child: Text(context.l10n.cancel),
         ),
         FilledButton(
-          onPressed: value.isEmpty
-              ? null
-              : () => Navigator.of(context).pop(
+          // Было value.isEmpty — невалидный разделитель ('"', \r, \n) проходил.
+          onPressed: _isValid
+              ? () => Navigator.of(context).pop(
                   ExportCsvOptions(
                     entityType: _entityType,
                     fieldDelimiter: value,
                     withBom: _withBom,
                   ),
-                ),
+                )
+              : null,
           child: Text(context.l10n.exportConfirm),
         ),
       ],

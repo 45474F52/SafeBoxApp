@@ -207,7 +207,6 @@ final class PasswordsEditController extends Notifier<PasswordsEditViewState> {
     final id = _id;
     if (id == null) return;
     _isDeleting = true;
-
     try {
       final repo = ref.read(passwordsRepositoryProvider);
       final item = await repo.getById(id) ?? _loaded;
@@ -223,12 +222,12 @@ final class PasswordsEditController extends Notifier<PasswordsEditViewState> {
         await repo.delete(id);
         _revision.touch(VaultEntityType.password, withHistory: true);
       }
-
       // Инвалидируем кэш autofill
       await ref.read(autofillSyncProvider).invalidateCache();
-    } catch (_) {
-      state = state.copyWith(errorMessageKey: 'passwordDeleteFailed');
       state = state.copyWith(isDeleted: true);
+    } catch (_) {
+      // Ошибка: экран НЕ закрываем, показываем snackbar (как cards/notes/otp).
+      state = state.copyWith(errorMessageKey: 'passwordDeleteFailed');
     } finally {
       _isDeleting = false;
     }

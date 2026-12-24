@@ -2689,5 +2689,9 @@
     "usbKeySessionLocked": "Vault is locked",
     "usbKeyRotationWarning": "After a recovery reset with a new mnemonic (key rotation), the USB key becomes invalid and must be rewritten.",
     "resetPasswordUsbKeyWarning": "If you sign in with a USB key: after this reset it becomes invalid. Rewrite it in Settings → Security.",
-    "usbKeyGrantDrive": "Select USB drive"
+    "usbKeyGrantDrive": "Select USB drive",
+    "securityAnalysisLoadError": "Security analysis failed",
+    "cloudBackupErrorStorage": "File system error. Check the backup folder.",
+    "cloudBackupErrorDecrypt": "Failed to decrypt backup: wrong password or corrupted file.",
+    "cloudBackupErrorGeneric": "Backup operation failed."
 }

@@ -2,6 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 /// Обёртка над TextFormField: label + errorText + опциональный suffixIcon.
 /// Dumb: примитивы + callbacks.
+///
+/// [sensitive] = true — политика секретных полей: без подсказок,
+/// автокоррекции, autofill и обучения IME (как AppSecureField,
+/// но без obscure/toggle — для многострочных заметок).
 class AppTextField extends StatelessWidget {
   const AppTextField({
     super.key,
@@ -19,6 +23,7 @@ class AppTextField extends StatelessWidget {
     this.onSubmitted,
     this.autofocus = false,
     this.readOnly = false,
+    this.sensitive = false,
   });
 
   final TextEditingController controller;
@@ -35,6 +40,7 @@ class AppTextField extends StatelessWidget {
   final ValueChanged<String>? onSubmitted;
   final bool autofocus;
   final bool readOnly;
+  final bool sensitive;
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +61,12 @@ class AppTextField extends StatelessWidget {
       onFieldSubmitted: onSubmitted,
       autofocus: autofocus,
       readOnly: readOnly,
+      enableSuggestions: !sensitive,
+      autocorrect: !sensitive,
+      enableIMEPersonalizedLearning: !sensitive,
+      autofillHints: sensitive ? const [] : null,
+      smartDashesType: sensitive ? SmartDashesType.disabled : null,
+      smartQuotesType: sensitive ? SmartQuotesType.disabled : null,
     );
   }
 }

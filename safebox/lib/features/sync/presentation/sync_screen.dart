@@ -11,6 +11,8 @@ import 'package:safebox/features/sync/presentation/widgets/peer_tile.dart';
 import 'package:safebox/features/sync/presentation/widgets/sync_report_card.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_empty_state.dart';
+import 'package:safebox/shared/widgets/app_error_retry.dart';
+import 'package:safebox/shared/widgets/app_skeleton_list.dart';
 
 class SyncScreen extends ConsumerStatefulWidget {
   final String? initialPairingPayload;
@@ -67,7 +69,6 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(syncControllerProvider);
     final peers = ref.watch(syncPeersProvider);
-
     ref.listen(syncControllerProvider, (previous, next) {
       final key = next.messageKey;
       if (key == null || !mounted) return;
@@ -81,7 +82,6 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
       );
       ref.read(syncControllerProvider.notifier).clearMessage();
     });
-
     return Scaffold(
       body: CenteredFormLayout(
         maxWidth: 900,
@@ -90,15 +90,14 @@ class _SyncScreenState extends ConsumerState<SyncScreen> {
             if (state.busy) const LinearProgressIndicator(),
             Expanded(
               child: peers.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (_, _) => Center(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 32),
-                    child: Text(
-                      context.l10n.syncErrorNetwork,
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
+                loading: () => const AppSkeletonList(
+                  itemCount: 5,
+                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                ),
+                error: (_, _) => AppErrorRetry(
+                  message: context.l10n.syncErrorNetwork,
+                  retryLabel: context.l10n.commonRetry,
+                  onRetry: () => ref.invalidate(syncPeersProvider),
                 ),
                 data: (list) => list.isEmpty
                     ? AppEmptyState(

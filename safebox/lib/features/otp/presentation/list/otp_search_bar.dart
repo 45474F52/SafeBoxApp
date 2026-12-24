@@ -64,7 +64,6 @@ class _OtpSearchBarState extends State<OtpSearchBar> {
                 },
               ),
         hintText: context.l10n.otpSearchHint,
-        border: const OutlineInputBorder(),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 12,

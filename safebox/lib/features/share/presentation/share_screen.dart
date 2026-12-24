@@ -8,6 +8,7 @@ import 'package:safebox/domain/entities/share_ticket.dart';
 import 'package:safebox/features/share/application/share_controller.dart';
 import 'package:safebox/features/share/presentation/widgets/share_error_view.dart';
 import 'package:safebox/features/share/presentation/widgets/share_qr_content.dart';
+import 'package:safebox/shared/widgets/app_form_skeleton.dart';
 
 class ShareScreen extends ConsumerStatefulWidget {
   const ShareScreen({
@@ -58,11 +59,10 @@ class _ShareScreenState extends ConsumerState<ShareScreen> {
       if (ticket != null && prev?.value == null) _startTicker(ticket);
     });
     final state = ref.watch(shareControllerProvider(_args));
-
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.shareTitle)),
       body: state.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const AppFormSkeleton(fieldCount: 2),
         error: (e, _) => ShareErrorView(
           message: _resolveError(e),
           onRetry: () => ref.invalidate(shareControllerProvider(_args)),

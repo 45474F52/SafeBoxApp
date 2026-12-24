@@ -153,6 +153,7 @@ class _IdentityFormState extends ConsumerState<IdentityForm> {
           label: context.l10n.identitiesFieldNotes,
           maxLines: 4,
           minLines: 2,
+          sensitive: true,
           onChanged: (v) => widget.controller.setNotes(Sensitive(v)),
         ),
         const SizedBox(height: 16),
