@@ -7,7 +7,7 @@ import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/domain/vault/vault_revision.dart';
 import 'package:safebox/features/passwords/application/passwords_list_controller.dart';
 import 'package:safebox/features/passwords/application/passwords_list_state.dart';
-import 'package:safebox/features/passwords/presentation/edit/passwords_edit_view_state.dart';
+import 'package:safebox/features/passwords/application/passwords_edit_view_state.dart';
 
 /// Провайдер контроллера. Family по id записи: null = create, non-null = edit.
 final passwordsEditControllerProvider = NotifierProvider.autoDispose

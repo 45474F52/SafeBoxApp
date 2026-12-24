@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/app/theme/app_spacing.dart';
 
-/// Поле тегов: чипы + кнопка добавления. Dumb.
 class TagsField extends StatefulWidget {
   const TagsField({
     super.key,
@@ -9,7 +10,6 @@ class TagsField extends StatefulWidget {
     required this.onRemove,
     required this.addLabel,
   });
-
   final List<String> tags;
   final ValueChanged<String> onAdd;
   final ValueChanged<String> onRemove;
@@ -41,14 +41,14 @@ class _TagsFieldState extends State<TagsField> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Wrap(
-          spacing: 8,
-          runSpacing: 4,
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.xs,
           children: [
             for (final t in widget.tags)
               Chip(label: Text(t), onDeleted: () => widget.onRemove(t)),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         Row(
           children: [
             Expanded(
@@ -61,8 +61,16 @@ class _TagsFieldState extends State<TagsField> {
                 onSubmitted: (_) => _submit(),
               ),
             ),
-            const SizedBox(width: 8),
-            IconButton(icon: const Icon(Icons.add), onPressed: _submit),
+            const SizedBox(width: AppSpacing.sm),
+            Semantics(
+              button: true,
+              label: context.l10n.addTag,
+              child: IconButton(
+                icon: const Icon(Icons.add),
+                tooltip: context.l10n.addTag,
+                onPressed: _submit,
+              ),
+            ),
           ],
         ),
       ],

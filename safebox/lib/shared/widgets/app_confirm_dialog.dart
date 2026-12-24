@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:safebox/app/theme/app_spacing.dart';
 import 'package:safebox/shared/layout/dialog_tokens.dart';
 
 class AppConfirmDialog extends StatelessWidget {
@@ -32,7 +33,7 @@ class AppConfirmDialog extends StatelessWidget {
           children: [
             if (icon != null) ...[
               Icon(icon, color: destructive ? scheme.error : scheme.primary),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.md),
             ],
             Text(message),
           ],

@@ -9,7 +9,7 @@ import 'package:safebox/domain/vault/vault_revision.dart';
 import 'package:safebox/features/otp/application/otp_code_generator.dart';
 import 'package:safebox/features/otp/application/otp_list_controller.dart';
 import 'package:safebox/features/otp/application/otp_list_state.dart';
-import 'package:safebox/features/otp/presentation/edit/otp_edit_view_state.dart';
+import 'package:safebox/features/otp/application/otp_edit_view_state.dart';
 
 /// Family по id: null = create, non-null = edit.
 final otpEditControllerProvider = NotifierProvider.autoDispose

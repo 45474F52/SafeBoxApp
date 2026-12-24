@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
-import 'package:safebox/features/cards/presentation/edit/cards_edit_controller.dart';
-import 'package:safebox/features/cards/presentation/edit/cards_edit_view_state.dart';
+import 'package:safebox/features/cards/application/cards_edit_controller.dart';
+import 'package:safebox/features/cards/application/cards_edit_view_state.dart';
 import 'package:safebox/features/cards/presentation/edit/widgets/card_form.dart';
 import 'package:safebox/features/share/presentation/share_screen.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';

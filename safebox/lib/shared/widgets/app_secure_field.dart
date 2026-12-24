@@ -214,7 +214,7 @@ class _AppSecureFieldState extends State<AppSecureField> {
       tooltip: a.label,
       icon: Icon(a.icon),
       color: a.color,
-      visualDensity: VisualDensity.compact,
+      constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
       onPressed: a.onPressed,
     );
 
@@ -225,7 +225,7 @@ class _AppSecureFieldState extends State<AppSecureField> {
         IconButton(
           tooltip: _obscure ? l10n.fieldShow : l10n.fieldHide,
           icon: Icon(_obscure ? Icons.visibility_off : Icons.visibility),
-          visualDensity: VisualDensity.compact,
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           onPressed: () => setState(() => _obscure = !_obscure),
         ),
       if (copy != null && !compact) iconButton(copy),

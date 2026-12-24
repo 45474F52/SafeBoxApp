@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart' hide FilterChip;
 import 'package:safebox/domain/entities/otp_account.dart';
 import 'package:safebox/features/otp/application/otp_list_state.dart';
-import 'package:safebox/shared/widgets/filter_chip.dart';
+import 'package:safebox/shared/widgets/app_filter_chip.dart';
 
 class OtpActiveChips extends StatelessWidget {
   const OtpActiveChips({
@@ -20,7 +20,7 @@ class OtpActiveChips extends StatelessWidget {
     final chips = <Widget>[];
     if (filters.selectedIssuer != null) {
       chips.add(
-        FilterChip(label: filters.selectedIssuer!, onDeleted: onClearIssuer),
+        AppFilterChip(label: filters.selectedIssuer!, onDeleted: onClearIssuer),
       );
     }
     if (filters.algorithm != null) {
@@ -29,7 +29,7 @@ class OtpActiveChips extends StatelessWidget {
         OtpAlgorithm.sha256 => 'SHA-256',
         OtpAlgorithm.sha512 => 'SHA-512',
       };
-      chips.add(FilterChip(label: label, onDeleted: onClearAlgorithm));
+      chips.add(AppFilterChip(label: label, onDeleted: onClearAlgorithm));
     }
     if (chips.isEmpty) return const SizedBox.shrink();
     return Padding(

@@ -7,7 +7,7 @@ import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/domain/vault/vault_revision.dart';
 import 'package:safebox/features/notes/application/notes_list_controller.dart';
 import 'package:safebox/features/notes/application/notes_list_state.dart';
-import 'package:safebox/features/notes/presentation/edit/notes_edit_view_state.dart';
+import 'package:safebox/features/notes/application/notes_edit_view_state.dart';
 
 final notesEditControllerProvider = NotifierProvider.autoDispose
     .family<NotesEditController, NotesEditViewState, String?>(

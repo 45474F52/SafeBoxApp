@@ -8,7 +8,7 @@ import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/domain/vault/vault_revision.dart';
 import 'package:safebox/features/identities/application/identities_list_controller.dart';
 import 'package:safebox/features/identities/application/identities_list_state.dart';
-import 'package:safebox/features/identities/presentation/edit/identities_edit_view_state.dart';
+import 'package:safebox/features/identities/application/identities_edit_view_state.dart';
 
 final identitiesEditControllerProvider = NotifierProvider.autoDispose
     .family<IdentitiesEditController, IdentitiesEditViewState, String?>(

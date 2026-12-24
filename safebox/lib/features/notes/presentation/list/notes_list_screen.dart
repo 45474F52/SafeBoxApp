@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/notes/application/notes_list_controller.dart';
 import 'package:safebox/features/notes/application/notes_list_state.dart';
-import 'package:safebox/features/notes/presentation/edit/notes_edit_controller.dart';
+import 'package:safebox/features/notes/application/notes_edit_controller.dart';
 import 'package:safebox/features/notes/presentation/list/notes_active_chips.dart';
 import 'package:safebox/features/notes/presentation/list/notes_detail_pane.dart';
 import 'package:safebox/shared/hotkeys/new_entry_request.dart';

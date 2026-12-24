@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:safebox/app/theme/app_radius.dart';
+import 'package:safebox/app/theme/app_spacing.dart';
 
-/// Dumb card-обёртка без зависимостей от presentation/design_tokens.
 class AppCard extends StatelessWidget {
   const AppCard({super.key, required this.child, this.padding, this.onTap});
-
   final Widget child;
   final EdgeInsetsGeometry? padding;
   final VoidCallback? onTap;
@@ -12,14 +12,11 @@ class AppCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: AppRadius.all_md),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: padding ?? const EdgeInsets.all(16),
-          child: child,
-        ),
+        borderRadius: AppRadius.all_md,
+        child: Padding(padding: padding ?? AppSpacing.all_lg, child: child),
       ),
     );
   }

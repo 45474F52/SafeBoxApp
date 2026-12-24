@@ -1302,6 +1302,7 @@
     "identitiesSectionPersonal": "Personal data",
     "identitiesSectionContacts": "Contacts",
     "identitiesSectionDocuments": "Documents",
+    "deleteDocument": "Delete document",
     "identitiesSectionAddress": "Address",
     "identitiesSectionNotes": "Notes",
     "identitiesFieldFirstName": "First name",

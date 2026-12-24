@@ -1,10 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
-class FilterChip extends StatelessWidget {
+class AppFilterChip extends StatelessWidget {
   final String label;
   final VoidCallback onDeleted;
 
-  const FilterChip({super.key, required this.label, required this.onDeleted});
+  const AppFilterChip({
+    super.key,
+    required this.label,
+    required this.onDeleted,
+  });
 
   @override
   Widget build(BuildContext context) {

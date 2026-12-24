@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart' hide FilterChip;
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/identities/application/identities_list_state.dart';
-import 'package:safebox/shared/widgets/filter_chip.dart';
+import 'package:safebox/shared/widgets/app_filter_chip.dart';
 
 class IdentitiesActiveChips extends StatelessWidget {
   const IdentitiesActiveChips({
@@ -20,7 +20,7 @@ class IdentitiesActiveChips extends StatelessWidget {
     final chips = <Widget>[];
     if (filters.hasEmail == true) {
       chips.add(
-        FilterChip(
+        AppFilterChip(
           label: context.l10n.identitiesFilterHasEmail,
           onDeleted: onClearEmail,
         ),
@@ -29,7 +29,7 @@ class IdentitiesActiveChips extends StatelessWidget {
 
     if (filters.hasPhone == true) {
       chips.add(
-        FilterChip(
+        AppFilterChip(
           label: context.l10n.identitiesFilterHasPhone,
           onDeleted: onClearPhone,
         ),

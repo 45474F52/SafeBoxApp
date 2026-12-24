@@ -1,21 +1,20 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:safebox/app/theme/app_radius.dart';
+import 'package:safebox/app/theme/app_spacing.dart';
 
-/// Единая геометрия строки списка ваулта (все 5 фич).
-const double kVaultRowExtent = _rowContentHeight + 8;
+const double kVaultRowExtent = _rowContentHeight + AppSpacing.sm;
 const double _rowContentHeight = 80;
 const double _avatarRadius = 20;
 const double _tagsLineHeight = 20;
-const SizedBox _tagsGap = SizedBox(height: 4);
-const SizedBox _hGap = SizedBox(width: 12);
+const SizedBox _tagsGap = SizedBox(height: AppSpacing.xs);
+const SizedBox _hGap = SizedBox(width: AppSpacing.md);
 const SizedBox _vGap = SizedBox(height: 2);
-const EdgeInsets _rowMargin = EdgeInsets.symmetric(vertical: 4);
+const EdgeInsets _rowMargin = EdgeInsets.symmetric(vertical: AppSpacing.xs);
 const EdgeInsets _rowPadding = EdgeInsets.symmetric(
-  horizontal: 16,
-  vertical: 8,
+  horizontal: AppSpacing.lg,
+  vertical: AppSpacing.sm,
 );
-const BorderRadius _rowRadius = BorderRadius.all(Radius.circular(12));
 
-/// Каркас строки: селекция/аватар слева, тайтлы в центре, трейлинг справа.
 class VaultListItemFrame extends StatelessWidget {
   const VaultListItemFrame({
     super.key,
@@ -28,7 +27,6 @@ class VaultListItemFrame extends StatelessWidget {
     this.isSelected = false,
     this.isSelectionMode = false,
   });
-
   final VoidCallback onTap;
   final VoidCallback onLongPress;
   final VoidCallback? onSecondaryTap;
@@ -46,7 +44,7 @@ class VaultListItemFrame extends StatelessWidget {
           ? Theme.of(context).colorScheme.secondaryContainer
           : null,
       child: InkWell(
-        borderRadius: _rowRadius,
+        borderRadius: AppRadius.all_md,
         onTap: onTap,
         onLongPress: onLongPress,
         onSecondaryTap: onSecondaryTap,
@@ -79,7 +77,6 @@ class VaultListItemFrame extends StatelessWidget {
   }
 }
 
-/// Аватар: буква (initial) или иконка.
 class VaultAvatar extends StatelessWidget {
   const VaultAvatar({super.key, this.initial, this.icon});
   final String? initial;
@@ -97,7 +94,6 @@ class VaultAvatar extends StatelessWidget {
   }
 }
 
-/// Заголовок + подзаголовок + теги. [titleTrailing] — напр. звезда у заметок/OTP.
 class VaultTitles extends StatelessWidget {
   const VaultTitles({
     super.key,
@@ -129,7 +125,7 @@ class VaultTitles extends StatelessWidget {
               ),
             ),
             if (titleTrailing != null) ...[
-              const SizedBox(width: 4),
+              const SizedBox(width: AppSpacing.xs),
               titleTrailing!,
             ],
           ],
@@ -151,7 +147,6 @@ class VaultTitles extends StatelessWidget {
   }
 }
 
-/// Линия тегов: до 3 видимых + «+N».
 class VaultTagsLine extends StatelessWidget {
   const VaultTagsLine({super.key, required this.tags});
   final List<String> tags;
@@ -174,7 +169,7 @@ class VaultTagsLine extends StatelessWidget {
             children: [
               for (final tag in visible) ...[
                 _TagChip(label: tag),
-                const SizedBox(width: 4),
+                const SizedBox(width: AppSpacing.xs),
               ],
               if (extra > 0) _TagChip(label: '+$extra'),
             ],
@@ -185,6 +180,7 @@ class VaultTagsLine extends StatelessWidget {
   }
 }
 
+/// Т4: добавлен overflow: TextOverflow.ellipsis.
 class _TagChip extends StatelessWidget {
   const _TagChip({required this.label});
   final String label;
@@ -193,14 +189,18 @@ class _TagChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: 2,
+      ),
       decoration: BoxDecoration(
         color: scheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppRadius.all_md,
       ),
       child: Text(
         label,
         maxLines: 1,
+        overflow: TextOverflow.ellipsis, // Т4 фикс
         style: Theme.of(
           context,
         ).textTheme.labelSmall?.copyWith(color: scheme.onSecondaryContainer),
@@ -209,7 +209,6 @@ class _TagChip extends StatelessWidget {
   }
 }
 
-/// Первая заглавная буква для аватара.
 String vaultInitial(String source) {
   if (source.isEmpty) return '?';
   return String.fromCharCode(source.runes.first).toUpperCase();

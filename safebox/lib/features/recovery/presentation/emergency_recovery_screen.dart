@@ -15,7 +15,7 @@ import 'package:safebox/features/recovery/presentation/widgets/legacy_kit_shares
 import 'package:safebox/features/recovery/presentation/widgets/new_mnemonic_step.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_card.dart';
-import 'package:safebox/shared/widgets/app_password_field.dart';
+import 'package:safebox/shared/widgets/app_secure_field.dart';
 import 'package:safebox/shared/widgets/app_snackbar.dart';
 import 'package:safebox/shared/widgets/app_text_field.dart';
 import 'package:safebox/shared/widgets/app_error_retry.dart';
@@ -284,7 +284,7 @@ class _EmergencyRecoveryScreenState
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          AppPasswordField(
+                          AppSecureField(
                             controller: _newPassword,
                             label: context.l10n.newPassword,
                             errorText: state.passwordError == null
@@ -297,7 +297,7 @@ class _EmergencyRecoveryScreenState
                             textInputAction: TextInputAction.next,
                           ),
                           const SizedBox(height: 12),
-                          AppPasswordField(
+                          AppSecureField(
                             controller: _repeatPassword,
                             label: context.l10n.repeatNewPassword,
                             onChanged: (_) => controller.onPasswordChanged(

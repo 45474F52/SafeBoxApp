@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/passwords/application/passwords_list_controller.dart';
 import 'package:safebox/features/passwords/application/passwords_list_state.dart';
-import 'package:safebox/features/passwords/presentation/edit/passwords_edit_controller.dart';
+import 'package:safebox/features/passwords/application/passwords_edit_controller.dart';
 import 'package:safebox/features/passwords/presentation/list/passwords_active_chips.dart';
 import 'package:safebox/features/passwords/presentation/list/passwords_detail_pane.dart';
 import 'package:safebox/features/passwords/presentation/list/passwords_filter_sheet.dart';

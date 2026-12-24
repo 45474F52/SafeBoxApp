@@ -1,12 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-class AppMenuChipOption<T> {
+final class AppMenuChipOption<T> {
   const AppMenuChipOption({required this.value, required this.label});
   final T? value;
   final String label;
 }
 
-/// Generic chip-меню: теги (с «все»), сортировка, банк, эмитент, алгоритм.
 class AppMenuChip<T> extends StatelessWidget {
   const AppMenuChip({
     super.key,
@@ -16,7 +15,6 @@ class AppMenuChip<T> extends StatelessWidget {
     required this.onSelected,
     this.highlightWhenSelected = true,
   });
-
   final T? selected;
   final List<AppMenuChipOption<T>> options;
   final String currentLabel;
@@ -27,8 +25,15 @@ class AppMenuChip<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     return PopupMenuButton<T?>(
       child: FilterChip(
-        label: Text(currentLabel),
+        label: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(currentLabel),
+            const Icon(Icons.arrow_drop_down, size: 18),
+          ],
+        ),
         selected: highlightWhenSelected && selected != null,
+        showCheckmark: false,
         onSelected: (_) {},
       ),
       itemBuilder: (context) => [

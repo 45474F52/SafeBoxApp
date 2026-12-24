@@ -3946,6 +3946,12 @@ abstract class AppLocalizations {
   /// **'Documents'**
   String get identitiesSectionDocuments;
 
+  /// No description provided for @deleteDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete document'**
+  String get deleteDocument;
+
   /// No description provided for @identitiesSectionAddress.
   ///
   /// In en, this message translates to:

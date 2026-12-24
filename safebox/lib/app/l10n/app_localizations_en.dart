@@ -2297,6 +2297,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get identitiesSectionDocuments => 'Documents';
 
   @override
+  String get deleteDocument => 'Delete document';
+
+  @override
   String get identitiesSectionAddress => 'Address';
 
   @override

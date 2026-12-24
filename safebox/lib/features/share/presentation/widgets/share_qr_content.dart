@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/app/theme/app_qr_size.dart';
 import 'package:safebox/core/share/share_config.dart';
 import 'package:safebox/domain/entities/share_ticket.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
@@ -41,7 +42,7 @@ class ShareQrContent extends StatelessWidget {
                   child: QrImageView(
                     data: ticket.qrData,
                     version: QrVersions.auto,
-                    size: 260,
+                    size: AppQrSize.standard,
                     errorCorrectionLevel: QrErrorCorrectLevel.L,
                     backgroundColor: Colors.white,
                   ),

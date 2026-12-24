@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:safebox/app/theme/app_radius.dart';
 
-/// In-app клавиатура: ввод идёт мимо системного IME.
-/// Dumb-виджет: только символы и callbacks. Фокус не забирает
-/// (canRequestFocus: false) — поле остаётся сфокусированным.
 class SecureKeyboard extends StatefulWidget {
   const SecureKeyboard({
     super.key,
@@ -10,7 +8,6 @@ class SecureKeyboard extends StatefulWidget {
     required this.onBackspace,
     required this.onDone,
   });
-
   final ValueChanged<String> onChar;
   final VoidCallback onBackspace;
   final VoidCallback onDone;
@@ -22,10 +19,9 @@ class SecureKeyboard extends StatefulWidget {
 enum _KeyboardPage { letters, symbols, symbolsExtra }
 
 class _SecureKeyboardState extends State<SecureKeyboard> {
-  static const _keyHeight = 44.0;
-  static const _keyRadius = 8.0;
+  static const _keyHeight = 48.0;
+  static const _keyRadius = AppRadius.sm;
   static const _keyGap = 2.0;
-
   static const _digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
   static const _rowQ = ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'];
   static const _rowA = ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'];
@@ -150,7 +146,6 @@ class _SecureKeyboardState extends State<SecureKeyboard> {
         row([pageKey, backspaceKey, spaceKey, doneKey]),
       ],
     };
-
     return Column(mainAxisSize: MainAxisSize.min, children: rows);
   }
 }

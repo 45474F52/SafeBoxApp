@@ -11,7 +11,7 @@ import 'package:safebox/domain/security/master_password_strength.dart';
 import 'package:safebox/domain/session/session_state.dart';
 import 'package:safebox/features/settings/application/change_master_password_controller.dart';
 import 'package:safebox/features/settings/application/settings_controller.dart';
-import 'package:safebox/features/settings/presentation/widgets/auto_lock_file.dart';
+import 'package:safebox/features/settings/presentation/widgets/auto_lock_tile.dart';
 import 'package:safebox/features/settings/presentation/widgets/biometrics_password_dialog.dart';
 import 'package:safebox/features/settings/presentation/widgets/change_master_password_dialog.dart';
 import 'package:safebox/features/settings/presentation/widgets/master_password_warning_tile.dart';

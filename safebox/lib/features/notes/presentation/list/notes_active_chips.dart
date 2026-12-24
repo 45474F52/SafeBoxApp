@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart' hide FilterChip;
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/notes/application/notes_list_state.dart';
-import 'package:safebox/shared/widgets/filter_chip.dart';
+import 'package:safebox/shared/widgets/app_filter_chip.dart';
 
 class NotesActiveChips extends StatelessWidget {
   const NotesActiveChips({
@@ -20,7 +20,7 @@ class NotesActiveChips extends StatelessWidget {
     final chips = <Widget>[];
     if (filters.nonEmptyOnly) {
       chips.add(
-        FilterChip(
+        AppFilterChip(
           label: context.l10n.notesFilterNonEmpty,
           onDeleted: onClearNonEmpty,
         ),
@@ -32,7 +32,7 @@ class NotesActiveChips extends StatelessWidget {
         NotesLengthFilter.long => context.l10n.notesFilterLengthLong,
         NotesLengthFilter.all => '',
       };
-      chips.add(FilterChip(label: label, onDeleted: onClearLength));
+      chips.add(AppFilterChip(label: label, onDeleted: onClearLength));
     }
     if (chips.isEmpty) return const SizedBox.shrink();
     return Padding(

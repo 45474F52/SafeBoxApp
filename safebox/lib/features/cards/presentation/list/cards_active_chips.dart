@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart' hide FilterChip;
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/cards/application/cards_list_state.dart';
-import 'package:safebox/shared/widgets/filter_chip.dart';
+import 'package:safebox/shared/widgets/app_filter_chip.dart';
 
 class CardsActiveChips extends StatelessWidget {
   const CardsActiveChips({
@@ -20,12 +20,12 @@ class CardsActiveChips extends StatelessWidget {
     final chips = <Widget>[];
     if (filters.selectedBank != null) {
       chips.add(
-        FilterChip(label: filters.selectedBank!, onDeleted: onClearBank),
+        AppFilterChip(label: filters.selectedBank!, onDeleted: onClearBank),
       );
     }
     if (filters.expiringOnly) {
       chips.add(
-        FilterChip(
+        AppFilterChip(
           label: context.l10n.cardsFilterExpiring,
           onDeleted: onClearExpiring,
         ),

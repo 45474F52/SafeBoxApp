@@ -7,7 +7,7 @@ import 'package:safebox/domain/entities/vault_entity_type.dart';
 import 'package:safebox/domain/vault/vault_revision.dart';
 import 'package:safebox/features/cards/application/cards_list_controller.dart';
 import 'package:safebox/features/cards/application/cards_list_state.dart';
-import 'package:safebox/features/cards/presentation/edit/cards_edit_view_state.dart';
+import 'package:safebox/features/cards/application/cards_edit_view_state.dart';
 
 final cardsEditControllerProvider = NotifierProvider.autoDispose
     .family<CardsEditController, CardsEditViewState, String?>(

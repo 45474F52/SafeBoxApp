@@ -2345,6 +2345,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get identitiesSectionDocuments => 'Документы';
 
   @override
+  String get deleteDocument => 'Удалить документ';
+
+  @override
   String get identitiesSectionAddress => 'Адрес';
 
   @override

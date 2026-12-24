@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/app/providers/providers.dart';
+import 'package:safebox/app/theme/app_qr_size.dart';
 import 'package:safebox/core/error/sync_exception.dart';
 import 'package:safebox/features/sync/application/sync_error_messages.dart';
 import 'package:safebox/shared/widgets/app_error_retry.dart';
@@ -49,8 +50,6 @@ class _QrContent extends StatelessWidget {
   final String payload;
   final VoidCallback onRefresh;
 
-  static const _qrSize = 260.0;
-
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
@@ -66,7 +65,7 @@ class _QrContent extends StatelessWidget {
               child: QrImageView(
                 data: payload,
                 version: QrVersions.auto,
-                size: _qrSize,
+                size: AppQrSize.standard,
                 errorCorrectionLevel: QrErrorCorrectLevel.M,
                 backgroundColor: Colors.white,
               ),

@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart' hide FilterChip;
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/passwords/application/passwords_list_state.dart';
 import 'package:safebox/shared/utils/date_format.dart';
-import 'package:safebox/shared/widgets/filter_chip.dart';
+import 'package:safebox/shared/widgets/app_filter_chip.dart';
 
 class PasswordsActiveChips extends StatelessWidget {
   const PasswordsActiveChips({
@@ -25,11 +25,11 @@ class PasswordsActiveChips extends StatelessWidget {
       final label =
           '${shortDate(context, r.start)} — ${shortDate(context, r.end)} '
           '(${filters.dateField == PasswordsDateField.createdAt ? context.l10n.passwordsFilterCreated : context.l10n.passwordsFilterUpdated})';
-      chips.add(FilterChip(label: label, onDeleted: onClearDateRange));
+      chips.add(AppFilterChip(label: label, onDeleted: onClearDateRange));
     }
     if (filters.hasTotp == true) {
       chips.add(
-        FilterChip(
+        AppFilterChip(
           label: context.l10n.passwordsFilterHasTotp,
           onDeleted: onClearHasTotp,
         ),
@@ -45,7 +45,7 @@ class PasswordsActiveChips extends StatelessWidget {
           context.l10n.passwordsFilterStrengthStrong,
         PasswordsStrengthFilter.all => '',
       };
-      chips.add(FilterChip(label: label, onDeleted: onClearStrength));
+      chips.add(AppFilterChip(label: label, onDeleted: onClearStrength));
     }
     if (chips.isEmpty) return const SizedBox.shrink();
     return Padding(
