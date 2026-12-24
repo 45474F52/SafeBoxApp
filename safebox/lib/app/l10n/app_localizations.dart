@@ -7588,6 +7588,30 @@ abstract class AppLocalizations {
   /// **'Password shared with another device'**
   String get auditEventCrossDeviceAutofillServed;
 
+  /// No description provided for @auditEventUsbKeyCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'USB key created'**
+  String get auditEventUsbKeyCreated;
+
+  /// No description provided for @auditEventUsbKeyDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'USB key deleted'**
+  String get auditEventUsbKeyDeleted;
+
+  /// No description provided for @auditEventUsbUnlockSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in with USB key'**
+  String get auditEventUsbUnlockSuccess;
+
+  /// No description provided for @auditEventUsbUnlockFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong USB key PIN'**
+  String get auditEventUsbUnlockFailure;
+
   /// No description provided for @passwordsFilterAdvanced.
   ///
   /// In en, this message translates to:
@@ -8967,6 +8991,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{peer} asked for a password for {host}. Unlock SafeBox to allow it.'**
   String crossDeviceAutofillIncomingLockedMessage(String peer, String host);
+
+  /// No description provided for @loginWithUsbKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with USB key'**
+  String get loginWithUsbKey;
+
+  /// No description provided for @usbLoginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'USB key sign-in'**
+  String get usbLoginTitle;
+
+  /// No description provided for @usbLoginAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get usbLoginAction;
+
+  /// No description provided for @usbLoginWrongPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong PIN'**
+  String get usbLoginWrongPin;
+
+  /// No description provided for @usbLoginMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'This USB key does not match the current vault. Rewrite it in Settings.'**
+  String get usbLoginMismatch;
+
+  /// No description provided for @usbLoginNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'USB key not found. Reconnect the drive.'**
+  String get usbLoginNotFound;
+
+  /// No description provided for @usbLoginInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'USB key file is corrupted'**
+  String get usbLoginInvalid;
+
+  /// No description provided for @usbLoginFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'USB sign-in failed'**
+  String get usbLoginFailed;
+
+  /// No description provided for @usbPinLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN'**
+  String get usbPinLabel;
+
+  /// No description provided for @usbPinRepeatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat PIN'**
+  String get usbPinRepeatLabel;
+
+  /// No description provided for @usbPinInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN must be 6–64 digits'**
+  String get usbPinInvalid;
+
+  /// No description provided for @usbPinsDoNotMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'PINs do not match'**
+  String get usbPinsDoNotMatch;
+
+  /// No description provided for @usbKeySelectDrive.
+  ///
+  /// In en, this message translates to:
+  /// **'USB drive'**
+  String get usbKeySelectDrive;
+
+  /// No description provided for @usbKeyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'USB key'**
+  String get usbKeyTitle;
+
+  /// No description provided for @usbKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock the vault with a flash drive and PIN'**
+  String get usbKeyHint;
+
+  /// No description provided for @usbKeyInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In development'**
+  String get usbKeyInProgress;
+
+  /// No description provided for @usbKeyCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create USB key'**
+  String get usbKeyCreate;
+
+  /// No description provided for @usbKeyCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create USB key'**
+  String get usbKeyCreateTitle;
+
+  /// No description provided for @usbKeyCreateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get usbKeyCreateAction;
+
+  /// No description provided for @usbKeyRewrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewrite'**
+  String get usbKeyRewrite;
+
+  /// No description provided for @usbKeyRewriteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewrite USB key'**
+  String get usbKeyRewriteTitle;
+
+  /// No description provided for @usbKeyRewriteWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'The existing key file on this drive will be overwritten.'**
+  String get usbKeyRewriteWarning;
+
+  /// No description provided for @usbKeyDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get usbKeyDelete;
+
+  /// No description provided for @usbKeyUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'USB key'**
+  String get usbKeyUnnamed;
+
+  /// No description provided for @usbKeyCreatedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Created {date}'**
+  String usbKeyCreatedAt(String date);
+
+  /// No description provided for @usbKeyLabelLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Drive label'**
+  String get usbKeyLabelLabel;
+
+  /// No description provided for @usbKeyPickFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose folder'**
+  String get usbKeyPickFolder;
+
+  /// No description provided for @usbKeyNoDrives.
+  ///
+  /// In en, this message translates to:
+  /// **'No removable drives found. Insert a flash drive or choose a folder.'**
+  String get usbKeyNoDrives;
+
+  /// No description provided for @usbKeyCreatedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'USB key created'**
+  String get usbKeyCreatedMsg;
+
+  /// No description provided for @usbKeyRewrittenMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'USB key rewritten'**
+  String get usbKeyRewrittenMsg;
+
+  /// No description provided for @usbKeyDeletedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'USB key deleted'**
+  String get usbKeyDeletedMsg;
+
+  /// No description provided for @usbKeyDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete USB key?'**
+  String get usbKeyDeleteConfirmTitle;
+
+  /// No description provided for @usbKeyDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The key file will be deleted from \"{label}\". You will no longer be able to sign in with this drive.'**
+  String usbKeyDeleteConfirm(String label);
+
+  /// No description provided for @usbKeyWriteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to write the USB key. Check the drive.'**
+  String get usbKeyWriteFailed;
+
+  /// No description provided for @usbKeyDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete the USB key'**
+  String get usbKeyDeleteFailed;
+
+  /// No description provided for @usbKeySessionLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault is locked'**
+  String get usbKeySessionLocked;
+
+  /// No description provided for @usbKeyRotationWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'After a recovery reset with a new mnemonic (key rotation), the USB key becomes invalid and must be rewritten.'**
+  String get usbKeyRotationWarning;
+
+  /// No description provided for @resetPasswordUsbKeyWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'If you sign in with a USB key: after this reset it becomes invalid. Rewrite it in Settings → Security.'**
+  String get resetPasswordUsbKeyWarning;
 }
 
 class _AppLocalizationsDelegate

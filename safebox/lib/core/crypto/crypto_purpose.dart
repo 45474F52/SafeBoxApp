@@ -1,6 +1,3 @@
-/// Строковые неймспейсы для VaultCipher.
-/// Значение участвует в AAD внутри адаптера: смена строки после создания
-/// vault = файл не расшифруется. Константы зафиксированы, не переименовывать.
 abstract final class CryptoPurpose {
   static const vaultMasterKey = 'vault-master-key';
   static const vaultMnemonic = 'vault-mnemonic';
@@ -12,4 +9,5 @@ abstract final class CryptoPurpose {
   static const String vaultHistory = 'vault-history';
   static const String vaultSettings = 'vault-settings';
   static const String share = 'share';
+  static const String usbKey = 'usb-key';
 }

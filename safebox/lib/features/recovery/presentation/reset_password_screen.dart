@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/data/platform/usb_key_service.dart';
 import 'package:safebox/features/recovery/application/reset_password_controller.dart';
 import 'package:safebox/features/recovery/presentation/widgets/legacy_kit_flow.dart';
 import 'package:safebox/features/recovery/presentation/widgets/legacy_kit_shares_step.dart';
@@ -131,6 +132,27 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
               Text(
                 _msg(state.submitError!),
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ],
+            if (UsbKeyService.isSupported) ...[
+              const SizedBox(height: 16),
+              AppCard(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.usb,
+                      color: Theme.of(context).colorScheme.tertiary,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        context.l10n.resetPasswordUsbKeyWarning,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
             const SizedBox(height: 24),

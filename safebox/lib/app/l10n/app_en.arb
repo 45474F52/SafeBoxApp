@@ -2235,6 +2235,10 @@
     "auditEventCrossDeviceAutofillRequest": "Autofill request to other devices",
     "auditEventCrossDeviceAutofillResult": "Autofill search result",
     "auditEventCrossDeviceAutofillServed": "Password shared with another device",
+    "auditEventUsbKeyCreated": "USB key created",
+    "auditEventUsbKeyDeleted": "USB key deleted",
+    "auditEventUsbUnlockSuccess": "Signed in with USB key",
+    "auditEventUsbUnlockFailure": "Wrong USB key PIN",
     "passwordsFilterAdvanced": "Filters",
     "passwordsFilterDateRange": "Date range",
     "passwordsFilterCreated": "Created",
@@ -2632,5 +2636,57 @@
                 "type": "String"
             }
         }
-    }
+    },
+    "loginWithUsbKey": "Sign in with USB key",
+    "usbLoginTitle": "USB key sign-in",
+    "usbLoginAction": "Unlock",
+    "usbLoginWrongPin": "Wrong PIN",
+    "usbLoginMismatch": "This USB key does not match the current vault. Rewrite it in Settings.",
+    "usbLoginNotFound": "USB key not found. Reconnect the drive.",
+    "usbLoginInvalid": "USB key file is corrupted",
+    "usbLoginFailed": "USB sign-in failed",
+    "usbPinLabel": "PIN",
+    "usbPinRepeatLabel": "Repeat PIN",
+    "usbPinInvalid": "PIN must be 6–64 digits",
+    "usbPinsDoNotMatch": "PINs do not match",
+    "usbKeySelectDrive": "USB drive",
+    "usbKeyTitle": "USB key",
+    "usbKeyHint": "Unlock the vault with a flash drive and PIN",
+    "usbKeyInProgress": "In development",
+    "usbKeyCreate": "Create USB key",
+    "usbKeyCreateTitle": "Create USB key",
+    "usbKeyCreateAction": "Create",
+    "usbKeyRewrite": "Rewrite",
+    "usbKeyRewriteTitle": "Rewrite USB key",
+    "usbKeyRewriteWarning": "The existing key file on this drive will be overwritten.",
+    "usbKeyDelete": "Delete",
+    "usbKeyUnnamed": "USB key",
+    "usbKeyCreatedAt": "Created {date}",
+    "@usbKeyCreatedAt": {
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "usbKeyLabelLabel": "Drive label",
+    "usbKeyPickFolder": "Choose folder",
+    "usbKeyNoDrives": "No removable drives found. Insert a flash drive or choose a folder.",
+    "usbKeyCreatedMsg": "USB key created",
+    "usbKeyRewrittenMsg": "USB key rewritten",
+    "usbKeyDeletedMsg": "USB key deleted",
+    "usbKeyDeleteConfirmTitle": "Delete USB key?",
+    "usbKeyDeleteConfirm": "The key file will be deleted from \"{label}\". You will no longer be able to sign in with this drive.",
+    "@usbKeyDeleteConfirm": {
+        "placeholders": {
+            "label": {
+                "type": "String"
+            }
+        }
+    },
+    "usbKeyWriteFailed": "Failed to write the USB key. Check the drive.",
+    "usbKeyDeleteFailed": "Failed to delete the USB key",
+    "usbKeySessionLocked": "Vault is locked",
+    "usbKeyRotationWarning": "After a recovery reset with a new mnemonic (key rotation), the USB key becomes invalid and must be rewritten.",
+    "resetPasswordUsbKeyWarning": "If you sign in with a USB key: after this reset it becomes invalid. Rewrite it in Settings → Security."
 }

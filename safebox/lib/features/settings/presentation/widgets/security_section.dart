@@ -17,6 +17,7 @@ import 'package:safebox/features/settings/presentation/widgets/change_master_pas
 import 'package:safebox/features/settings/presentation/widgets/master_password_warning_tile.dart';
 import 'package:safebox/features/settings/presentation/widgets/settings_feedback.dart';
 import 'package:safebox/features/settings/presentation/widgets/settings_section.dart';
+import 'package:safebox/features/settings/presentation/widgets/usb_key_tile.dart';
 
 class SecuritySection extends ConsumerWidget {
   const SecuritySection({super.key, required this.settings});
@@ -59,6 +60,7 @@ class SecuritySection extends ConsumerWidget {
               ? null
               : (value) => _toggleBiometrics(context, ref, value),
         ),
+        const UsbKeyTile(),
         AutoLockTile(
           timeout: settings.autoLockTimeout,
           onChanged: (value) => saveSetting(

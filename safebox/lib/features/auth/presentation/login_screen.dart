@@ -9,7 +9,11 @@ import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/app/providers/contracts.dart';
 import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/core/error/auth_exception.dart';
+import 'package:safebox/data/platform/usb_key_service.dart';
+import 'package:safebox/domain/entities/usb_key_info.dart';
 import 'package:safebox/features/auth/application/biometrics_login_controller.dart';
+import 'package:safebox/features/auth/application/usb_key_controller.dart';
+import 'package:safebox/features/auth/presentation/widgets/usb_pin_dialog.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_secure_field.dart';
 
@@ -28,6 +32,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   String? _errorMessage;
   DateTime? _lockoutEnd;
   Timer? _lockTimer;
+  Timer? _usbScanTimer;
   int? _remainingAttempts;
 
   @override
@@ -39,6 +44,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   void dispose() {
     _lockTimer?.cancel();
+    _usbScanTimer?.cancel();
     _passwordController.dispose();
     super.dispose();
   }
@@ -50,6 +56,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (!hasMaster) {
       context.go('/create-master');
       return;
+    }
+
+    if (UsbKeyService.isSupported) {
+      _usbScanTimer = Timer.periodic(const Duration(seconds: 3), (_) {
+        if (mounted) ref.invalidate(usbKeyScanProvider);
+      });
     }
 
     final Duration? remaining;
@@ -101,8 +113,30 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 
+  Future<void> _unlockWithUsb(List<UsbKeyLocation> locations) async {
+    if (_isLoading) return;
+    final success = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => UsbPinDialog(locations: locations),
+    );
+    if (!mounted) return;
+    if (success == true) {
+      context.go('/vault/passwords');
+      return;
+    }
+    // Флешку могли вынуть; PIN-ошибки могли включить общий lockout.
+    ref.invalidate(usbKeyScanProvider);
+    final remaining = await ref
+        .read(masterKeyServiceProvider)
+        .passwordLockoutRemaining();
+    if (!mounted || remaining == null) return;
+    _startLockout(remaining);
+  }
+
   Future<void> _onSubmit() async {
     if (_lockoutEnd != null) return;
+    if (ref.read(usbLoginControllerProvider)) return;
     if (!_formKey.currentState!.validate()) return;
 
     setState(() {
@@ -179,6 +213,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final lockEnd = _lockoutEnd;
     final locked = lockEnd != null && DateTime.now().isBefore(lockEnd);
     final attemptsLeft = _remainingAttempts;
+    final usbBusy = ref.watch(usbLoginControllerProvider);
+    final usbLocations =
+        ref.watch(usbKeyScanProvider).value ?? const <UsbKeyLocation>[];
 
     String? errorText = _errorMessage;
     if (locked) {
@@ -230,7 +267,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ),
                 const SizedBox(height: 24),
                 FilledButton(
-                  onPressed: _isLoading || locked ? null : _onSubmit,
+                  onPressed: _isLoading || locked || usbBusy ? null : _onSubmit,
                   child: _isLoading && !biometricsBusy
                       ? const SizedBox(
                           height: 20,
@@ -242,7 +279,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 if (biometricsAvailable) ...[
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
-                    onPressed: _isLoading || biometricsBusy || locked
+                    onPressed: _isLoading || biometricsBusy || usbBusy || locked
                         ? null
                         : _unlockWithBiometrics,
                     icon: biometricsBusy
@@ -253,6 +290,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           )
                         : const Icon(Icons.fingerprint),
                     label: Text(context.l10n.loginWithBiometrics),
+                  ),
+                ],
+                if (usbLocations.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: _isLoading || biometricsBusy || usbBusy || locked
+                        ? null
+                        : () => _unlockWithUsb(usbLocations),
+                    icon: const Icon(Icons.usb),
+                    label: Text(context.l10n.loginWithUsbKey),
                   ),
                 ],
                 const SizedBox(height: 12),

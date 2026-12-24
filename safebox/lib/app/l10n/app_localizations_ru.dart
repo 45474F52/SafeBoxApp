@@ -4389,6 +4389,18 @@ class AppLocalizationsRu extends AppLocalizations {
       'Пароль передан другому устройству';
 
   @override
+  String get auditEventUsbKeyCreated => 'Создан USB-ключ';
+
+  @override
+  String get auditEventUsbKeyDeleted => 'USB-ключ удалён';
+
+  @override
+  String get auditEventUsbUnlockSuccess => 'Вход по USB-ключу';
+
+  @override
+  String get auditEventUsbUnlockFailure => 'Неверный PIN USB-ключа';
+
+  @override
   String get passwordsFilterAdvanced => 'Фильтры';
 
   @override
@@ -5228,4 +5240,128 @@ class AppLocalizationsRu extends AppLocalizations {
   String crossDeviceAutofillIncomingLockedMessage(String peer, String host) {
     return '$peer запрашивал пароль для $host. Разблокируйте SafeBox, чтобы разрешить.';
   }
+
+  @override
+  String get loginWithUsbKey => 'Войти по USB-ключу';
+
+  @override
+  String get usbLoginTitle => 'Вход по USB-ключу';
+
+  @override
+  String get usbLoginAction => 'Разблокировать';
+
+  @override
+  String get usbLoginWrongPin => 'Неверный PIN';
+
+  @override
+  String get usbLoginMismatch =>
+      'Этот USB-ключ не подходит к текущему хранилищу. Перезапишите его в настройках.';
+
+  @override
+  String get usbLoginNotFound => 'USB-ключ не найден. Подключите флешку снова.';
+
+  @override
+  String get usbLoginInvalid => 'Файл USB-ключа повреждён';
+
+  @override
+  String get usbLoginFailed => 'Не удалось войти по USB-ключу';
+
+  @override
+  String get usbPinLabel => 'PIN-код';
+
+  @override
+  String get usbPinRepeatLabel => 'Повторите PIN';
+
+  @override
+  String get usbPinInvalid => 'PIN — от 6 до 64 цифр';
+
+  @override
+  String get usbPinsDoNotMatch => 'PIN-коды не совпадают';
+
+  @override
+  String get usbKeySelectDrive => 'Флешка';
+
+  @override
+  String get usbKeyTitle => 'USB-ключ';
+
+  @override
+  String get usbKeyHint => 'Вход в хранилище по флешке и PIN-коду';
+
+  @override
+  String get usbKeyInProgress => 'В разработке';
+
+  @override
+  String get usbKeyCreate => 'Создать USB-ключ';
+
+  @override
+  String get usbKeyCreateTitle => 'Создание USB-ключа';
+
+  @override
+  String get usbKeyCreateAction => 'Создать';
+
+  @override
+  String get usbKeyRewrite => 'Перезаписать';
+
+  @override
+  String get usbKeyRewriteTitle => 'Перезапись USB-ключа';
+
+  @override
+  String get usbKeyRewriteWarning =>
+      'Существующий файл ключа на этой флешке будет перезаписан.';
+
+  @override
+  String get usbKeyDelete => 'Удалить';
+
+  @override
+  String get usbKeyUnnamed => 'USB-ключ';
+
+  @override
+  String usbKeyCreatedAt(String date) {
+    return 'Создан $date';
+  }
+
+  @override
+  String get usbKeyLabelLabel => 'Метка флешки';
+
+  @override
+  String get usbKeyPickFolder => 'Выбрать папку';
+
+  @override
+  String get usbKeyNoDrives =>
+      'Съёмные накопители не найдены. Вставьте флешку или выберите папку.';
+
+  @override
+  String get usbKeyCreatedMsg => 'USB-ключ создан';
+
+  @override
+  String get usbKeyRewrittenMsg => 'USB-ключ перезаписан';
+
+  @override
+  String get usbKeyDeletedMsg => 'USB-ключ удалён';
+
+  @override
+  String get usbKeyDeleteConfirmTitle => 'Удалить USB-ключ?';
+
+  @override
+  String usbKeyDeleteConfirm(String label) {
+    return 'Файл ключа будет удалён с «$label». Вход по этой флешке станет невозможен.';
+  }
+
+  @override
+  String get usbKeyWriteFailed =>
+      'Не удалось записать USB-ключ. Проверьте флешку.';
+
+  @override
+  String get usbKeyDeleteFailed => 'Не удалось удалить USB-ключ';
+
+  @override
+  String get usbKeySessionLocked => 'Хранилище заблокировано';
+
+  @override
+  String get usbKeyRotationWarning =>
+      'После восстановления хранилища с новой мнемоникой (ротация ключа) USB-ключ станет невалидным — его нужно перезаписать.';
+
+  @override
+  String get resetPasswordUsbKeyWarning =>
+      'Если вы входите по USB-ключу: после этого сброса он станет невалидным. Перезапишите его в Настройках → Безопасность.';
 }

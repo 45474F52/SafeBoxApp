@@ -205,6 +205,13 @@ final class MasterKeyServiceImpl implements MasterKeyService {
       _bruteForce.lockoutRemaining();
 
   @override
+  Future<AuthException> recordExternalUnlockFailure() async =>
+      _wrongPassword(await _bruteForce.recordFailure());
+
+  @override
+  Future<void> recordExternalUnlockSuccess() => _bruteForce.recordSuccess();
+
+  @override
   Future<Sensitive<String>> getMnemonic(VaultKey key) async {
     final meta = await _requireMetadata();
     final mnemonicString = await _vaultCipher.decrypt(

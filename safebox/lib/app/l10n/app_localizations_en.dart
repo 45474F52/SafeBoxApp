@@ -4321,6 +4321,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Password shared with another device';
 
   @override
+  String get auditEventUsbKeyCreated => 'USB key created';
+
+  @override
+  String get auditEventUsbKeyDeleted => 'USB key deleted';
+
+  @override
+  String get auditEventUsbUnlockSuccess => 'Signed in with USB key';
+
+  @override
+  String get auditEventUsbUnlockFailure => 'Wrong USB key PIN';
+
+  @override
   String get passwordsFilterAdvanced => 'Filters';
 
   @override
@@ -5138,4 +5150,128 @@ class AppLocalizationsEn extends AppLocalizations {
   String crossDeviceAutofillIncomingLockedMessage(String peer, String host) {
     return '$peer asked for a password for $host. Unlock SafeBox to allow it.';
   }
+
+  @override
+  String get loginWithUsbKey => 'Sign in with USB key';
+
+  @override
+  String get usbLoginTitle => 'USB key sign-in';
+
+  @override
+  String get usbLoginAction => 'Unlock';
+
+  @override
+  String get usbLoginWrongPin => 'Wrong PIN';
+
+  @override
+  String get usbLoginMismatch =>
+      'This USB key does not match the current vault. Rewrite it in Settings.';
+
+  @override
+  String get usbLoginNotFound => 'USB key not found. Reconnect the drive.';
+
+  @override
+  String get usbLoginInvalid => 'USB key file is corrupted';
+
+  @override
+  String get usbLoginFailed => 'USB sign-in failed';
+
+  @override
+  String get usbPinLabel => 'PIN';
+
+  @override
+  String get usbPinRepeatLabel => 'Repeat PIN';
+
+  @override
+  String get usbPinInvalid => 'PIN must be 6–64 digits';
+
+  @override
+  String get usbPinsDoNotMatch => 'PINs do not match';
+
+  @override
+  String get usbKeySelectDrive => 'USB drive';
+
+  @override
+  String get usbKeyTitle => 'USB key';
+
+  @override
+  String get usbKeyHint => 'Unlock the vault with a flash drive and PIN';
+
+  @override
+  String get usbKeyInProgress => 'In development';
+
+  @override
+  String get usbKeyCreate => 'Create USB key';
+
+  @override
+  String get usbKeyCreateTitle => 'Create USB key';
+
+  @override
+  String get usbKeyCreateAction => 'Create';
+
+  @override
+  String get usbKeyRewrite => 'Rewrite';
+
+  @override
+  String get usbKeyRewriteTitle => 'Rewrite USB key';
+
+  @override
+  String get usbKeyRewriteWarning =>
+      'The existing key file on this drive will be overwritten.';
+
+  @override
+  String get usbKeyDelete => 'Delete';
+
+  @override
+  String get usbKeyUnnamed => 'USB key';
+
+  @override
+  String usbKeyCreatedAt(String date) {
+    return 'Created $date';
+  }
+
+  @override
+  String get usbKeyLabelLabel => 'Drive label';
+
+  @override
+  String get usbKeyPickFolder => 'Choose folder';
+
+  @override
+  String get usbKeyNoDrives =>
+      'No removable drives found. Insert a flash drive or choose a folder.';
+
+  @override
+  String get usbKeyCreatedMsg => 'USB key created';
+
+  @override
+  String get usbKeyRewrittenMsg => 'USB key rewritten';
+
+  @override
+  String get usbKeyDeletedMsg => 'USB key deleted';
+
+  @override
+  String get usbKeyDeleteConfirmTitle => 'Delete USB key?';
+
+  @override
+  String usbKeyDeleteConfirm(String label) {
+    return 'The key file will be deleted from \"$label\". You will no longer be able to sign in with this drive.';
+  }
+
+  @override
+  String get usbKeyWriteFailed =>
+      'Failed to write the USB key. Check the drive.';
+
+  @override
+  String get usbKeyDeleteFailed => 'Failed to delete the USB key';
+
+  @override
+  String get usbKeySessionLocked => 'Vault is locked';
+
+  @override
+  String get usbKeyRotationWarning =>
+      'After a recovery reset with a new mnemonic (key rotation), the USB key becomes invalid and must be rewritten.';
+
+  @override
+  String get resetPasswordUsbKeyWarning =>
+      'If you sign in with a USB key: after this reset it becomes invalid. Rewrite it in Settings → Security.';
 }

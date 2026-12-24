@@ -31,6 +31,106 @@ Future<void> _setMinWindowSize() async {
   window.minimumSize = const Size(360, 500).toNative();
 }
 
+Future<void> _guarded(
+  String label,
+  Future<void> Function() op, {
+  Duration timeout = const Duration(seconds: 5),
+}) async {
+  try {
+    await op().timeout(timeout);
+  } on TimeoutException {
+    AppLogger.warning('$label timed out after ${timeout.inSeconds}s');
+  } catch (e) {
+    AppLogger.warning('$label failed (${e.runtimeType})');
+  }
+}
+
+Future<void> _initMobileUi(ProviderContainer container) async {
+  await _guarded(
+    'setPreferredOrientations',
+    () => SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]),
+  );
+
+  bool screenshotProtectionEnabled = true;
+  try {
+    final settings = await container.read(settingsRepositoryProvider).get();
+    screenshotProtectionEnabled = settings.screenshotProtectionEnabled;
+  } catch (e) {
+    AppLogger.error('Settings load at boot failed (${e.runtimeType})');
+  }
+
+  await _guarded(
+    'screenshotProtection',
+    () => container
+        .read(screenshotProtectionProvider)
+        .setEnabled(screenshotProtectionEnabled),
+  );
+}
+
+Future<void> _initDesktopUi(
+  ProviderContainer container, {
+  required bool startInTray,
+}) async {
+  container.listen(trayServiceProvider, (_, _) {});
+  await _guarded('tray init', () => container.read(trayServiceProvider).init());
+  await _guarded('hotkey cleanup', () => hotKeyManager.unregisterAll());
+  await _guarded('min window size', _setMinWindowSize);
+
+  if (startInTray) {
+    await _guarded('start in tray', () async {
+      final window = native.WindowManager.instance.getCurrent();
+      window?.hide();
+    });
+  }
+}
+
+Future<void> _initBackgroundServices(ProviderContainer container) async {
+  if (Platform.isAndroid) {
+    bool initialized = false;
+
+    try {
+      initialized = await BackgroundServiceManager.initialize().timeout(
+        const Duration(seconds: 5),
+      );
+    } on TimeoutException {
+      AppLogger.warning('Background service init timed out');
+    } catch (e) {
+      AppLogger.warning('Background service init failed (${e.runtimeType})');
+    }
+
+    if (initialized) {
+      try {
+        final settings = await container.read(settingsRepositoryProvider).get();
+        if (settings.crossDeviceAutofillBackgroundEnabled) {
+          unawaited(BackgroundServiceManager.start());
+        }
+      } catch (e) {
+        AppLogger.warning('Background service start failed (${e.runtimeType})');
+      }
+    }
+  }
+
+  final locale = container.read(settingsControllerProvider).value?.locale;
+  await _guarded(
+    'notification setup',
+    () => container
+        .read(notificationServiceProvider)
+        .setup(
+          l10n: (key, args) => resolveNotificationL10n(
+            locale == null
+                ? PlatformDispatcher.instance.locale
+                : Locale(locale),
+            key,
+            args,
+          ),
+          onOpenSyncReport: () => container.read(appRouterProvider).go('/sync'),
+        ),
+  );
+}
+
 Future<void> main(List<String> args) async {
   final binding = WidgetsFlutterBinding.ensureInitialized();
   final startInTray = args.contains('--tray');
@@ -58,82 +158,18 @@ Future<void> main(List<String> args) async {
 
   if (PlatformExtensions.isMobile) {
     FlutterNativeSplash.preserve(widgetsBinding: binding);
-
-    await SystemChrome.setPreferredOrientations([
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-    ]);
-
-    bool screenshotProtectionEnabled = true;
-
-    try {
-      final settings = await container.read(settingsRepositoryProvider).get();
-      screenshotProtectionEnabled = settings.screenshotProtectionEnabled;
-    } catch (e) {
-      AppLogger.error('Settings load at boot failed ($e)');
-    }
-
-    await container
-        .read(screenshotProtectionProvider)
-        .setEnabled(screenshotProtectionEnabled);
+    await _initMobileUi(container);
   } else if (PlatformExtensions.isDesktop) {
-    container.listen(trayServiceProvider, (_, _) {});
-    try {
-      await container.read(trayServiceProvider).init();
-    } catch (e) {
-      AppLogger.error('Tray init failed ($e)');
-    }
-
-    try {
-      await hotKeyManager.unregisterAll();
-    } catch (e) {
-      AppLogger.warning('Hotkey cleanup failed ($e)');
-    }
-
-    await _setMinWindowSize();
-
-    if (startInTray) {
-      try {
-        final window = native.WindowManager.instance.getCurrent();
-        window?.hide();
-      } catch (e) {
-        AppLogger.warning('Start in tray failed ($e)');
-      }
-    }
-  }
-
-  // Android: инициализируем flutter_background_service до runApp.
-  // Автозапуск на загрузке устройства управляется флагом в настройках.
-  if (Platform.isAndroid) {
-    final initialized = await BackgroundServiceManager.initialize();
-    if (initialized) {
-      try {
-        final settings = await container.read(settingsRepositoryProvider).get();
-        if (settings.crossDeviceAutofillBackgroundEnabled) {
-          unawaited(BackgroundServiceManager.start());
-        }
-      } catch (e) {
-        AppLogger.warning('Background service start failed (${e.runtimeType})');
-      }
-    }
+    await _initDesktopUi(container, startInTray: startInTray);
   }
 
   container.listen(autofillControllerProvider, (_, _) {});
 
-  final locale = container.read(settingsControllerProvider).value?.locale;
-
-  await container
-      .read(notificationServiceProvider)
-      .setup(
-        l10n: (key, args) => resolveNotificationL10n(
-          locale == null ? PlatformDispatcher.instance.locale : Locale(locale),
-          key,
-          args,
-        ),
-        onOpenSyncReport: () => container.read(appRouterProvider).go('/sync'),
-      );
-
   runApp(
     UncontrolledProviderScope(container: container, child: const SafeBoxApp()),
   );
+
+  binding.addPostFrameCallback((_) {
+    unawaited(_initBackgroundServices(container));
+  });
 }

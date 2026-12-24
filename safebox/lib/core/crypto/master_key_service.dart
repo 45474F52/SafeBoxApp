@@ -1,4 +1,5 @@
 import 'package:safebox/core/crypto/vault_key.dart';
+import 'package:safebox/core/error/auth_exception.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 
 abstract class MasterKeyService {
@@ -37,5 +38,14 @@ abstract class MasterKeyService {
   Future<void> commitPasswordChange();
   Future<void> discardPasswordChange();
   Future<bool> verifyKey(VaultKey key);
+
+  /// Альтернативный вход (USB): неверный PIN → общий brute-force счётчик.
+  /// Возвращает AuthException(wrongPassword) с retryAfter/remainingAttempts.
+  /// Audit НЕ пишет — это ответственность вызывающего сервиса.
+  Future<AuthException> recordExternalUnlockFailure();
+
+  /// Альтернативный вход: успех → сброс общего brute-force счётчика.
+  Future<void> recordExternalUnlockSuccess();
+
   void lock();
 }

@@ -16,4 +16,9 @@ class AuthException implements Exception {
 abstract final class AuthErrorCode {
   static const lockedOut = 'locked_out';
   static const wrongPassword = 'wrong_password';
+  static const usbKeyWrongPin = 'usb_key_wrong_pin';
+  static const usbKeyMismatch = 'usb_key_mismatch';
+  static const usbKeyNotFound = 'usb_key_not_found';
+  static const usbKeyInvalid = 'usb_key_invalid';
+  static const usbPinInvalid = 'usb_pin_invalid';
 }

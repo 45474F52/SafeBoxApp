@@ -209,12 +209,17 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
         type == AuditEventType.lockoutTriggered ||
         type == AuditEventType.biometricsEnabled ||
         type == AuditEventType.biometricsDisabled ||
+        type == AuditEventType.usbKeyCreated ||
+        type == AuditEventType.usbKeyDeleted ||
+        type == AuditEventType.usbUnlockSuccess ||
+        type == AuditEventType.usbUnlockFailure ||
         type == AuditEventType.emergencyAccessActivated;
   }
 
   bool _isErrorEvent(AuditEventType type) {
     return type == AuditEventType.unlockFailure ||
         type == AuditEventType.lockoutTriggered ||
+        type == AuditEventType.usbUnlockFailure ||
         type == AuditEventType.syncFailed;
   }
 
@@ -223,6 +228,8 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
         type == AuditEventType.masterPasswordChanged ||
         type == AuditEventType.biometricsEnabled ||
         type == AuditEventType.biometricsDisabled ||
+        type == AuditEventType.usbKeyCreated ||
+        type == AuditEventType.usbKeyDeleted ||
         type == AuditEventType.vaultCleared ||
         type == AuditEventType.backupCreated ||
         type == AuditEventType.backupRestored ||
@@ -293,6 +300,26 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
         Icons.lock,
         Colors.blue.shade700,
         context.l10n.auditEventBiometricsDisabled,
+      ),
+      AuditEventType.usbKeyCreated => _AuditVisual(
+        Icons.usb,
+        Colors.green.shade700,
+        context.l10n.auditEventUsbKeyCreated,
+      ),
+      AuditEventType.usbKeyDeleted => _AuditVisual(
+        Icons.usb_off,
+        Colors.blue.shade700,
+        context.l10n.auditEventUsbKeyDeleted,
+      ),
+      AuditEventType.usbUnlockSuccess => _AuditVisual(
+        Icons.lock_open,
+        Colors.green.shade700,
+        context.l10n.auditEventUsbUnlockSuccess,
+      ),
+      AuditEventType.usbUnlockFailure => _AuditVisual(
+        Icons.lock_outline,
+        Colors.red.shade700,
+        context.l10n.auditEventUsbUnlockFailure,
       ),
       AuditEventType.vaultCleared => _AuditVisual(
         Icons.delete_forever_outlined,
