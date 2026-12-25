@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/entities/audit_event.dart';
 import 'package:safebox/features/settings/application/audit_log_controller.dart';
+import 'package:safebox/shared/layout/breakpoints.dart';
+import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/utils/date_format.dart';
 import 'package:safebox/shared/widgets/app_confirm_dialog.dart';
 import 'package:safebox/shared/widgets/app_empty_state.dart';
@@ -27,126 +29,129 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.auditLogTitle)),
       body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              child: DropdownButtonFormField<AuditLogFilter>(
-                initialValue: async.value?.filter ?? AuditLogFilter.all,
-                decoration: InputDecoration(
-                  labelText: context.l10n.auditLogFilterLabel,
-                ),
-                items: AuditLogFilter.values
-                    .map(
-                      (filter) => DropdownMenuItem<AuditLogFilter>(
-                        value: filter,
-                        child: Text(_filterLabel(filter)),
-                      ),
-                    )
-                    .toList(),
-                onChanged: controller.setFilter,
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: () => _clear(context, ref),
-                  icon: const Icon(Icons.delete_forever_outlined),
-                  label: Text(context.l10n.auditLogClear),
+        child: CenteredFormLayout(
+          maxWidth: Breakpoints.wide,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                child: DropdownButtonFormField<AuditLogFilter>(
+                  initialValue: async.value?.filter ?? AuditLogFilter.all,
+                  decoration: InputDecoration(
+                    labelText: context.l10n.auditLogFilterLabel,
+                  ),
+                  items: AuditLogFilter.values
+                      .map(
+                        (filter) => DropdownMenuItem<AuditLogFilter>(
+                          value: filter,
+                          child: Text(_filterLabel(filter)),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: controller.setFilter,
                 ),
               ),
-            ),
-            Expanded(
-              child: async.when(
-                loading: () => const AppSkeletonList(
-                  itemCount: 8,
-                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () => _clear(context, ref),
+                    icon: const Icon(Icons.delete_forever_outlined),
+                    label: Text(context.l10n.auditLogClear),
+                  ),
                 ),
-                error: (_, _) => AppErrorRetry(
-                  message: context.l10n.auditLogLoadError,
-                  retryLabel: context.l10n.commonRetry,
-                  onRetry: () => ref.invalidate(auditLogControllerProvider),
-                ),
-                data: (data) {
-                  final events = controller.filteredEvents(data);
+              ),
+              Expanded(
+                child: async.when(
+                  loading: () => const AppSkeletonList(
+                    itemCount: 8,
+                    padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  ),
+                  error: (_, _) => AppErrorRetry(
+                    message: context.l10n.auditLogLoadError,
+                    retryLabel: context.l10n.commonRetry,
+                    onRetry: () => ref.invalidate(auditLogControllerProvider),
+                  ),
+                  data: (data) {
+                    final events = controller.filteredEvents(data);
 
-                  if (events.isEmpty) {
-                    return AppEmptyState(
-                      icon: Icons.history_outlined,
-                      title: context.l10n.auditLogEmpty,
+                    if (events.isEmpty) {
+                      return AppEmptyState(
+                        icon: Icons.history_outlined,
+                        title: context.l10n.auditLogEmpty,
+                      );
+                    }
+
+                    return Column(
+                      children: [
+                        Expanded(
+                          child: ListView.builder(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            itemCount: events.length,
+                            itemBuilder: (context, index) {
+                              final event = events[index];
+                              final visual = _visual(
+                                event.type,
+                                Theme.of(context).colorScheme,
+                              );
+
+                              return ListTile(
+                                leading: Icon(visual.icon, color: visual.color),
+                                title: Text(visual.label),
+                                subtitle: Text(_subtitle(event)),
+                              );
+                            },
+                          ),
+                        ),
+                        if (data.errorKey != null)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 4,
+                            ),
+                            child: Text(
+                              context.l10n.auditLogLoadMoreFailed,
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                            ),
+                          ),
+                        if (data.canLoadMore || data.errorKey != null)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: OutlinedButton(
+                                onPressed: data.isLoadingMore
+                                    ? null
+                                    : () => ref
+                                          .read(
+                                            auditLogControllerProvider.notifier,
+                                          )
+                                          .loadMore(),
+                                child: data.isLoadingMore
+                                    ? const SizedBox(
+                                        width: 18,
+                                        height: 18,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : Text(context.l10n.auditLogLoadMore),
+                              ),
+                            ),
+                          ),
+                      ],
                     );
-                  }
-
-                  return Column(
-                    children: [
-                      Expanded(
-                        child: ListView.builder(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          itemCount: events.length,
-                          itemBuilder: (context, index) {
-                            final event = events[index];
-                            final visual = _visual(
-                              event.type,
-                              Theme.of(context).colorScheme,
-                            );
-
-                            return ListTile(
-                              leading: Icon(visual.icon, color: visual.color),
-                              title: Text(visual.label),
-                              subtitle: Text(_subtitle(event)),
-                            );
-                          },
-                        ),
-                      ),
-                      if (data.errorKey != null)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 4,
-                          ),
-                          child: Text(
-                            context.l10n.auditLogLoadMoreFailed,
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.error,
-                            ),
-                          ),
-                        ),
-                      if (data.canLoadMore || data.errorKey != null)
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: OutlinedButton(
-                              onPressed: data.isLoadingMore
-                                  ? null
-                                  : () => ref
-                                        .read(
-                                          auditLogControllerProvider.notifier,
-                                        )
-                                        .loadMore(),
-                              child: data.isLoadingMore
-                                  ? const SizedBox(
-                                      width: 18,
-                                      height: 18,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : Text(context.l10n.auditLogLoadMore),
-                            ),
-                          ),
-                        ),
-                    ],
-                  );
-                },
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

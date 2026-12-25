@@ -9,6 +9,7 @@ import 'package:safebox/features/settings/presentation/widgets/accent_color_tile
 import 'package:safebox/features/settings/presentation/widgets/nav_sections_dialog.dart';
 import 'package:safebox/features/settings/presentation/widgets/settings_feedback.dart';
 import 'package:safebox/features/settings/presentation/widgets/settings_section.dart';
+import 'package:safebox/shared/layout/breakpoints.dart';
 import 'package:safebox/shared/widgets/app_dropdown.dart';
 
 enum _Language {
@@ -100,13 +101,14 @@ class AppearanceSection extends ConsumerWidget {
           onChanged: (value) =>
               saveSetting(context, () => controller.setAccentColor(value)),
         ),
-        ListTile(
-          leading: const Icon(Icons.navigation),
-          title: Text(context.l10n.settingsNavPanel),
-          subtitle: Text(context.l10n.settingsNavPanelHint),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => _editNavSections(context, controller),
-        ),
+        if (!Breakpoints.isRailExtended(MediaQuery.of(context).size.width))
+          ListTile(
+            leading: const Icon(Icons.navigation),
+            title: Text(context.l10n.settingsNavPanel),
+            subtitle: Text(context.l10n.settingsNavPanelHint),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _editNavSections(context, controller),
+          ),
       ],
     );
   }

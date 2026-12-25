@@ -4,13 +4,14 @@ import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/domain/vault/integrity_report.dart';
 import 'package:safebox/features/settings/application/integrity_check_controller.dart';
+import 'package:safebox/shared/layout/breakpoints.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_error_retry.dart';
 import 'package:safebox/shared/widgets/app_skeleton_list.dart';
 
 abstract final class _Tokens {
   static const listPadding = EdgeInsets.fromLTRB(8, 8, 8, 24);
-  static const barPadding = EdgeInsets.all(16);
+  static const barPadding = EdgeInsets.symmetric(vertical: 16, horizontal: 32);
 }
 
 class IntegrityCheckScreen extends ConsumerWidget {
@@ -71,7 +72,7 @@ class _ReportView extends StatelessWidget {
     final scheme = theme.colorScheme;
 
     return CenteredFormLayout(
-      maxWidth: 800,
+      maxWidth: Breakpoints.wide,
       child: ListView(
         padding: _Tokens.listPadding,
         children: [
