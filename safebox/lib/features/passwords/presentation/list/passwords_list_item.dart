@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/app/providers/notification_providers.dart';
 import 'package:safebox/domain/entities/password_item.dart';
 import 'package:safebox/shared/widgets/app_strength_indicator.dart';
 import 'package:safebox/shared/widgets/vault_list_item.dart';
@@ -32,6 +33,11 @@ class PasswordsListItem extends ConsumerWidget {
     final subtitle = item.login.isNotEmpty && item.login != title
         ? item.login
         : '';
+    // Точечная подписка: rebuild только при изменении метки этой записи.
+    final isLeaked = ref.watch(
+      leakedPasswordIdsProvider.select((ids) => ids.contains(item.id)),
+    );
+
     return VaultListItemFrame(
       onTap: onTap,
       onLongPress: onLongPress,
@@ -42,7 +48,7 @@ class PasswordsListItem extends ConsumerWidget {
         initial: vaultInitial(item.title.isNotEmpty ? item.title : item.login),
       ),
       title: VaultTitles(title: title, subtitle: subtitle, tags: item.tags),
-      trailing: _Badges(item: item),
+      trailing: _Badges(item: item, isLeaked: isLeaked),
     );
   }
 
@@ -113,16 +119,30 @@ class PasswordsListItem extends ConsumerWidget {
 }
 
 class _Badges extends StatelessWidget {
-  const _Badges({required this.item});
+  const _Badges({required this.item, required this.isLeaked});
+
   final PasswordItem item;
+  final bool isLeaked;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final hasTotp = item.totpSeed != null && item.totpSeed!.value.isNotEmpty;
+
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (isLeaked) ...[
+          Tooltip(
+            message: context.l10n.passwordLeakedBadge,
+            child: Icon(
+              Icons.warning_amber_rounded,
+              size: 16,
+              color: scheme.error,
+            ),
+          ),
+          const SizedBox(width: 8),
+        ],
         if (item.favorite) ...[
           Icon(Icons.star, size: 16, color: scheme.tertiary),
           const SizedBox(width: 8),

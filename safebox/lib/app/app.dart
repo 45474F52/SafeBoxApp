@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/hotkeys/hotkey_bootstrap.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/app/notifications/notifications_bootstrap.dart';
 import 'package:safebox/app/providers/bindings.dart';
+import 'package:safebox/app/providers/notification_providers.dart';
 import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/app/router/app_router.dart';
 import 'package:safebox/app/shortcuts/shortcut_bootstrap.dart';
@@ -22,9 +24,11 @@ final class SafeBoxApp extends ConsumerWidget {
     final locale = ref.watch(appLocaleProvider);
     final themeMode = ref.watch(themeModeProvider);
     final accentColor = ref.watch(accentColorProvider);
+
     ref.watch(syncBootstrapProvider);
     ref.watch(appResetBootstrapProvider);
     ref.watch(hotkeyBootstrapProvider);
+    ref.watch(notificationsBootstrapProvider);
 
     ref.listen<SessionState>(sessionControllerProvider, (previous, next) {
       if (previous is SessionUnlocked && next is SessionLocked) {
@@ -49,13 +53,15 @@ final class SafeBoxApp extends ConsumerWidget {
         debugShowCheckedModeBanner: false,
         builder: (context, child) {
           return InactivityShell(
-            child: SecureKeyboardScope(
-              enabled: ref.watch(
-                settingsControllerProvider.select(
-                  (v) => v.value?.secureKeyboardEnabled ?? true,
+            child: NotificationsBootstrap(
+              child: SecureKeyboardScope(
+                enabled: ref.watch(
+                  settingsControllerProvider.select(
+                    (v) => v.value?.secureKeyboardEnabled ?? true,
+                  ),
                 ),
+                child: child ?? const SizedBox.shrink(),
               ),
-              child: child ?? const SizedBox.shrink(),
             ),
           );
         },

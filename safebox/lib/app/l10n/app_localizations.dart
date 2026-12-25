@@ -9291,6 +9291,516 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Backup operation failed.'**
   String get cloudBackupErrorGeneric;
+
+  /// No description provided for @notificationChannelSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get notificationChannelSecurity;
+
+  /// No description provided for @notificationChannelSecurityDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Breaches and weak passwords'**
+  String get notificationChannelSecurityDescription;
+
+  /// No description provided for @notificationChannelSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronization'**
+  String get notificationChannelSync;
+
+  /// No description provided for @notificationChannelSyncDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync results and pairing requests'**
+  String get notificationChannelSyncDescription;
+
+  /// No description provided for @notificationChannelReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get notificationChannelReminders;
+
+  /// No description provided for @notificationChannelRemindersDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Master password, backup and emergency access'**
+  String get notificationChannelRemindersDescription;
+
+  /// No description provided for @notificationHibpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Breaches found'**
+  String get notificationHibpTitle;
+
+  /// No description provided for @notificationHibpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Breaches found for {count} password} other{Breaches found for {count} passwords}}'**
+  String notificationHibpBody(int count);
+
+  /// No description provided for @notificationWeakReusedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Password check'**
+  String get notificationWeakReusedTitle;
+
+  /// No description provided for @notificationWeakOnlyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Found {count} weak password} other{Found {count} weak passwords}}'**
+  String notificationWeakOnlyBody(int count);
+
+  /// No description provided for @notificationReusedOnlyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Found {count} reused password} other{Found {count} reused passwords}}'**
+  String notificationReusedOnlyBody(int count);
+
+  /// No description provided for @notificationWeakReusedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak passwords: {weak}, reused: {reused}'**
+  String notificationWeakReusedBody(int weak, int reused);
+
+  /// No description provided for @notificationMasterPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Master password'**
+  String get notificationMasterPasswordTitle;
+
+  /// No description provided for @notificationMasterPasswordAgeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Master password has been in use for {days} days. Changing it is recommended'**
+  String notificationMasterPasswordAgeBody(int days);
+
+  /// No description provided for @notificationMasterPasswordWeakBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Master password is too weak. Changing it is recommended'**
+  String get notificationMasterPasswordWeakBody;
+
+  /// No description provided for @notificationPairingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing request'**
+  String get notificationPairingTitle;
+
+  /// No description provided for @notificationPairingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Device {device} requested pairing'**
+  String notificationPairingBody(String device);
+
+  /// No description provided for @notificationLegacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency access'**
+  String get notificationLegacyTitle;
+
+  /// No description provided for @notificationLegacyInactivePart.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, one{You have not signed in for {days} day} other{You have not signed in for {days} days}}'**
+  String notificationLegacyInactivePart(int days);
+
+  /// No description provided for @notificationLegacyWarningPart.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, one{Emergency access activates in {days} day} other{Emergency access activates in {days} days}}'**
+  String notificationLegacyWarningPart(int days);
+
+  /// No description provided for @notificationLegacyActivatedPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency access mode is activated'**
+  String get notificationLegacyActivatedPart;
+
+  /// No description provided for @notificationSyncPushed.
+  ///
+  /// In en, this message translates to:
+  /// **'sent {count}'**
+  String notificationSyncPushed(int count);
+
+  /// No description provided for @notificationSyncImported.
+  ///
+  /// In en, this message translates to:
+  /// **'imported {count}'**
+  String notificationSyncImported(int count);
+
+  /// No description provided for @notificationSyncUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'updated {count}'**
+  String notificationSyncUpdated(int count);
+
+  /// No description provided for @notificationSyncDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'deleted {count}'**
+  String notificationSyncDeleted(int count);
+
+  /// No description provided for @notificationSyncConflicts.
+  ///
+  /// In en, this message translates to:
+  /// **'conflicts {count}'**
+  String notificationSyncConflicts(int count);
+
+  /// No description provided for @notificationCloudBackupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get notificationCloudBackupTitle;
+
+  /// No description provided for @notificationCloudBackupBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud backup has not been created for {days} days. Creating a backup is recommended'**
+  String notificationCloudBackupBody(int days);
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories, types, intervals and quiet hours'**
+  String get notificationsSubtitle;
+
+  /// No description provided for @notificationsGeneralSection.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get notificationsGeneralSection;
+
+  /// No description provided for @notificationsEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsEnabled;
+
+  /// No description provided for @notificationsEnabledHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Master switch for all notifications'**
+  String get notificationsEnabledHint;
+
+  /// No description provided for @notificationsCategorySecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get notificationsCategorySecurity;
+
+  /// No description provided for @notificationsCategorySecurityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Breached and weak passwords'**
+  String get notificationsCategorySecurityHint;
+
+  /// No description provided for @notificationsCategorySync.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronization'**
+  String get notificationsCategorySync;
+
+  /// No description provided for @notificationsCategorySyncHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing requests and sync results'**
+  String get notificationsCategorySyncHint;
+
+  /// No description provided for @notificationsCategoryReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get notificationsCategoryReminders;
+
+  /// No description provided for @notificationsCategoryRemindersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Master password, backup, emergency access'**
+  String get notificationsCategoryRemindersHint;
+
+  /// No description provided for @notificationsTypesSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security — types'**
+  String get notificationsTypesSecurity;
+
+  /// No description provided for @notificationsTypesSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronization — types'**
+  String get notificationsTypesSync;
+
+  /// No description provided for @notificationsTypesReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders — types'**
+  String get notificationsTypesReminders;
+
+  /// No description provided for @notificationTypeHibp.
+  ///
+  /// In en, this message translates to:
+  /// **'Breaches found (HIBP)'**
+  String get notificationTypeHibp;
+
+  /// No description provided for @notificationTypeHibpHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Also marks affected entries in the list'**
+  String get notificationTypeHibpHint;
+
+  /// No description provided for @notificationTypeWeakReused.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak and reused passwords'**
+  String get notificationTypeWeakReused;
+
+  /// No description provided for @notificationTypeWeakReusedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary of the scheduled check'**
+  String get notificationTypeWeakReusedHint;
+
+  /// No description provided for @notificationTypeMasterPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Master password change reminder'**
+  String get notificationTypeMasterPassword;
+
+  /// No description provided for @notificationTypeMasterPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Age takes priority over weakness'**
+  String get notificationTypeMasterPasswordHint;
+
+  /// No description provided for @notificationTypePairing.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing request'**
+  String get notificationTypePairing;
+
+  /// No description provided for @notificationTypePairingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only when the app is in the background'**
+  String get notificationTypePairingHint;
+
+  /// No description provided for @notificationTypeLegacyWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency access is approaching'**
+  String get notificationTypeLegacyWarning;
+
+  /// No description provided for @notificationTypeLegacyWarningHint.
+  ///
+  /// In en, this message translates to:
+  /// **'3 days before activation, ignores quiet hours'**
+  String get notificationTypeLegacyWarningHint;
+
+  /// No description provided for @notificationTypeLegacyActivation.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency access activated'**
+  String get notificationTypeLegacyActivation;
+
+  /// No description provided for @notificationTypeLegacyActivationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Critical, ignores quiet hours'**
+  String get notificationTypeLegacyActivationHint;
+
+  /// No description provided for @notificationTypeSyncCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronization completed'**
+  String get notificationTypeSyncCompleted;
+
+  /// No description provided for @notificationTypeSyncCompletedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only real changes, only in the background'**
+  String get notificationTypeSyncCompletedHint;
+
+  /// No description provided for @notificationTypeCloudBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud backup reminder'**
+  String get notificationTypeCloudBackup;
+
+  /// No description provided for @notificationTypeCloudBackupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only when a backup folder is selected'**
+  String get notificationTypeCloudBackupHint;
+
+  /// No description provided for @notificationsPeriodsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Check intervals'**
+  String get notificationsPeriodsSection;
+
+  /// No description provided for @notificationsHibpInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Breach check (HIBP)'**
+  String get notificationsHibpInterval;
+
+  /// No description provided for @notificationsHibpIntervalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs only while the vault is unlocked'**
+  String get notificationsHibpIntervalHint;
+
+  /// No description provided for @notificationsWeakReusedInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak and reused passwords'**
+  String get notificationsWeakReusedInterval;
+
+  /// No description provided for @notificationsMasterReminderPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Master password reminder'**
+  String get notificationsMasterReminderPeriod;
+
+  /// No description provided for @notificationsCloudBackupPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud backup reminder'**
+  String get notificationsCloudBackupPeriod;
+
+  /// No description provided for @notificationsIntervalOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get notificationsIntervalOff;
+
+  /// No description provided for @notificationsEveryHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours, plural, one{Every hour} other{Every {hours} hours}}'**
+  String notificationsEveryHours(int hours);
+
+  /// No description provided for @notificationsEveryDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, one{Every day} other{Every {days} days}}'**
+  String notificationsEveryDays(int days);
+
+  /// No description provided for @notificationsQuietHoursSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet hours'**
+  String get notificationsQuietHoursSection;
+
+  /// No description provided for @notificationsQuietHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet hours'**
+  String get notificationsQuietHours;
+
+  /// No description provided for @notificationsQuietHoursHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Regular notifications are suppressed in this interval'**
+  String get notificationsQuietHoursHint;
+
+  /// No description provided for @notificationsQuietHoursStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get notificationsQuietHoursStart;
+
+  /// No description provided for @notificationsQuietHoursEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get notificationsQuietHoursEnd;
+
+  /// No description provided for @notificationsQuietHoursCriticalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Does not affect critical notifications: emergency access warning and activation'**
+  String get notificationsQuietHoursCriticalHint;
+
+  /// No description provided for @notificationsChecksSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual checks'**
+  String get notificationsChecksSection;
+
+  /// No description provided for @notificationsRunHibp.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for breaches'**
+  String get notificationsRunHibp;
+
+  /// No description provided for @notificationsRunWeakReused.
+  ///
+  /// In en, this message translates to:
+  /// **'Check weak and reused passwords'**
+  String get notificationsRunWeakReused;
+
+  /// No description provided for @notificationsRunReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Check reminders'**
+  String get notificationsRunReminders;
+
+  /// No description provided for @notificationsChecksHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Breach and password checks require an unlocked vault'**
+  String get notificationsChecksHint;
+
+  /// No description provided for @notificationsCheckDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Check completed'**
+  String get notificationsCheckDone;
+
+  /// No description provided for @notificationsCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Check failed'**
+  String get notificationsCheckFailed;
+
+  /// No description provided for @notificationsUnlockRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock the vault first'**
+  String get notificationsUnlockRequired;
+
+  /// No description provided for @passwordLeakedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Found in a breach'**
+  String get passwordLeakedBadge;
+
+  /// No description provided for @passwordLeakedWarningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Password found in breaches'**
+  String get passwordLeakedWarningTitle;
+
+  /// No description provided for @passwordLeakedWarningMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This password appears in known breach databases. Changing it is recommended.'**
+  String get passwordLeakedWarningMessage;
+
+  /// No description provided for @passwordLeakedWarningAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get passwordLeakedWarningAction;
 }
 
 class _AppLocalizationsDelegate

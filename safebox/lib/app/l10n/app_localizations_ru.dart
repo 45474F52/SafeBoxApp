@@ -5404,4 +5404,384 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get cloudBackupErrorGeneric =>
       'Операция с резервной копией не удалась.';
+
+  @override
+  String get notificationChannelSecurity => 'Безопасность';
+
+  @override
+  String get notificationChannelSecurityDescription => 'Утечки и слабые пароли';
+
+  @override
+  String get notificationChannelSync => 'Синхронизация';
+
+  @override
+  String get notificationChannelSyncDescription =>
+      'Результаты обмена и запросы сопряжения';
+
+  @override
+  String get notificationChannelReminders => 'Напоминания';
+
+  @override
+  String get notificationChannelRemindersDescription =>
+      'Мастер-пароль, резервные копии и аварийный доступ';
+
+  @override
+  String get notificationHibpTitle => 'Обнаружены утечки';
+
+  @override
+  String notificationHibpBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Найдены утечки для $count паролей',
+      many: 'Найдены утечки для $count паролей',
+      few: 'Найдены утечки для $count паролей',
+      one: 'Найдены утечки для $count пароля',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationWeakReusedTitle => 'Проверка паролей';
+
+  @override
+  String notificationWeakOnlyBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Обнаружено $count слабых паролей',
+      many: 'Обнаружено $count слабых паролей',
+      few: 'Обнаружено $count слабых пароля',
+      one: 'Обнаружен $count слабый пароль',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationReusedOnlyBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Обнаружено $count повторяющихся паролей',
+      many: 'Обнаружено $count повторяющихся паролей',
+      few: 'Обнаружено $count повторяющихся пароля',
+      one: 'Обнаружен $count повторяющийся пароль',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationWeakReusedBody(int weak, int reused) {
+    return 'Слабых паролей: $weak, повторяющихся: $reused';
+  }
+
+  @override
+  String get notificationMasterPasswordTitle => 'Мастер-пароль';
+
+  @override
+  String notificationMasterPasswordAgeBody(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Мастер-пароль используется уже $days дней. Рекомендуется сменить',
+      many: 'Мастер-пароль используется уже $days дней. Рекомендуется сменить',
+      few: 'Мастер-пароль используется уже $days дня. Рекомендуется сменить',
+      one: 'Мастер-пароль используется уже $days день. Рекомендуется сменить',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationMasterPasswordWeakBody =>
+      'Мастер-пароль слишком слабый. Рекомендуется сменить';
+
+  @override
+  String get notificationPairingTitle => 'Запрос на сопряжение';
+
+  @override
+  String notificationPairingBody(String device) {
+    return 'Устройство $device запросило сопряжение';
+  }
+
+  @override
+  String get notificationLegacyTitle => 'Аварийный доступ';
+
+  @override
+  String notificationLegacyInactivePart(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Вы не заходили $days дней',
+      many: 'Вы не заходили $days дней',
+      few: 'Вы не заходили $days дня',
+      one: 'Вы не заходили $days день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationLegacyWarningPart(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Аварийный доступ активируется через $days дней',
+      many: 'Аварийный доступ активируется через $days дней',
+      few: 'Аварийный доступ активируется через $days дня',
+      one: 'Аварийный доступ активируется через $days день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationLegacyActivatedPart =>
+      'Активирован режим аварийного доступа';
+
+  @override
+  String notificationSyncPushed(int count) {
+    return 'отправлено $count';
+  }
+
+  @override
+  String notificationSyncImported(int count) {
+    return 'импортировано $count';
+  }
+
+  @override
+  String notificationSyncUpdated(int count) {
+    return 'обновлено $count';
+  }
+
+  @override
+  String notificationSyncDeleted(int count) {
+    return 'удалено $count';
+  }
+
+  @override
+  String notificationSyncConflicts(int count) {
+    return 'конфликты $count';
+  }
+
+  @override
+  String get notificationCloudBackupTitle => 'Резервная копия';
+
+  @override
+  String notificationCloudBackupBody(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other:
+          'Облачный бэкап не создавался $days дней. Рекомендуется сделать резервную копию',
+      many:
+          'Облачный бэкап не создавался $days дней. Рекомендуется сделать резервную копию',
+      few:
+          'Облачный бэкап не создавался $days дня. Рекомендуется сделать резервную копию',
+      one:
+          'Облачный бэкап не создавался $days день. Рекомендуется сделать резервную копию',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationsTitle => 'Уведомления';
+
+  @override
+  String get notificationsSubtitle => 'Категории, типы, периоды и тихие часы';
+
+  @override
+  String get notificationsGeneralSection => 'Общие';
+
+  @override
+  String get notificationsEnabled => 'Уведомления';
+
+  @override
+  String get notificationsEnabledHint => 'Главный выключатель всех уведомлений';
+
+  @override
+  String get notificationsCategorySecurity => 'Безопасность';
+
+  @override
+  String get notificationsCategorySecurityHint => 'Утечки и слабые пароли';
+
+  @override
+  String get notificationsCategorySync => 'Синхронизация';
+
+  @override
+  String get notificationsCategorySyncHint =>
+      'Запросы сопряжения и итоги обмена';
+
+  @override
+  String get notificationsCategoryReminders => 'Напоминания';
+
+  @override
+  String get notificationsCategoryRemindersHint =>
+      'Мастер-пароль, бэкап, аварийный доступ';
+
+  @override
+  String get notificationsTypesSecurity => 'Безопасность — типы';
+
+  @override
+  String get notificationsTypesSync => 'Синхронизация — типы';
+
+  @override
+  String get notificationsTypesReminders => 'Напоминания — типы';
+
+  @override
+  String get notificationTypeHibp => 'Обнаружены утечки (HIBP)';
+
+  @override
+  String get notificationTypeHibpHint =>
+      'Также ставит метку рядом с записью в списке';
+
+  @override
+  String get notificationTypeWeakReused => 'Слабые и повторяющиеся пароли';
+
+  @override
+  String get notificationTypeWeakReusedHint => 'Сводка по результатам проверки';
+
+  @override
+  String get notificationTypeMasterPassword =>
+      'Напоминание о смене мастер-пароля';
+
+  @override
+  String get notificationTypeMasterPasswordHint => 'Давность важнее слабости';
+
+  @override
+  String get notificationTypePairing => 'Запрос на сопряжение';
+
+  @override
+  String get notificationTypePairingHint => 'Только когда приложение в фоне';
+
+  @override
+  String get notificationTypeLegacyWarning => 'Приближение аварийного доступа';
+
+  @override
+  String get notificationTypeLegacyWarningHint =>
+      'За 3 дня до активации, игнорирует тихие часы';
+
+  @override
+  String get notificationTypeLegacyActivation => 'Активация аварийного доступа';
+
+  @override
+  String get notificationTypeLegacyActivationHint =>
+      'Критическое, игнорирует тихие часы';
+
+  @override
+  String get notificationTypeSyncCompleted => 'Завершение синхронизации';
+
+  @override
+  String get notificationTypeSyncCompletedHint =>
+      'Только реальные изменения и только в фоне';
+
+  @override
+  String get notificationTypeCloudBackup => 'Напоминание об облачном бэкапе';
+
+  @override
+  String get notificationTypeCloudBackupHint =>
+      'Только если выбрана папка бэкапа';
+
+  @override
+  String get notificationsPeriodsSection => 'Периоды проверок';
+
+  @override
+  String get notificationsHibpInterval => 'Проверка утечек (HIBP)';
+
+  @override
+  String get notificationsHibpIntervalHint =>
+      'Выполняется только при разблокированном хранилище';
+
+  @override
+  String get notificationsWeakReusedInterval => 'Слабые и повторяющиеся пароли';
+
+  @override
+  String get notificationsMasterReminderPeriod => 'Напоминание о мастер-пароле';
+
+  @override
+  String get notificationsCloudBackupPeriod => 'Напоминание об облачном бэкапе';
+
+  @override
+  String get notificationsIntervalOff => 'Выключено';
+
+  @override
+  String notificationsEveryHours(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'Каждые $hours часа',
+      many: 'Каждые $hours часов',
+      few: 'Каждые $hours часа',
+      one: 'Каждый час',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationsEveryDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Раз в $days дней',
+      many: 'Раз в $days дней',
+      few: 'Раз в $days дня',
+      one: 'Раз в $days день',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationsQuietHoursSection => 'Тихие часы';
+
+  @override
+  String get notificationsQuietHours => 'Тихие часы';
+
+  @override
+  String get notificationsQuietHoursHint =>
+      'Обычные уведомления в этот интервал не показываются';
+
+  @override
+  String get notificationsQuietHoursStart => 'Начало';
+
+  @override
+  String get notificationsQuietHoursEnd => 'Конец';
+
+  @override
+  String get notificationsQuietHoursCriticalHint =>
+      'Не влияет на критические уведомления: приближение и активация аварийного доступа';
+
+  @override
+  String get notificationsChecksSection => 'Проверки вручную';
+
+  @override
+  String get notificationsRunHibp => 'Проверить утечки';
+
+  @override
+  String get notificationsRunWeakReused => 'Проверить слабые и повторяющиеся';
+
+  @override
+  String get notificationsRunReminders => 'Проверить напоминания';
+
+  @override
+  String get notificationsChecksHint =>
+      'Проверки утечек и паролей требуют разблокированного хранилища';
+
+  @override
+  String get notificationsCheckDone => 'Проверка выполнена';
+
+  @override
+  String get notificationsCheckFailed => 'Не удалось выполнить проверку';
+
+  @override
+  String get notificationsUnlockRequired => 'Сначала разблокируйте хранилище';
+
+  @override
+  String get passwordLeakedBadge => 'Найден в утечке';
+
+  @override
+  String get passwordLeakedWarningTitle => 'Пароль найден в утечках';
+
+  @override
+  String get passwordLeakedWarningMessage =>
+      'Этот пароль встречается в известных базах утечек. Рекомендуется сменить его.';
+
+  @override
+  String get passwordLeakedWarningAction => 'Сменить';
 }

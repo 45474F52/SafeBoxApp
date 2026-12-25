@@ -2700,5 +2700,205 @@
     "securityAnalysisLoadError": "Security analysis failed",
     "cloudBackupErrorStorage": "File system error. Check the backup folder.",
     "cloudBackupErrorDecrypt": "Failed to decrypt backup: wrong password or corrupted file.",
-    "cloudBackupErrorGeneric": "Backup operation failed."
+    "cloudBackupErrorGeneric": "Backup operation failed.",
+    "notificationChannelSecurity": "Security",
+    "notificationChannelSecurityDescription": "Breaches and weak passwords",
+    "notificationChannelSync": "Synchronization",
+    "notificationChannelSyncDescription": "Sync results and pairing requests",
+    "notificationChannelReminders": "Reminders",
+    "notificationChannelRemindersDescription": "Master password, backup and emergency access",
+    "notificationHibpTitle": "Breaches found",
+    "notificationHibpBody": "{count, plural, one{Breaches found for {count} password} other{Breaches found for {count} passwords}}",
+    "@notificationHibpBody": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "notificationWeakReusedTitle": "Password check",
+    "notificationWeakOnlyBody": "{count, plural, one{Found {count} weak password} other{Found {count} weak passwords}}",
+    "@notificationWeakOnlyBody": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "notificationReusedOnlyBody": "{count, plural, one{Found {count} reused password} other{Found {count} reused passwords}}",
+    "@notificationReusedOnlyBody": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "notificationWeakReusedBody": "Weak passwords: {weak}, reused: {reused}",
+    "@notificationWeakReusedBody": {
+        "placeholders": {
+            "weak": {
+                "type": "int"
+            },
+            "reused": {
+                "type": "int"
+            }
+        }
+    },
+    "notificationMasterPasswordTitle": "Master password",
+    "notificationMasterPasswordAgeBody": "Master password has been in use for {days} days. Changing it is recommended",
+    "@notificationMasterPasswordAgeBody": {
+        "placeholders": {
+            "days": {
+                "type": "int"
+            }
+        }
+    },
+    "notificationMasterPasswordWeakBody": "Master password is too weak. Changing it is recommended",
+    "notificationPairingTitle": "Pairing request",
+    "notificationPairingBody": "Device {device} requested pairing",
+    "@notificationPairingBody": {
+        "placeholders": {
+            "device": {
+                "type": "String"
+            }
+        }
+    },
+    "notificationLegacyTitle": "Emergency access",
+    "notificationLegacyInactivePart": "{days, plural, one{You have not signed in for {days} day} other{You have not signed in for {days} days}}",
+    "@notificationLegacyInactivePart": {
+        "placeholders": {
+            "days": {
+                "type": "int"
+            }
+        }
+    },
+    "notificationLegacyWarningPart": "{days, plural, one{Emergency access activates in {days} day} other{Emergency access activates in {days} days}}",
+    "@notificationLegacyWarningPart": {
+        "placeholders": {
+            "days": {
+                "type": "int"
+            }
+        }
+    },
+    "notificationLegacyActivatedPart": "Emergency access mode is activated",
+    "notificationSyncPushed": "sent {count}",
+    "@notificationSyncPushed": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "notificationSyncImported": "imported {count}",
+    "@notificationSyncImported": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "notificationSyncUpdated": "updated {count}",
+    "@notificationSyncUpdated": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "notificationSyncDeleted": "deleted {count}",
+    "@notificationSyncDeleted": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "notificationSyncConflicts": "conflicts {count}",
+    "@notificationSyncConflicts": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "notificationCloudBackupTitle": "Backup",
+    "notificationCloudBackupBody": "Cloud backup has not been created for {days} days. Creating a backup is recommended",
+    "@notificationCloudBackupBody": {
+        "placeholders": {
+            "days": {
+                "type": "int"
+            }
+        }
+    },
+    "notificationsTitle": "Notifications",
+    "notificationsSubtitle": "Categories, types, intervals and quiet hours",
+    "notificationsGeneralSection": "General",
+    "notificationsEnabled": "Notifications",
+    "notificationsEnabledHint": "Master switch for all notifications",
+    "notificationsCategorySecurity": "Security",
+    "notificationsCategorySecurityHint": "Breached and weak passwords",
+    "notificationsCategorySync": "Synchronization",
+    "notificationsCategorySyncHint": "Pairing requests and sync results",
+    "notificationsCategoryReminders": "Reminders",
+    "notificationsCategoryRemindersHint": "Master password, backup, emergency access",
+    "notificationsTypesSecurity": "Security — types",
+    "notificationsTypesSync": "Synchronization — types",
+    "notificationsTypesReminders": "Reminders — types",
+    "notificationTypeHibp": "Breaches found (HIBP)",
+    "notificationTypeHibpHint": "Also marks affected entries in the list",
+    "notificationTypeWeakReused": "Weak and reused passwords",
+    "notificationTypeWeakReusedHint": "Summary of the scheduled check",
+    "notificationTypeMasterPassword": "Master password change reminder",
+    "notificationTypeMasterPasswordHint": "Age takes priority over weakness",
+    "notificationTypePairing": "Pairing request",
+    "notificationTypePairingHint": "Only when the app is in the background",
+    "notificationTypeLegacyWarning": "Emergency access is approaching",
+    "notificationTypeLegacyWarningHint": "3 days before activation, ignores quiet hours",
+    "notificationTypeLegacyActivation": "Emergency access activated",
+    "notificationTypeLegacyActivationHint": "Critical, ignores quiet hours",
+    "notificationTypeSyncCompleted": "Synchronization completed",
+    "notificationTypeSyncCompletedHint": "Only real changes, only in the background",
+    "notificationTypeCloudBackup": "Cloud backup reminder",
+    "notificationTypeCloudBackupHint": "Only when a backup folder is selected",
+    "notificationsPeriodsSection": "Check intervals",
+    "notificationsHibpInterval": "Breach check (HIBP)",
+    "notificationsHibpIntervalHint": "Runs only while the vault is unlocked",
+    "notificationsWeakReusedInterval": "Weak and reused passwords",
+    "notificationsMasterReminderPeriod": "Master password reminder",
+    "notificationsCloudBackupPeriod": "Cloud backup reminder",
+    "notificationsIntervalOff": "Off",
+    "notificationsEveryHours": "{hours, plural, one{Every hour} other{Every {hours} hours}}",
+    "@notificationsEveryHours": {
+        "placeholders": {
+            "hours": {
+                "type": "int"
+            }
+        }
+    },
+    "notificationsEveryDays": "{days, plural, one{Every day} other{Every {days} days}}",
+    "@notificationsEveryDays": {
+        "placeholders": {
+            "days": {
+                "type": "int"
+            }
+        }
+    },
+    "notificationsQuietHoursSection": "Quiet hours",
+    "notificationsQuietHours": "Quiet hours",
+    "notificationsQuietHoursHint": "Regular notifications are suppressed in this interval",
+    "notificationsQuietHoursStart": "Start",
+    "notificationsQuietHoursEnd": "End",
+    "notificationsQuietHoursCriticalHint": "Does not affect critical notifications: emergency access warning and activation",
+    "notificationsChecksSection": "Manual checks",
+    "notificationsRunHibp": "Check for breaches",
+    "notificationsRunWeakReused": "Check weak and reused passwords",
+    "notificationsRunReminders": "Check reminders",
+    "notificationsChecksHint": "Breach and password checks require an unlocked vault",
+    "notificationsCheckDone": "Check completed",
+    "notificationsCheckFailed": "Check failed",
+    "notificationsUnlockRequired": "Unlock the vault first",
+    "passwordLeakedBadge": "Found in a breach",
+    "passwordLeakedWarningTitle": "Password found in breaches",
+    "passwordLeakedWarningMessage": "This password appears in known breach databases. Changing it is recommended.",
+    "passwordLeakedWarningAction": "Change"
 }

@@ -1,8 +1,13 @@
+import 'dart:async';
+
 import 'package:riverpod/riverpod.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/providers/contracts.dart';
+import 'package:safebox/app/providers/notification_providers.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/domain/entities/password_item.dart';
+import 'package:safebox/domain/entities/password_leak_info.dart';
+import 'package:safebox/domain/notifications/notification_state.dart';
 
 sealed class HibpCheckState {
   const HibpCheckState();
@@ -58,7 +63,6 @@ final class HibpCheckController extends Notifier<HibpCheckState> {
     _running = true;
     _cancelled = false;
     final generation = ++_generation;
-
     bool alive() => ref.mounted && !_cancelled && generation == _generation;
     void safeSet(HibpCheckState next) {
       if (!alive()) return;
@@ -79,7 +83,6 @@ final class HibpCheckController extends Notifier<HibpCheckState> {
           .map((i) => i.password.value)
           .toSet()
           .toList();
-
       safeSet(HibpChecking(checked: 0, total: uniquePasswords.length));
 
       final results = await checker.checkPasswordsBatch(
@@ -89,7 +92,6 @@ final class HibpCheckController extends Notifier<HibpCheckState> {
         shouldContinue: alive,
       );
       if (!alive()) return;
-
       if (checker.hasNetworkError) {
         safeSet(const HibpNetworkError());
         return;
@@ -99,16 +101,46 @@ final class HibpCheckController extends Notifier<HibpCheckState> {
           .where((i) => results[i.password.value]?.isPwned ?? false)
           .toList();
 
+      await _persistLeakMarks(items, results);
+
       AppLogger.info(
         'HIBP batch: total=${items.length}, breached=${breached.length}',
       );
-
       safeSet(HibpDone(breached: breached, totalChecked: items.length));
+      unawaited(ref.read(notificationsProvider).showHibpLeak(breached.length));
     } catch (e, s) {
       AppLogger.error('HIBP batch failed: ${e.runtimeType}, stackTrace: $s');
       if (alive()) safeSet(const HibpNetworkError());
     } finally {
       if (generation == _generation) _running = false;
+    }
+  }
+
+  /// Метки «найден в утечке» + отметка запуска, чтобы планировщик
+  /// не повторял проверку сразу после ручной.
+  Future<void> _persistLeakMarks(
+    List<PasswordItem> items,
+    Map<String, dynamic> results,
+  ) async {
+    try {
+      final now = DateTime.now().toUtc();
+      final entries = <String, PasswordLeakInfo>{};
+      for (final item in items) {
+        final result = results[item.password.value];
+        if (result == null) continue;
+        entries[item.id] = PasswordLeakInfo(
+          leaked: result.isPwned as bool,
+          checkedAt: now,
+          pwnedCount: result.pwnedCount as int,
+        );
+      }
+      await ref.read(leakIndexRepositoryProvider).putAll(entries);
+      await ref
+          .read(notificationStateRepositoryProvider)
+          .markRun(NotificationStateKeys.hibpCheck, at: now);
+      if (ref.mounted) ref.invalidate(leakIndexProvider);
+    } catch (e) {
+      AppLogger.warning('HIBP marks persist failed (${e.runtimeType})');
     }
   }
 

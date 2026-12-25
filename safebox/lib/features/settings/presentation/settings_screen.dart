@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/auth/application/lock_controller.dart';
 import 'package:safebox/features/settings/application/settings_controller.dart';
@@ -11,6 +12,7 @@ import 'package:safebox/features/settings/presentation/widgets/data_section.dart
 import 'package:safebox/features/settings/presentation/widgets/device_section.dart';
 import 'package:safebox/features/settings/presentation/widgets/hotkeys_section.dart';
 import 'package:safebox/features/settings/presentation/widgets/security_section.dart';
+import 'package:safebox/features/settings/presentation/widgets/settings_section.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_error_retry.dart';
 import 'package:safebox/shared/widgets/app_skeleton_list.dart';
@@ -39,6 +41,18 @@ class SettingsScreen extends ConsumerWidget {
             padding: const EdgeInsets.only(bottom: 24),
             children: [
               SecuritySection(settings: settings),
+              SettingsSection(
+                title: context.l10n.notificationsTitle,
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.notifications_outlined),
+                    title: Text(context.l10n.notificationsTitle),
+                    subtitle: Text(context.l10n.notificationsSubtitle),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/vault/settings/notifications'),
+                  ),
+                ],
+              ),
               CloudBackupSection(settings: settings),
               DataSection(settings: settings),
               AutofillSection(settings: settings),
@@ -62,6 +76,7 @@ class _LockVaultButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isLocking = ref.watch(lockControllerProvider);
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: FilledButton.icon(

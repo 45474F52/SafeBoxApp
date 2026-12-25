@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -16,10 +17,11 @@ import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/core/platform/notification_l10n.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/data/autofill/instance_lock.dart';
+import 'package:safebox/data/notifications/notification_background_worker.dart';
 import 'package:safebox/data/platform/notification_service.dart';
 import 'package:safebox/data/sync/background_receiver.dart';
+import 'package:safebox/domain/session/app_foreground.dart';
 import 'package:safebox/features/autofill/application/autofill_controller.dart';
-import 'package:safebox/features/settings/application/settings_controller.dart';
 import 'package:window_manager/window_manager.dart' as native;
 
 Future<void> _setMinWindowSize() async {
@@ -90,7 +92,6 @@ Future<void> _initDesktopUi(
 Future<void> _initBackgroundServices(ProviderContainer container) async {
   if (Platform.isAndroid) {
     bool initialized = false;
-
     try {
       initialized = await BackgroundServiceManager.initialize().timeout(
         const Duration(seconds: 5),
@@ -111,22 +112,29 @@ Future<void> _initBackgroundServices(ProviderContainer container) async {
         AppLogger.warning('Background service start failed (${e.runtimeType})');
       }
     }
+
+    await _guarded(
+      'notification worker init',
+      NotificationBackgroundWorker.initialize,
+    );
   }
 
-  final locale = container.read(settingsControllerProvider).value?.locale;
   await _guarded(
     'notification setup',
     () => container
         .read(notificationServiceProvider)
         .setup(
+          // Локаль читается на каждый вызов — смена языка применяется сразу.
           l10n: (key, args) => resolveNotificationL10n(
-            locale == null
-                ? PlatformDispatcher.instance.locale
-                : Locale(locale),
+            container.read(appLocaleProvider) ??
+                PlatformDispatcher.instance.locale,
             key,
             args,
           ),
-          onOpenSyncReport: () => container.read(appRouterProvider).go('/sync'),
+          onOpenSyncReport: () =>
+              container.read(appRouterProvider).go('/vault/sync'),
+          settings: container.read(settingsRepositoryProvider),
+          isAppInBackground: () => !container.read(appForegroundProvider),
         ),
   );
 }
@@ -134,8 +142,8 @@ Future<void> _initBackgroundServices(ProviderContainer container) async {
 Future<void> main(List<String> args) async {
   final binding = WidgetsFlutterBinding.ensureInitialized();
   final startInTray = args.contains('--tray');
-
   final instance = Platform.environment['SAFEBOX_INSTANCE'] ?? '';
+
   final base = await getApplicationSupportDirectory();
   final supportDir = instance.isEmpty
       ? base

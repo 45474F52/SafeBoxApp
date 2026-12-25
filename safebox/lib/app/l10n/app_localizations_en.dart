@@ -5312,4 +5312,354 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cloudBackupErrorGeneric => 'Backup operation failed.';
+
+  @override
+  String get notificationChannelSecurity => 'Security';
+
+  @override
+  String get notificationChannelSecurityDescription =>
+      'Breaches and weak passwords';
+
+  @override
+  String get notificationChannelSync => 'Synchronization';
+
+  @override
+  String get notificationChannelSyncDescription =>
+      'Sync results and pairing requests';
+
+  @override
+  String get notificationChannelReminders => 'Reminders';
+
+  @override
+  String get notificationChannelRemindersDescription =>
+      'Master password, backup and emergency access';
+
+  @override
+  String get notificationHibpTitle => 'Breaches found';
+
+  @override
+  String notificationHibpBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Breaches found for $count passwords',
+      one: 'Breaches found for $count password',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationWeakReusedTitle => 'Password check';
+
+  @override
+  String notificationWeakOnlyBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Found $count weak passwords',
+      one: 'Found $count weak password',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationReusedOnlyBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Found $count reused passwords',
+      one: 'Found $count reused password',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationWeakReusedBody(int weak, int reused) {
+    return 'Weak passwords: $weak, reused: $reused';
+  }
+
+  @override
+  String get notificationMasterPasswordTitle => 'Master password';
+
+  @override
+  String notificationMasterPasswordAgeBody(int days) {
+    return 'Master password has been in use for $days days. Changing it is recommended';
+  }
+
+  @override
+  String get notificationMasterPasswordWeakBody =>
+      'Master password is too weak. Changing it is recommended';
+
+  @override
+  String get notificationPairingTitle => 'Pairing request';
+
+  @override
+  String notificationPairingBody(String device) {
+    return 'Device $device requested pairing';
+  }
+
+  @override
+  String get notificationLegacyTitle => 'Emergency access';
+
+  @override
+  String notificationLegacyInactivePart(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'You have not signed in for $days days',
+      one: 'You have not signed in for $days day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationLegacyWarningPart(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Emergency access activates in $days days',
+      one: 'Emergency access activates in $days day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationLegacyActivatedPart =>
+      'Emergency access mode is activated';
+
+  @override
+  String notificationSyncPushed(int count) {
+    return 'sent $count';
+  }
+
+  @override
+  String notificationSyncImported(int count) {
+    return 'imported $count';
+  }
+
+  @override
+  String notificationSyncUpdated(int count) {
+    return 'updated $count';
+  }
+
+  @override
+  String notificationSyncDeleted(int count) {
+    return 'deleted $count';
+  }
+
+  @override
+  String notificationSyncConflicts(int count) {
+    return 'conflicts $count';
+  }
+
+  @override
+  String get notificationCloudBackupTitle => 'Backup';
+
+  @override
+  String notificationCloudBackupBody(int days) {
+    return 'Cloud backup has not been created for $days days. Creating a backup is recommended';
+  }
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsSubtitle =>
+      'Categories, types, intervals and quiet hours';
+
+  @override
+  String get notificationsGeneralSection => 'General';
+
+  @override
+  String get notificationsEnabled => 'Notifications';
+
+  @override
+  String get notificationsEnabledHint => 'Master switch for all notifications';
+
+  @override
+  String get notificationsCategorySecurity => 'Security';
+
+  @override
+  String get notificationsCategorySecurityHint => 'Breached and weak passwords';
+
+  @override
+  String get notificationsCategorySync => 'Synchronization';
+
+  @override
+  String get notificationsCategorySyncHint =>
+      'Pairing requests and sync results';
+
+  @override
+  String get notificationsCategoryReminders => 'Reminders';
+
+  @override
+  String get notificationsCategoryRemindersHint =>
+      'Master password, backup, emergency access';
+
+  @override
+  String get notificationsTypesSecurity => 'Security — types';
+
+  @override
+  String get notificationsTypesSync => 'Synchronization — types';
+
+  @override
+  String get notificationsTypesReminders => 'Reminders — types';
+
+  @override
+  String get notificationTypeHibp => 'Breaches found (HIBP)';
+
+  @override
+  String get notificationTypeHibpHint =>
+      'Also marks affected entries in the list';
+
+  @override
+  String get notificationTypeWeakReused => 'Weak and reused passwords';
+
+  @override
+  String get notificationTypeWeakReusedHint => 'Summary of the scheduled check';
+
+  @override
+  String get notificationTypeMasterPassword =>
+      'Master password change reminder';
+
+  @override
+  String get notificationTypeMasterPasswordHint =>
+      'Age takes priority over weakness';
+
+  @override
+  String get notificationTypePairing => 'Pairing request';
+
+  @override
+  String get notificationTypePairingHint =>
+      'Only when the app is in the background';
+
+  @override
+  String get notificationTypeLegacyWarning => 'Emergency access is approaching';
+
+  @override
+  String get notificationTypeLegacyWarningHint =>
+      '3 days before activation, ignores quiet hours';
+
+  @override
+  String get notificationTypeLegacyActivation => 'Emergency access activated';
+
+  @override
+  String get notificationTypeLegacyActivationHint =>
+      'Critical, ignores quiet hours';
+
+  @override
+  String get notificationTypeSyncCompleted => 'Synchronization completed';
+
+  @override
+  String get notificationTypeSyncCompletedHint =>
+      'Only real changes, only in the background';
+
+  @override
+  String get notificationTypeCloudBackup => 'Cloud backup reminder';
+
+  @override
+  String get notificationTypeCloudBackupHint =>
+      'Only when a backup folder is selected';
+
+  @override
+  String get notificationsPeriodsSection => 'Check intervals';
+
+  @override
+  String get notificationsHibpInterval => 'Breach check (HIBP)';
+
+  @override
+  String get notificationsHibpIntervalHint =>
+      'Runs only while the vault is unlocked';
+
+  @override
+  String get notificationsWeakReusedInterval => 'Weak and reused passwords';
+
+  @override
+  String get notificationsMasterReminderPeriod => 'Master password reminder';
+
+  @override
+  String get notificationsCloudBackupPeriod => 'Cloud backup reminder';
+
+  @override
+  String get notificationsIntervalOff => 'Off';
+
+  @override
+  String notificationsEveryHours(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: 'Every $hours hours',
+      one: 'Every hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationsEveryDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Every $days days',
+      one: 'Every day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationsQuietHoursSection => 'Quiet hours';
+
+  @override
+  String get notificationsQuietHours => 'Quiet hours';
+
+  @override
+  String get notificationsQuietHoursHint =>
+      'Regular notifications are suppressed in this interval';
+
+  @override
+  String get notificationsQuietHoursStart => 'Start';
+
+  @override
+  String get notificationsQuietHoursEnd => 'End';
+
+  @override
+  String get notificationsQuietHoursCriticalHint =>
+      'Does not affect critical notifications: emergency access warning and activation';
+
+  @override
+  String get notificationsChecksSection => 'Manual checks';
+
+  @override
+  String get notificationsRunHibp => 'Check for breaches';
+
+  @override
+  String get notificationsRunWeakReused => 'Check weak and reused passwords';
+
+  @override
+  String get notificationsRunReminders => 'Check reminders';
+
+  @override
+  String get notificationsChecksHint =>
+      'Breach and password checks require an unlocked vault';
+
+  @override
+  String get notificationsCheckDone => 'Check completed';
+
+  @override
+  String get notificationsCheckFailed => 'Check failed';
+
+  @override
+  String get notificationsUnlockRequired => 'Unlock the vault first';
+
+  @override
+  String get passwordLeakedBadge => 'Found in a breach';
+
+  @override
+  String get passwordLeakedWarningTitle => 'Password found in breaches';
+
+  @override
+  String get passwordLeakedWarningMessage =>
+      'This password appears in known breach databases. Changing it is recommended.';
+
+  @override
+  String get passwordLeakedWarningAction => 'Change';
 }

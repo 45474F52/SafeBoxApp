@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/providers/contracts.dart';
+import 'package:safebox/app/providers/notification_providers.dart';
 import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/core/error/sync_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
-import 'package:safebox/data/platform/notification_service.dart';
 import 'package:safebox/domain/entities/audit_event.dart';
 import 'package:safebox/domain/entities/peer.dart';
 import 'package:safebox/domain/entities/sync_decision.dart';
@@ -53,6 +53,7 @@ final class SyncController extends Notifier<SyncViewState> {
         );
         return null;
       }
+
       final request = await pairing.requestPairing(peer);
       if (request.fingerprint != peer.fingerprint) {
         await pairing.reject(request.sessionId);
@@ -112,16 +113,14 @@ final class SyncController extends Notifier<SyncViewState> {
           .read(syncServiceProvider)
           .sync(peer, decision: decision);
       _report = result.report;
+
+      // Показ гейтится сервисом: настройки + тихие часы + «только в фоне».
       unawaited(
         ref
-            .read(notificationServiceProvider)
-            .showSyncComplete(
-              imported: result.report.imported,
-              updated: result.report.updated,
-              deleted: result.report.deleted,
-              peerAlias: peer.alias,
-            ),
+            .read(notificationsProvider)
+            .showSyncCompleted(result.report, peerAlias: peer.alias),
       );
+
       await ref
           .read(auditLogRepositoryProvider)
           .log(
@@ -152,7 +151,6 @@ final class SyncController extends Notifier<SyncViewState> {
     final discovery = ref.read(discoveryServiceProvider);
     final server = ref.read(syncServerProvider);
     final port = ref.read(syncServerPortProvider);
-
     await service.stop();
     port.value = 0;
     await discovery.stop();
@@ -173,7 +171,7 @@ final class SyncController extends Notifier<SyncViewState> {
     } on SyncException catch (e) {
       final key = syncErrorMessageKey(e);
       if (notifyOnError) {
-        unawaited(ref.read(notificationServiceProvider).showSyncError(key));
+        unawaited(ref.read(notificationsProvider).showSyncError(key));
       }
       state = state.copyWith(busy: false, messageKey: key, isError: true);
     } catch (e, stack) {
@@ -181,9 +179,7 @@ final class SyncController extends Notifier<SyncViewState> {
       AppLogger.debug(stack.toString());
       if (notifyOnError) {
         unawaited(
-          ref
-              .read(notificationServiceProvider)
-              .showSyncError('syncErrorUnknown'),
+          ref.read(notificationsProvider).showSyncError('syncErrorUnknown'),
         );
       }
       state = state.copyWith(

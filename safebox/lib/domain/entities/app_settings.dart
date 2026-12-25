@@ -50,5 +50,26 @@ abstract class AppSettings with _$AppSettings {
     @Default(true) bool crossDeviceAutofillRequireConfirmation,
     // Android: foreground-сервис, удерживающий процесс для приёма запросов.
     @Default(false) bool crossDeviceAutofillBackgroundEnabled,
+    // ── Уведомления: глобальный → категория → тип ──
+    @Default(true) bool notificationsEnabled,
+    @Default(true) bool securityNotificationsEnabled,
+    @Default(true) bool syncNotificationsEnabled,
+    @Default(true) bool remindersNotificationsEnabled,
+    @Default(true) bool hibpLeakAlertEnabled,
+    @Default(true) bool weakReusedAlertEnabled,
+    @Default(true) bool masterPasswordReminderEnabled,
+    @Default(true) bool pairingRequestAlertEnabled,
+    @Default(true) bool legacyInactivityWarningEnabled,
+    @Default(true) bool legacyActivationAlertEnabled,
+    @Default(true) bool syncCompletedAlertEnabled,
+    @Default(true) bool cloudBackupReminderEnabled,
+    // Периоды проверок/напоминаний. 0 = выключено.
+    @Default(0) int hibpCheckIntervalHours,
+    @Default(168) int weakReusedReminderIntervalHours,
+    @Default(30) int cloudBackupReminderDays,
+    // Тихие часы (минуты от полуночи). null = 23:00–08:00.
+    @Default(false) bool quietHoursEnabled,
+    int? quietHoursStartMinutes,
+    int? quietHoursEndMinutes,
   }) = _AppSettings;
 }

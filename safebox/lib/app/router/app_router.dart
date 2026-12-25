@@ -33,6 +33,7 @@ import 'package:safebox/features/settings/presentation/audit_log_screen.dart';
 import 'package:safebox/features/settings/presentation/csv_transfer_screen.dart';
 import 'package:safebox/features/settings/presentation/hotkeys_screen.dart';
 import 'package:safebox/features/settings/presentation/integrity_check_screen.dart';
+import 'package:safebox/features/settings/presentation/notifications_settings_screen.dart';
 import 'package:safebox/features/settings/presentation/settings_backup_screen.dart';
 import 'package:safebox/features/settings/presentation/settings_screen.dart';
 import 'package:safebox/features/share/presentation/scan/share_qr_scan_screen.dart';
@@ -60,7 +61,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       if (path == '/') return null;
 
       final isLocked = ref.read(sessionControllerProvider) is SessionLocked;
-
       const lockedOk = {
         '/login',
         '/create-master',
@@ -71,14 +71,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       if (isLocked) {
         return lockedOk.contains(path) ? null : '/login';
       }
-
       if (path == '/login' ||
           path == '/create-master' ||
           path == '/recovery/reset' ||
           path == '/recovery/emergency') {
         return '/vault/passwords';
       }
-
       return null;
     },
     routes: [
@@ -101,7 +99,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           transitionDuration: const Duration(milliseconds: 400),
         ),
       ),
-
       GoRoute(
         path: '/recovery/backup',
         builder: (context, state) => const BackupScreen(),
@@ -122,7 +119,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/recovery/shares',
         builder: (context, state) => const SharesScreen(),
       ),
-
       GoRoute(
         path: '/generator',
         builder: (context, state) =>
@@ -172,7 +168,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/vault/scan',
         builder: (context, state) => const SmartScanScreen(),
       ),
-
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return AppShell(navigationShell: navigationShell);
@@ -290,6 +285,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'audit-log',
                     builder: (context, state) => const AuditLogScreen(),
+                  ),
+                  GoRoute(
+                    path: 'notifications',
+                    builder: (context, state) =>
+                        const NotificationsSettingsScreen(),
                   ),
                   GoRoute(
                     path: 'csv',

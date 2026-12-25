@@ -51,6 +51,24 @@ final class AppSettingsDto {
     this.crossDeviceAutofillEnabled,
     this.crossDeviceAutofillRequireConfirmation,
     this.crossDeviceAutofillBackgroundEnabled,
+    this.notificationsEnabled,
+    this.securityNotificationsEnabled,
+    this.syncNotificationsEnabled,
+    this.remindersNotificationsEnabled,
+    this.hibpLeakAlertEnabled,
+    this.weakReusedAlertEnabled,
+    this.masterPasswordReminderEnabled,
+    this.pairingRequestAlertEnabled,
+    this.legacyInactivityWarningEnabled,
+    this.legacyActivationAlertEnabled,
+    this.syncCompletedAlertEnabled,
+    this.cloudBackupReminderEnabled,
+    this.hibpCheckIntervalHours,
+    this.weakReusedReminderIntervalHours,
+    this.cloudBackupReminderDays,
+    this.quietHoursEnabled,
+    this.quietHoursStartMinutes,
+    this.quietHoursEndMinutes,
   });
 
   factory AppSettingsDto.fromJson(Map<String, dynamic> json) =>
@@ -86,6 +104,24 @@ final class AppSettingsDto {
   final bool? crossDeviceAutofillEnabled;
   final bool? crossDeviceAutofillRequireConfirmation;
   final bool? crossDeviceAutofillBackgroundEnabled;
+  final bool? notificationsEnabled;
+  final bool? securityNotificationsEnabled;
+  final bool? syncNotificationsEnabled;
+  final bool? remindersNotificationsEnabled;
+  final bool? hibpLeakAlertEnabled;
+  final bool? weakReusedAlertEnabled;
+  final bool? masterPasswordReminderEnabled;
+  final bool? pairingRequestAlertEnabled;
+  final bool? legacyInactivityWarningEnabled;
+  final bool? legacyActivationAlertEnabled;
+  final bool? syncCompletedAlertEnabled;
+  final bool? cloudBackupReminderEnabled;
+  final int? hibpCheckIntervalHours;
+  final int? weakReusedReminderIntervalHours;
+  final int? cloudBackupReminderDays;
+  final bool? quietHoursEnabled;
+  final int? quietHoursStartMinutes;
+  final int? quietHoursEndMinutes;
 
   Map<String, dynamic> toJson() => _$AppSettingsDtoToJson(this);
 }
@@ -142,6 +178,24 @@ abstract final class AppSettingsMapper {
         dto.crossDeviceAutofillRequireConfirmation ?? true,
     crossDeviceAutofillBackgroundEnabled:
         dto.crossDeviceAutofillBackgroundEnabled ?? false,
+    notificationsEnabled: dto.notificationsEnabled ?? true,
+    securityNotificationsEnabled: dto.securityNotificationsEnabled ?? true,
+    syncNotificationsEnabled: dto.syncNotificationsEnabled ?? true,
+    remindersNotificationsEnabled: dto.remindersNotificationsEnabled ?? true,
+    hibpLeakAlertEnabled: dto.hibpLeakAlertEnabled ?? true,
+    weakReusedAlertEnabled: dto.weakReusedAlertEnabled ?? true,
+    masterPasswordReminderEnabled: dto.masterPasswordReminderEnabled ?? true,
+    pairingRequestAlertEnabled: dto.pairingRequestAlertEnabled ?? true,
+    legacyInactivityWarningEnabled: dto.legacyInactivityWarningEnabled ?? true,
+    legacyActivationAlertEnabled: dto.legacyActivationAlertEnabled ?? true,
+    syncCompletedAlertEnabled: dto.syncCompletedAlertEnabled ?? true,
+    cloudBackupReminderEnabled: dto.cloudBackupReminderEnabled ?? true,
+    hibpCheckIntervalHours: dto.hibpCheckIntervalHours ?? 0,
+    weakReusedReminderIntervalHours: dto.weakReusedReminderIntervalHours ?? 168,
+    cloudBackupReminderDays: dto.cloudBackupReminderDays ?? 30,
+    quietHoursEnabled: dto.quietHoursEnabled ?? false,
+    quietHoursStartMinutes: dto.quietHoursStartMinutes,
+    quietHoursEndMinutes: dto.quietHoursEndMinutes,
   );
 
   static AppSettingsDto fromEntity(AppSettings settings) => AppSettingsDto(
@@ -188,6 +242,24 @@ abstract final class AppSettingsMapper {
         settings.crossDeviceAutofillRequireConfirmation,
     crossDeviceAutofillBackgroundEnabled:
         settings.crossDeviceAutofillBackgroundEnabled,
+    notificationsEnabled: settings.notificationsEnabled,
+    securityNotificationsEnabled: settings.securityNotificationsEnabled,
+    syncNotificationsEnabled: settings.syncNotificationsEnabled,
+    remindersNotificationsEnabled: settings.remindersNotificationsEnabled,
+    hibpLeakAlertEnabled: settings.hibpLeakAlertEnabled,
+    weakReusedAlertEnabled: settings.weakReusedAlertEnabled,
+    masterPasswordReminderEnabled: settings.masterPasswordReminderEnabled,
+    pairingRequestAlertEnabled: settings.pairingRequestAlertEnabled,
+    legacyInactivityWarningEnabled: settings.legacyInactivityWarningEnabled,
+    legacyActivationAlertEnabled: settings.legacyActivationAlertEnabled,
+    syncCompletedAlertEnabled: settings.syncCompletedAlertEnabled,
+    cloudBackupReminderEnabled: settings.cloudBackupReminderEnabled,
+    hibpCheckIntervalHours: settings.hibpCheckIntervalHours,
+    weakReusedReminderIntervalHours: settings.weakReusedReminderIntervalHours,
+    cloudBackupReminderDays: settings.cloudBackupReminderDays,
+    quietHoursEnabled: settings.quietHoursEnabled,
+    quietHoursStartMinutes: settings.quietHoursStartMinutes,
+    quietHoursEndMinutes: settings.quietHoursEndMinutes,
   );
 
   static Map<HotkeyAction, HotKeyConfig> _hotkeysFromDto(

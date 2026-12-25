@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/providers/contracts.dart';
+import 'package:safebox/app/providers/notification_providers.dart';
 import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/domain/entities/password_item.dart';
@@ -22,7 +23,7 @@ double _computeStrength(String password) {
   int classes = 0;
   if (RegExp(r'[a-z]').hasMatch(password)) classes++;
   if (RegExp(r'[A-Z]').hasMatch(password)) classes++;
-  if (RegExp(r'\d]').hasMatch(password)) classes++;
+  if (RegExp(r'\d').hasMatch(password)) classes++;
   if (RegExp(r'[^A-Za-z0-9]').hasMatch(password)) classes++;
   score += (classes / 4) * 0.5;
   return score.clamp(0.0, 1.0);
@@ -42,6 +43,10 @@ final class PasswordsEditController extends Notifier<PasswordsEditViewState> {
   PasswordsEditController(this._id);
 
   final String? _id;
+
+  /// Id записи для UI (метка HIBP). null = create.
+  String? get itemId => _id;
+
   static const _emptyDraft = PasswordItemDraft(
     title: '',
     username: '',
@@ -71,7 +76,6 @@ final class PasswordsEditController extends Notifier<PasswordsEditViewState> {
         draft: _emptyDraft,
       );
     }
-
     return PasswordsEditViewState(
       mode: PasswordsEditMode.create,
       draft: _emptyDraft,
@@ -89,10 +93,8 @@ final class PasswordsEditController extends Notifier<PasswordsEditViewState> {
         );
         return;
       }
-
       _originalCreatedAt = item.createdAt;
       _loaded = item;
-
       final draft = PasswordItemDraft(
         username: item.login,
         password: item.password,
@@ -177,6 +179,7 @@ final class PasswordsEditController extends Notifier<PasswordsEditViewState> {
     try {
       final repo = ref.read(passwordsRepositoryProvider);
       final entity = _toEntity(state.draft, _id);
+      final previousPassword = _loaded?.password.value;
 
       if (_id == null) {
         await repo.add(entity);
@@ -184,6 +187,12 @@ final class PasswordsEditController extends Notifier<PasswordsEditViewState> {
       } else {
         await repo.update(entity);
         _revision.touch(VaultEntityType.password, withHistory: true);
+      }
+      _loaded = entity;
+
+      // Пароль сменился → прежний результат HIBP недействителен.
+      if (previousPassword != entity.password.value) {
+        await _dropLeakMark(entity.id);
       }
 
       state = state.copyWith(
@@ -199,6 +208,15 @@ final class PasswordsEditController extends Notifier<PasswordsEditViewState> {
         isSaving: false,
         errorMessageKey: 'passwordSaveFailed',
       );
+    }
+  }
+
+  Future<void> _dropLeakMark(String id) async {
+    try {
+      await ref.read(leakIndexRepositoryProvider).removeMany([id]);
+      if (ref.mounted) ref.invalidate(leakIndexProvider);
+    } catch (_) {
+      // Метка — производные данные, сбой не ломает сохранение.
     }
   }
 
@@ -222,6 +240,7 @@ final class PasswordsEditController extends Notifier<PasswordsEditViewState> {
         await repo.delete(id);
         _revision.touch(VaultEntityType.password, withHistory: true);
       }
+
       // Инвалидируем кэш autofill
       await ref.read(autofillSyncProvider).invalidateCache();
       state = state.copyWith(isDeleted: true);

@@ -3,11 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/app/providers/notification_providers.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/domain/otp/otp_uri_parser.dart';
 import 'package:safebox/features/passwords/application/passwords_edit_controller.dart';
 import 'package:safebox/features/passwords/application/passwords_edit_view_state.dart';
+import 'package:safebox/features/passwords/presentation/edit/widgets/password_leak_warning.dart';
 import 'package:safebox/shared/widgets/app_secure_field.dart';
 import 'package:safebox/shared/widgets/app_strength_indicator.dart';
 import 'package:safebox/shared/widgets/app_text_field.dart';
@@ -73,9 +75,25 @@ class _PasswordFormState extends ConsumerState<PasswordForm> {
     _sync(_totpCtl, d.totpSeed?.value ?? '');
   }
 
+  /// Метка гаснет, как только пользователь ввёл другой пароль.
+  bool _showLeakWarning() {
+    if (widget.state.mode != PasswordsEditMode.edit) return false;
+    final id = widget.controller.itemId;
+    if (id == null) return false;
+    final leaked = ref.watch(
+      leakedPasswordIdsProvider.select((ids) => ids.contains(id)),
+    );
+    if (!leaked) return false;
+    final original = widget.state.original;
+    if (original == null) return true;
+    return widget.state.draft.password.value == original.password.value;
+  }
+
   @override
   Widget build(BuildContext context) {
     final errors = widget.state.errors;
+    final leaked = _showLeakWarning();
+
     return ListView(
       padding: const EdgeInsets.all(16),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -94,6 +112,10 @@ class _PasswordFormState extends ConsumerState<PasswordForm> {
           autofocus: widget.state.mode == PasswordsEditMode.create,
         ),
         const SizedBox(height: 16),
+        if (leaked) ...[
+          PasswordLeakWarning(onChange: widget.onOpenGenerator),
+          const SizedBox(height: 16),
+        ],
         AppSecureField(
           controller: _passwordCtl,
           label: context.l10n.passwordsFieldPassword,
@@ -231,7 +253,6 @@ class _PasswordFormState extends ConsumerState<PasswordForm> {
 
     final secret = result.data!.secret;
     final currentSeed = widget.state.draft.totpSeed;
-
     if (currentSeed != null && currentSeed.value.isNotEmpty) {
       final overwrite = await showDialog<bool>(
         context: context,
