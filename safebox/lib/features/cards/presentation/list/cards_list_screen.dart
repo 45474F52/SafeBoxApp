@@ -5,8 +5,8 @@ import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/cards/application/cards_list_controller.dart';
 import 'package:safebox/features/cards/application/cards_list_state.dart';
 import 'package:safebox/features/cards/application/cards_edit_controller.dart';
-import 'package:safebox/features/cards/presentation/list/cards_active_chips.dart';
 import 'package:safebox/features/cards/presentation/list/cards_detail_pane.dart';
+import 'package:safebox/features/cards/presentation/list/cards_list_header.dart';
 import 'package:safebox/shared/hotkeys/new_entry_request.dart';
 import 'package:safebox/shared/layout/breakpoints.dart';
 import 'package:safebox/shared/layout/master_detail_scaffold.dart';
@@ -16,9 +16,7 @@ import 'package:safebox/shared/widgets/app_skeleton_list.dart';
 import 'package:safebox/shared/widgets/app_snackbar.dart';
 import 'package:safebox/shared/widgets/unsaved_changes_dialog.dart';
 import 'package:safebox/shared/widgets/vault_fab.dart';
-import 'cards_filter_bar.dart';
 import 'cards_list_item.dart';
-import 'cards_search_bar.dart';
 
 class CardsListScreen extends ConsumerStatefulWidget {
   const CardsListScreen({super.key});
@@ -210,30 +208,10 @@ class _CardsBody extends ConsumerWidget {
     );
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: CardsSearchBar(
-            initialValue: data.filters.query,
-            onChanged: controller.setQuery,
-          ),
-        ),
-        CardsActiveChips(
+        CardsListHeader(
           filters: data.filters,
-          onClearBank: () => controller.setBank(null),
-          onClearExpiring: controller.toggleExpiringOnly,
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: CardsFilterBar(
-            filters: data.filters,
-            availableTags: data.availableTags,
-            availableBanks: data.availableBanks,
-            onTagChanged: controller.setTag,
-            onFavoritesToggle: controller.toggleFavoritesOnly,
-            onSortChanged: controller.setSort,
-            onBankChanged: controller.setBank,
-            onExpiringToggle: controller.toggleExpiringOnly,
-          ),
+          availableTags: data.availableTags,
+          availableBanks: data.availableBanks,
         ),
         Expanded(
           child: data.items.isEmpty

@@ -5,8 +5,8 @@ import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/otp/application/otp_list_controller.dart';
 import 'package:safebox/features/otp/application/otp_list_state.dart';
 import 'package:safebox/features/otp/application/otp_edit_controller.dart';
-import 'package:safebox/features/otp/presentation/list/otp_active_chips.dart';
 import 'package:safebox/features/otp/presentation/list/otp_detail_pane.dart';
+import 'package:safebox/features/otp/presentation/list/otp_list_header.dart';
 import 'package:safebox/shared/hotkeys/new_entry_request.dart';
 import 'package:safebox/shared/layout/breakpoints.dart';
 import 'package:safebox/shared/layout/master_detail_scaffold.dart';
@@ -15,9 +15,7 @@ import 'package:safebox/shared/widgets/app_error_retry.dart';
 import 'package:safebox/shared/widgets/app_skeleton_list.dart';
 import 'package:safebox/shared/widgets/unsaved_changes_dialog.dart';
 import 'package:safebox/shared/widgets/vault_fab.dart';
-import 'otp_filter_bar.dart';
 import 'otp_list_item.dart';
-import 'otp_search_bar.dart';
 
 class OtpListScreen extends ConsumerStatefulWidget {
   const OtpListScreen({super.key});
@@ -197,30 +195,10 @@ class _OtpBody extends ConsumerWidget {
     final filtered = data.hasActiveFilters;
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: OtpSearchBar(
-            initialValue: data.filters.query,
-            onChanged: controller.setQuery,
-          ),
-        ),
-        OtpActiveChips(
+        OtpListHeader(
           filters: data.filters,
-          onClearIssuer: () => controller.setIssuer(null),
-          onClearAlgorithm: () => controller.setAlgorithm(null),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: OtpFilterBar(
-            filters: data.filters,
-            availableTags: data.availableTags,
-            availableIssuers: data.availableIssuers,
-            onTagChanged: controller.setTag,
-            onFavoritesToggle: controller.toggleFavoritesOnly,
-            onSortChanged: controller.setSort,
-            onIssuerChanged: controller.setIssuer,
-            onAlgorithmChanged: controller.setAlgorithm,
-          ),
+          availableTags: data.availableTags,
+          availableIssuers: data.availableIssuers,
         ),
         Expanded(
           child: data.items.isEmpty

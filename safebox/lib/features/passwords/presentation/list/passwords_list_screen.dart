@@ -5,9 +5,8 @@ import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/passwords/application/passwords_list_controller.dart';
 import 'package:safebox/features/passwords/application/passwords_list_state.dart';
 import 'package:safebox/features/passwords/application/passwords_edit_controller.dart';
-import 'package:safebox/features/passwords/presentation/list/passwords_active_chips.dart';
 import 'package:safebox/features/passwords/presentation/list/passwords_detail_pane.dart';
-import 'package:safebox/features/passwords/presentation/list/passwords_filter_sheet.dart';
+import 'package:safebox/features/passwords/presentation/list/passwords_list_header.dart';
 import 'package:safebox/shared/hotkeys/new_entry_request.dart';
 import 'package:safebox/shared/layout/breakpoints.dart';
 import 'package:safebox/shared/layout/master_detail_scaffold.dart';
@@ -17,9 +16,7 @@ import 'package:safebox/shared/widgets/app_skeleton_list.dart';
 import 'package:safebox/shared/widgets/app_snackbar.dart';
 import 'package:safebox/shared/widgets/unsaved_changes_dialog.dart';
 import 'package:safebox/shared/widgets/vault_fab.dart';
-import 'passwords_filter_bar.dart';
 import 'passwords_list_item.dart';
-import 'passwords_search_bar.dart';
 
 class PasswordsListScreen extends ConsumerStatefulWidget {
   const PasswordsListScreen({super.key});
@@ -68,15 +65,12 @@ class _PasswordsListScreenState extends ConsumerState<PasswordsListScreen> {
       apply();
       return;
     }
-
     final param = _paneParam;
     final state = ref.read(passwordsEditControllerProvider(param));
-
     if (!state.isDirty || state.isSaved || state.isDeleted) {
       apply();
       return;
     }
-
     final choice = await showUnsavedChangesDialog(
       context,
       title: context.l10n.passwordsUnsavedTitle,
@@ -85,9 +79,7 @@ class _PasswordsListScreenState extends ConsumerState<PasswordsListScreen> {
       discardLabel: context.l10n.passwordsUnsavedDiscard,
       cancelLabel: context.l10n.passwordsUnsavedCancel,
     );
-
     if (!mounted) return;
-
     switch (choice) {
       case UnsavedChoice.save:
         await ref.read(passwordsEditControllerProvider(param).notifier).save();
@@ -135,11 +127,13 @@ class _PasswordsListScreenState extends ConsumerState<PasswordsListScreen> {
       builder: (context, constraints) {
         final wide = Breakpoints.isWide(constraints.maxWidth);
         _wide = wide;
+
         final asyncState = ref.watch(passwordsListControllerProvider);
         final controller = ref.read(passwordsListControllerProvider.notifier);
         final value = asyncState.value;
         final data = value is PasswordsListLoaded ? value : null;
         final selection = data?.isSelectionMode ?? false;
+
         return Scaffold(
           // Заголовочный ряд (глобальные/локальные кнопки, режим выделения)
           // рисует оболочка AppShell; своего AppBar у экрана больше нет.
@@ -226,30 +220,9 @@ class _PasswordsBody extends ConsumerWidget {
 
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: PasswordsSearchBar(
-            initialValue: data.filters.query,
-            onChanged: controller.setQuery,
-          ),
-        ),
-        PasswordsActiveChips(
+        PasswordsListHeader(
           filters: data.filters,
-          onClearDateRange: () => controller.setDateRange(null),
-          onClearHasTotp: () => controller.setHasTotp(null),
-          onClearStrength: () =>
-              controller.setStrengthFilter(PasswordsStrengthFilter.all),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: PasswordsFilterBar(
-            filters: data.filters,
-            availableTags: data.availableTags,
-            onTagChanged: controller.setTag,
-            onFavoritesToggle: controller.toggleFavoritesOnly,
-            onSortChanged: controller.setSort,
-            onOpenFilters: () => _openFilterSheet(context, ref, data.filters),
-          ),
+          availableTags: data.availableTags,
         ),
         Expanded(
           child: data.items.isEmpty
@@ -271,36 +244,6 @@ class _PasswordsBody extends ConsumerWidget {
       ],
     );
   }
-
-  void _openFilterSheet(
-    BuildContext context,
-    WidgetRef ref,
-    PasswordsListFilters filters,
-  ) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (ctx) => PasswordsFilterSheet(
-        filters: filters,
-        onApply: (newFilters) {
-          ref
-              .read(passwordsListControllerProvider.notifier)
-              .setDateRange(newFilters.dateRange);
-          ref
-              .read(passwordsListControllerProvider.notifier)
-              .setDateField(newFilters.dateField);
-          ref
-              .read(passwordsListControllerProvider.notifier)
-              .setHasTotp(newFilters.hasTotp);
-          ref
-              .read(passwordsListControllerProvider.notifier)
-              .setStrengthFilter(newFilters.strengthFilter);
-        },
-        onReset: () =>
-            ref.read(passwordsListControllerProvider.notifier).resetFilters(),
-      ),
-    );
-  }
 }
 
 class _PasswordsListView extends ConsumerWidget {
@@ -312,6 +255,7 @@ class _PasswordsListView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = ref.read(passwordsListControllerProvider.notifier);
+
     return RefreshIndicator(
       onRefresh: controller.refresh,
       child: Stack(

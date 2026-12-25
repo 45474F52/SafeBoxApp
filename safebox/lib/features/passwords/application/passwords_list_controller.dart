@@ -12,7 +12,6 @@ import 'package:safebox/domain/session/session_state.dart';
 import 'package:safebox/domain/vault/vault_revision.dart';
 import 'package:safebox/shared/undo/undo_controller.dart';
 import 'package:safebox/shared/undo/undo_messages.dart';
-
 import 'passwords_list_state.dart';
 
 final passwordsListControllerProvider =
@@ -67,11 +66,9 @@ class PasswordsListController extends AsyncNotifier<PasswordsListViewState> {
   Future<void> refresh() async {
     final current = state.value;
     if (current is! PasswordsListLoaded) return;
-
     state = AsyncData(
       current.copyWith(isRefreshing: true, refreshErrorKey: null),
     );
-
     try {
       final next = await _reload(current.filters, isInitial: false);
       state = AsyncData(
@@ -158,6 +155,11 @@ class PasswordsListController extends AsyncNotifier<PasswordsListViewState> {
       _updateFilters((f) => f.copyWith(sortBy: sortBy));
 
   void resetFilters() => _updateFilters((_) => const PasswordsListFilters());
+
+  /// Набор фильтров из нижней панели — одним апдейтом.
+  /// Поисковый запрос не сбрасывается.
+  void applyFilters(PasswordsListFilters filters) =>
+      _updateFilters((current) => filters.copyWith(query: current.query));
 
   // --- Выделение ---
 
@@ -287,7 +289,6 @@ class PasswordsListController extends AsyncNotifier<PasswordsListViewState> {
     _allItems = _allItems
         .where((e) => !removed.contains(e.id))
         .toList(growable: false);
-
     state = AsyncData(
       s.copyWith(
         items: _applyAll(s.filters),

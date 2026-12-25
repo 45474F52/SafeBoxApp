@@ -9801,6 +9801,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change'**
   String get passwordLeakedWarningAction;
+
+  /// No description provided for @vaultSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search entries'**
+  String get vaultSearchHint;
+
+  /// No description provided for @vaultSearchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get vaultSearchClear;
+
+  /// No description provided for @vaultFiltersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get vaultFiltersTitle;
+
+  /// No description provided for @vaultFiltersApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get vaultFiltersApply;
+
+  /// No description provided for @vaultFiltersReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get vaultFiltersReset;
+
+  /// No description provided for @vaultFilterSort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get vaultFilterSort;
+
+  /// No description provided for @vaultFilterSortName.
+  ///
+  /// In en, this message translates to:
+  /// **'By name'**
+  String get vaultFilterSortName;
+
+  /// No description provided for @vaultFilterSortUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'By last modified'**
+  String get vaultFilterSortUpdated;
+
+  /// No description provided for @vaultFilterSortStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'By strength'**
+  String get vaultFilterSortStrength;
+
+  /// No description provided for @vaultFilterTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get vaultFilterTags;
+
+  /// No description provided for @vaultFilterFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites only'**
+  String get vaultFilterFavorites;
+
+  /// No description provided for @vaultFilterStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Password strength'**
+  String get vaultFilterStrength;
+
+  /// No description provided for @vaultFilterStrengthAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get vaultFilterStrengthAll;
+
+  /// No description provided for @vaultFilterStrengthWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak'**
+  String get vaultFilterStrengthWeak;
+
+  /// No description provided for @vaultFilterStrengthMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get vaultFilterStrengthMedium;
+
+  /// No description provided for @vaultFilterStrengthStrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong'**
+  String get vaultFilterStrengthStrong;
+
+  /// No description provided for @vaultFilterTotp.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor code'**
+  String get vaultFilterTotp;
+
+  /// No description provided for @vaultFilterTotpAny.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get vaultFilterTotpAny;
+
+  /// No description provided for @vaultFilterTotpWith.
+  ///
+  /// In en, this message translates to:
+  /// **'With code'**
+  String get vaultFilterTotpWith;
+
+  /// No description provided for @vaultFilterTotpWithout.
+  ///
+  /// In en, this message translates to:
+  /// **'Without code'**
+  String get vaultFilterTotpWithout;
+
+  /// No description provided for @vaultFilterDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date range'**
+  String get vaultFilterDate;
+
+  /// No description provided for @vaultFilterDateCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Created date'**
+  String get vaultFilterDateCreated;
+
+  /// No description provided for @vaultFilterDateUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Modified date'**
+  String get vaultFilterDateUpdated;
+
+  /// No description provided for @vaultFilterDateAny.
+  ///
+  /// In en, this message translates to:
+  /// **'No range set'**
+  String get vaultFilterDateAny;
+
+  /// No description provided for @vaultFilterDatePick.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get vaultFilterDatePick;
+
+  /// No description provided for @vaultFilterDateClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear range'**
+  String get vaultFilterDateClear;
+
+  /// No description provided for @vaultFilterDateRangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select date range'**
+  String get vaultFilterDateRangeTitle;
+
+  /// No description provided for @vaultFilterDateRangeSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get vaultFilterDateRangeSave;
+
+  /// No description provided for @vaultFilterDateFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get vaultFilterDateFrom;
+
+  /// No description provided for @vaultFilterDateTo.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get vaultFilterDateTo;
+
+  /// No description provided for @vaultFilterBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank'**
+  String get vaultFilterBank;
+
+  /// No description provided for @vaultFilterIssuer.
+  ///
+  /// In en, this message translates to:
+  /// **'Issuer'**
+  String get vaultFilterIssuer;
+
+  /// No description provided for @vaultFilterAlgorithm.
+  ///
+  /// In en, this message translates to:
+  /// **'Algorithm'**
+  String get vaultFilterAlgorithm;
+
+  /// No description provided for @vaultFilterLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Note length'**
+  String get vaultFilterLength;
+
+  /// No description provided for @vaultFilterContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Contacts'**
+  String get vaultFilterContacts;
+
+  /// No description provided for @vaultFilterOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get vaultFilterOptions;
 }
 
 class _AppLocalizationsDelegate

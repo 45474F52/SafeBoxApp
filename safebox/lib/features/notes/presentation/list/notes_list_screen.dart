@@ -5,8 +5,8 @@ import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/notes/application/notes_list_controller.dart';
 import 'package:safebox/features/notes/application/notes_list_state.dart';
 import 'package:safebox/features/notes/application/notes_edit_controller.dart';
-import 'package:safebox/features/notes/presentation/list/notes_active_chips.dart';
 import 'package:safebox/features/notes/presentation/list/notes_detail_pane.dart';
+import 'package:safebox/features/notes/presentation/list/notes_list_header.dart';
 import 'package:safebox/shared/hotkeys/new_entry_request.dart';
 import 'package:safebox/shared/layout/breakpoints.dart';
 import 'package:safebox/shared/layout/master_detail_scaffold.dart';
@@ -16,9 +16,7 @@ import 'package:safebox/shared/widgets/app_skeleton_list.dart';
 import 'package:safebox/shared/widgets/app_snackbar.dart';
 import 'package:safebox/shared/widgets/unsaved_changes_dialog.dart';
 import 'package:safebox/shared/widgets/vault_fab.dart';
-import 'notes_filter_bar.dart';
 import 'notes_list_item.dart';
-import 'notes_search_bar.dart';
 
 class NotesListScreen extends ConsumerStatefulWidget {
   const NotesListScreen({super.key});
@@ -210,30 +208,9 @@ class _NotesBody extends ConsumerWidget {
     );
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: NotesSearchBar(
-            initialValue: data.filters.query,
-            onChanged: controller.setQuery,
-          ),
-        ),
-        NotesActiveChips(
+        NotesListHeader(
           filters: data.filters,
-          onClearNonEmpty: controller.toggleNonEmptyOnly,
-          onClearLength: () =>
-              controller.setLengthFilter(NotesLengthFilter.all),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: NotesFilterBar(
-            filters: data.filters,
-            availableTags: data.availableTags,
-            onTagChanged: controller.setTag,
-            onFavoritesToggle: controller.toggleFavoritesOnly,
-            onSortChanged: controller.setSort,
-            onNonEmptyToggle: controller.toggleNonEmptyOnly,
-            onLengthChanged: controller.setLengthFilter,
-          ),
+          availableTags: data.availableTags,
         ),
         Expanded(
           child: data.items.isEmpty

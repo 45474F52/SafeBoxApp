@@ -5,8 +5,8 @@ import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/identities/application/identities_list_controller.dart';
 import 'package:safebox/features/identities/application/identities_list_state.dart';
 import 'package:safebox/features/identities/application/identities_edit_controller.dart';
-import 'package:safebox/features/identities/presentation/list/identities_active_chips.dart';
 import 'package:safebox/features/identities/presentation/list/identities_detail_pane.dart';
+import 'package:safebox/features/identities/presentation/list/identities_list_header.dart';
 import 'package:safebox/shared/hotkeys/new_entry_request.dart';
 import 'package:safebox/shared/layout/breakpoints.dart';
 import 'package:safebox/shared/layout/master_detail_scaffold.dart';
@@ -16,9 +16,7 @@ import 'package:safebox/shared/widgets/app_skeleton_list.dart';
 import 'package:safebox/shared/widgets/app_snackbar.dart';
 import 'package:safebox/shared/widgets/unsaved_changes_dialog.dart';
 import 'package:safebox/shared/widgets/vault_fab.dart';
-import 'identities_filter_bar.dart';
 import 'identities_list_item.dart';
-import 'identities_search_bar.dart';
 
 class IdentitiesListScreen extends ConsumerStatefulWidget {
   const IdentitiesListScreen({super.key});
@@ -211,29 +209,9 @@ class _IdentitiesBody extends ConsumerWidget {
     );
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: IdentitiesSearchBar(
-            initialValue: data.filters.query,
-            onChanged: controller.setQuery,
-          ),
-        ),
-        IdentitiesActiveChips(
+        IdentitiesListHeader(
           filters: data.filters,
-          onClearEmail: () => controller.setHasEmail(null),
-          onClearPhone: () => controller.setHasPhone(null),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: IdentitiesFilterBar(
-            filters: data.filters,
-            availableTags: data.availableTags,
-            onTagChanged: controller.setTag,
-            onFavoritesToggle: controller.toggleFavoritesOnly,
-            onSortChanged: controller.setSort,
-            onHasEmailToggle: controller.toggleHasEmail,
-            onHasPhoneToggle: controller.toggleHasPhone,
-          ),
+          availableTags: data.availableTags,
         ),
         Expanded(
           child: data.items.isEmpty

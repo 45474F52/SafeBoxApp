@@ -5662,4 +5662,112 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get passwordLeakedWarningAction => 'Change';
+
+  @override
+  String get vaultSearchHint => 'Search entries';
+
+  @override
+  String get vaultSearchClear => 'Clear search';
+
+  @override
+  String get vaultFiltersTitle => 'Filters';
+
+  @override
+  String get vaultFiltersApply => 'Apply';
+
+  @override
+  String get vaultFiltersReset => 'Reset';
+
+  @override
+  String get vaultFilterSort => 'Sort';
+
+  @override
+  String get vaultFilterSortName => 'By name';
+
+  @override
+  String get vaultFilterSortUpdated => 'By last modified';
+
+  @override
+  String get vaultFilterSortStrength => 'By strength';
+
+  @override
+  String get vaultFilterTags => 'Tags';
+
+  @override
+  String get vaultFilterFavorites => 'Favorites only';
+
+  @override
+  String get vaultFilterStrength => 'Password strength';
+
+  @override
+  String get vaultFilterStrengthAll => 'Any';
+
+  @override
+  String get vaultFilterStrengthWeak => 'Weak';
+
+  @override
+  String get vaultFilterStrengthMedium => 'Medium';
+
+  @override
+  String get vaultFilterStrengthStrong => 'Strong';
+
+  @override
+  String get vaultFilterTotp => 'Two-factor code';
+
+  @override
+  String get vaultFilterTotpAny => 'All';
+
+  @override
+  String get vaultFilterTotpWith => 'With code';
+
+  @override
+  String get vaultFilterTotpWithout => 'Without code';
+
+  @override
+  String get vaultFilterDate => 'Date range';
+
+  @override
+  String get vaultFilterDateCreated => 'Created date';
+
+  @override
+  String get vaultFilterDateUpdated => 'Modified date';
+
+  @override
+  String get vaultFilterDateAny => 'No range set';
+
+  @override
+  String get vaultFilterDatePick => 'Select';
+
+  @override
+  String get vaultFilterDateClear => 'Clear range';
+
+  @override
+  String get vaultFilterDateRangeTitle => 'Select date range';
+
+  @override
+  String get vaultFilterDateRangeSave => 'Done';
+
+  @override
+  String get vaultFilterDateFrom => 'Start';
+
+  @override
+  String get vaultFilterDateTo => 'End';
+
+  @override
+  String get vaultFilterBank => 'Bank';
+
+  @override
+  String get vaultFilterIssuer => 'Issuer';
+
+  @override
+  String get vaultFilterAlgorithm => 'Algorithm';
+
+  @override
+  String get vaultFilterLength => 'Note length';
+
+  @override
+  String get vaultFilterContacts => 'Contacts';
+
+  @override
+  String get vaultFilterOptions => 'Options';
 }

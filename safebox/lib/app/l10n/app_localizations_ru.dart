@@ -5784,4 +5784,112 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get passwordLeakedWarningAction => 'Сменить';
+
+  @override
+  String get vaultSearchHint => 'Поиск записей';
+
+  @override
+  String get vaultSearchClear => 'Очистить поиск';
+
+  @override
+  String get vaultFiltersTitle => 'Фильтры';
+
+  @override
+  String get vaultFiltersApply => 'Применить';
+
+  @override
+  String get vaultFiltersReset => 'Сбросить';
+
+  @override
+  String get vaultFilterSort => 'Сортировать';
+
+  @override
+  String get vaultFilterSortName => 'По имени';
+
+  @override
+  String get vaultFilterSortUpdated => 'По последнему изменению';
+
+  @override
+  String get vaultFilterSortStrength => 'По надёжности';
+
+  @override
+  String get vaultFilterTags => 'Теги';
+
+  @override
+  String get vaultFilterFavorites => 'Только избранное';
+
+  @override
+  String get vaultFilterStrength => 'Надежность пароля';
+
+  @override
+  String get vaultFilterStrengthAll => 'Любой';
+
+  @override
+  String get vaultFilterStrengthWeak => 'Слабый';
+
+  @override
+  String get vaultFilterStrengthMedium => 'Средний';
+
+  @override
+  String get vaultFilterStrengthStrong => 'Сильный';
+
+  @override
+  String get vaultFilterTotp => 'Двухфакторный код';
+
+  @override
+  String get vaultFilterTotpAny => 'Все';
+
+  @override
+  String get vaultFilterTotpWith => 'С кодом';
+
+  @override
+  String get vaultFilterTotpWithout => 'Без кода';
+
+  @override
+  String get vaultFilterDate => 'Диапазон дат';
+
+  @override
+  String get vaultFilterDateCreated => 'Дата создания';
+
+  @override
+  String get vaultFilterDateUpdated => 'Дата изменения';
+
+  @override
+  String get vaultFilterDateAny => 'Любой диапазон';
+
+  @override
+  String get vaultFilterDatePick => 'Выбрать';
+
+  @override
+  String get vaultFilterDateClear => 'Очистить диапазон';
+
+  @override
+  String get vaultFilterDateRangeTitle => 'Выбрать диапазон дат';
+
+  @override
+  String get vaultFilterDateRangeSave => 'Готово';
+
+  @override
+  String get vaultFilterDateFrom => 'Начало';
+
+  @override
+  String get vaultFilterDateTo => 'Конец';
+
+  @override
+  String get vaultFilterBank => 'Банк';
+
+  @override
+  String get vaultFilterIssuer => 'Издатель';
+
+  @override
+  String get vaultFilterAlgorithm => 'Алгоритм';
+
+  @override
+  String get vaultFilterLength => 'Объём текста';
+
+  @override
+  String get vaultFilterContacts => 'Контакты';
+
+  @override
+  String get vaultFilterOptions => 'Дополнительно';
 }
