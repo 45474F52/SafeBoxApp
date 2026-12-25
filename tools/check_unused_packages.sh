@@ -68,15 +68,15 @@ USE_DEFAULT_TARGETS=1
 while [[ $# -gt 0 ]]; do
   case "$1" in
     -t|--target)
-      [[ $# -ge 2 ]] || { echo "❌ Missing value for $1" >&2; exit 1; }
+      [[ $# -ge 2 ]] || { echo "ERROR: Missing value for $1" >&2; exit 1; }
       TARGETS+=("$2"); USE_DEFAULT_TARGETS=0; shift 2 ;;
     -k|--keep)
-      [[ $# -ge 2 ]] || { echo "❌ Missing value for $1" >&2; exit 1; }
+      [[ $# -ge 2 ]] || { echo "ERROR: Missing value for $1" >&2; exit 1; }
       EXTRA_KEEP+=("$2"); shift 2 ;;
     -h|--help)
       print_help; exit 0 ;;
     *)
-      echo "❌ Unknown argument: $1 (use --help)" >&2; exit 1 ;;
+      echo "ERROR: Unknown argument: $1 (use --help)" >&2; exit 1 ;;
   esac
 done
 
@@ -149,11 +149,11 @@ for spec in "${TARGETS[@]}"; do
   echo "=================================================="
 
   if [[ ! -f "$pubspec" ]]; then
-    echo "⚠️  pubspec not found: $pubspec (skipped)" >&2
+    echo "WARNING: pubspec not found: $pubspec (skipped)" >&2
     continue
   fi
   if [[ ! -d "$libdir" ]]; then
-    echo "⚠️  lib directory not found: $libdir (skipped)" >&2
+    echo "WARNING: lib directory not found: $libdir (skipped)" >&2
     continue
   fi
 
@@ -164,7 +164,7 @@ for spec in "${TARGETS[@]}"; do
   done < <(extract_packages "$pubspec")
 
   if [[ ${#PACKAGES[@]} -eq 0 ]]; then
-    echo "⚠️  No packages extracted from $pubspec" >&2
+    echo "WARNING: No packages extracted from $pubspec" >&2
     continue
   fi
 

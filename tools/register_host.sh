@@ -51,7 +51,7 @@ fi
 
 EXT_ID="${1:?Usage: register_host.sh <extension-id> [bridge-path]}"
 if [[ ! "$EXT_ID" =~ ^[a-p]{32}$ ]]; then
-  echo "❌ Invalid Chrome extension ID: '$EXT_ID' (expected 32 chars a-p)." >&2
+  echo "ERROR: Invalid Chrome extension ID: '$EXT_ID' (expected 32 chars a-p)." >&2
   exit 1
 fi
 
@@ -59,10 +59,10 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BRIDGE="${2:-$SCRIPT_DIR/../safebox_bridge/build/safebox_bridge}"
 
 if [[ ! -e "$BRIDGE" ]]; then
-  echo "❌ Bridge not found: $BRIDGE" >&2
+  echo "ERROR: Bridge not found: $BRIDGE" >&2
   exit 1
 fi
-BRIDGE="$(realpath "$BRIDGE")"
+BRIDGE="$(perl -MCwd -e 'print Cwd::abs_path($ARGV[0])' "$BRIDGE")"
 
 chmod +x "$BRIDGE"
 

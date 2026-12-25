@@ -1,21 +1,16 @@
 <#
 .SYNOPSIS
-    Generate THIRD_PARTY_LICENSES.md for safebox and safebox_bridge.
+    Generate THIRD_PARTY_LICENSES.md for the whole SafeBoxApp.
 
 .DESCRIPTION
-    Orchestrates the license generation pipeline for every Dart/Flutter
-    subproject under SafeBoxApp:
-      1. For each subproject, runs generate_licenses.ps1 to produce a JSON
-         file with collected license texts.
-      2. Runs generate_licenses_md.ps1 to render a Markdown section.
-      3. Concatenates the sections into a single SafeBoxApp/THIRD_PARTY_LICENSES.md.
+    Runs the license generation pipeline once for all subprojects:
+      1. generate_licenses.ps1 collects license texts from every
+         subproject under SafeBoxApp into
+         safebox/assets/files/third_party_licenses.json.
+      2. generate_licenses_md.ps1 renders that JSON into
+         SafeBoxApp/THIRD_PARTY_LICENSES.md.
 
-    JSON output location:
-      - For Flutter subprojects that have an assets/ directory (e.g. safebox),
-        the JSON is written to <subproject>/assets/files/third_party_licenses.json
-        so it can be bundled with the app.
-      - For plain Dart subprojects without assets (e.g. safebox_bridge), the
-        JSON is written to a temporary file and removed after rendering.
+    Each step is implemented by a sibling script in this tools/ directory.
 
 .PARAMETER ProjectRoot
     Root directory containing the subprojects. Default: parent of this
@@ -29,10 +24,10 @@
 
 .EXAMPLE
     .\tools\generator_runner.ps1
-    Regenerate the license document for both subprojects.
+    Regenerate the license document for all subprojects.
 
 .NOTES
-    Requires PowerShell 5.1+ and dart in PATH.
+    Requires PowerShell 5.1+.
     Exit code 0 on success; 1 on error.
 #>
 [CmdletBinding()]
@@ -45,79 +40,33 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-function Step { param([string]$m) Write-Host "==> $m" -ForegroundColor Cyan }
-function Fail { param([string]$m) Write-Host "ERROR: $m" -ForegroundColor Red; exit 1 }
-
-$dart = Get-Command dart -ErrorAction SilentlyContinue
-if (-not $dart) { Fail 'dart not found in PATH.' }
+function Step { param([string]$m) Write-Host ('==> {0}' -f $m) -ForegroundColor Cyan }
+function Fail { param([string]$m) Write-Host ('ERROR: {0}' -f $m) -ForegroundColor Red; exit 1 }
 
 if ([string]::IsNullOrWhiteSpace($MdOut)) {
     $MdOut = Join-Path $ProjectRoot 'THIRD_PARTY_LICENSES.md'
 }
+$MdOut = [System.IO.Path]::GetFullPath($MdOut)
 
 $genJson = Join-Path $PSScriptRoot 'generate_licenses.ps1'
 $genMd   = Join-Path $PSScriptRoot 'generate_licenses_md.ps1'
-if (-not (Test-Path $genJson)) { Fail "Not found: $genJson" }
-if (-not (Test-Path $genMd))   { Fail "Not found: $genMd" }
+if (-not (Test-Path -LiteralPath $genJson)) { Fail ('Not found: {0}' -f $genJson) }
+if (-not (Test-Path -LiteralPath $genMd))   { Fail ('Not found: {0}' -f $genMd) }
 
+$jsonOut = Join-Path $ProjectRoot 'safebox\assets\files\third_party_licenses.json'
+
+Step 'Collecting licenses from all subprojects'
+& $genJson -ProjectRoot $ProjectRoot -Subprojects $Subprojects -OutFile $jsonOut
+if ($LASTEXITCODE -ne 0) { Fail ('generate_licenses.ps1 failed (exit {0}).' -f $LASTEXITCODE) }
+if (-not (Test-Path -LiteralPath $jsonOut)) { Fail ('Expected output missing: {0}' -f $jsonOut) }
+
+Step ('Rendering {0}' -f $MdOut)
 $mdDir = Split-Path -Parent $MdOut
-if ($mdDir -and -not (Test-Path $mdDir)) {
+if ($mdDir -and -not (Test-Path -LiteralPath $mdDir)) {
     New-Item -ItemType Directory -Force -Path $mdDir | Out-Null
 }
+& $genMd -InputJson $jsonOut -OutputMd $MdOut
+if ($LASTEXITCODE -ne 0) { Fail ('generate_licenses_md.ps1 failed (exit {0}).' -f $LASTEXITCODE) }
+if (-not (Test-Path -LiteralPath $MdOut)) { Fail ('Expected output missing: {0}' -f $MdOut) }
 
-$sections = [System.Collections.Generic.List[string]]::new()
-
-foreach ($sub in $Subprojects) {
-    $subDir = Join-Path $ProjectRoot $sub
-    if (-not (Test-Path $subDir)) {
-        Write-Warning "Subproject not found: $subDir (skipped)"
-        continue
-    }
-    if (-not (Test-Path (Join-Path $subDir 'pubspec.yaml'))) {
-        Write-Warning "pubspec.yaml not found in $subDir (skipped)"
-        continue
-    }
-
-    Step "Processing $sub"
-
-    Push-Location $subDir
-    try {
-        # Flutter subprojects (with assets/ directory) get the JSON inside the
-        # project so it can be bundled. Plain Dart subprojects use a temp file.
-        $hasAssets = Test-Path (Join-Path $subDir 'assets')
-        if ($hasAssets) {
-            $jsonOut = Join-Path $subDir 'assets/files/third_party_licenses.json'
-            $removeJsonAfter = $false
-        } else {
-            $jsonOut = Join-Path ([System.IO.Path]::GetTempPath()) "third_party_licenses.$sub.json"
-            $removeJsonAfter = $true
-        }
-
-        Step "  Generating JSON for $sub -> $jsonOut"
-        & $genJson -OutFile $jsonOut
-        if ($LASTEXITCODE -ne 0) { Fail "generate_licenses.ps1 failed for $sub (exit $LASTEXITCODE)." }
-        if (-not (Test-Path $jsonOut)) { Fail "Expected output missing: $jsonOut" }
-
-        $tmpMd = Join-Path ([System.IO.Path]::GetTempPath()) "THIRD_PARTY_LICENSES.$sub.md"
-        Step "  Rendering Markdown for $sub"
-        & $genMd -InputJson $jsonOut -OutputMd $tmpMd -Section $sub
-        if ($LASTEXITCODE -ne 0) { Fail "generate_licenses_md.ps1 failed for $sub (exit $LASTEXITCODE)." }
-        if (-not (Test-Path $tmpMd)) { Fail "Expected output missing: $tmpMd" }
-
-        $sections.Add((Get-Content -Raw $tmpMd))
-        Remove-Item $tmpMd -Force
-        if ($removeJsonAfter -and (Test-Path $jsonOut)) {
-            Remove-Item $jsonOut -Force
-        }
-    }
-    finally {
-        Pop-Location
-    }
-}
-
-if ($sections.Count -eq 0) {
-    Fail "No subprojects processed; nothing to write to $MdOut."
-}
-
-Set-Content -Path $MdOut -Value ($sections -join "`n`n") -Encoding UTF8
-Write-Host "Done. -> $MdOut" -ForegroundColor Green
+Write-Host ('Done. -> {0}' -f $MdOut) -ForegroundColor Green

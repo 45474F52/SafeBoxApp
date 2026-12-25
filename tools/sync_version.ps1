@@ -51,56 +51,58 @@ $root        = Split-Path -Parent $PSScriptRoot
 $versionFile = Join-Path $root 'VERSION'
 
 if (-not (Test-Path $versionFile)) {
-    Write-Error "Not found: $versionFile"
+    Write-Error ('Not found: {0}' -f $versionFile)
     exit 1
 }
 
 $version = (Get-Content -Raw $versionFile).Trim()
 
 if ($version -notmatch '^\d+\.\d+\.\d+([+-].+)?$') {
-    Write-Error "Invalid version in VERSION file: `"$version`""
+    Write-Error ('Invalid version in VERSION file: ''{0}''' -f $version)
     exit 1
 }
 
-Write-Host "🔖 Syncing version: $version"
+Write-Host ('Syncing version: {0}' -f $version)
 
 function Update-Pubspec([string]$file) {
     if (-not (Test-Path $file)) {
-        Write-Host "⚠️  Skipped (not found): $file"
+        Write-Host ('  Skipped (not found): {0}' -f $file)
         return
     }
     $before = Get-Content -Raw $file
     $pattern = '(?m)^version:\s*\S+'
     if ($before -match $pattern) {
-        $after = [regex]::Replace($before, $pattern, "version: $version")
+        $after = [regex]::Replace($before, $pattern, ('version: {0}' -f $version))
     } else {
-        $after = $before.TrimEnd() + "`nversion: $version`n"
+        $after = $before.TrimEnd() + "`n" + ('version: {0}' -f $version) + "`n"
     }
     if ($before -eq $after) {
-        Write-Host "   = $file (unchanged)"
+        Write-Host ('  = {0} (unchanged)' -f $file)
     } else {
         Set-Content -Path $file -Value $after -NoNewline -Encoding utf8
-        Write-Host "   ✓ $file"
+        Write-Host ('  + {0}' -f $file)
     }
 }
 
 function Update-Manifest([string]$file) {
     if (-not (Test-Path $file)) {
-        Write-Host "⚠️  Skipped (not found): $file"
+        Write-Host ('  Skipped (not found): {0}' -f $file)
         return
     }
     $before = Get-Content -Raw $file
     $pattern = '"version"\s*:\s*"[^"]*"'
+    $replacement = '"{0}": "{1}"' -f 'version', $version
     if ($before -match $pattern) {
-        $after = [regex]::Replace($before, $pattern, "`"version`": `"$version`"")
+        $after = [regex]::Replace($before, $pattern, $replacement)
     } else {
-        $after = [regex]::Replace($before, '\{', "{`n  `"version`": `"$version`",", 1)
+        $insert = "{{`n  `"version`": `"$version`","
+        $after = [regex]::Replace($before, '\{', $insert, 1)
     }
     if ($before -eq $after) {
-        Write-Host "   = $file (unchanged)"
+        Write-Host ('  = {0} (unchanged)' -f $file)
     } else {
         Set-Content -Path $file -Value $after -NoNewline -Encoding utf8
-        Write-Host "   ✓ $file"
+        Write-Host ('  + {0}' -f $file)
     }
 }
 
@@ -108,4 +110,4 @@ Update-Pubspec  (Join-Path $root 'safebox/pubspec.yaml')
 Update-Pubspec  (Join-Path $root 'safebox_bridge/pubspec.yaml')
 Update-Manifest (Join-Path $root 'browser_extension/manifest.json')
 
-Write-Host "✅ Done"
+Write-Host 'Done.'

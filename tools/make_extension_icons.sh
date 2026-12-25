@@ -54,20 +54,20 @@ OUT_DIR="$SCRIPT_DIR/../browser_extension/icons"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     -s|--source)
-      [[ $# -ge 2 ]] || { echo "❌ Missing value for $1" >&2; exit 1; }
+      [[ $# -ge 2 ]] || { echo "ERROR: Missing value for $1" >&2; exit 1; }
       SOURCE="$2"; shift 2 ;;
     -o|--outdir)
-      [[ $# -ge 2 ]] || { echo "❌ Missing value for $1" >&2; exit 1; }
+      [[ $# -ge 2 ]] || { echo "ERROR: Missing value for $1" >&2; exit 1; }
       OUT_DIR="$2"; shift 2 ;;
     -h|--help)
       print_help; exit 0 ;;
     *)
-      echo "❌ Unknown argument: $1 (use --help)" >&2; exit 1 ;;
+      echo "ERROR: Unknown argument: $1 (use --help)" >&2; exit 1 ;;
   esac
 done
 
 if [[ ! -f "$SOURCE" ]]; then
-  echo "❌ Source not found: $SOURCE" >&2
+  echo "ERROR: Source not found: $SOURCE" >&2
   exit 1
 fi
 
@@ -77,7 +77,7 @@ if command -v magick >/dev/null 2>&1; then
 elif command -v convert >/dev/null 2>&1; then
   IM=(convert)
 else
-  echo "❌ ImageMagick not found (need 'magick' or 'convert')." >&2
+  echo "ERROR: ImageMagick not found (need 'magick' or 'convert')." >&2
   exit 1
 fi
 

@@ -12,8 +12,9 @@
     allows the given Chrome extension ID to connect to it over stdio.
 
     The manifest file is written to -ManifestPath (default:
-    ..\safebox_bridge\build\com.safebox.bridge.json relative to this script).
-    The registry value stores the absolute path to that manifest.
+    ..\safebox_bridge\build\com.safebox.bridge.json relative to this script),
+    normalized to an absolute path with no ".." segments. The registry value
+    stores the absolute path to that manifest.
 
 .PARAMETER ExtensionId
     Chrome extension ID (32 lowercase letters a-p). Required.
@@ -49,18 +50,20 @@ param(
 $ErrorActionPreference = 'Stop'
 
 if ($ExtensionId -notmatch '^[a-p]{32}$') {
-    Write-Error "Invalid Chrome extension ID: '$ExtensionId' (expected 32 chars a-p)."
+    Write-Error ('Invalid Chrome extension ID: ''{0}'' (expected 32 chars a-p).' -f $ExtensionId)
     exit 1
 }
 
 if (-not (Test-Path $BridgePath)) {
-    Write-Error "Bridge executable not found: $BridgePath"
+    Write-Error ('Bridge executable not found: {0}' -f $BridgePath)
     exit 1
 }
 $BridgePath = (Resolve-Path $BridgePath).Path
 
-$manifestDir = Split-Path -Parent $ManifestPath
-if (-not (Test-Path $manifestDir)) {
+# Normalize ManifestPath to an absolute path without ".." segments.
+$ManifestPath = [System.IO.Path]::GetFullPath($ManifestPath)
+$manifestDir  = Split-Path -Parent $ManifestPath
+if ($manifestDir -and -not (Test-Path $manifestDir)) {
     New-Item -ItemType Directory -Force -Path $manifestDir | Out-Null
 }
 
@@ -77,6 +80,6 @@ Set-Content -Path $ManifestPath -Value $manifest -Encoding UTF8
 reg add "HKCU\Software\Google\Chrome\NativeMessagingHosts\com.safebox.bridge" `
   /ve /t REG_SZ /d "$ManifestPath" /f | Out-Null
 
-Write-Host "SafeBox native host registered for extension $ExtensionId"
-Write-Host "Bridge:   $BridgePath"
-Write-Host "Manifest: $ManifestPath"
+Write-Host ('SafeBox native host registered for extension {0}' -f $ExtensionId)
+Write-Host ('Bridge:   {0}' -f $BridgePath)
+Write-Host ('Manifest: {0}' -f $ManifestPath)

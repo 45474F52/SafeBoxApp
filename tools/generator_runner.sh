@@ -1,25 +1,18 @@
 #!/usr/bin/env bash
 #
-# generator_runner.sh — generate THIRD_PARTY_LICENSES.md for safebox
-#                       and safebox_bridge
+# generator_runner.sh — generate THIRD_PARTY_LICENSES.md for the whole SafeBoxApp
 #
 # SYNOPSIS
 #   generator_runner.sh [-r <root>] [-o <out.md>] [-s <subproject> ...] [-h|--help]
 #
 # DESCRIPTION
-#   Orchestrates the license generation pipeline for every Dart/Flutter
-#   subproject under SafeBoxApp:
-#     1. For each subproject, runs generate_licenses.sh to produce a JSON
-#        file with collected license texts.
-#     2. Runs generate_licenses_md.sh to render a Markdown section.
-#     3. Concatenates the sections into a single SafeBoxApp/THIRD_PARTY_LICENSES.md.
+#   Runs the license generation pipeline once for all subprojects:
+#     1. generate_licenses.sh collects license texts from every subproject
+#        under SafeBoxApp into safebox/assets/files/third_party_licenses.json.
+#     2. generate_licenses_md.sh renders that JSON into
+#        SafeBoxApp/THIRD_PARTY_LICENSES.md.
 #
-#   JSON output location:
-#     - For Flutter subprojects that have an assets/ directory (e.g. safebox),
-#       the JSON is written to <subproject>/assets/files/third_party_licenses.json
-#       so it can be bundled with the app.
-#     - For plain Dart subprojects without assets (e.g. safebox_bridge), the
-#       JSON is written to a temporary file and removed after rendering.
+#   Each step is implemented by a sibling script in this tools/ directory.
 #
 # OPTIONS
 #   -r, --root <dir>         Root directory containing the subprojects.
@@ -32,15 +25,15 @@
 #   -h, --help               Show this help and exit.
 #
 # REQUIREMENTS
-#   bash, dart in PATH, python3 (for JSON parsing).
+#   bash, python3 (for JSON parsing).
 #
 # EXIT CODES
 #   0   Success.
-#   1   Bad arguments, missing dart/python3, or a generation step failed.
+#   1   Bad arguments, missing python3, or a generation step failed.
 #
 # EXAMPLES
 #   ./tools/generator_runner.sh
-#       Regenerate the license document for both subprojects.
+#       Regenerate the license document for all subprojects.
 #
 set -euo pipefail
 
@@ -57,18 +50,18 @@ declare -a SUBPROJECTS=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
     -r|--root)
-      [[ $# -ge 2 ]] || { echo "❌ Missing value for $1" >&2; exit 1; }
+      [[ $# -ge 2 ]] || { echo "ERROR: Missing value for $1" >&2; exit 1; }
       ROOT="$2"; shift 2 ;;
     -o|--out)
-      [[ $# -ge 2 ]] || { echo "❌ Missing value for $1" >&2; exit 1; }
+      [[ $# -ge 2 ]] || { echo "ERROR: Missing value for $1" >&2; exit 1; }
       MD_OUT="$2"; shift 2 ;;
     -s|--subproject)
-      [[ $# -ge 2 ]] || { echo "❌ Missing value for $1" >&2; exit 1; }
+      [[ $# -ge 2 ]] || { echo "ERROR: Missing value for $1" >&2; exit 1; }
       SUBPROJECTS+=("$2"); shift 2 ;;
     -h|--help)
       print_help; exit 0 ;;
     *)
-      echo "❌ Unknown argument: $1 (use --help)" >&2; exit 1 ;;
+      echo "ERROR: Unknown argument: $1 (use --help)" >&2; exit 1 ;;
   esac
 done
 
@@ -80,79 +73,31 @@ if [[ -z "$MD_OUT" ]]; then
   MD_OUT="$ROOT/THIRD_PARTY_LICENSES.md"
 fi
 
-command -v dart >/dev/null 2>&1 || { echo "❌ dart not found in PATH." >&2; exit 1; }
-
 GEN_JSON="$SCRIPT_DIR/generate_licenses.sh"
 GEN_MD="$SCRIPT_DIR/generate_licenses_md.sh"
-[[ -f "$GEN_JSON" ]] || { echo "❌ Not found: $GEN_JSON" >&2; exit 1; }
-[[ -f "$GEN_MD"   ]] || { echo "❌ Not found: $GEN_MD"   >&2; exit 1; }
+[[ -f "$GEN_JSON" ]] || { echo "ERROR: Not found: $GEN_JSON" >&2; exit 1; }
+[[ -f "$GEN_MD"   ]] || { echo "ERROR: Not found: $GEN_MD"   >&2; exit 1; }
 
 mkdir -p "$(dirname "$MD_OUT")"
 
-TMP_DIR="$(mktemp -d)"
-trap 'rm -rf "$TMP_DIR"' EXIT
+JSON_OUT="$ROOT/safebox/assets/files/third_party_licenses.json"
 
-SECTIONS=()
+echo "==> Collecting licenses from all subprojects"
+"$GEN_JSON" -r "$ROOT" -o "$JSON_OUT" -s "${SUBPROJECTS[@]}" \
+  || { echo "ERROR: generate_licenses.sh failed" >&2; exit 1; }
 
-for sub in "${SUBPROJECTS[@]}"; do
-  subdir="$ROOT/$sub"
-  if [[ ! -d "$subdir" ]]; then
-    echo "⚠️  Subproject not found: $subdir (skipped)" >&2
-    continue
-  fi
-  if [[ ! -f "$subdir/pubspec.yaml" ]]; then
-    echo "⚠️  pubspec.yaml not found in $subdir (skipped)" >&2
-    continue
-  fi
-
-  echo "==> Processing $sub"
-
-  # Flutter subprojects (with assets/ directory) get the JSON inside the
-  # project so it can be bundled. Plain Dart subprojects use a temp file.
-  if [[ -d "$subdir/assets" ]]; then
-    json_out="$subdir/assets/files/third_party_licenses.json"
-    remove_json_after=0
-  else
-    json_out="$TMP_DIR/third_party_licenses.$sub.json"
-    remove_json_after=1
-  fi
-
-  echo "==>   Generating JSON for $sub -> $json_out"
-  ( cd "$subdir" && "$GEN_JSON" -o "$json_out" ) \
-    || { echo "❌ generate_licenses.sh failed for $sub" >&2; exit 1; }
-
-  if [[ ! -f "$json_out" ]]; then
-    echo "❌ Expected output missing: $json_out" >&2
-    exit 1
-  fi
-
-  tmp_md="$TMP_DIR/$sub.md"
-  echo "==>   Rendering Markdown for $sub"
-  ( cd "$subdir" && "$GEN_MD" -i "$json_out" -o "$tmp_md" -s "$sub" ) \
-    || { echo "❌ generate_licenses_md.sh failed for $sub" >&2; exit 1; }
-
-  if [[ ! -f "$tmp_md" ]]; then
-    echo "❌ Expected output missing: $tmp_md" >&2
-    exit 1
-  fi
-  SECTIONS+=("$tmp_md")
-
-  if [[ $remove_json_after -eq 1 && -f "$json_out" ]]; then
-    rm -f "$json_out"
-  fi
-done
-
-if [[ ${#SECTIONS[@]} -eq 0 ]]; then
-  echo "❌ No subprojects processed; nothing to write to $MD_OUT" >&2
+if [[ ! -f "$JSON_OUT" ]]; then
+  echo "ERROR: Expected output missing: $JSON_OUT" >&2
   exit 1
 fi
 
-: > "$MD_OUT"
-first=1
-for f in "${SECTIONS[@]}"; do
-  if [[ $first -eq 0 ]]; then printf '\n\n' >> "$MD_OUT"; fi
-  cat "$f" >> "$MD_OUT"
-  first=0
-done
+echo "==> Rendering $MD_OUT"
+"$GEN_MD" -i "$JSON_OUT" -o "$MD_OUT" \
+  || { echo "ERROR: generate_licenses_md.sh failed" >&2; exit 1; }
+
+if [[ ! -f "$MD_OUT" ]]; then
+  echo "ERROR: Expected output missing: $MD_OUT" >&2
+  exit 1
+fi
 
 echo "Done. -> $MD_OUT"

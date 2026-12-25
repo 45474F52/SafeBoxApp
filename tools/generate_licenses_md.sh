@@ -46,28 +46,28 @@ SECTION=''
 while [[ $# -gt 0 ]]; do
   case "$1" in
     -i|--input)
-      [[ $# -ge 2 ]] || { echo "❌ Missing value for $1" >&2; exit 1; }
+      [[ $# -ge 2 ]] || { echo "ERROR: Missing value for $1" >&2; exit 1; }
       INPUT_JSON="$2"; shift 2 ;;
     -o|--output)
-      [[ $# -ge 2 ]] || { echo "❌ Missing value for $1" >&2; exit 1; }
+      [[ $# -ge 2 ]] || { echo "ERROR: Missing value for $1" >&2; exit 1; }
       OUTPUT_MD="$2"; shift 2 ;;
     -s|--section)
-      [[ $# -ge 2 ]] || { echo "❌ Missing value for $1" >&2; exit 1; }
+      [[ $# -ge 2 ]] || { echo "ERROR: Missing value for $1" >&2; exit 1; }
       SECTION="$2"; shift 2 ;;
     -h|--help)
       print_help; exit 0 ;;
     *)
-      echo "❌ Unknown argument: $1 (use --help)" >&2; exit 1 ;;
+      echo "ERROR: Unknown argument: $1 (use --help)" >&2; exit 1 ;;
   esac
 done
 
 if [[ ! -f "$INPUT_JSON" ]]; then
-  echo "❌ Input not found: $INPUT_JSON" >&2
+  echo "ERROR: Input not found: $INPUT_JSON" >&2
   exit 1
 fi
 
 if ! command -v python3 >/dev/null 2>&1; then
-  echo "❌ python3 not found in PATH (required for JSON parsing)." >&2
+  echo "ERROR: python3 not found in PATH (required for JSON parsing)." >&2
   exit 1
 fi
 

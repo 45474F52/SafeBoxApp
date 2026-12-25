@@ -65,8 +65,8 @@ function Get-LicenseName([string]$text) {
 $raw = Get-Content -Raw $InputJson | ConvertFrom-Json
 $entries = @($raw)
 
-$byText   = [ordered]@{}
-$rawText  = @{}
+$byText  = [ordered]@{}
+$rawText = @{}
 
 foreach ($e in $entries) {
     $pkg  = if ($null -ne $e.package) { [string]$e.package } else { '<unknown>' }
@@ -79,23 +79,32 @@ foreach ($e in $entries) {
     $byText[$norm].Add($pkg)
 }
 
-# Disambiguate license names when several distinct texts share the same detected type.
 $nameCounts = @{}
 $namesByText = @{}
 foreach ($norm in $byText.Keys) {
     $detected = Get-LicenseName $rawText[$norm]
     $c = if ($nameCounts.ContainsKey($detected)) { $nameCounts[$detected] } else { 0 }
     $nameCounts[$detected] = $c + 1
-    $namesByText[$norm] = if ($c -eq 0) { $detected } else { "$detected ($($c + 1))" }
+    if ($c -eq 0) { $namesByText[$norm] = $detected }
+    else          { $namesByText[$norm] = '{0} ({1})' -f $detected, ($c + 1) }
 }
 
-$groups = $byText.Keys | Sort-Object {
-    $namesByText[$_] + '|' + (($byText[$_] | Sort-Object)[0])
-} | ForEach-Object { @{ Norm = $_; Packages = $byText[$_] } }
+$groups = @()
+foreach ($norm in $byText.Keys) {
+    $firstPkg = ($byText[$norm] | Sort-Object)[0]
+    $groups += [pscustomobject]@{
+        Norm     = $norm
+        SortKey  = ('{0}|{1}' -f $namesByText[$norm], $firstPkg)
+        Packages = $byText[$norm]
+    }
+}
+$groups = $groups | Sort-Object SortKey
+
+$title = 'Third-Party Licenses'
+if ($Section) { $title = 'Third-Party Licenses — {0}' -f $Section }
 
 $sb = [System.Text.StringBuilder]::new()
-$title = if ($Section) { "Third-Party Licenses — $Section" } else { 'Third-Party Licenses' }
-[void]$sb.AppendLine("# $title")
+[void]$sb.AppendLine(('# {0}' -f $title))
 [void]$sb.AppendLine()
 [void]$sb.AppendLine(
     'SafeBox includes the third-party packages listed below. ' +
@@ -107,16 +116,16 @@ $title = if ($Section) { "Third-Party Licenses — $Section" } else { 'Third-Par
 [void]$sb.AppendLine('| License | Packages |')
 [void]$sb.AppendLine('|---------|----------|')
 foreach ($g in $groups) {
-    [void]$sb.AppendLine("| $($namesByText[$g.Norm]) | $($g.Packages.Count) |")
+    [void]$sb.AppendLine(('| {0} | {1} |' -f $namesByText[$g.Norm], $g.Packages.Count))
 }
 [void]$sb.AppendLine()
 [void]$sb.AppendLine('## License Texts')
 [void]$sb.AppendLine()
 foreach ($g in $groups) {
-    $pkgs = $g.Packages | Sort-Object | ForEach-Object { "``$_``" }
-    [void]$sb.AppendLine("### $($namesByText[$g.Norm])")
+    $pkgs = $g.Packages | Sort-Object | ForEach-Object { '`{0}`' -f $_ }
+    [void]$sb.AppendLine(('### {0}' -f $namesByText[$g.Norm]))
     [void]$sb.AppendLine()
-    [void]$sb.AppendLine("**Packages:** $($pkgs -join ', ')")
+    [void]$sb.AppendLine(('**Packages:** {0}' -f ($pkgs -join ', ')))
     [void]$sb.AppendLine()
     [void]$sb.AppendLine('````text')
     [void]$sb.AppendLine($rawText[$g.Norm])
@@ -130,4 +139,5 @@ if ($outDir -and -not (Test-Path $outDir)) {
 }
 Set-Content -Path $OutputMd -Value $sb.ToString() -Encoding UTF8
 
-Write-Host "Wrote $OutputMd ($($entries.Count) packages, $($groups.Count) unique license texts)"
+Write-Host ('Wrote {0} ({1} packages, {2} unique license texts)' -f `
+    $OutputMd, $entries.Count, $groups.Count)

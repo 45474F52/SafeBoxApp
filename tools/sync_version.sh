@@ -31,9 +31,6 @@
 #   ./tools/sync_version.sh
 #       Sync the version across all subprojects.
 #
-#   ./tools/sync_version.sh --help
-#       Show this help.
-#
 set -euo pipefail
 
 print_help() {
@@ -49,7 +46,7 @@ case "${1:-}" in
   "")
     ;;
   *)
-    echo "❌ Unknown argument: $1 (use --help)" >&2
+    echo "ERROR: Unknown argument: $1 (use --help)" >&2
     exit 1
     ;;
 esac
@@ -58,24 +55,24 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VERSION_FILE="$ROOT/VERSION"
 
 if [[ ! -f "$VERSION_FILE" ]]; then
-  echo "❌ Not found: $VERSION_FILE" >&2
+  echo "ERROR: Not found: $VERSION_FILE" >&2
   exit 1
 fi
 
 VERSION="$(tr -d '[:space:]' < "$VERSION_FILE")"
 
 if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([+-].+)?$ ]]; then
-  echo "❌ Invalid version in VERSION file: \"$VERSION\"" >&2
+  echo "ERROR: Invalid version in VERSION file: '$VERSION'" >&2
   exit 1
 fi
 
-echo "🔖 Syncing version: $VERSION"
+echo "Syncing version: $VERSION"
 
 # Updates the `version: x.y.z` line in pubspec.yaml
 update_pubspec() {
   local file="$1"
   if [[ ! -f "$file" ]]; then
-    echo "⚠️  Skipped (not found): $file"
+    echo "  Skipped (not found): $file"
     return
   fi
   local before after
@@ -86,32 +83,36 @@ update_pubspec() {
     after="${before}"$'\n'"version: ${VERSION}"$'\n'
   fi
   if [[ "$before" == "$after" ]]; then
-    echo "   = $file (unchanged)"
+    echo "  = $file (unchanged)"
   else
     printf '%s' "$after" > "$file"
-    echo "   ✓ $file"
+    echo "  + $file"
   fi
 }
 
 # Updates the "version" field in manifest.json
+# Uses perl so that the JSON insertion works on both GNU sed and BSD sed.
 update_manifest() {
   local file="$1"
   if [[ ! -f "$file" ]]; then
-    echo "⚠️  Skipped (not found): $file"
+    echo "  Skipped (not found): $file"
     return
   fi
   local before after
   before="$(cat "$file")"
-  if grep -qE '"version"[[:space:]]*:[[:space:]]*"[^"]*"' "$file"; then
-    after="$(sed -E "s|\"version\"[[:space:]]*:[[:space:]]*\"[^\"]*\"|\"version\": \"${VERSION}\"|" "$file")"
-  else
-    after="$(sed -E "0,/\{/s|\{|{\n  \"version\": \"${VERSION}\",|" "$file")"
-  fi
+  after="$(VERSION="$VERSION" perl -0777 -pe '
+    my $v = $ENV{VERSION};
+    if (/"version"\s*:\s*"[^"]*"/) {
+      s/"version"\s*:\s*"[^"]*"/"version": "$v"/;
+    } else {
+      s/\{/{\n  "version": "$v",/;
+    }
+  ' "$file")"
   if [[ "$before" == "$after" ]]; then
-    echo "   = $file (unchanged)"
+    echo "  = $file (unchanged)"
   else
     printf '%s' "$after" > "$file"
-    echo "   ✓ $file"
+    echo "  + $file"
   fi
 }
 
@@ -119,4 +120,4 @@ update_pubspec "$ROOT/safebox/pubspec.yaml"
 update_pubspec "$ROOT/safebox_bridge/pubspec.yaml"
 update_manifest "$ROOT/browser_extension/manifest.json"
 
-echo "✅ Done"
+echo "Done."
