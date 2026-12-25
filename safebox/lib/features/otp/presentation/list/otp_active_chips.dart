@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart' hide FilterChip;
+import 'package:material_ui/material_ui.dart';
 import 'package:safebox/domain/entities/otp_account.dart';
 import 'package:safebox/features/otp/application/otp_list_state.dart';
 import 'package:safebox/shared/widgets/app_filter_chip.dart';

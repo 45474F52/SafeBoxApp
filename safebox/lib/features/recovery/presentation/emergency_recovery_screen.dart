@@ -346,6 +346,7 @@ class _EmergencyRecoveryScreenState
     return MobileScanner(
       controller: _scanner,
       onDetect: (capture) {
+        if (capture.barcodes.isEmpty) return;
         final code = capture.barcodes.first.rawValue;
         if (code == null || code.isEmpty) return;
         _handleShare(c, code);

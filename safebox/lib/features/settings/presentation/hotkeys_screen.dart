@@ -8,6 +8,7 @@ import 'package:safebox/features/settings/application/settings_controller.dart';
 import 'package:safebox/features/settings/presentation/hotkey_labels.dart';
 import 'package:safebox/features/settings/presentation/widgets/settings_feedback.dart';
 import 'package:safebox/features/settings/presentation/widgets/hotkey_record_dialog.dart';
+import 'package:safebox/shared/layout/breakpoints.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_confirm_dialog.dart';
 import 'package:safebox/shared/widgets/app_error_retry.dart';
@@ -15,8 +16,6 @@ import 'package:safebox/shared/widgets/app_skeleton_list.dart';
 
 class HotkeysScreen extends ConsumerWidget {
   const HotkeysScreen({super.key});
-
-  static const _compactWidth = 600.0;
 
   Future<void> _change(
     BuildContext context,
@@ -154,7 +153,7 @@ class HotkeysScreen extends ConsumerWidget {
           maxWidth: 800,
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final compact = constraints.maxWidth < _compactWidth;
+              final compact = Breakpoints.isMobile(constraints.maxWidth);
               return ListView(
                 padding: const EdgeInsets.only(bottom: 24),
                 children: [

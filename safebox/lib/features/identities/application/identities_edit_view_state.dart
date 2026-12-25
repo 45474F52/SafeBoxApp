@@ -46,6 +46,10 @@ abstract class IdentitiesEditViewState with _$IdentitiesEditViewState {
 
   const IdentitiesEditViewState._();
 
+  @override
+  String toString() =>
+      'IdentitiesEditViewState(mode: $mode, isDirty: $isDirty, errors: $errors)';
+
   bool get isDirty {
     if (mode == IdentitiesEditMode.create) {
       final d = draft;

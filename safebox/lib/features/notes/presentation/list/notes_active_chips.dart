@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart' hide FilterChip;
+import 'package:material_ui/material_ui.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/notes/application/notes_list_state.dart';
 import 'package:safebox/shared/widgets/app_filter_chip.dart';

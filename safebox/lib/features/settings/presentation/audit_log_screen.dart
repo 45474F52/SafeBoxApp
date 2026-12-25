@@ -11,8 +11,6 @@ import 'package:safebox/shared/widgets/app_error_retry.dart';
 import 'package:safebox/shared/widgets/app_skeleton_list.dart';
 import 'package:safebox/shared/widgets/app_snackbar.dart';
 
-enum AuditLogFilter { all, logins, errors, changes }
-
 class AuditLogScreen extends ConsumerStatefulWidget {
   const AuditLogScreen({super.key});
 
@@ -21,11 +19,10 @@ class AuditLogScreen extends ConsumerStatefulWidget {
 }
 
 class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
-  AuditLogFilter _filter = AuditLogFilter.all;
-
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(auditLogControllerProvider);
+    final controller = ref.read(auditLogControllerProvider.notifier);
 
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.auditLogTitle)),
@@ -35,7 +32,7 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
               child: DropdownButtonFormField<AuditLogFilter>(
-                initialValue: _filter,
+                initialValue: async.value?.filter ?? AuditLogFilter.all,
                 decoration: InputDecoration(
                   labelText: context.l10n.auditLogFilterLabel,
                 ),
@@ -47,11 +44,7 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                       ),
                     )
                     .toList(),
-                onChanged: (value) {
-                  setState(() {
-                    _filter = value ?? AuditLogFilter.all;
-                  });
-                },
+                onChanged: controller.setFilter,
               ),
             ),
             Padding(
@@ -77,7 +70,7 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                   onRetry: () => ref.invalidate(auditLogControllerProvider),
                 ),
                 data: (data) {
-                  final events = _applyFilter(data.events, _filter);
+                  final events = controller.filteredEvents(data);
 
                   if (events.isEmpty) {
                     return AppEmptyState(
@@ -85,6 +78,7 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
                       title: context.l10n.auditLogEmpty,
                     );
                   }
+
                   return Column(
                     children: [
                       Expanded(
@@ -181,56 +175,6 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
     } else {
       AppSnackBar.error(context, context.l10n.auditLogClearFailed);
     }
-  }
-
-  List<AuditEvent> _applyFilter(
-    List<AuditEvent> events,
-    AuditLogFilter filter,
-  ) {
-    if (filter == AuditLogFilter.all) return events;
-
-    return events.where((event) {
-      return switch (filter) {
-        AuditLogFilter.all => true,
-        AuditLogFilter.logins => _isLoginEvent(event.type),
-        AuditLogFilter.errors => _isErrorEvent(event.type),
-        AuditLogFilter.changes => _isChangeEvent(event.type),
-      };
-    }).toList();
-  }
-
-  bool _isLoginEvent(AuditEventType type) {
-    return type == AuditEventType.unlockSuccess ||
-        type == AuditEventType.unlockFailure ||
-        type == AuditEventType.lockoutTriggered ||
-        type == AuditEventType.biometricsEnabled ||
-        type == AuditEventType.biometricsDisabled ||
-        type == AuditEventType.usbKeyCreated ||
-        type == AuditEventType.usbKeyDeleted ||
-        type == AuditEventType.usbUnlockSuccess ||
-        type == AuditEventType.usbUnlockFailure ||
-        type == AuditEventType.emergencyAccessActivated;
-  }
-
-  bool _isErrorEvent(AuditEventType type) {
-    return type == AuditEventType.unlockFailure ||
-        type == AuditEventType.lockoutTriggered ||
-        type == AuditEventType.usbUnlockFailure ||
-        type == AuditEventType.syncFailed;
-  }
-
-  bool _isChangeEvent(AuditEventType type) {
-    return type == AuditEventType.masterPasswordCreated ||
-        type == AuditEventType.masterPasswordChanged ||
-        type == AuditEventType.biometricsEnabled ||
-        type == AuditEventType.biometricsDisabled ||
-        type == AuditEventType.usbKeyCreated ||
-        type == AuditEventType.usbKeyDeleted ||
-        type == AuditEventType.vaultCleared ||
-        type == AuditEventType.backupCreated ||
-        type == AuditEventType.backupRestored ||
-        type == AuditEventType.emergencyAccessActivated ||
-        type == AuditEventType.syncCompleted;
   }
 
   String _filterLabel(AuditLogFilter filter) {

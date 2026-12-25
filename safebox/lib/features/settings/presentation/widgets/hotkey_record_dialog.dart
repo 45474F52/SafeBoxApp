@@ -121,13 +121,13 @@ class _HotkeyRecordDialogState extends State<HotkeyRecordDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed: _captured == null
               ? null
               : () => Navigator.of(context).pop(_captured),
-          child: Text(MaterialLocalizations.of(context).saveButtonLabel),
+          child: Text(context.l10n.save),
         ),
       ],
     );
