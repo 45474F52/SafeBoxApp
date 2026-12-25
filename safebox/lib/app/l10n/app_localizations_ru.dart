@@ -5960,31 +5960,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Храните этот файл отдельно от устройства. Не передавайте третьим лицам. Безопаснее — распечатать и хранить в сейфе.';
 
   @override
-  String get checkInTitle => 'Check-in «Я жив»';
-
-  @override
-  String checkInHint(int days) {
-    return 'Подтверждайте активность. Без check-in в течение $days дней активируется восстановление Digital Legacy.';
-  }
-
-  @override
-  String checkInLast(String date) {
-    return 'Последний check-in: $date';
-  }
-
-  @override
-  String get checkInNever => 'Последний check-in: ещё не было';
-
-  @override
-  String get checkInButton => 'Я жив';
-
-  @override
-  String get checkInUpdated => 'Check-in обновлён';
-
-  @override
-  String get checkInFailed => 'Не удалось обновить check-in';
-
-  @override
   String get settingsWindowsHello => 'Вход по Windows Hello';
 
   @override
@@ -6008,4 +5983,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get notificationsEnabledHint => 'Утечки, синхронизация и напоминания.';
+
+  @override
+  String get navPanelOrderHint =>
+      'Перетаскивайте разделы за ручку, чтобы изменить порядок.';
+
+  @override
+  String get navPanelAvailableSections => 'Доступные разделы';
+
+  @override
+  String get navPanelDragHandle => 'Переместить раздел';
 }

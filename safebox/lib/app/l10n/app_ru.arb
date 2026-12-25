@@ -1755,18 +1755,14 @@
     "recoveryKitPdfShareLabel": "Фрагмент {index} из {total}",
     "recoveryKitPdfScanHint": "Отсканируйте QR-код или введите значение ниже вручную.",
     "recoveryKitPdfWarning": "Храните этот файл отдельно от устройства. Не передавайте третьим лицам. Безопаснее — распечатать и хранить в сейфе.",
-    "checkInTitle": "Check-in «Я жив»",
-    "checkInHint": "Подтверждайте активность. Без check-in в течение {days} дней активируется восстановление Digital Legacy.",
-    "checkInLast": "Последний check-in: {date}",
-    "checkInNever": "Последний check-in: ещё не было",
-    "checkInButton": "Я жив",
-    "checkInUpdated": "Check-in обновлён",
-    "checkInFailed": "Не удалось обновить check-in",
     "settingsWindowsHello": "Вход по Windows Hello",
     "settingsWindowsHelloHint": "Разблокировка SafeBox через Windows Hello (PIN или биометрия)",
     "loginWithWindowsHello": "Войти с Windows Hello",
     "windowsHelloPromptEnable": "Подтвердите Windows Hello, чтобы включить вход",
     "windowsHelloPromptUnlock": "Разблокируйте SafeBox через Windows Hello",
     "notificationsPermissionDenied": "Разрешение не выдано. Включите уведомления в настройках системы: Приложения → SafeBox → Уведомления.",
-    "notificationsEnabledHint": "Утечки, синхронизация и напоминания."
+    "notificationsEnabledHint": "Утечки, синхронизация и напоминания.",
+    "navPanelOrderHint": "Перетаскивайте разделы за ручку, чтобы изменить порядок.",
+    "navPanelAvailableSections": "Доступные разделы",
+    "navPanelDragHandle": "Переместить раздел"
 }

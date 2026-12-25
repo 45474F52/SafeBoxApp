@@ -10114,48 +10114,6 @@ abstract class AppLocalizations {
   /// **'Store this file separately from your device. Do not give it to third parties. Safer: print it and keep it in a safe.'**
   String get recoveryKitPdfWarning;
 
-  /// No description provided for @checkInTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Check-in \"I\'m alive\"'**
-  String get checkInTitle;
-
-  /// No description provided for @checkInHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm you are active. Without a check-in for {days} days Digital Legacy recovery activates.'**
-  String checkInHint(int days);
-
-  /// No description provided for @checkInLast.
-  ///
-  /// In en, this message translates to:
-  /// **'Last check-in: {date}'**
-  String checkInLast(String date);
-
-  /// No description provided for @checkInNever.
-  ///
-  /// In en, this message translates to:
-  /// **'Last check-in: not yet'**
-  String get checkInNever;
-
-  /// No description provided for @checkInButton.
-  ///
-  /// In en, this message translates to:
-  /// **'I\'m alive'**
-  String get checkInButton;
-
-  /// No description provided for @checkInUpdated.
-  ///
-  /// In en, this message translates to:
-  /// **'Check-in updated'**
-  String get checkInUpdated;
-
-  /// No description provided for @checkInFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed to update check-in'**
-  String get checkInFailed;
-
   /// No description provided for @settingsWindowsHello.
   ///
   /// In en, this message translates to:
@@ -10197,6 +10155,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Breaches, sync and reminders.'**
   String get notificationsEnabledHint;
+
+  /// No description provided for @navPanelOrderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag sections by the handle to reorder them.'**
+  String get navPanelOrderHint;
+
+  /// No description provided for @navPanelAvailableSections.
+  ///
+  /// In en, this message translates to:
+  /// **'Available sections'**
+  String get navPanelAvailableSections;
+
+  /// No description provided for @navPanelDragHandle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder section'**
+  String get navPanelDragHandle;
 }
 
 class _AppLocalizationsDelegate

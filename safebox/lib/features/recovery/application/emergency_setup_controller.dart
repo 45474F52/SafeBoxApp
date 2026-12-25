@@ -100,23 +100,18 @@ class EmergencySetupController extends Notifier<EmergencySetupState> {
             total: state.totalShares,
             threshold: state.threshold,
           );
-      final repo = ref.read(emergencyAccessRepositoryProvider);
-      // Перегенерация kit не должна терять настройки check-in.
-      final previous = await repo.getConfig();
-      final keepCheckIn = previous?.checkInEnabled ?? false;
-      final now = DateTime.now().toUtc();
-      await repo.saveConfig(
-        EmergencyAccessConfig(
-          inactivityDays: state.inactivityDays,
-          totalShares: state.totalShares,
-          threshold: state.threshold,
-          lastActivity: now,
-          isEnabled: true,
-          needsReenrollment: false,
-          checkInEnabled: keepCheckIn,
-          lastCheckInAt: keepCheckIn ? now : previous?.lastCheckInAt,
-        ),
-      );
+      await ref
+          .read(emergencyAccessRepositoryProvider)
+          .saveConfig(
+            EmergencyAccessConfig(
+              inactivityDays: state.inactivityDays,
+              totalShares: state.totalShares,
+              threshold: state.threshold,
+              lastActivity: DateTime.now().toUtc(),
+              isEnabled: true,
+              needsReenrollment: false,
+            ),
+          );
       ref.invalidate(emergencyAccessConfigProvider);
       if (!_disposed) {
         state = state.copyWith(
@@ -133,50 +128,6 @@ class EmergencySetupController extends Notifier<EmergencySetupState> {
       if (!_disposed) {
         state = state.copyWith(isGenerating: false);
       }
-    }
-  }
-
-  /// Switch «Check-in». Включение = пользователь активен → таймер с нуля.
-  Future<String?> setCheckInEnabled(bool value) async {
-    if (state.isGenerating || _disposed) return null;
-    state = state.copyWith(isGenerating: true);
-    try {
-      final repo = ref.read(emergencyAccessRepositoryProvider);
-      final config = await repo.getConfig();
-      if (config == null || !config.isEnabled) return 'checkInFailed';
-      final now = DateTime.now().toUtc();
-      await repo.saveConfig(
-        value
-            ? config.copyWith(
-                checkInEnabled: true,
-                lastCheckInAt: now,
-                lastActivity: now,
-              )
-            : config.copyWith(checkInEnabled: false),
-      );
-      ref.invalidate(emergencyAccessConfigProvider);
-      return null;
-    } catch (e) {
-      AppLogger.error('check-in toggle failed (${e.runtimeType})');
-      return 'checkInFailed';
-    } finally {
-      if (!_disposed) state = state.copyWith(isGenerating: false);
-    }
-  }
-
-  /// Кнопка «Я жив» — явный check-in без троттлинга.
-  Future<String?> checkIn() async {
-    if (state.isGenerating || _disposed) return null;
-    state = state.copyWith(isGenerating: true);
-    try {
-      await ref.read(emergencyAccessRepositoryProvider).checkIn(force: true);
-      ref.invalidate(emergencyAccessConfigProvider);
-      return null;
-    } catch (e) {
-      AppLogger.error('check-in failed (${e.runtimeType})');
-      return 'checkInFailed';
-    } finally {
-      if (!_disposed) state = state.copyWith(isGenerating: false);
     }
   }
 

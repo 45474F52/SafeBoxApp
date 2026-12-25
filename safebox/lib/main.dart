@@ -10,7 +10,6 @@ import 'package:hotkey_manager/hotkey_manager.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:safebox/app/app.dart';
 import 'package:safebox/app/providers/app_overrides.dart';
-import 'package:safebox/app/providers/check_in_bootstrap.dart';
 import 'package:safebox/app/providers/contracts.dart';
 import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/app/router/app_router.dart';
@@ -169,7 +168,6 @@ Future<void> main(List<String> args) async {
   }
 
   container.listen(autofillControllerProvider, (_, _) {});
-  container.listen(checkInBootstrapProvider, (_, _) {});
 
   runApp(
     UncontrolledProviderScope(container: container, child: const SafeBoxApp()),

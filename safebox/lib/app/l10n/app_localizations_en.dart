@@ -5838,31 +5838,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Store this file separately from your device. Do not give it to third parties. Safer: print it and keep it in a safe.';
 
   @override
-  String get checkInTitle => 'Check-in \"I\'m alive\"';
-
-  @override
-  String checkInHint(int days) {
-    return 'Confirm you are active. Without a check-in for $days days Digital Legacy recovery activates.';
-  }
-
-  @override
-  String checkInLast(String date) {
-    return 'Last check-in: $date';
-  }
-
-  @override
-  String get checkInNever => 'Last check-in: not yet';
-
-  @override
-  String get checkInButton => 'I\'m alive';
-
-  @override
-  String get checkInUpdated => 'Check-in updated';
-
-  @override
-  String get checkInFailed => 'Failed to update check-in';
-
-  @override
   String get settingsWindowsHello => 'Sign in with Windows Hello';
 
   @override
@@ -5885,4 +5860,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsEnabledHint => 'Breaches, sync and reminders.';
+
+  @override
+  String get navPanelOrderHint =>
+      'Drag sections by the handle to reorder them.';
+
+  @override
+  String get navPanelAvailableSections => 'Available sections';
+
+  @override
+  String get navPanelDragHandle => 'Reorder section';
 }

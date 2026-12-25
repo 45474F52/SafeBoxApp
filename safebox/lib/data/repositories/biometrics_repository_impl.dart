@@ -163,7 +163,7 @@ final class BiometricsRepositoryImpl implements BiometricsRepository {
         biometricOnly: !Platform.isWindows,
         sensitiveTransaction: true,
         persistAcrossBackgrounding: true,
-        authMessages: [if (messages != null) messages],
+        authMessages: [?messages],
       );
       if (!ok) throw const BiometricsFailedException();
     } on BiometricsException {

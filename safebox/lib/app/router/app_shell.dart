@@ -25,6 +25,7 @@ import 'package:safebox/features/notes/presentation/list/notes_selection_header.
 import 'package:safebox/features/otp/application/otp_list_controller.dart';
 import 'package:safebox/features/otp/application/otp_list_state.dart';
 import 'package:safebox/features/otp/presentation/list/otp_app_bar_actions.dart';
+import 'package:safebox/features/otp/presentation/list/otp_selection_header.dart';
 import 'package:safebox/features/passwords/application/passwords_list_controller.dart';
 import 'package:safebox/features/passwords/application/passwords_list_state.dart';
 import 'package:safebox/features/passwords/presentation/list/passwords_app_bar_actions.dart';
@@ -44,15 +45,15 @@ List<Widget> branchActions(int index) => switch (index) {
   3 => const [NotesAppBarActions()],
   4 => const [IdentitiesAppBarActions()],
   5 => const [HistoryAppBarActions()],
-  6 => const <Widget>[],
-  7 => const [SyncAppBarActions()],
+  6 => const [SyncAppBarActions()],
+  7 => const <Widget>[],
   _ => const <Widget>[],
 };
 
 AppBar selectionAppBar(int index) {
   final Widget header = switch (index) {
     0 => const PasswordsSelectionHeader(),
-    1 => const CardsSelectionHeader(),
+    1 => const OtpSelectionHeader(),
     2 => const CardsSelectionHeader(),
     3 => const NotesSelectionHeader(),
     4 => const IdentitiesSelectionHeader(),
@@ -66,9 +67,9 @@ AppBar selectionAppBar(int index) {
   );
 }
 
-/// Индексы веток StatefulShellRoute (см. app_router.dart):
+/// Индексы веток StatefulShellRoute (см. app_router.dart) ФИКСИРОВАНЫ:
 /// 0 - passwords, 1 - otp, 2 - cards, 3 - notes, 4 - identity,
-/// 5 - history, 6 - settings, 7 - sync.
+/// 5 - history, 6 - sync, 7 - settings.
 class AppShell extends ConsumerWidget {
   final StatefulNavigationShell navigationShell;
 
@@ -368,38 +369,11 @@ class _RailShell extends StatelessWidget {
               ],
             ),
             destinations: [
-              NavigationRailDestination(
-                icon: const Icon(Icons.key),
-                label: Text(context.l10n.passwordsTab),
-              ),
-              NavigationRailDestination(
-                icon: const Icon(Icons.security),
-                label: Text(context.l10n.otpTab),
-              ),
-              NavigationRailDestination(
-                icon: const Icon(Icons.credit_card),
-                label: Text(context.l10n.cardsTab),
-              ),
-              NavigationRailDestination(
-                icon: const Icon(Icons.description),
-                label: Text(context.l10n.notesTab),
-              ),
-              NavigationRailDestination(
-                icon: const Icon(Icons.person_outline),
-                label: Text(context.l10n.identitiesTab),
-              ),
-              NavigationRailDestination(
-                icon: const Icon(Icons.history),
-                label: Text(context.l10n.historyTitle),
-              ),
-              NavigationRailDestination(
-                icon: const Icon(Icons.settings),
-                label: Text(context.l10n.settingsTab),
-              ),
-              NavigationRailDestination(
-                icon: const Icon(Icons.sync),
-                label: Text(context.l10n.syncTab),
-              ),
+              for (final section in NavSection.values)
+                NavigationRailDestination(
+                  icon: Icon(_sectionIcon(section)),
+                  label: Text(_sectionLabel(section, context.l10n)),
+                ),
             ],
           ),
           const VerticalDivider(thickness: 1, width: 1),
@@ -447,8 +421,8 @@ int _sectionBranch(NavSection section) => switch (section) {
   NavSection.notes => 3,
   NavSection.identities => 4,
   NavSection.history => 5,
-  NavSection.settings => 6,
-  NavSection.sync => 7,
+  NavSection.sync => 6,
+  NavSection.settings => 7,
 };
 
 IconData _sectionIcon(NavSection section) => switch (section) {
@@ -458,8 +432,8 @@ IconData _sectionIcon(NavSection section) => switch (section) {
   NavSection.notes => Icons.description,
   NavSection.identities => Icons.person_outline,
   NavSection.history => Icons.history,
-  NavSection.settings => Icons.settings,
   NavSection.sync => Icons.sync,
+  NavSection.settings => Icons.settings,
 };
 
 String _sectionLabel(NavSection section, AppLocalizations l10n) =>
@@ -470,8 +444,8 @@ String _sectionLabel(NavSection section, AppLocalizations l10n) =>
       NavSection.notes => l10n.notesTab,
       NavSection.identities => l10n.identitiesTab,
       NavSection.history => l10n.historyTitle,
-      NavSection.settings => l10n.settingsTab,
       NavSection.sync => l10n.syncTab,
+      NavSection.settings => l10n.settingsTab,
     };
 
 String _getTitle(int index, AppLocalizations strings) {
@@ -489,9 +463,9 @@ String _getTitle(int index, AppLocalizations strings) {
     case 5:
       return strings.historyTitle;
     case 6:
-      return strings.settingsTab;
-    case 7:
       return strings.syncTab;
+    case 7:
+      return strings.settingsTab;
     default:
       return strings.appName;
   }

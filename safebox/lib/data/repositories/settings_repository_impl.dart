@@ -8,6 +8,7 @@ import 'package:safebox/domain/entities/app_settings.dart';
 import 'package:safebox/domain/entities/hotkey_action.dart';
 import 'package:safebox/domain/entities/hotkey_config.dart';
 import 'package:safebox/domain/entities/hotkeys_defaults.dart';
+import 'package:safebox/domain/entities/nav_section.dart';
 import 'package:safebox/domain/repositories/settings_repository.dart';
 
 /// Настройки UI не шифруются: файл — plain JSON AppSettingsDto.
@@ -35,11 +36,16 @@ final class SettingsRepositoryImpl implements SettingsRepository {
 
   @override
   Future<void> save(AppSettings settings) => _serialized(() async {
-    _validateHotkeys(settings.hotkeys);
-    await _storage.write(
-      jsonEncode(AppSettingsMapper.fromEntity(settings).toJson()),
+    final normalized = settings.copyWith(
+      bottomNavSections: NavSection.normalizeBottomBar(
+        settings.bottomNavSections,
+      ),
     );
-    _cache = settings;
+    _validateHotkeys(normalized.hotkeys);
+    await _storage.write(
+      jsonEncode(AppSettingsMapper.fromEntity(normalized).toJson()),
+    );
+    _cache = normalized;
   });
 
   @override
@@ -72,7 +78,16 @@ final class SettingsRepositoryImpl implements SettingsRepository {
     try {
       final decoded = jsonDecode(raw);
       if (decoded is! Map<String, dynamic>) return const AppSettings();
-      return AppSettingsMapper.toEntity(AppSettingsDto.fromJson(decoded));
+      final settings = AppSettingsMapper.toEntity(
+        AppSettingsDto.fromJson(decoded),
+      );
+      // Порядок/состав навигации нормализуем и при чтении:
+      // битый файл не должен ронять нижнюю панель.
+      return settings.copyWith(
+        bottomNavSections: NavSection.normalizeBottomBar(
+          settings.bottomNavSections,
+        ),
+      );
     } catch (e) {
       // Битые настройки не критичны — откат к дефолтам, содержимое не логируем.
       AppLogger.error('Settings file corrupt (${e.runtimeType})');

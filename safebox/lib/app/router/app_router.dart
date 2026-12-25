@@ -275,6 +275,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
+                path: '/vault/sync',
+                builder: (context, state) => SyncScreen(
+                  initialPairingPayload: switch (state.extra) {
+                    final QrSyncPairing p => p.raw,
+                    _ => null,
+                  },
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
                 path: '/vault/settings',
                 builder: (context, state) => const SettingsScreen(),
                 routes: [
@@ -308,19 +321,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     builder: (context, state) => const HotkeysScreen(),
                   ),
                 ],
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/vault/sync',
-                builder: (context, state) => SyncScreen(
-                  initialPairingPayload: switch (state.extra) {
-                    final QrSyncPairing p => p.raw,
-                    _ => null,
-                  },
-                ),
               ),
             ],
           ),

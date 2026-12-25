@@ -3011,32 +3011,14 @@
     },
     "recoveryKitPdfScanHint": "Scan the QR code or enter the value below manually.",
     "recoveryKitPdfWarning": "Store this file separately from your device. Do not give it to third parties. Safer: print it and keep it in a safe.",
-    "checkInTitle": "Check-in \"I'm alive\"",
-    "checkInHint": "Confirm you are active. Without a check-in for {days} days Digital Legacy recovery activates.",
-    "@checkInHint": {
-        "placeholders": {
-            "days": {
-                "type": "int"
-            }
-        }
-    },
-    "checkInLast": "Last check-in: {date}",
-    "@checkInLast": {
-        "placeholders": {
-            "date": {
-                "type": "String"
-            }
-        }
-    },
-    "checkInNever": "Last check-in: not yet",
-    "checkInButton": "I'm alive",
-    "checkInUpdated": "Check-in updated",
-    "checkInFailed": "Failed to update check-in",
     "settingsWindowsHello": "Sign in with Windows Hello",
     "settingsWindowsHelloHint": "Unlock SafeBox via Windows Hello (PIN or biometrics)",
     "loginWithWindowsHello": "Sign in with Windows Hello",
     "windowsHelloPromptEnable": "Confirm Windows Hello to enable sign-in",
     "windowsHelloPromptUnlock": "Unlock SafeBox with Windows Hello",
     "notificationsPermissionDenied": "Permission not granted. Enable notifications in system settings: Apps → SafeBox → Notifications.",
-    "notificationsEnabledHint": "Breaches, sync and reminders."
+    "notificationsEnabledHint": "Breaches, sync and reminders.",
+    "navPanelOrderHint": "Drag sections by the handle to reorder them.",
+    "navPanelAvailableSections": "Available sections",
+    "navPanelDragHandle": "Reorder section"
 }
