@@ -16,6 +16,7 @@ import 'package:safebox/domain/export_import/export_service.dart';
 import 'package:safebox/domain/export_import/full_vault_backup_reader.dart';
 import 'package:safebox/domain/export_import/full_vault_backup_writer.dart';
 import 'package:safebox/domain/export_import/import_service.dart';
+import 'package:safebox/domain/export_import/recovery_kit_pdf_writer.dart';
 import 'package:safebox/domain/export_import/settings_backup.dart';
 import 'package:safebox/domain/repositories/app_reset_repository.dart';
 import 'package:safebox/domain/repositories/audit_log_repository.dart';
@@ -229,6 +230,12 @@ final encryptedArchiveWriterProvider = Provider<EncryptedArchiveWriter>(
 
 final settingsBackupServiceProvider = Provider<SettingsBackupService>(
   (ref) => throw UnimplementedError('settingsBackupServiceProvider'),
+);
+
+final recoveryKitPdfWriterProvider = Provider<RecoveryKitPdfWriter>(
+  (ref) => throw UnimplementedError(
+    'RecoveryKitPdfWriter: override is needed in app/providers',
+  ),
 );
 
 // ── Cloud Backup ────────────────────────────────────────────────────────────

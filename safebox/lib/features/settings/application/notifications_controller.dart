@@ -1,8 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/providers/contracts.dart';
 import 'package:safebox/app/providers/notification_providers.dart';
 import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/core/logging/app_logger.dart';
+import 'package:safebox/data/platform/notification_service.dart';
 import 'package:safebox/domain/entities/app_settings.dart';
 import 'package:safebox/domain/notifications/notification_preferences.dart';
 import 'package:safebox/domain/session/session_state.dart';
@@ -50,8 +53,28 @@ final class NotificationsController extends Notifier<NotificationsState> {
     state = state.copyWith(clearMessage: true);
   }
 
-  Future<bool> setEnabled(bool value) =>
-      _save((s) => s.copyWith(notificationsEnabled: value));
+  /// Включение: сначала системное разрешение (Android 13+), потом сохранение.
+  /// Отказ → Switch остаётся выключенным + сообщение, как включить в системе.
+  Future<bool> setEnabled(bool value) async {
+    if (value && Platform.isAndroid) {
+      final granted = await ref
+          .read(notificationServiceProvider)
+          .requestPermission();
+      if (!ref.mounted) return false;
+      if (!granted) {
+        state = state.copyWith(
+          messageKey: 'notificationsPermissionDenied',
+          isError: true,
+        );
+        return false;
+      }
+    }
+    final ok = await _save((s) => s.copyWith(notificationsEnabled: value));
+    if (!ok && ref.mounted) {
+      state = state.copyWith(messageKey: 'settingsSaveFailed', isError: true);
+    }
+    return ok;
+  }
 
   Future<bool> setCategory(NotificationCategory category, bool value) => _save(
     (s) => switch (category) {

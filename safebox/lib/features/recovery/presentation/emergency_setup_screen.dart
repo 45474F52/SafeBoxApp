@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/app/providers/providers.dart';
+import 'package:safebox/domain/entities/emergency_access_config.dart';
 import 'package:safebox/features/recovery/application/emergency_setup_controller.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_card.dart';
@@ -15,7 +17,6 @@ class EmergencySetupScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final configAsync = ref.watch(emergencyAccessConfigProvider);
-
     if (configAsync.hasError) {
       return Scaffold(
         appBar: AppBar(title: Text(context.l10n.emergencyAccessSetup)),
@@ -26,7 +27,6 @@ class EmergencySetupScreen extends ConsumerWidget {
         ),
       );
     }
-
     final active = configAsync.value;
     final state = ref.watch(emergencySetupControllerProvider);
     final controller = ref.read(emergencySetupControllerProvider.notifier);
@@ -49,6 +49,8 @@ class EmergencySetupScreen extends ConsumerWidget {
                   busy: state.isGenerating,
                   onDisable: () => _disable(context, ref),
                 ),
+                const SizedBox(height: 16),
+                _CheckInCard(config: active, busy: state.isGenerating),
                 const SizedBox(height: 16),
               ],
               AppCard(
@@ -163,7 +165,6 @@ class EmergencySetupScreen extends ConsumerWidget {
       ),
     );
     if (confirmed != true || !context.mounted) return;
-
     final errorKey = await ref
         .read(emergencySetupControllerProvider.notifier)
         .disable();
@@ -224,6 +225,85 @@ class _ActiveStatusCard extends StatelessWidget {
             label: Text(context.l10n.emergencyDisableAction),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _CheckInCard extends ConsumerWidget {
+  const _CheckInCard({required this.config, required this.busy});
+
+  final EmergencyAccessConfig config;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final last = config.lastCheckInAt;
+    final lastText = last == null
+        ? context.l10n.checkInNever
+        : context.l10n.checkInLast(
+            DateFormat('dd.MM.yyyy HH:mm').format(last.toLocal()),
+          );
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SwitchListTile(
+            secondary: const Icon(Icons.favorite_border),
+            title: Text(context.l10n.checkInTitle),
+            subtitle: Text(context.l10n.checkInHint(config.inactivityDays)),
+            value: config.checkInEnabled,
+            onChanged: busy ? null : (value) => _toggle(context, ref, value),
+          ),
+          if (config.checkInEnabled)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    lastText,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  FilledButton.tonalIcon(
+                    onPressed: busy ? null : () => _checkIn(context, ref),
+                    icon: const Icon(Icons.favorite),
+                    label: Text(context.l10n.checkInButton),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _toggle(BuildContext context, WidgetRef ref, bool value) async {
+    final errorKey = await ref
+        .read(emergencySetupControllerProvider.notifier)
+        .setCheckInEnabled(value);
+    if (!context.mounted || errorKey == null) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.l10n.checkInFailed)));
+  }
+
+  Future<void> _checkIn(BuildContext context, WidgetRef ref) async {
+    final errorKey = await ref
+        .read(emergencySetupControllerProvider.notifier)
+        .checkIn();
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          errorKey == null
+              ? context.l10n.checkInUpdated
+              : context.l10n.checkInFailed,
+        ),
       ),
     );
   }

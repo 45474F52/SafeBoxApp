@@ -9484,12 +9484,6 @@ abstract class AppLocalizations {
   /// **'Notifications'**
   String get notificationsEnabled;
 
-  /// No description provided for @notificationsEnabledHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Master switch for all notifications'**
-  String get notificationsEnabledHint;
-
   /// No description provided for @notificationsCategorySecurity.
   ///
   /// In en, this message translates to:
@@ -10017,6 +10011,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Options'**
   String get vaultFilterOptions;
+
+  /// No description provided for @recoveryKitDownloadButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Download Recovery Kit (PDF)'**
+  String get recoveryKitDownloadButton;
+
+  /// No description provided for @recoveryKitWarningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'File contains secrets'**
+  String get recoveryKitWarningTitle;
+
+  /// No description provided for @recoveryKitWarningMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The PDF will contain your recovery phrase and secret shares in plain text. Store it separately from this device and never share it with anyone. Safer: print it and keep it in a safe.'**
+  String get recoveryKitWarningMessage;
+
+  /// No description provided for @recoveryKitSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery Kit saved'**
+  String get recoveryKitSaved;
+
+  /// No description provided for @recoveryKitFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to create Recovery Kit'**
+  String get recoveryKitFailed;
+
+  /// No description provided for @recoveryKitPdfTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SafeBox — Recovery Kit'**
+  String get recoveryKitPdfTitle;
+
+  /// No description provided for @recoveryKitPdfVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String recoveryKitPdfVersion(String version);
+
+  /// No description provided for @recoveryKitPdfDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Device: {device}'**
+  String recoveryKitPdfDevice(String device);
+
+  /// No description provided for @recoveryKitPdfDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Created: {date}'**
+  String recoveryKitPdfDate(String date);
+
+  /// No description provided for @recoveryKitPdfInstructionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How to restore access'**
+  String get recoveryKitPdfInstructionsTitle;
+
+  /// No description provided for @recoveryKitPdfMnemonicInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Option 1 — recovery phrase: on the login screen choose \"Forgot password\", enter all words in order and set a new master password.'**
+  String get recoveryKitPdfMnemonicInstruction;
+
+  /// No description provided for @recoveryKitPdfSssInstruction.
+  ///
+  /// In en, this message translates to:
+  /// **'Option 2 — secret shares (Digital Legacy): collect at least {threshold} of {total} shares, open Emergency recovery, scan or enter them and set a new master password.'**
+  String recoveryKitPdfSssInstruction(int threshold, int total);
+
+  /// No description provided for @recoveryKitPdfMnemonicTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery phrase ({count} words)'**
+  String recoveryKitPdfMnemonicTitle(int count);
+
+  /// No description provided for @recoveryKitPdfSharesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Secret shares: {total} total, {threshold} required'**
+  String recoveryKitPdfSharesTitle(int threshold, int total);
+
+  /// No description provided for @recoveryKitPdfShareLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Share {index} of {total}'**
+  String recoveryKitPdfShareLabel(int index, int total);
+
+  /// No description provided for @recoveryKitPdfScanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the QR code or enter the value below manually.'**
+  String get recoveryKitPdfScanHint;
+
+  /// No description provided for @recoveryKitPdfWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Store this file separately from your device. Do not give it to third parties. Safer: print it and keep it in a safe.'**
+  String get recoveryKitPdfWarning;
+
+  /// No description provided for @checkInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in \"I\'m alive\"'**
+  String get checkInTitle;
+
+  /// No description provided for @checkInHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm you are active. Without a check-in for {days} days Digital Legacy recovery activates.'**
+  String checkInHint(int days);
+
+  /// No description provided for @checkInLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last check-in: {date}'**
+  String checkInLast(String date);
+
+  /// No description provided for @checkInNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Last check-in: not yet'**
+  String get checkInNever;
+
+  /// No description provided for @checkInButton.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m alive'**
+  String get checkInButton;
+
+  /// No description provided for @checkInUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-in updated'**
+  String get checkInUpdated;
+
+  /// No description provided for @checkInFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update check-in'**
+  String get checkInFailed;
+
+  /// No description provided for @settingsWindowsHello.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Windows Hello'**
+  String get settingsWindowsHello;
+
+  /// No description provided for @settingsWindowsHelloHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock SafeBox via Windows Hello (PIN or biometrics)'**
+  String get settingsWindowsHelloHint;
+
+  /// No description provided for @loginWithWindowsHello.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Windows Hello'**
+  String get loginWithWindowsHello;
+
+  /// No description provided for @windowsHelloPromptEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Windows Hello to enable sign-in'**
+  String get windowsHelloPromptEnable;
+
+  /// No description provided for @windowsHelloPromptUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock SafeBox with Windows Hello'**
+  String get windowsHelloPromptUnlock;
+
+  /// No description provided for @notificationsPermissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission not granted. Enable notifications in system settings: Apps → SafeBox → Notifications.'**
+  String get notificationsPermissionDenied;
+
+  /// No description provided for @notificationsEnabledHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Breaches, sync and reminders.'**
+  String get notificationsEnabledHint;
 }
 
 class _AppLocalizationsDelegate

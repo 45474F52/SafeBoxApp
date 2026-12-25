@@ -2834,7 +2834,6 @@
     "notificationsSubtitle": "Categories, types, intervals and quiet hours",
     "notificationsGeneralSection": "General",
     "notificationsEnabled": "Notifications",
-    "notificationsEnabledHint": "Master switch for all notifications",
     "notificationsCategorySecurity": "Security",
     "notificationsCategorySecurityHint": "Breached and weak passwords",
     "notificationsCategorySync": "Synchronization",
@@ -2936,5 +2935,108 @@
     "vaultFilterAlgorithm": "Algorithm",
     "vaultFilterLength": "Note length",
     "vaultFilterContacts": "Contacts",
-    "vaultFilterOptions": "Options"
+    "vaultFilterOptions": "Options",
+    "recoveryKitDownloadButton": "Download Recovery Kit (PDF)",
+    "recoveryKitWarningTitle": "File contains secrets",
+    "recoveryKitWarningMessage": "The PDF will contain your recovery phrase and secret shares in plain text. Store it separately from this device and never share it with anyone. Safer: print it and keep it in a safe.",
+    "recoveryKitSaved": "Recovery Kit saved",
+    "recoveryKitFailed": "Failed to create Recovery Kit",
+    "recoveryKitPdfTitle": "SafeBox — Recovery Kit",
+    "recoveryKitPdfVersion": "Version {version}",
+    "@recoveryKitPdfVersion": {
+        "placeholders": {
+            "version": {
+                "type": "String"
+            }
+        }
+    },
+    "recoveryKitPdfDevice": "Device: {device}",
+    "@recoveryKitPdfDevice": {
+        "placeholders": {
+            "device": {
+                "type": "String"
+            }
+        }
+    },
+    "recoveryKitPdfDate": "Created: {date}",
+    "@recoveryKitPdfDate": {
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "recoveryKitPdfInstructionsTitle": "How to restore access",
+    "recoveryKitPdfMnemonicInstruction": "Option 1 — recovery phrase: on the login screen choose \"Forgot password\", enter all words in order and set a new master password.",
+    "recoveryKitPdfSssInstruction": "Option 2 — secret shares (Digital Legacy): collect at least {threshold} of {total} shares, open Emergency recovery, scan or enter them and set a new master password.",
+    "@recoveryKitPdfSssInstruction": {
+        "placeholders": {
+            "threshold": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "recoveryKitPdfMnemonicTitle": "Recovery phrase ({count} words)",
+    "@recoveryKitPdfMnemonicTitle": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "recoveryKitPdfSharesTitle": "Secret shares: {total} total, {threshold} required",
+    "@recoveryKitPdfSharesTitle": {
+        "placeholders": {
+            "threshold": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "recoveryKitPdfShareLabel": "Share {index} of {total}",
+    "@recoveryKitPdfShareLabel": {
+        "placeholders": {
+            "index": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "recoveryKitPdfScanHint": "Scan the QR code or enter the value below manually.",
+    "recoveryKitPdfWarning": "Store this file separately from your device. Do not give it to third parties. Safer: print it and keep it in a safe.",
+    "checkInTitle": "Check-in \"I'm alive\"",
+    "checkInHint": "Confirm you are active. Without a check-in for {days} days Digital Legacy recovery activates.",
+    "@checkInHint": {
+        "placeholders": {
+            "days": {
+                "type": "int"
+            }
+        }
+    },
+    "checkInLast": "Last check-in: {date}",
+    "@checkInLast": {
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "checkInNever": "Last check-in: not yet",
+    "checkInButton": "I'm alive",
+    "checkInUpdated": "Check-in updated",
+    "checkInFailed": "Failed to update check-in",
+    "settingsWindowsHello": "Sign in with Windows Hello",
+    "settingsWindowsHelloHint": "Unlock SafeBox via Windows Hello (PIN or biometrics)",
+    "loginWithWindowsHello": "Sign in with Windows Hello",
+    "windowsHelloPromptEnable": "Confirm Windows Hello to enable sign-in",
+    "windowsHelloPromptUnlock": "Unlock SafeBox with Windows Hello",
+    "notificationsPermissionDenied": "Permission not granted. Enable notifications in system settings: Apps → SafeBox → Notifications.",
+    "notificationsEnabledHint": "Breaches, sync and reminders."
 }

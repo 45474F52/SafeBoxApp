@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/features/recovery/application/backup_controller.dart';
+import 'package:safebox/features/recovery/presentation/widgets/recovery_kit_download_button.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_card.dart';
 import 'package:safebox/shared/widgets/app_error_retry.dart';
@@ -86,6 +87,8 @@ class _Body extends ConsumerWidget {
               state.isCopied ? context.l10n.copied : context.l10n.copy,
             ),
           ),
+          const SizedBox(height: 12),
+          RecoveryKitDownloadButton(mnemonic: state.mnemonic),
           const SizedBox(height: 16),
           if (!state.isSaved) ...[
             CheckboxListTile(

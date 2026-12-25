@@ -27,9 +27,10 @@ final class BiometricsLoginController extends Notifier<bool> {
   bool build() => false;
 
   /// null = успех (сессия открыта), иначе ключ ARB-строки.
+  /// [messages] — только Android; на Windows игнорируется.
   Future<String?> unlock({
     required String reason,
-    required AndroidAuthMessages messages,
+    AndroidAuthMessages? messages,
   }) async {
     if (state) return 'biometricsFailed'; // защита от двойного вызова
     state = true;

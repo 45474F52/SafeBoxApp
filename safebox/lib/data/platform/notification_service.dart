@@ -34,6 +34,9 @@ final notificationServiceProvider = Provider<NotificationService>(
 ///
 /// Гейтинг: глобальный Switch → категория → тип; тихие часы (кроме critical);
 /// pairing/sync — только когда приложение в фоне.
+///
+/// Разрешение POST_NOTIFICATIONS НЕ запрашивается при старте — только
+/// [requestPermission] по явному включению уведомлений в настройках.
 final class NotificationService {
   NotificationService({AndroidNotificationSender? androidSender})
     : _androidSender = androidSender;
@@ -62,6 +65,7 @@ final class NotificationService {
 
   FlutterLocalNotificationsPlugin? _plugin;
   bool _ready = false;
+
   final Map<int, LocalNotification> _autofill = {};
   final Map<int, LocalNotification> _typed = {};
   Window? _window;
@@ -113,6 +117,28 @@ final class NotificationService {
       _ready = true;
     } catch (e) {
       AppLogger.warning('Notification setup failed (${e.runtimeType})');
+    }
+  }
+
+  /// Запрос системного разрешения (Android 13+ POST_NOTIFICATIONS).
+  /// Вызывается ТОЛЬКО при включении Switch в настройках уведомлений.
+  /// true — можно показывать; false — отказ (объяснение показываем в UI).
+  Future<bool> requestPermission() async {
+    if (!_android) return true;
+    try {
+      final plugin = _plugin ?? FlutterLocalNotificationsPlugin();
+      final android = plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      if (android == null) return false;
+      final granted = await android.requestNotificationsPermission();
+      return granted ?? false;
+    } catch (e) {
+      AppLogger.warning(
+        'Notification permission request failed (${e.runtimeType})',
+      );
+      return false;
     }
   }
 

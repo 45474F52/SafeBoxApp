@@ -5474,9 +5474,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationsEnabled => 'Notifications';
 
   @override
-  String get notificationsEnabledHint => 'Master switch for all notifications';
-
-  @override
   String get notificationsCategorySecurity => 'Security';
 
   @override
@@ -5770,4 +5767,122 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultFilterOptions => 'Options';
+
+  @override
+  String get recoveryKitDownloadButton => 'Download Recovery Kit (PDF)';
+
+  @override
+  String get recoveryKitWarningTitle => 'File contains secrets';
+
+  @override
+  String get recoveryKitWarningMessage =>
+      'The PDF will contain your recovery phrase and secret shares in plain text. Store it separately from this device and never share it with anyone. Safer: print it and keep it in a safe.';
+
+  @override
+  String get recoveryKitSaved => 'Recovery Kit saved';
+
+  @override
+  String get recoveryKitFailed => 'Failed to create Recovery Kit';
+
+  @override
+  String get recoveryKitPdfTitle => 'SafeBox — Recovery Kit';
+
+  @override
+  String recoveryKitPdfVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String recoveryKitPdfDevice(String device) {
+    return 'Device: $device';
+  }
+
+  @override
+  String recoveryKitPdfDate(String date) {
+    return 'Created: $date';
+  }
+
+  @override
+  String get recoveryKitPdfInstructionsTitle => 'How to restore access';
+
+  @override
+  String get recoveryKitPdfMnemonicInstruction =>
+      'Option 1 — recovery phrase: on the login screen choose \"Forgot password\", enter all words in order and set a new master password.';
+
+  @override
+  String recoveryKitPdfSssInstruction(int threshold, int total) {
+    return 'Option 2 — secret shares (Digital Legacy): collect at least $threshold of $total shares, open Emergency recovery, scan or enter them and set a new master password.';
+  }
+
+  @override
+  String recoveryKitPdfMnemonicTitle(int count) {
+    return 'Recovery phrase ($count words)';
+  }
+
+  @override
+  String recoveryKitPdfSharesTitle(int threshold, int total) {
+    return 'Secret shares: $total total, $threshold required';
+  }
+
+  @override
+  String recoveryKitPdfShareLabel(int index, int total) {
+    return 'Share $index of $total';
+  }
+
+  @override
+  String get recoveryKitPdfScanHint =>
+      'Scan the QR code or enter the value below manually.';
+
+  @override
+  String get recoveryKitPdfWarning =>
+      'Store this file separately from your device. Do not give it to third parties. Safer: print it and keep it in a safe.';
+
+  @override
+  String get checkInTitle => 'Check-in \"I\'m alive\"';
+
+  @override
+  String checkInHint(int days) {
+    return 'Confirm you are active. Without a check-in for $days days Digital Legacy recovery activates.';
+  }
+
+  @override
+  String checkInLast(String date) {
+    return 'Last check-in: $date';
+  }
+
+  @override
+  String get checkInNever => 'Last check-in: not yet';
+
+  @override
+  String get checkInButton => 'I\'m alive';
+
+  @override
+  String get checkInUpdated => 'Check-in updated';
+
+  @override
+  String get checkInFailed => 'Failed to update check-in';
+
+  @override
+  String get settingsWindowsHello => 'Sign in with Windows Hello';
+
+  @override
+  String get settingsWindowsHelloHint =>
+      'Unlock SafeBox via Windows Hello (PIN or biometrics)';
+
+  @override
+  String get loginWithWindowsHello => 'Sign in with Windows Hello';
+
+  @override
+  String get windowsHelloPromptEnable =>
+      'Confirm Windows Hello to enable sign-in';
+
+  @override
+  String get windowsHelloPromptUnlock => 'Unlock SafeBox with Windows Hello';
+
+  @override
+  String get notificationsPermissionDenied =>
+      'Permission not granted. Enable notifications in system settings: Apps → SafeBox → Notifications.';
+
+  @override
+  String get notificationsEnabledHint => 'Breaches, sync and reminders.';
 }

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:local_auth_android/local_auth_android.dart';
@@ -29,11 +31,21 @@ final class BiometricsRepositoryImpl implements BiometricsRepository {
   final LocalAuthentication _auth;
   final FlutterSecureStorage _storage;
 
+  /// Android/iOS — BiometricPrompt; Windows — Windows Hello (PIN/биометрия).
+  /// Linux/macOS плагин не поддерживает.
+  bool get _supportedPlatform =>
+      PlatformExtensions.isMobile || Platform.isWindows;
+
   @override
   Future<bool> isDeviceSupported() async {
-    if (!PlatformExtensions.isMobile) return false;
+    if (!_supportedPlatform) return false;
     try {
       if (!await _auth.isDeviceSupported()) return false;
+      if (Platform.isWindows) {
+        // Windows не раскрывает список enrolled-типов: доступность
+        // UserConsentVerifier (в т.ч. PIN-only) — достаточный критерий.
+        return true;
+      }
       final enrolled = await _auth.getAvailableBiometrics();
       return enrolled.isNotEmpty;
     } catch (e) {
@@ -44,7 +56,7 @@ final class BiometricsRepositoryImpl implements BiometricsRepository {
 
   @override
   Future<bool> isEnabled() async {
-    if (!PlatformExtensions.isMobile) return false;
+    if (!_supportedPlatform) return false;
     try {
       final stored = await _storage.read(key: _passwordKey);
       return stored != null && stored.isNotEmpty;
@@ -58,7 +70,7 @@ final class BiometricsRepositoryImpl implements BiometricsRepository {
   Future<void> enable({
     required String masterPassword,
     required String reason,
-    required AndroidAuthMessages messages,
+    AndroidAuthMessages? messages,
   }) async {
     if (masterPassword.isEmpty) throw const BiometricsFailedException();
     if (!await isDeviceSupported()) {
@@ -77,14 +89,12 @@ final class BiometricsRepositoryImpl implements BiometricsRepository {
   @override
   Future<void> disable() async {
     final wasEnabled = await isEnabled();
-
     try {
       await _storage.delete(key: _passwordKey);
     } catch (e) {
       AppLogger.error('Secure storage delete failed (${e.runtimeType})');
       throw const BiometricsStorageException();
     }
-
     if (wasEnabled) {
       await _audit.log(AuditEventType.biometricsDisabled);
     }
@@ -93,7 +103,7 @@ final class BiometricsRepositoryImpl implements BiometricsRepository {
   @override
   Future<VaultKey> unlock({
     required String reason,
-    required AndroidAuthMessages messages,
+    AndroidAuthMessages? messages,
   }) async {
     final String? password;
     try {
@@ -108,9 +118,7 @@ final class BiometricsRepositoryImpl implements BiometricsRepository {
     if (!await isDeviceSupported()) {
       throw const BiometricsUnavailableException();
     }
-
     await _authenticate(reason, messages);
-
     try {
       return await _masterKey.unlockWithPassword(password);
     } on AuthException catch (e) {
@@ -129,17 +137,14 @@ final class BiometricsRepositoryImpl implements BiometricsRepository {
 
   @override
   Future<void> updateStoredPassword(String next) async {
-    if (!PlatformExtensions.isMobile) return;
+    if (!_supportedPlatform) return;
     if (!await isEnabled()) return;
-
     try {
       final stored = await _storage.read(key: _passwordKey);
       if (stored == null || stored.isEmpty) return;
-
       await _storage.write(key: _passwordKey, value: next);
     } catch (e) {
       AppLogger.error('Biometrics password refresh failed (${e.runtimeType})');
-
       try {
         await disable();
       } catch (_) {}
@@ -148,15 +153,17 @@ final class BiometricsRepositoryImpl implements BiometricsRepository {
 
   Future<void> _authenticate(
     String reason,
-    AndroidAuthMessages messages,
+    AndroidAuthMessages? messages,
   ) async {
     try {
       final ok = await _auth.authenticate(
         localizedReason: reason,
-        biometricOnly: true,
+        // Windows Hello сам выбирает PIN/биометрию; biometricOnly на Windows
+        // отсёк бы PIN-only машины.
+        biometricOnly: !Platform.isWindows,
         sensitiveTransaction: true,
         persistAcrossBackgrounding: true,
-        authMessages: [messages],
+        authMessages: [if (messages != null) messages],
       );
       if (!ok) throw const BiometricsFailedException();
     } on BiometricsException {

@@ -4,8 +4,11 @@ import 'package:safebox/core/crypto/vault_key.dart';
 /// Локальный вход: authenticate → мастер-пароль из secure storage →
 /// MasterKeyService.unlockWithPassword → VaultKey.
 /// Plaintext-пароль за границу репозитория не выходит никогда.
+///
+/// Android: BiometricPrompt (biometricOnly). Windows: Windows Hello
+/// (PIN или биометрия — решает ОС), [messages] не используется.
 abstract interface class BiometricsRepository {
-  /// Устройство поддерживает биометрию И что-то записано (enrolled).
+  /// Устройство поддерживает биометрию/Windows Hello И что-то записано.
   Future<bool> isDeviceSupported();
 
   /// Мастер-пароль сохранён в secure storage.
@@ -15,7 +18,7 @@ abstract interface class BiometricsRepository {
   Future<void> enable({
     required String masterPassword,
     required String reason,
-    required AndroidAuthMessages messages,
+    AndroidAuthMessages? messages,
   });
 
   /// Удаление пароля из secure storage.
@@ -24,7 +27,7 @@ abstract interface class BiometricsRepository {
   /// authenticate + разблокировка vault сохранённым паролем.
   Future<VaultKey> unlock({
     required String reason,
-    required AndroidAuthMessages messages,
+    AndroidAuthMessages? messages,
   });
 
   /// После смены мастера.

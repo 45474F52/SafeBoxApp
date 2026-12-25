@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:ui' as ui;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -10,7 +11,9 @@ import 'package:safebox/app/l10n/l10n_extension.dart';
 import 'package:safebox/app/providers/contracts.dart';
 import 'package:safebox/core/logging/app_logger.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
+import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/features/recovery/application/emergency_setup_controller.dart';
+import 'package:safebox/features/recovery/presentation/widgets/recovery_kit_download_button.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/theme/app_typography.dart';
 import 'package:safebox/shared/widgets/app_card.dart';
@@ -27,6 +30,7 @@ class _SharesScreenState extends ConsumerState<SharesScreen> {
   final Map<int, GlobalKey> _qrKeys = {
     for (var i = 0; i < 9; i++) i: GlobalKey(),
   };
+
   bool _isBusy = false;
 
   @override
@@ -40,6 +44,7 @@ class _SharesScreenState extends ConsumerState<SharesScreen> {
     }
     final shares = state.shares;
     final threshold = state.generatedThreshold;
+
     return Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.sharesTitle),
@@ -140,9 +145,19 @@ class _SharesScreenState extends ConsumerState<SharesScreen> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              child: FilledButton(
-                onPressed: _isBusy ? null : () => context.pop(),
-                child: Text(context.l10n.commonDone),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  RecoveryKitDownloadButton(
+                    shares: shares,
+                    threshold: threshold,
+                  ),
+                  const SizedBox(height: 8),
+                  FilledButton(
+                    onPressed: _isBusy ? null : () => context.pop(),
+                    child: Text(context.l10n.commonDone),
+                  ),
+                ],
               ),
             ),
           ],
@@ -238,8 +253,8 @@ class _SharesScreenState extends ConsumerState<SharesScreen> {
     );
   }
 
-  Future<void> _shareAll(List<dynamic> shares, int threshold) async {
-    final text = shares.map((s) => s.value as String).join('\n');
+  Future<void> _shareAll(List<Sensitive<String>> shares, int threshold) async {
+    final text = shares.map((s) => s.value).join('\n');
     await SharePlus.instance.share(
       ShareParams(
         title: context.l10n.emergencySharesTitle,
@@ -273,6 +288,7 @@ class _ShareCard extends StatelessWidget {
     required this.onSaveTxt,
     this.onSharePng,
   });
+
   final int index;
   final String share;
   final GlobalKey qrKey;

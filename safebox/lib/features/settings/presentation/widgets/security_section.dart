@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -48,11 +50,19 @@ class SecuritySection extends ConsumerWidget {
           ),
         ],
         SwitchListTile(
-          secondary: const Icon(Icons.fingerprint),
-          title: Text(context.l10n.settingsBiometrics),
+          secondary: Icon(
+            Platform.isWindows ? Icons.face_unlock_outlined : Icons.fingerprint,
+          ),
+          title: Text(
+            Platform.isWindows
+                ? context.l10n.settingsWindowsHello
+                : context.l10n.settingsBiometrics,
+          ),
           subtitle: Text(
             supported || availability.isLoading
-                ? context.l10n.settingsBiometricsHint
+                ? (Platform.isWindows
+                      ? context.l10n.settingsWindowsHelloHint
+                      : context.l10n.settingsBiometricsHint)
                 : context.l10n.biometricsUnavailable,
           ),
           value: settings.biometricsEnabled && supported,
@@ -136,7 +146,6 @@ class SecuritySection extends ConsumerWidget {
     bool enable,
   ) async {
     final controller = ref.read(settingsControllerProvider.notifier);
-
     if (!enable) {
       final error = await controller.disableBiometrics();
       if (!context.mounted) return;
@@ -148,23 +157,24 @@ class SecuritySection extends ConsumerWidget {
       );
       return;
     }
-
     final password = await showDialog<String>(
       context: context,
       barrierDismissible: false,
       builder: (_) => const BiometricsPasswordDialog(),
     );
     if (password == null || password.isEmpty || !context.mounted) return;
-
-    final messages = AndroidAuthMessages(
-      signInTitle: context.l10n.biometricSignInTitle,
-      signInHint: '',
-      cancelButton: context.l10n.biometricCancelButton,
-    );
-
+    final messages = Platform.isWindows
+        ? null
+        : AndroidAuthMessages(
+            signInTitle: context.l10n.biometricSignInTitle,
+            signInHint: '',
+            cancelButton: context.l10n.biometricCancelButton,
+          );
     final error = await controller.enableBiometrics(
       password,
-      reason: context.l10n.biometricsPromptEnable,
+      reason: Platform.isWindows
+          ? context.l10n.windowsHelloPromptEnable
+          : context.l10n.biometricsPromptEnable,
       messages: messages,
     );
     if (!context.mounted || error == 'biometricsCancelled') return;
@@ -187,7 +197,6 @@ class SecuritySection extends ConsumerWidget {
       builder: (_) => const ChangeMasterPasswordDialog(),
     );
     if (!context.mounted || outcome == null) return;
-
     if (outcome == ChangeMasterPasswordOutcome.success ||
         outcome == ChangeMasterPasswordOutcome.successLegacyRequired) {
       if (context.mounted) {
@@ -195,7 +204,6 @@ class SecuritySection extends ConsumerWidget {
             .read(sessionControllerProvider.notifier)
             .lock(reason: LockReason.passwordChanged);
       }
-
       if (context.mounted) {
         showSettingsMessage(
           context,

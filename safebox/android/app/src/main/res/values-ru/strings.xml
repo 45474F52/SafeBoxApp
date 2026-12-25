@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">SafeBox</string>
-  <string name="shortcutScanQrShort">QR-скан</string>
-  <string name="shortcutScanQrLong">Сканировать QR</string>
-  <string name="shortcutNewPasswordShort">Пароль</string>
-  <string name="shortcutNewPasswordLong">Новый пароль</string>
-  <string name="shortcutSyncShort">Синхр.</string>
-  <string name="shortcutSyncLong">Синхронизация</string>
-  <string name="autofillUnlockTitle">Разблокировать SafeBox</string>
-  <string name="autofillUnlockSubtitle">Нажмите для ввода мастер-пароля</string>
-  <string name="autofillChannelStatus">Автозаполнение</string>
-  <string name="autofillChannelConfirm">Запросы автозаполнения</string>
-  <string name="autofillSearchingTitle">Локально не найдено</string>
-  <string name="autofillSearchingBody">Ищу на других устройствах…</string>
-  <string name="autofillOpenAppTitle">Откройте SafeBox</string>
-  <string name="autofillOpenAppBody">Откройте SafeBox, чтобы выполнить поиск на других устройствах</string>
-  <string name="receiverChannelName">Приём автозаполнения</string>
-  <string name="receiverTitle">SafeBox готов</string>
-  <string name="receiverText">Ожидаю запросы автозаполнения от сопряжённых устройств</string>
+    <string name="app_name">SafeBox</string>
+    <string name="shortcutScanQrShort">QR-скан</string>
+    <string name="shortcutScanQrLong">Сканировать QR-код</string>
+    <string name="shortcutNewPasswordShort">Пароль</string>
+    <string name="shortcutNewPasswordLong">Создать новый пароль</string>
+    <string name="shortcutSyncShort">Синхр.</string>
+    <string name="shortcutSyncLong">Синхронизация устройств</string>
+    <string name="autofillUnlockTitle">Разблокировать SafeBox</string>
+    <string name="autofillUnlockSubtitle">Нажмите для ввода мастер-пароля</string>
+    <string name="autofillChannelStatus">Автозаполнение</string>
+    <string name="autofillChannelConfirm">Запросы автозаполнения</string>
+    <string name="autofillSearchingTitle">Локально не найдено</string>
+    <string name="autofillSearchingBody">Ищу на других устройствах…</string>
+    <string name="autofillOpenAppTitle">Откройте SafeBox</string>
+    <string name="autofillOpenAppBody">Откройте SafeBox, чтобы выполнить поиск на других устройствах</string>
+    <string name="receiverChannelName">Приём автозаполнения</string>
+    <string name="receiverTitle">SafeBox готов</string>
+    <string name="receiverText">Ожидаю запросы автозаполнения от сопряжённых устройств</string>
 </resources>

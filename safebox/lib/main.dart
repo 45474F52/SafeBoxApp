@@ -10,6 +10,7 @@ import 'package:hotkey_manager/hotkey_manager.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:safebox/app/app.dart';
 import 'package:safebox/app/providers/app_overrides.dart';
+import 'package:safebox/app/providers/check_in_bootstrap.dart';
 import 'package:safebox/app/providers/contracts.dart';
 import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/app/router/app_router.dart';
@@ -80,7 +81,6 @@ Future<void> _initDesktopUi(
   await _guarded('tray init', () => container.read(trayServiceProvider).init());
   await _guarded('hotkey cleanup', () => hotKeyManager.unregisterAll());
   await _guarded('min window size', _setMinWindowSize);
-
   if (startInTray) {
     await _guarded('start in tray', () async {
       final window = native.WindowManager.instance.getCurrent();
@@ -101,7 +101,6 @@ Future<void> _initBackgroundServices(ProviderContainer container) async {
     } catch (e) {
       AppLogger.warning('Background service init failed (${e.runtimeType})');
     }
-
     if (initialized) {
       try {
         final settings = await container.read(settingsRepositoryProvider).get();
@@ -112,7 +111,6 @@ Future<void> _initBackgroundServices(ProviderContainer container) async {
         AppLogger.warning('Background service start failed (${e.runtimeType})');
       }
     }
-
     await _guarded(
       'notification worker init',
       NotificationBackgroundWorker.initialize,
@@ -143,7 +141,6 @@ Future<void> main(List<String> args) async {
   final binding = WidgetsFlutterBinding.ensureInitialized();
   final startInTray = args.contains('--tray');
   final instance = Platform.environment['SAFEBOX_INSTANCE'] ?? '';
-
   final base = await getApplicationSupportDirectory();
   final supportDir = instance.isEmpty
       ? base
@@ -172,6 +169,7 @@ Future<void> main(List<String> args) async {
   }
 
   container.listen(autofillControllerProvider, (_, _) {});
+  container.listen(checkInBootstrapProvider, (_, _) {});
 
   runApp(
     UncontrolledProviderScope(container: container, child: const SafeBoxApp()),

@@ -19,6 +19,7 @@ import 'package:safebox/data/export_import/export_service_impl.dart';
 import 'package:safebox/data/export_import/full_vault_backup_reader_impl.dart';
 import 'package:safebox/data/export_import/full_vault_backup_writer_impl.dart';
 import 'package:safebox/data/export_import/import_service_impl.dart';
+import 'package:safebox/data/export_import/recovery_kit_pdf_writer_impl.dart';
 import 'package:safebox/data/export_import/settings_backup_service.dart';
 import 'package:safebox/data/hibp/hibp_checker_impl.dart';
 import 'package:safebox/data/platform/notification_service.dart';
@@ -334,6 +335,9 @@ final List<Override> bindings = <Override>[
     (ref) => SettingsBackupServiceImpl(
       settings: ref.watch(settingsRepositoryProvider),
     ),
+  ),
+  recoveryKitPdfWriterProvider.overrideWithValue(
+    const RecoveryKitPdfWriterImpl(),
   ),
 
   // Share.

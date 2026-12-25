@@ -66,6 +66,8 @@ class NotificationsSettingsScreen extends ConsumerWidget {
     'notificationsCheckDone' => context.l10n.notificationsCheckDone,
     'notificationsCheckFailed' => context.l10n.notificationsCheckFailed,
     'notificationsUnlockRequired' => context.l10n.notificationsUnlockRequired,
+    'notificationsPermissionDenied' =>
+      context.l10n.notificationsPermissionDenied,
     _ => context.l10n.settingsSaveFailed,
   };
 }
@@ -88,8 +90,9 @@ class _GeneralSection extends ConsumerWidget {
           title: Text(context.l10n.notificationsEnabled),
           subtitle: Text(context.l10n.notificationsEnabledHint),
           value: enabled,
-          onChanged: (value) =>
-              saveSetting(context, () => controller.setEnabled(value)),
+          // Без saveSetting: сообщения (включая отказ разрешения)
+          // приходят через state.messageKey → ref.listen выше.
+          onChanged: (value) => controller.setEnabled(value),
         ),
         const Divider(height: 1),
         _CategoryTile(

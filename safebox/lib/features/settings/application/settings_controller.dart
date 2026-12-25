@@ -38,11 +38,9 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
   Future<AppSettings> build() async {
     final repo = ref.watch(settingsRepositoryProvider);
     final settings = await repo.get();
-
     // Source of truth — secure storage; UI-флаг мог разойтись.
     final enabled = await ref.read(biometricsRepositoryProvider).isEnabled();
     if (enabled == settings.biometricsEnabled) return settings;
-
     final synced = settings.copyWith(biometricsEnabled: enabled);
     try {
       await repo.save(synced);
@@ -177,7 +175,6 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
     final current = await ref.read(settingsRepositoryProvider).get();
     final other = current.hotkeys.conflictFor(config, except: action);
     if (other == null) return setHotkey(action, config);
-
     final old = current.hotkeys[action];
     final next = {...current.hotkeys, action: config};
     final probes = <HotkeyAction, HotKeyConfig>{action: config};
@@ -187,7 +184,6 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
       next[other] = old;
       probes[other] = old;
     }
-
     return _saveHotkeys(
       current,
       next,
@@ -219,7 +215,6 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
     final service = ref.read(hotkeyServiceProvider);
     final handlers = ref.read(hotkeyHandlersProvider);
     final done = <HotkeyAction>[];
-
     try {
       for (final entry in probes.entries) {
         await service.updateHotkey(
@@ -241,7 +236,6 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
       await _rollbackHotkeys(service, handlers, current.hotkeys, done);
       return 'hotkeyOsRejected';
     }
-
     final updated = current.copyWith(hotkeys: next);
     try {
       await ref.read(settingsRepositoryProvider).save(updated);
@@ -279,15 +273,15 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
 
   /// Включение: подтверждение паролем → authenticate → secure storage.
   /// Возвращает null при успехе, иначе ключ ARB-строки.
+  /// [messages] — Android-строки промпта; на Windows не передаются.
   Future<String?> enableBiometrics(
     String masterPassword, {
     required String reason,
-    required AndroidAuthMessages messages,
+    AndroidAuthMessages? messages,
   }) async {
     if (masterPassword.isEmpty) return 'fieldRequired';
     final session = ref.read(sessionControllerProvider);
     if (session is! SessionUnlocked) return 'biometricsFailed';
-
     // Системный диалог уводит приложение в фон — авто-lock не должен стрелять.
     final busy = ref.read(vaultBusyProvider.notifier)..begin();
     try {

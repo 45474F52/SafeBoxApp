@@ -5594,9 +5594,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get notificationsEnabled => 'Уведомления';
 
   @override
-  String get notificationsEnabledHint => 'Главный выключатель всех уведомлений';
-
-  @override
   String get notificationsCategorySecurity => 'Безопасность';
 
   @override
@@ -5892,4 +5889,123 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get vaultFilterOptions => 'Дополнительно';
+
+  @override
+  String get recoveryKitDownloadButton => 'Скачать Recovery Kit (PDF)';
+
+  @override
+  String get recoveryKitWarningTitle => 'Файл содержит секреты';
+
+  @override
+  String get recoveryKitWarningMessage =>
+      'PDF будет содержать мнемонику и секретные фрагменты в открытом виде. Храните его отдельно от этого устройства и никому не передавайте. Безопаснее — распечатать и хранить в сейфе.';
+
+  @override
+  String get recoveryKitSaved => 'Recovery Kit сохранён';
+
+  @override
+  String get recoveryKitFailed => 'Не удалось создать Recovery Kit';
+
+  @override
+  String get recoveryKitPdfTitle => 'SafeBox — Recovery Kit';
+
+  @override
+  String recoveryKitPdfVersion(String version) {
+    return 'Версия $version';
+  }
+
+  @override
+  String recoveryKitPdfDevice(String device) {
+    return 'Устройство: $device';
+  }
+
+  @override
+  String recoveryKitPdfDate(String date) {
+    return 'Создан: $date';
+  }
+
+  @override
+  String get recoveryKitPdfInstructionsTitle => 'Как восстановить доступ';
+
+  @override
+  String get recoveryKitPdfMnemonicInstruction =>
+      'Вариант 1 — мнемоника: на экране входа выберите «Забыли пароль», введите все слова по порядку и задайте новый мастер-пароль.';
+
+  @override
+  String recoveryKitPdfSssInstruction(int threshold, int total) {
+    return 'Вариант 2 — секретные фрагменты (Digital Legacy): соберите минимум $threshold из $total фрагментов, откройте «Экстренное восстановление», отсканируйте или введите их и задайте новый мастер-пароль.';
+  }
+
+  @override
+  String recoveryKitPdfMnemonicTitle(int count) {
+    return 'Мнемоника ($count слов)';
+  }
+
+  @override
+  String recoveryKitPdfSharesTitle(int threshold, int total) {
+    return 'Фрагменты SSS: всего $total, нужно $threshold';
+  }
+
+  @override
+  String recoveryKitPdfShareLabel(int index, int total) {
+    return 'Фрагмент $index из $total';
+  }
+
+  @override
+  String get recoveryKitPdfScanHint =>
+      'Отсканируйте QR-код или введите значение ниже вручную.';
+
+  @override
+  String get recoveryKitPdfWarning =>
+      'Храните этот файл отдельно от устройства. Не передавайте третьим лицам. Безопаснее — распечатать и хранить в сейфе.';
+
+  @override
+  String get checkInTitle => 'Check-in «Я жив»';
+
+  @override
+  String checkInHint(int days) {
+    return 'Подтверждайте активность. Без check-in в течение $days дней активируется восстановление Digital Legacy.';
+  }
+
+  @override
+  String checkInLast(String date) {
+    return 'Последний check-in: $date';
+  }
+
+  @override
+  String get checkInNever => 'Последний check-in: ещё не было';
+
+  @override
+  String get checkInButton => 'Я жив';
+
+  @override
+  String get checkInUpdated => 'Check-in обновлён';
+
+  @override
+  String get checkInFailed => 'Не удалось обновить check-in';
+
+  @override
+  String get settingsWindowsHello => 'Вход по Windows Hello';
+
+  @override
+  String get settingsWindowsHelloHint =>
+      'Разблокировка SafeBox через Windows Hello (PIN или биометрия)';
+
+  @override
+  String get loginWithWindowsHello => 'Войти с Windows Hello';
+
+  @override
+  String get windowsHelloPromptEnable =>
+      'Подтвердите Windows Hello, чтобы включить вход';
+
+  @override
+  String get windowsHelloPromptUnlock =>
+      'Разблокируйте SafeBox через Windows Hello';
+
+  @override
+  String get notificationsPermissionDenied =>
+      'Разрешение не выдано. Включите уведомления в настройках системы: Приложения → SafeBox → Уведомления.';
+
+  @override
+  String get notificationsEnabledHint => 'Утечки, синхронизация и напоминания.';
 }

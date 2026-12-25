@@ -13,5 +13,8 @@ abstract class EmergencyAccessConfig with _$EmergencyAccessConfig {
     required DateTime lastActivity,
     required bool isEnabled,
     @Default(false) bool needsReenrollment,
+    // Dead Man's Switch: явное подтверждение «я жив».
+    @Default(false) bool checkInEnabled,
+    DateTime? lastCheckInAt,
   }) = _EmergencyAccessConfig;
 }

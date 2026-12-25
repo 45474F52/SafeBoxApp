@@ -8,4 +8,9 @@ abstract class EmergencyAccessRepository {
   Future<void> disable();
   Future<void> markNeedsReenrollment();
   Future<void> clearNeedsReenrollment();
+
+  /// Check-in «я жив»: обновляет lastCheckInAt + lastActivity, если
+  /// Digital Legacy и check-in включены. [force] = явная кнопка (без
+  /// троттлинга); авто-вызовы троттлятся (не чаще раза в час).
+  Future<void> checkIn({bool force = false});
 }
