@@ -13,6 +13,7 @@ import 'package:safebox/data/platform/autostart_service.dart';
 import 'package:safebox/data/platform/hotkey_service.dart';
 import 'package:safebox/data/sync/background_receiver.dart';
 import 'package:safebox/domain/entities/app_settings.dart';
+import 'package:safebox/domain/entities/clipboard_clear_mode.dart';
 import 'package:safebox/domain/entities/device_icon.dart';
 import 'package:safebox/domain/entities/hotkey_action.dart';
 import 'package:safebox/domain/entities/hotkey_config.dart';
@@ -38,16 +39,19 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
   Future<AppSettings> build() async {
     final repo = ref.watch(settingsRepositoryProvider);
     final settings = await repo.get();
-    // Source of truth — secure storage; UI-флаг мог разойтись.
     final enabled = await ref.read(biometricsRepositoryProvider).isEnabled();
-    if (enabled == settings.biometricsEnabled) return settings;
-    final synced = settings.copyWith(biometricsEnabled: enabled);
-    try {
-      await repo.save(synced);
-    } catch (e) {
-      AppLogger.error('Settings sync failed (${e.runtimeType})');
+    if (enabled != settings.biometricsEnabled) {
+      final synced = settings.copyWith(biometricsEnabled: enabled);
+      try {
+        await repo.save(synced);
+      } catch (e) {
+        AppLogger.error('Settings sync failed (${e.runtimeType})');
+      }
+      await _pushClipboardConfig();
+      return synced;
     }
-    return synced;
+    await _pushClipboardConfig();
+    return settings;
   }
 
   Future<bool> setAutoLockTimeout(Duration? timeout) =>
@@ -93,6 +97,25 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
 
   Future<bool> setCrossDeviceAutofillRequireConfirmation(bool value) =>
       _save((s) => s.copyWith(crossDeviceAutofillRequireConfirmation: value));
+
+  Future<bool> setClipboardClearEnabled(bool value) async {
+    final ok = await _save((s) => s.copyWith(clipboardClearEnabled: value));
+    await _pushClipboardConfig();
+    return ok;
+  }
+
+  Future<bool> setClipboardClearSeconds(int seconds) async {
+    final clamped = seconds.clamp(10, 120);
+    final ok = await _save((s) => s.copyWith(clipboardClearSeconds: clamped));
+    await _pushClipboardConfig();
+    return ok;
+  }
+
+  Future<bool> setClipboardClearMode(ClipboardClearMode mode) async {
+    final ok = await _save((s) => s.copyWith(clipboardClearMode: mode));
+    await _pushClipboardConfig();
+    return ok;
+  }
 
   /// Android: удержание процесса foreground-сервисом для приёма запросов.
   Future<bool> setCrossDeviceAutofillBackgroundEnabled(bool value) async {
@@ -332,6 +355,21 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
       return true;
     } catch (_) {
       return false;
+    }
+  }
+
+  Future<void> _pushClipboardConfig() async {
+    try {
+      final settings = await ref.read(settingsRepositoryProvider).get();
+      await ref
+          .read(clipboardServiceProvider)
+          .applyConfig(
+            enabled: settings.clipboardClearEnabled,
+            ttl: Duration(seconds: settings.clipboardClearSeconds),
+            mode: settings.clipboardClearMode,
+          );
+    } catch (e) {
+      AppLogger.warning('Clipboard config push failed (${e.runtimeType})');
     }
   }
 

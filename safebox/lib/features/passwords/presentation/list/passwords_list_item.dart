@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/app/providers/contracts.dart';
 import 'package:safebox/app/providers/notification_providers.dart';
 import 'package:safebox/domain/entities/password_item.dart';
 import 'package:safebox/shared/widgets/app_strength_indicator.dart';
@@ -93,9 +94,9 @@ class PasswordsListItem extends ConsumerWidget {
                 Navigator.of(ctx).pop();
                 if (item.password.value.isEmpty) return;
                 final text = context.l10n.passwordCopied;
-                await Clipboard.setData(
-                  ClipboardData(text: item.password.value),
-                );
+                await ref
+                    .read(clipboardServiceProvider)
+                    .copySensitive(item.password);
                 messenger.showSnackBar(SnackBar(content: Text(text)));
               },
             ),

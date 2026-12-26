@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/app/providers/contracts.dart';
+import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/domain/entities/bank_card.dart';
 import 'package:safebox/shared/widgets/vault_list_item.dart';
 
@@ -86,7 +87,9 @@ class CardsListItem extends ConsumerWidget {
                 final number = item.number.value;
                 if (number.isEmpty) return;
                 final text = context.l10n.cardsNumberCopied;
-                await Clipboard.setData(ClipboardData(text: number));
+                await ref
+                    .read(clipboardServiceProvider)
+                    .copySensitive(Sensitive(number));
                 messenger.showSnackBar(SnackBar(content: Text(text)));
               },
             ),

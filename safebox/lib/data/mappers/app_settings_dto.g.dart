@@ -56,6 +56,9 @@ AppSettingsDto _$AppSettingsDtoFromJson(
   crossDeviceAutofillEnabled: json['crossDeviceAutofillEnabled'] as bool?,
   crossDeviceAutofillRequireConfirmation:
       json['crossDeviceAutofillRequireConfirmation'] as bool?,
+  clipboardClearEnabled: json['clipboardClearEnabled'] as bool?,
+  clipboardClearSeconds: (json['clipboardClearSeconds'] as num?)?.toInt(),
+  clipboardClearMode: json['clipboardClearMode'] as String?,
   crossDeviceAutofillBackgroundEnabled:
       json['crossDeviceAutofillBackgroundEnabled'] as bool?,
   notificationsEnabled: json['notificationsEnabled'] as bool?,
@@ -113,6 +116,9 @@ Map<String, dynamic> _$AppSettingsDtoToJson(
   'crossDeviceAutofillEnabled': ?instance.crossDeviceAutofillEnabled,
   'crossDeviceAutofillRequireConfirmation':
       ?instance.crossDeviceAutofillRequireConfirmation,
+  'clipboardClearEnabled': ?instance.clipboardClearEnabled,
+  'clipboardClearSeconds': ?instance.clipboardClearSeconds,
+  'clipboardClearMode': ?instance.clipboardClearMode,
   'crossDeviceAutofillBackgroundEnabled':
       ?instance.crossDeviceAutofillBackgroundEnabled,
   'notificationsEnabled': ?instance.notificationsEnabled,

@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/app/providers/contracts.dart';
+import 'package:safebox/core/utils/sensitive.dart';
 
 class GeneratorPreview extends ConsumerWidget {
   const GeneratorPreview({
@@ -48,7 +49,9 @@ class GeneratorPreview extends ConsumerWidget {
                 onPressed: value.isEmpty
                     ? null
                     : () async {
-                        await Clipboard.setData(ClipboardData(text: value));
+                        await ref
+                            .read(clipboardServiceProvider)
+                            .copySensitive(Sensitive(value));
                         if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(content: Text(context.l10n.passwordsCopied)),

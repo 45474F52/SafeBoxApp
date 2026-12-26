@@ -6045,4 +6045,58 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get accessibilityAutofillToggleError =>
       'Не удалось сохранить настройку';
+
+  @override
+  String get settingsClipboardSection => 'Буфер обмена';
+
+  @override
+  String get clipboardClearEnabled => 'Очищать буфер после копирования';
+
+  @override
+  String get clipboardClearEnabledHint =>
+      'Автоматически стирать sensitive-значения';
+
+  @override
+  String get clipboardClearSeconds => 'Очищать через';
+
+  @override
+  String clipboardSecondsFmt(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds секунд',
+      few: '$seconds секунды',
+      one: '$seconds секунду',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clipboardClearMode => 'Режим очистки';
+
+  @override
+  String get clipboardModeSafe => 'Безопасный';
+
+  @override
+  String get clipboardModeAggressive => 'Агрессивный';
+
+  @override
+  String get clipboardModeSafeDesc =>
+      'Проверять, что значение не менялось перед очисткой (в фоне на Android 10+ и на Wayland проверка недоступна)';
+
+  @override
+  String get clipboardModeAggressiveDesc =>
+      'Всегда очищать буфер по таймеру (может затереть значения, скопированные другими приложениями)';
+
+  @override
+  String get clipboardWaylandWarning => 'Обнаружен Wayland';
+
+  @override
+  String get clipboardWaylandWarningHint =>
+      'Очищаются только скопированные этим приложением значения; новые копии из других приложений отследить нельзя';
+
+  @override
+  String clipboardCopiedSensitive(int seconds) {
+    return 'Скопировано. Буфер очистится через $seconds сек';
+  }
 }

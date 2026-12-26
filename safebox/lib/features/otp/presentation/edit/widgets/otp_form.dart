@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/app/providers/contracts.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/domain/entities/otp_account.dart';
@@ -202,7 +202,9 @@ class _OtpFormState extends ConsumerState<OtpForm> {
     final value = widget.state.draft.secret.value;
     if (value.isEmpty) return;
     final text = context.l10n.copied;
-    await Clipboard.setData(ClipboardData(text: value));
+    await ref
+        .read(clipboardServiceProvider)
+        .copySensitive(widget.state.draft.secret);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }

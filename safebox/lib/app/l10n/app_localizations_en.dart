@@ -5914,4 +5914,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accessibilityAutofillToggleError => 'Could not save the setting';
+
+  @override
+  String get settingsClipboardSection => 'Clipboard';
+
+  @override
+  String get clipboardClearEnabled => 'Clear clipboard after copy';
+
+  @override
+  String get clipboardClearEnabledHint => 'Automatically wipe sensitive values';
+
+  @override
+  String get clipboardClearSeconds => 'Clear after';
+
+  @override
+  String clipboardSecondsFmt(int seconds) {
+    String _temp0 = intl.Intl.pluralLogic(
+      seconds,
+      locale: localeName,
+      other: '$seconds seconds',
+      one: '1 second',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get clipboardClearMode => 'Clear mode';
+
+  @override
+  String get clipboardModeSafe => 'Safe';
+
+  @override
+  String get clipboardModeAggressive => 'Aggressive';
+
+  @override
+  String get clipboardModeSafeDesc =>
+      'Verify the copied value hasn\'t changed before clearing (skipped in background on Android 10+ and on Wayland)';
+
+  @override
+  String get clipboardModeAggressiveDesc =>
+      'Always clear the clipboard after the timer (may erase values copied by other apps)';
+
+  @override
+  String get clipboardWaylandWarning => 'Wayland session detected';
+
+  @override
+  String get clipboardWaylandWarningHint =>
+      'Only values copied by this app will be cleared; new copies from other apps cannot be detected';
+
+  @override
+  String clipboardCopiedSensitive(int seconds) {
+    return 'Copied. Clipboard will be cleared in ${seconds}s';
+  }
 }

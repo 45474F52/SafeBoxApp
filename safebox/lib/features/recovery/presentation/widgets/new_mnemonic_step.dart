@@ -1,12 +1,13 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/app/providers/contracts.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/theme/app_typography.dart';
 import 'package:safebox/shared/widgets/app_card.dart';
 
-class NewMnemonicStep extends StatefulWidget {
+class NewMnemonicStep extends ConsumerStatefulWidget {
   const NewMnemonicStep({
     super.key,
     required this.mnemonic,
@@ -18,15 +19,15 @@ class NewMnemonicStep extends StatefulWidget {
   final bool isSubmitting;
 
   @override
-  State<NewMnemonicStep> createState() => _NewMnemonicStepState();
+  ConsumerState<NewMnemonicStep> createState() => _NewMnemonicStepState();
 }
 
-class _NewMnemonicStepState extends State<NewMnemonicStep> {
+class _NewMnemonicStepState extends ConsumerState<NewMnemonicStep> {
   bool _confirmed = false;
   bool _copied = false;
 
-  Future<void> _copy() async {
-    await Clipboard.setData(ClipboardData(text: widget.mnemonic.value));
+  Future<void> _copy(WidgetRef ref) async {
+    await ref.read(clipboardServiceProvider).copySensitive(widget.mnemonic);
     if (!mounted) return;
     setState(() => _copied = true);
     Future.delayed(const Duration(seconds: 2), () {
@@ -80,7 +81,7 @@ class _NewMnemonicStepState extends State<NewMnemonicStep> {
             ),
             const SizedBox(height: 16),
             OutlinedButton.icon(
-              onPressed: widget.isSubmitting ? null : _copy,
+              onPressed: widget.isSubmitting ? null : () => _copy(ref),
               icon: Icon(_copied ? Icons.check : Icons.copy),
               label: Text(_copied ? context.l10n.copied : context.l10n.copy),
             ),

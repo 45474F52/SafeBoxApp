@@ -7,6 +7,7 @@ import 'package:safebox/data/mappers/generator_defaults_dto.dart';
 import 'package:safebox/data/mappers/hotkey_config_dto.dart';
 import 'package:safebox/data/mappers/passphrase_defaults_dto.dart';
 import 'package:safebox/domain/entities/app_settings.dart';
+import 'package:safebox/domain/entities/clipboard_clear_mode.dart';
 import 'package:safebox/domain/entities/device_icon.dart';
 import 'package:safebox/domain/entities/generator_defaults.dart';
 import 'package:safebox/domain/entities/hotkey_action.dart';
@@ -50,6 +51,9 @@ final class AppSettingsDto {
     this.cloudBackupRetentionCount,
     this.crossDeviceAutofillEnabled,
     this.crossDeviceAutofillRequireConfirmation,
+    this.clipboardClearEnabled,
+    this.clipboardClearSeconds,
+    this.clipboardClearMode,
     this.crossDeviceAutofillBackgroundEnabled,
     this.notificationsEnabled,
     this.securityNotificationsEnabled,
@@ -103,6 +107,9 @@ final class AppSettingsDto {
   final int? cloudBackupRetentionCount;
   final bool? crossDeviceAutofillEnabled;
   final bool? crossDeviceAutofillRequireConfirmation;
+  final bool? clipboardClearEnabled;
+  final int? clipboardClearSeconds;
+  final String? clipboardClearMode;
   final bool? crossDeviceAutofillBackgroundEnabled;
   final bool? notificationsEnabled;
   final bool? securityNotificationsEnabled;
@@ -176,6 +183,13 @@ abstract final class AppSettingsMapper {
     crossDeviceAutofillEnabled: dto.crossDeviceAutofillEnabled ?? false,
     crossDeviceAutofillRequireConfirmation:
         dto.crossDeviceAutofillRequireConfirmation ?? true,
+    clipboardClearEnabled: dto.clipboardClearEnabled ?? false,
+    clipboardClearSeconds: dto.clipboardClearSeconds ?? 30,
+    clipboardClearMode: DtoUtils.enumOr(
+      ClipboardClearMode.values,
+      dto.clipboardClearMode,
+      ClipboardClearMode.safe,
+    ),
     crossDeviceAutofillBackgroundEnabled:
         dto.crossDeviceAutofillBackgroundEnabled ?? false,
     notificationsEnabled: dto.notificationsEnabled ?? true,
@@ -240,6 +254,9 @@ abstract final class AppSettingsMapper {
     crossDeviceAutofillEnabled: settings.crossDeviceAutofillEnabled,
     crossDeviceAutofillRequireConfirmation:
         settings.crossDeviceAutofillRequireConfirmation,
+    clipboardClearEnabled: settings.clipboardClearEnabled,
+    clipboardClearSeconds: settings.clipboardClearSeconds,
+    clipboardClearMode: settings.clipboardClearMode.name,
     crossDeviceAutofillBackgroundEnabled:
         settings.crossDeviceAutofillBackgroundEnabled,
     notificationsEnabled: settings.notificationsEnabled,

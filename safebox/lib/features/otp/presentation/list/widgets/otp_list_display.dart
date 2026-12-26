@@ -1,9 +1,10 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/app/providers/contracts.dart';
+import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/domain/entities/otp_account.dart';
 import 'package:safebox/features/otp/application/otp_code_generator.dart';
 
@@ -90,7 +91,7 @@ class _OtpCodeDisplayState extends ConsumerState<OtpCodeDisplay> {
     if (code == null || code.isEmpty) return;
     final messenger = ScaffoldMessenger.of(context);
     final text = context.l10n.otpCopied;
-    await Clipboard.setData(ClipboardData(text: code));
+    await ref.read(clipboardServiceProvider).copySensitive(Sensitive(code));
     if (!mounted) return;
     messenger.showSnackBar(SnackBar(content: Text(text)));
   }

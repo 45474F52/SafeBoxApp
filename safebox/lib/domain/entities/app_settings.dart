@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:safebox/domain/entities/clipboard_clear_mode.dart';
 import 'package:safebox/domain/entities/device_icon.dart';
 import 'package:safebox/domain/entities/generator_defaults.dart';
 import 'package:safebox/domain/entities/hotkey_action.dart';
@@ -41,13 +42,14 @@ abstract class AppSettings with _$AppSettings {
     DateTime? lastMasterPasswordChange,
     @Default(180) int masterPasswordReminderDays,
     DateTime? masterPasswordReminderShownAt,
-    // Cloud Backup Settings
     String? cloudBackupFolderPath,
     DateTime? lastCloudBackupAt,
     @Default(5) int cloudBackupRetentionCount,
-    // Cross-device autofill fallback (таймаут зашит в SyncProtocol).
     @Default(false) bool crossDeviceAutofillEnabled,
     @Default(true) bool crossDeviceAutofillRequireConfirmation,
+    @Default(false) bool clipboardClearEnabled,
+    @Default(30) int clipboardClearSeconds,
+    @Default(ClipboardClearMode.safe) ClipboardClearMode clipboardClearMode,
     // Android: foreground-сервис, удерживающий процесс для приёма запросов.
     @Default(false) bool crossDeviceAutofillBackgroundEnabled,
     // ── Уведомления: глобальный → категория → тип ──

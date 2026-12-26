@@ -1,8 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/app/providers/contracts.dart';
 import 'package:safebox/app/providers/notification_providers.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/core/utils/sensitive.dart';
@@ -205,7 +205,9 @@ class _PasswordFormState extends ConsumerState<PasswordForm> {
   Future<void> _copyPassword() async {
     final value = widget.state.draft.password.value;
     if (value.isEmpty) return;
-    await Clipboard.setData(ClipboardData(text: value));
+    await ref
+        .read(clipboardServiceProvider)
+        .copySensitive(widget.state.draft.password);
     if (!mounted) return;
     ScaffoldMessenger.of(
       context,

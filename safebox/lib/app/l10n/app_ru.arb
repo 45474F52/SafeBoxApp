@@ -1775,5 +1775,18 @@
     "accessibilityAutofillStatusError": "Не удалось получить статус сервиса. Нажмите, чтобы повторить.",
     "accessibilityAutofillOpenSettings": "Открыть настройки специальных возможностей",
     "accessibilityAutofillDescription": "Android требует разрешение специальных возможностей для плавающей иконки. SafeBox только определяет сфокусированные поля ввода и заполняет данные после выбора записи. Ваш ввод не записывается.",
-    "accessibilityAutofillToggleError": "Не удалось сохранить настройку"
+    "accessibilityAutofillToggleError": "Не удалось сохранить настройку",
+    "settingsClipboardSection": "Буфер обмена",
+    "clipboardClearEnabled": "Очищать буфер после копирования",
+    "clipboardClearEnabledHint": "Автоматически стирать sensitive-значения",
+    "clipboardClearSeconds": "Очищать через",
+    "clipboardSecondsFmt": "{seconds, plural, one{{seconds} секунду} few{{seconds} секунды} other{{seconds} секунд}}",
+    "clipboardClearMode": "Режим очистки",
+    "clipboardModeSafe": "Безопасный",
+    "clipboardModeAggressive": "Агрессивный",
+    "clipboardModeSafeDesc": "Проверять, что значение не менялось перед очисткой (в фоне на Android 10+ и на Wayland проверка недоступна)",
+    "clipboardModeAggressiveDesc": "Всегда очищать буфер по таймеру (может затереть значения, скопированные другими приложениями)",
+    "clipboardWaylandWarning": "Обнаружен Wayland",
+    "clipboardWaylandWarningHint": "Очищаются только скопированные этим приложением значения; новые копии из других приложений отследить нельзя",
+    "clipboardCopiedSensitive": "Скопировано. Буфер очистится через {seconds} сек"
 }

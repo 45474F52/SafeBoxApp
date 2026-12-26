@@ -6,6 +6,7 @@ import 'package:safebox/core/crypto/random_service.dart';
 import 'package:safebox/core/crypto/recovery_crypto.dart';
 import 'package:safebox/core/crypto/vault_cipher.dart';
 import 'package:safebox/core/platform/screenshot_protection.dart';
+import 'package:safebox/core/services/clipboard_service.dart';
 import 'package:safebox/core/services/file_save_service.dart';
 import 'package:safebox/core/utils/qr_image_decoder_port.dart';
 import 'package:safebox/data/services/cloud_backup_service.dart';
@@ -174,6 +175,12 @@ final vaultRepositoryProvider = Provider<VaultRepository>(
 final fileSaveServiceProvider = Provider<FileSaveService>(
   (ref) => throw UnimplementedError(
     'FileSaveService: override is needed in app/providers',
+  ),
+);
+
+final clipboardServiceProvider = Provider<ClipboardService>(
+  (ref) => throw UnimplementedError(
+    'ClipboardService: override is needed in app/providers',
   ),
 );
 

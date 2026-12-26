@@ -8,6 +8,7 @@ import 'package:safebox/app/providers/contracts.dart';
 import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/core/crypto/crypto_purpose.dart';
 import 'package:safebox/core/crypto/random_service.dart';
+import 'package:safebox/core/platform/clipboard_channel.dart';
 import 'package:safebox/data/autofill/cross_device_autofill_service.dart';
 import 'package:safebox/data/crypto/adapters/aes_gcm_vault_cipher.dart';
 import 'package:safebox/data/crypto/adapters/master_key_service_impl.dart';
@@ -198,6 +199,7 @@ final List<Override> bindings = <Override>[
     (ref) => ref.watch(masterKeyServiceProvider),
   ),
   fileSaveServiceProvider.overrideWithValue(FileSaveServiceImpl()),
+  clipboardServiceProvider.overrideWithValue(const ClipboardServiceImpl()),
 
   // Notifications: Android-строки приходят из ARB, native только показывает.
   notificationServiceProvider.overrideWith(

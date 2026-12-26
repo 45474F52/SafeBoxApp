@@ -5,16 +5,19 @@ import android.os.Bundle
 import android.provider.Settings
 import com.aes.safebox.accessibility.AccessibilityPrefs
 import com.aes.safebox.autofill.AutofillBridge
+import com.aes.safebox.clipboard.SafeBoxClipboardGuard
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import androidx.core.net.toUri
+import com.aes.safebox.clipboard.ClipboardChannelBridge
 
 class MainActivity : FlutterFragmentActivity() {
   private lateinit var multicastManager: MulticastLockManager
   private lateinit var intentHandler: ShortcutIntentHandler
   private lateinit var shortcutBridge: ShortcutChannelBridge
   private lateinit var usbKeyBridge: UsbKeyBridge
+  private lateinit var clipboardBridge: ClipboardChannelBridge
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
@@ -23,6 +26,10 @@ class MainActivity : FlutterFragmentActivity() {
     intentHandler = ShortcutIntentHandler()
     shortcutBridge = ShortcutChannelBridge(intentHandler)
     usbKeyBridge = UsbKeyBridge(this)
+
+    SafeBoxClipboardGuard.attach(this)
+    clipboardBridge = ClipboardChannelBridge()
+
     intentHandler.handleIntent(intent)
   }
 
@@ -41,12 +48,13 @@ class MainActivity : FlutterFragmentActivity() {
     shortcutBridge.flushPending()
     AutofillBridge.attach(flutterEngine) {}
     usbKeyBridge.attach(flutterEngine)
+    clipboardBridge.setup(flutterEngine)
   }
 
   private fun setupMulticastChannel(flutterEngine: FlutterEngine) {
     MethodChannel(
       flutterEngine.dartExecutor.binaryMessenger,
-      "safebox/sync_multicast"
+      "safebox/sync_multicast",
     ).setMethodCallHandler { call, result ->
       when (call.method) {
         "acquire" -> {
@@ -73,19 +81,17 @@ class MainActivity : FlutterFragmentActivity() {
   private fun setupSystemSettingsChannel(flutterEngine: FlutterEngine) {
     MethodChannel(
       flutterEngine.dartExecutor.binaryMessenger,
-      "safebox/system_settings"
+      "safebox/system_settings",
     ).setMethodCallHandler { call, result ->
       when (call.method) {
         "openNotificationSettings" -> {
-          openAppNotificationSettings()
-          result.success(true)
+          openAppNotificationSettings(); result.success(true)
         }
         "isAccessibilityServiceEnabled" -> {
           result.success(AccessibilityPrefs.isServiceEnabled(this))
         }
         "openAccessibilitySettings" -> {
-          openAccessibilitySettings()
-          result.success(true)
+          openAccessibilitySettings(); result.success(true)
         }
         "getAccessibilityAutofillEnabled" -> {
           result.success(AccessibilityPrefs.isEnabled(this))
@@ -101,10 +107,9 @@ class MainActivity : FlutterFragmentActivity() {
   }
 
   private fun openAppNotificationSettings() {
-    val intent =
-      Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-        .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
-    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+      .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+      .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     try {
       startActivity(intent)
     } catch (_: Exception) {
@@ -130,6 +135,8 @@ class MainActivity : FlutterFragmentActivity() {
     AutofillBridge.detach()
     shortcutBridge.destroy()
     usbKeyBridge.detach()
+    clipboardBridge.destroy()
+    SafeBoxClipboardGuard.detach()
     intentHandler.reset()
     multicastManager.destroy()
     super.onDestroy()

@@ -1,6 +1,6 @@
 name: safebox_bridge
 description: SafeBox native messaging host (Chrome <-> SafeBox app).
-version: 2.7.2
+version: 2.7.5
 publish_to: 'none'
 
 environment:

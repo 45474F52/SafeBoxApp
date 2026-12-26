@@ -129,8 +129,11 @@ class _SharesScreenState extends ConsumerState<SharesScreen> {
                     share: shares[index].value,
                     qrKey: _qrKeys[index]!,
                     isBusy: _isBusy,
-                    onCopyText: () =>
-                        _guard(() => _copyText(shares[index].value)),
+                    onCopyText: () => _guard(
+                      () => ref
+                          .read(clipboardServiceProvider)
+                          .copySensitive(shares[index]),
+                    ),
                     onShareText: () =>
                         _guard(() => _shareText(index, shares[index].value)),
                     onSavePng: () =>
@@ -183,10 +186,6 @@ class _SharesScreenState extends ConsumerState<SharesScreen> {
         setState(() => _isBusy = false);
       }
     }
-  }
-
-  Future<void> _copyText(String value) async {
-    await Clipboard.setData(ClipboardData(text: value));
   }
 
   Future<void> _shareText(int index, String value) async {

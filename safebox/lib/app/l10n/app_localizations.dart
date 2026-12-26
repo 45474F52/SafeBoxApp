@@ -10239,6 +10239,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not save the setting'**
   String get accessibilityAutofillToggleError;
+
+  /// No description provided for @settingsClipboardSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Clipboard'**
+  String get settingsClipboardSection;
+
+  /// No description provided for @clipboardClearEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear clipboard after copy'**
+  String get clipboardClearEnabled;
+
+  /// No description provided for @clipboardClearEnabledHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically wipe sensitive values'**
+  String get clipboardClearEnabledHint;
+
+  /// No description provided for @clipboardClearSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear after'**
+  String get clipboardClearSeconds;
+
+  /// No description provided for @clipboardSecondsFmt.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds, plural, one{1 second} other{{seconds} seconds}}'**
+  String clipboardSecondsFmt(int seconds);
+
+  /// No description provided for @clipboardClearMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear mode'**
+  String get clipboardClearMode;
+
+  /// No description provided for @clipboardModeSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe'**
+  String get clipboardModeSafe;
+
+  /// No description provided for @clipboardModeAggressive.
+  ///
+  /// In en, this message translates to:
+  /// **'Aggressive'**
+  String get clipboardModeAggressive;
+
+  /// No description provided for @clipboardModeSafeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify the copied value hasn\'t changed before clearing (skipped in background on Android 10+ and on Wayland)'**
+  String get clipboardModeSafeDesc;
+
+  /// No description provided for @clipboardModeAggressiveDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Always clear the clipboard after the timer (may erase values copied by other apps)'**
+  String get clipboardModeAggressiveDesc;
+
+  /// No description provided for @clipboardWaylandWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Wayland session detected'**
+  String get clipboardWaylandWarning;
+
+  /// No description provided for @clipboardWaylandWarningHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only values copied by this app will be cleared; new copies from other apps cannot be detected'**
+  String get clipboardWaylandWarningHint;
+
+  /// No description provided for @clipboardCopiedSensitive.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied. Clipboard will be cleared in {seconds}s'**
+  String clipboardCopiedSensitive(int seconds);
 }
 
 class _AppLocalizationsDelegate

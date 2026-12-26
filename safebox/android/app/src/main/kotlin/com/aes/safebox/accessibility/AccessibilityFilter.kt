@@ -6,16 +6,17 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.os.Build
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.os.PersistableBundle
 import android.view.accessibility.AccessibilityNodeInfo
+import com.aes.safebox.clipboard.SafeBoxClipboardGuard
 
 /** Заполнение полей. Значения не логируются. */
 object AccessibilityFiller {
 
   private const val CLIP_LABEL = "SafeBox"
-  private const val CLIP_CLEAR_DELAY_MS = 1000L
+  // Для autofill-paste — сверхкороткий TTL: пользователь уже вставил,
+  // в буфере пароль больше не нужен.
+  private const val PASTE_CLEAR_DELAY_MS = 1000L
 
   fun fill(
     context: Context,
@@ -52,7 +53,6 @@ object AccessibilityFiller {
       )
     }
     if (!node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) return false
-    // Текст password-поля может быть скрыт — доверяем результату экшена.
     if (AccessibilityNodeFinder.isPasswordNode(node)) return true
     node.refresh()
     return node.text?.toString() == value
@@ -66,16 +66,17 @@ object AccessibilityFiller {
   ): Boolean {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE)
       as? ClipboardManager ?: return false
+
     val clip = ClipData.newPlainText(CLIP_LABEL, value)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
       clip.description.extras = PersistableBundle().apply {
         putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
       }
     }
+
     return try {
       clipboard.setPrimaryClip(clip)
       node.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
-      // Выделяем текущее содержимое, чтобы вставка заменила его, а не дописала.
       val selection = Bundle().apply {
         putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, 0)
         putInt(
@@ -85,21 +86,10 @@ object AccessibilityFiller {
       }
       node.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, selection)
       val ok = node.performAction(AccessibilityNodeInfo.ACTION_PASTE)
-      scheduleClear(clipboard)
+      SafeBoxClipboardGuard.copySensitive(value, PASTE_CLEAR_DELAY_MS)
       ok
     } catch (_: Exception) {
       false
     }
-  }
-
-  private fun scheduleClear(clipboard: ClipboardManager) {
-    Handler(Looper.getMainLooper()).postDelayed({
-      try {
-        if (clipboard.primaryClip?.description?.label == CLIP_LABEL) {
-          clipboard.clearPrimaryClip()
-        }
-      } catch (_: Exception) {
-      }
-    }, CLIP_CLEAR_DELAY_MS)
   }
 }
