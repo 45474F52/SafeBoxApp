@@ -54,12 +54,11 @@ final class NotificationsController extends Notifier<NotificationsState> {
   }
 
   /// Включение: сначала системное разрешение (Android 13+), потом сохранение.
-  /// Отказ → Switch остаётся выключенным + сообщение, как включить в системе.
+  /// Отказ → Switch остаётся выключенным + сообщение с кнопкой открытия
+  /// системных настроек (показывается в UI по messageKey).
   Future<bool> setEnabled(bool value) async {
     if (value && Platform.isAndroid) {
-      final granted = await ref
-          .read(notificationServiceProvider)
-          .requestPermission();
+      final granted = await _requestPermission();
       if (!ref.mounted) return false;
       if (!granted) {
         state = state.copyWith(
@@ -76,17 +75,51 @@ final class NotificationsController extends Notifier<NotificationsState> {
     return ok;
   }
 
-  Future<bool> setCategory(NotificationCategory category, bool value) => _save(
-    (s) => switch (category) {
-      NotificationCategory.security => s.copyWith(
-        securityNotificationsEnabled: value,
-      ),
-      NotificationCategory.sync => s.copyWith(syncNotificationsEnabled: value),
-      NotificationCategory.reminders => s.copyWith(
-        remindersNotificationsEnabled: value,
-      ),
-    },
-  );
+  /// Категория тоже проверяет разрешение: пользователь мог отозвать его
+  /// в системе уже после включения глобального Switch.
+  /// Сообщения — через state.messageKey (без saveSetting в UI, чтобы не было
+  /// двойных SnackBar).
+  Future<bool> setCategory(NotificationCategory category, bool value) async {
+    if (value && Platform.isAndroid) {
+      final granted = await _requestPermission();
+      if (!ref.mounted) return false;
+      if (!granted) {
+        state = state.copyWith(
+          messageKey: 'notificationsPermissionDenied',
+          isError: true,
+        );
+        return false;
+      }
+    }
+    final ok = await _save(
+      (s) => switch (category) {
+        NotificationCategory.security => s.copyWith(
+          securityNotificationsEnabled: value,
+        ),
+        NotificationCategory.sync => s.copyWith(
+          syncNotificationsEnabled: value,
+        ),
+        NotificationCategory.reminders => s.copyWith(
+          remindersNotificationsEnabled: value,
+        ),
+      },
+    );
+    if (!ok && ref.mounted) {
+      state = state.copyWith(messageKey: 'settingsSaveFailed', isError: true);
+    }
+    return ok;
+  }
+
+  /// Системный диалог уводит приложение в фон — авто-lock не должен стрелять
+  /// (тот же паттерн, что в enableBiometrics).
+  Future<bool> _requestPermission() async {
+    final busy = ref.read(vaultBusyProvider.notifier)..begin();
+    try {
+      return await ref.read(notificationServiceProvider).requestPermission();
+    } finally {
+      busy.end();
+    }
+  }
 
   Future<bool> setType(NotificationType type, bool value) => _save(
     (s) => switch (type) {

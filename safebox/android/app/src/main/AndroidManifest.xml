@@ -25,6 +25,7 @@
   <application
     android:name="android.app.Application"
     android:icon="@mipmap/ic_launcher"
+    android:localeConfig="@xml/locales_config"
     android:label="SafeBox">
 
     <activity

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/core/platform/system_settings.dart';
 import 'package:safebox/domain/entities/app_settings.dart';
 import 'package:safebox/domain/notifications/notification_preferences.dart';
 import 'package:safebox/features/settings/application/notifications_controller.dart';
@@ -14,6 +15,7 @@ import 'package:safebox/features/settings/presentation/widgets/settings_section.
 import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_error_retry.dart';
 import 'package:safebox/shared/widgets/app_skeleton_list.dart';
+import 'package:safebox/shared/widgets/app_snackbar.dart';
 
 class NotificationsSettingsScreen extends ConsumerWidget {
   const NotificationsSettingsScreen({super.key});
@@ -26,10 +28,22 @@ class NotificationsSettingsScreen extends ConsumerWidget {
       prev,
       next,
     ) {
-      if (next.messageKey == null || next.messageKey == prev?.messageKey) {
-        return;
+      final key = next.messageKey;
+      if (key == null || key == prev?.messageKey) return;
+
+      if (key == 'notificationsPermissionDenied') {
+        // Отказ разрешения: пояснение + кнопка открытия системных настроек.
+        AppSnackBar.show(
+          context,
+          context.l10n.notificationsPermissionDenied,
+          type: AppSnackBarType.error,
+          actionLabel: context.l10n.notificationsOpenSettings,
+          onAction: SystemSettings.openNotificationSettings,
+          duration: const Duration(seconds: 6),
+        );
+      } else {
+        showSettingsMessage(context, _message(context, key));
       }
-      showSettingsMessage(context, _message(context, next.messageKey!));
       ref.read(notificationsControllerProvider.notifier).dismissMessage();
     });
 
@@ -148,13 +162,12 @@ class _CategoryTile extends ConsumerWidget {
       title: Text(title),
       subtitle: Text(subtitle),
       value: value && enabled,
+      // Без saveSetting: отказ разрешения и ошибки сохранения
+      // приходят через state.messageKey контроллера.
       onChanged: enabled
-          ? (next) => saveSetting(
-              context,
-              () => ref
-                  .read(notificationsControllerProvider.notifier)
-                  .setCategory(category, next),
-            )
+          ? (next) => ref
+                .read(notificationsControllerProvider.notifier)
+                .setCategory(category, next)
           : null,
     );
   }

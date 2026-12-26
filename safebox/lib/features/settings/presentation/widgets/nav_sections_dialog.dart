@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:safebox/app/l10n/app_localizations.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
@@ -6,6 +8,7 @@ import 'package:safebox/shared/layout/dialog_tokens.dart';
 
 class NavSectionsDialog extends StatefulWidget {
   const NavSectionsDialog({super.key, required this.initial});
+
   final List<NavSection> initial;
 
   @override
@@ -41,35 +44,24 @@ class _NavSectionsDialogState extends State<NavSectionsDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+
     final hidden = [
       for (final section in NavSection.values)
         if (!_ordered.contains(section)) section,
     ];
 
-    const itemHeight = 56.0;
-    final listHeight = _ordered.length * itemHeight;
-    final screenHeight = MediaQuery.sizeOf(context).height;
-    final maxListHeight = screenHeight * 0.4;
-    final constrainedListHeight = listHeight > maxListHeight
-        ? maxListHeight
-        : listHeight;
-
+    // min(420, 90% экрана): на 360dp диалог = 324dp, названия не обрезаются.
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final maxDialogWidth = DialogTokens.small.isFinite
-        ? DialogTokens.small
-        : 400.0;
-
-    final listWidth =
-        (screenWidth < maxDialogWidth + 48
-            ? screenWidth - 48
-            : maxDialogWidth) -
-        48;
-    final safeListWidth = listWidth < 200 ? 200.0 : listWidth;
+    final dialogWidth = math.min(DialogTokens.small, screenWidth * 0.9);
+    const horizontalContentPadding = 24.0;
+    final contentWidth = dialogWidth - horizontalContentPadding * 2;
 
     return AlertDialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      contentPadding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
       title: Text(l10n.settingsNavPanel),
-      content: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: maxDialogWidth),
+      content: SizedBox(
+        width: contentWidth,
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -89,46 +81,27 @@ class _NavSectionsDialogState extends State<NavSectionsDialog> {
                 ),
               ),
               const SizedBox(height: 8),
-              SizedBox(
-                width: safeListWidth,
-                height: constrainedListHeight,
-                child: ReorderableListView.builder(
-                  padding: EdgeInsets.zero,
-                  buildDefaultDragHandles: false,
-                  itemCount: _ordered.length,
-                  onReorderItem: _onReorderItem,
-                  itemBuilder: (context, index) {
-                    final section = _ordered[index];
-                    return CheckboxListTile(
-                      key: ValueKey(section),
-                      value: true,
-                      onChanged: _canRemove
-                          ? (_) => _toggle(section, false)
-                          : null,
-                      dense: true,
-                      title: Row(
-                        children: [
-                          Icon(_icon(section), size: 20),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              _label(section, l10n),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                      secondary: ReorderableDragStartListener(
-                        index: index,
-                        child: Tooltip(
-                          message: l10n.navPanelDragHandle,
-                          child: const Icon(Icons.drag_handle),
-                        ),
-                      ),
-                    );
-                  },
-                ),
+              ReorderableListView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                padding: EdgeInsets.zero,
+                buildDefaultDragHandles: false,
+                itemCount: _ordered.length,
+                onReorderItem: _onReorderItem,
+                itemBuilder: (context, index) {
+                  final section = _ordered[index];
+                  return _SectionRow(
+                    key: ValueKey(section),
+                    icon: _icon(section),
+                    label: _label(section, l10n),
+                    checked: true,
+                    dragIndex: index,
+                    dragTooltip: l10n.navPanelDragHandle,
+                    onChanged: _canRemove
+                        ? (_) => _toggle(section, false)
+                        : null,
+                  );
+                },
               ),
               if (hidden.isNotEmpty) ...[
                 const SizedBox(height: 8),
@@ -138,19 +111,16 @@ class _NavSectionsDialogState extends State<NavSectionsDialog> {
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 4),
                 for (final section in hidden)
-                  CheckboxListTile(
+                  _SectionRow(
                     key: ValueKey('hidden-${section.name}'),
-                    value: false,
+                    icon: _icon(section),
+                    label: _label(section, l10n),
+                    checked: false,
+                    dragIndex: null,
+                    dragTooltip: l10n.navPanelDragHandle,
                     onChanged: _canAdd ? (_) => _toggle(section, true) : null,
-                    secondary: Icon(_icon(section)),
-                    title: Text(
-                      _label(section, l10n),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    dense: true,
                   ),
               ],
             ],
@@ -192,4 +162,56 @@ class _NavSectionsDialogState extends State<NavSectionsDialog> {
     NavSection.sync => l10n.syncTab,
     NavSection.settings => l10n.settingsTab,
   };
+}
+
+/// Строка раздела: компактная ручка + иконка, текст занимает основное место.
+/// dragIndex == null → скрытый раздел (без ручки, место выровнено).
+class _SectionRow extends StatelessWidget {
+  const _SectionRow({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.checked,
+    required this.dragIndex,
+    required this.dragTooltip,
+    required this.onChanged,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool checked;
+  final int? dragIndex;
+  final String dragTooltip;
+  final ValueChanged<bool?>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          if (dragIndex != null)
+            ReorderableDragStartListener(
+              index: dragIndex!,
+              child: Tooltip(
+                message: dragTooltip,
+                child: const SizedBox(
+                  width: 32,
+                  height: 48,
+                  child: Icon(Icons.drag_handle, size: 20),
+                ),
+              ),
+            )
+          else
+            const SizedBox(width: 32),
+          Icon(icon, size: 20),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis),
+          ),
+          Checkbox(value: checked, onChanged: onChanged),
+        ],
+      ),
+    );
+  }
 }

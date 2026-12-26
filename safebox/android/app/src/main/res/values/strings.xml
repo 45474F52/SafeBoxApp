@@ -3,7 +3,7 @@
     <string name="app_name">SafeBox</string>
     <string name="shortcutScanQrShort">Scan QR</string>
     <string name="shortcutScanQrLong">Scan a QR code</string>
-    <string name="shortcutNewPasswordShort">Password</string>
+    <string name="shortcutNewPasswordShort">New password</string>
     <string name="shortcutNewPasswordLong">Create a new password</string>
     <string name="shortcutSyncShort">Sync</string>
     <string name="shortcutSyncLong">Sync your devices</string>

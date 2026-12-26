@@ -484,7 +484,6 @@
     "syncErrorEmptyBody": "Request body is empty!",
     "syncErrorCooldown": "Synchronization has a waiting period. Try after {time} sec.",
     "@syncErrorCooldown": {
-        "description": "Enter remaining seconds",
         "placeholders": {
             "time": {
                 "type": "int"
@@ -500,7 +499,6 @@
     "deleteHistory": "Delete history",
     "totalRecords": "Total: {count}",
     "@totalRecords": {
-        "description": "Enter records count",
         "placeholders": {
             "count": {
                 "type": "int"
@@ -510,7 +508,6 @@
     "noChangeSessionsFound": "No modification sessions found on the selected date",
     "versionDeviceInfo": "Device: {deviceInfo}",
     "@versionDeviceInfo": {
-        "description": "Enter info about device (e.g. id)",
         "placeholders": {
             "deviceInfo": {
                 "type": "String"
@@ -519,7 +516,6 @@
     },
     "versionChangeType": "Change type: {changeType, select, manual{Manual} sync{Synchronization} rollback{Rollback} other{Unknown}}",
     "@versionChangeType": {
-        "description": "Enter change type",
         "placeholders": {
             "changeType": {
                 "type": "String"
@@ -528,7 +524,6 @@
     },
     "versionsOfItemTypeInfo": "{type, select, PasswordItem{Password: {itemId}} BankCardItem{Map: {itemId}} other{{type}: {itemId}}}",
     "@versionsOfItemTypeInfo": {
-        "description": "Enter item type and item id",
         "placeholders": {
             "type": {
                 "type": "String"
@@ -540,7 +535,6 @@
     },
     "rollbackAllQuestion": "Are you sure? This will restore {count} {count, plural, one{{count} element} many{{count}elements} other{{count} elements}} to the state before {dateTime}",
     "@rollbackAllQuestion": {
-        "description": "Enter restored count and version time",
         "placeholders": {
             "count": {
                 "type": "int"
@@ -553,7 +547,6 @@
     "rollbackSuccessfully": "Changes were successfully canceled",
     "deleteVersionQuestion": "You Are you sure? This will permanently remove the version from {dateTime}",
     "@deleteVersionQuestion": {
-        "description": "Enter version time",
         "placeholders": {
             "dateTime": {
                 "type": "String"
@@ -563,7 +556,6 @@
     "versionDeleteSuccessfully": "Version successfully deleted",
     "passwordsFilterMode": "{mode, select, showAll{Display all} showPinnedOnly{Pinned only} showDuplicates{Display duplicates} showWeakOnly{Only weak ones} other{Unknown}}",
     "@passwordsFilterMode": {
-        "description": "Enter filter mode name",
         "placeholders": {
             "mode": {
                 "type": "String"
@@ -572,7 +564,6 @@
     },
     "passwordsSortType": "{type, select, groupByDomain{Group by domain} lastEdited{Sort by date of change} byName{Sort by name} byStrength{Sort by reliability} other{Unknown}}",
     "@passwordsSortType": {
-        "description": "Enter sort type name",
         "placeholders": {
             "type": {
                 "type": "String"
@@ -583,7 +574,6 @@
     "loadFile": "Upload file",
     "sharesLoadingProgress": "Loaded {count} of {total} shares needed",
     "@sharesLoadingProgress": {
-        "description": "Enter loaded count and total needed value",
         "placeholders": {
             "count": {
                 "type": "int"
@@ -596,7 +586,6 @@
     "loadedShares": "Loaded Shares:",
     "shareItemTitle": "Share {index}",
     "@shareItemTitle": {
-        "description": "Enter index of share item",
         "placeholders": {
             "index": {
                 "type": "int"
@@ -605,7 +594,6 @@
     },
     "restoreWithShares": "Restore with {count} shares",
     "@restoreWithShares": {
-        "description": "Enter count of shares",
         "placeholders": {
             "count": {
                 "type": "int"
@@ -617,7 +605,6 @@
     "selectFiles": "Select files",
     "totalLoadedShares": "Total {count} {count, plural, one{share} many{shares} other{pcs.}} uploaded",
     "@totalLoadedShares": {
-        "description": "Enter count of shares",
         "placeholders": {
             "count": {
                 "type": "int"
@@ -628,7 +615,6 @@
     "selectShareFiles": "Select file(s) for emergency recovery",
     "faildToLoadFileError": "Failed to load file {error}",
     "@faildToLoadFileError": {
-        "description": "Enter load error",
         "placeholders": {
             "error": {
                 "type": "String"
@@ -640,7 +626,6 @@
     "restoreFromSharesFailed": "Failed to restore. Please check that the files for emergency access are correct",
     "shareLoaded": "Share {index} has been uploaded!",
     "@shareLoaded": {
-        "description": "Enter index of loaded item",
         "placeholders": {
             "index": {
                 "type": "int"
@@ -651,7 +636,6 @@
     "shareQRs": "Share all QR codes",
     "generatedQrCodes": "{count} {count, plural, other{unknown} one{QR code} many{QR codes}} generated",
     "@generatedQrCodes": {
-        "description": "Generated qr codes count",
         "placeholders": {
             "count": {
                 "type": "int",
@@ -659,18 +643,16 @@
             }
         }
     },
-    "neededSharesCount": "At least {count} are needed for recovery",
+    "neededSharesCount": "At least {count, plural, one{{count} share} other{{count} shares}} needed for recovery",
     "@neededSharesCount": {
-        "description": "Needed shares count",
         "placeholders": {
             "count": {
                 "type": "int"
             }
         }
     },
-    "emergencyShareItem": "Emergency Share {index}",
+    "emergencyShareItem": "Share {index}",
     "@emergencyShareItem": {
-        "description": "Enter index",
         "placeholders": {
             "index": {
                 "type": "int"
@@ -678,7 +660,7 @@
         }
     },
     "shareSuggestions": "Give to family member (home safe), Store with lawyer/notary, Bank safe deposit box, Give to close friend, Personal backup safe, Work colleague (HR), Digital vault backup, Relatives in other city, Accountant/advisor",
-    "storeInSecureLocation": "Store in secure location {index}",
+    "storeInSecureLocation": "Store share {index} in a secure location",
     "@storeInSecureLocation": {
         "placeholders": {
             "index": {
@@ -1588,7 +1570,7 @@
     "selectShareFileHint": "Select .txt files with access shares",
     "failedToLoadFile": "Failed to read file",
     "shareQrs": "Share QR codes",
-    "qrGenerated": "{count, plural, one{# share generated}other{# shares generated}}",
+    "qrGenerated": "{count, plural, one{{count} share generated} other{{count} shares generated}}",
     "@qrGenerated": {
         "placeholders": {
             "count": {
@@ -2408,7 +2390,7 @@
     "moreActions": "More",
     "settingsNavPanel": "Navigation bar",
     "settingsNavPanelHint": "Choose which sections appear in the bottom bar",
-    "navPanelDialogHint": "Pick 2 to 5 sections. The rest go to the ⋮ menu.",
+    "navPanelDialogHint": "Pick 2 to 5 sections. The rest go to the More menu.",
     "navPanelSelectedCount": "{count} of {max} selected",
     "@navPanelSelectedCount": {
         "placeholders": {
@@ -2830,6 +2812,7 @@
             }
         }
     },
+    "notificationsOpenSettings": "Open settings",
     "notificationsTitle": "Notifications",
     "notificationsSubtitle": "Categories, types, intervals and quiet hours",
     "notificationsGeneralSection": "General",

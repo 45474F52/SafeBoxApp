@@ -1702,7 +1702,7 @@ abstract class AppLocalizations {
   /// **'Request body is empty!'**
   String get syncErrorEmptyBody;
 
-  /// Enter remaining seconds
+  /// No description provided for @syncErrorCooldown.
   ///
   /// In en, this message translates to:
   /// **'Synchronization has a waiting period. Try after {time} sec.'**
@@ -1750,7 +1750,7 @@ abstract class AppLocalizations {
   /// **'Delete history'**
   String get deleteHistory;
 
-  /// Enter records count
+  /// No description provided for @totalRecords.
   ///
   /// In en, this message translates to:
   /// **'Total: {count}'**
@@ -1762,25 +1762,25 @@ abstract class AppLocalizations {
   /// **'No modification sessions found on the selected date'**
   String get noChangeSessionsFound;
 
-  /// Enter info about device (e.g. id)
+  /// No description provided for @versionDeviceInfo.
   ///
   /// In en, this message translates to:
   /// **'Device: {deviceInfo}'**
   String versionDeviceInfo(String deviceInfo);
 
-  /// Enter change type
+  /// No description provided for @versionChangeType.
   ///
   /// In en, this message translates to:
   /// **'Change type: {changeType, select, manual{Manual} sync{Synchronization} rollback{Rollback} other{Unknown}}'**
   String versionChangeType(String changeType);
 
-  /// Enter item type and item id
+  /// No description provided for @versionsOfItemTypeInfo.
   ///
   /// In en, this message translates to:
   /// **'{type, select, PasswordItem{Password: {itemId}} BankCardItem{Map: {itemId}} other{{type}: {itemId}}}'**
   String versionsOfItemTypeInfo(String type, String itemId);
 
-  /// Enter restored count and version time
+  /// No description provided for @rollbackAllQuestion.
   ///
   /// In en, this message translates to:
   /// **'Are you sure? This will restore {count} {count, plural, one{{count} element} many{{count}elements} other{{count} elements}} to the state before {dateTime}'**
@@ -1792,7 +1792,7 @@ abstract class AppLocalizations {
   /// **'Changes were successfully canceled'**
   String get rollbackSuccessfully;
 
-  /// Enter version time
+  /// No description provided for @deleteVersionQuestion.
   ///
   /// In en, this message translates to:
   /// **'You Are you sure? This will permanently remove the version from {dateTime}'**
@@ -1804,13 +1804,13 @@ abstract class AppLocalizations {
   /// **'Version successfully deleted'**
   String get versionDeleteSuccessfully;
 
-  /// Enter filter mode name
+  /// No description provided for @passwordsFilterMode.
   ///
   /// In en, this message translates to:
   /// **'{mode, select, showAll{Display all} showPinnedOnly{Pinned only} showDuplicates{Display duplicates} showWeakOnly{Only weak ones} other{Unknown}}'**
   String passwordsFilterMode(String mode);
 
-  /// Enter sort type name
+  /// No description provided for @passwordsSortType.
   ///
   /// In en, this message translates to:
   /// **'{type, select, groupByDomain{Group by domain} lastEdited{Sort by date of change} byName{Sort by name} byStrength{Sort by reliability} other{Unknown}}'**
@@ -1828,7 +1828,7 @@ abstract class AppLocalizations {
   /// **'Upload file'**
   String get loadFile;
 
-  /// Enter loaded count and total needed value
+  /// No description provided for @sharesLoadingProgress.
   ///
   /// In en, this message translates to:
   /// **'Loaded {count} of {total} shares needed'**
@@ -1840,13 +1840,13 @@ abstract class AppLocalizations {
   /// **'Loaded Shares:'**
   String get loadedShares;
 
-  /// Enter index of share item
+  /// No description provided for @shareItemTitle.
   ///
   /// In en, this message translates to:
   /// **'Share {index}'**
   String shareItemTitle(int index);
 
-  /// Enter count of shares
+  /// No description provided for @restoreWithShares.
   ///
   /// In en, this message translates to:
   /// **'Restore with {count} shares'**
@@ -1870,7 +1870,7 @@ abstract class AppLocalizations {
   /// **'Select files'**
   String get selectFiles;
 
-  /// Enter count of shares
+  /// No description provided for @totalLoadedShares.
   ///
   /// In en, this message translates to:
   /// **'Total {count} {count, plural, one{share} many{shares} other{pcs.}} uploaded'**
@@ -1888,7 +1888,7 @@ abstract class AppLocalizations {
   /// **'Select file(s) for emergency recovery'**
   String get selectShareFiles;
 
-  /// Enter load error
+  /// No description provided for @faildToLoadFileError.
   ///
   /// In en, this message translates to:
   /// **'Failed to load file {error}'**
@@ -1912,7 +1912,7 @@ abstract class AppLocalizations {
   /// **'Failed to restore. Please check that the files for emergency access are correct'**
   String get restoreFromSharesFailed;
 
-  /// Enter index of loaded item
+  /// No description provided for @shareLoaded.
   ///
   /// In en, this message translates to:
   /// **'Share {index} has been uploaded!'**
@@ -1930,22 +1930,22 @@ abstract class AppLocalizations {
   /// **'Share all QR codes'**
   String get shareQRs;
 
-  /// Generated qr codes count
+  /// No description provided for @generatedQrCodes.
   ///
   /// In en, this message translates to:
   /// **'{count} {count, plural, other{unknown} one{QR code} many{QR codes}} generated'**
   String generatedQrCodes(int count);
 
-  /// Needed shares count
+  /// No description provided for @neededSharesCount.
   ///
   /// In en, this message translates to:
-  /// **'At least {count} are needed for recovery'**
+  /// **'At least {count, plural, one{{count} share} other{{count} shares}} needed for recovery'**
   String neededSharesCount(int count);
 
-  /// Enter index
+  /// No description provided for @emergencyShareItem.
   ///
   /// In en, this message translates to:
-  /// **'Emergency Share {index}'**
+  /// **'Share {index}'**
   String emergencyShareItem(int index);
 
   /// No description provided for @shareSuggestions.
@@ -1957,7 +1957,7 @@ abstract class AppLocalizations {
   /// No description provided for @storeInSecureLocation.
   ///
   /// In en, this message translates to:
-  /// **'Store in secure location {index}'**
+  /// **'Store share {index} in a secure location'**
   String storeInSecureLocation(int index);
 
   /// No description provided for @emergencyShareTitle.
@@ -5233,7 +5233,7 @@ abstract class AppLocalizations {
   /// No description provided for @qrGenerated.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{# share generated}other{# shares generated}}'**
+  /// **'{count, plural, one{{count} share generated} other{{count} shares generated}}'**
   String qrGenerated(int count);
 
   /// No description provided for @shareFailed.
@@ -8257,7 +8257,7 @@ abstract class AppLocalizations {
   /// No description provided for @navPanelDialogHint.
   ///
   /// In en, this message translates to:
-  /// **'Pick 2 to 5 sections. The rest go to the ⋮ menu.'**
+  /// **'Pick 2 to 5 sections. The rest go to the More menu.'**
   String get navPanelDialogHint;
 
   /// No description provided for @navPanelSelectedCount.
@@ -9459,6 +9459,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cloud backup has not been created for {days} days. Creating a backup is recommended'**
   String notificationCloudBackupBody(int days);
+
+  /// No description provided for @notificationsOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get notificationsOpenSettings;
 
   /// No description provided for @notificationsTitle.
   ///

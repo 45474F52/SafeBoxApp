@@ -56,6 +56,7 @@ if (-not (Test-Path -LiteralPath $genMd))   { Fail ('Not found: {0}' -f $genMd) 
 $jsonOut = Join-Path $ProjectRoot 'safebox\assets\files\third_party_licenses.json'
 
 Step 'Collecting licenses from all subprojects'
+$global:LASTEXITCODE = 0
 & $genJson -ProjectRoot $ProjectRoot -Subprojects $Subprojects -OutFile $jsonOut
 if ($LASTEXITCODE -ne 0) { Fail ('generate_licenses.ps1 failed (exit {0}).' -f $LASTEXITCODE) }
 if (-not (Test-Path -LiteralPath $jsonOut)) { Fail ('Expected output missing: {0}' -f $jsonOut) }
@@ -65,6 +66,7 @@ $mdDir = Split-Path -Parent $MdOut
 if ($mdDir -and -not (Test-Path -LiteralPath $mdDir)) {
     New-Item -ItemType Directory -Force -Path $mdDir | Out-Null
 }
+$global:LASTEXITCODE = 0
 & $genMd -InputJson $jsonOut -OutputMd $MdOut
 if ($LASTEXITCODE -ne 0) { Fail ('generate_licenses_md.ps1 failed (exit {0}).' -f $LASTEXITCODE) }
 if (-not (Test-Path -LiteralPath $MdOut)) { Fail ('Expected output missing: {0}' -f $MdOut) }

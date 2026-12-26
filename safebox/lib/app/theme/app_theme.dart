@@ -60,7 +60,6 @@ class AppTheme {
           elevation: 2.0,
         ),
       ),
-
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           enabledMouseCursor: SystemMouseCursors.click,
@@ -73,7 +72,6 @@ class AppTheme {
           ),
         ),
       ),
-
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           enabledMouseCursor: SystemMouseCursors.click,
@@ -82,7 +80,6 @@ class AppTheme {
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
         ),
       ),
-
       // FilledButton (включая .tonal): единая форма с остальными кнопками.
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
@@ -133,14 +130,18 @@ class AppTheme {
         ),
       ),
 
-      // Снакбары
+      // Снакбары: плотный контрастный фон, никогда не просвечивает.
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: colorScheme.surfaceContainerHighest,
-        contentTextStyle: TextStyle(color: colorScheme.onSurface),
+        backgroundColor: colorScheme.inverseSurface,
+        contentTextStyle: TextStyle(color: colorScheme.onInverseSurface),
+        actionTextColor: colorScheme.inversePrimary,
+        closeIconColor: colorScheme.onInverseSurface,
         behavior: SnackBarBehavior.floating,
+        elevation: 6.0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12.0),
         ),
+        insetPadding: const EdgeInsets.all(16.0),
       ),
 
       // Чекбоксы
@@ -239,7 +240,6 @@ class AppTheme {
           elevation: 2.0,
         ),
       ),
-
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           enabledMouseCursor: SystemMouseCursors.click,
@@ -252,7 +252,6 @@ class AppTheme {
           ),
         ),
       ),
-
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           enabledMouseCursor: SystemMouseCursors.click,
@@ -261,7 +260,6 @@ class AppTheme {
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
         ),
       ),
-
       // FilledButton (включая .tonal): единая форма с остальными кнопками.
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
@@ -312,14 +310,18 @@ class AppTheme {
         ),
       ),
 
-      // Снакбары
+      // Снакбары: плотный контрастный фон, никогда не просвечивает.
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: colorScheme.surfaceContainerHighest,
-        contentTextStyle: TextStyle(color: colorScheme.onSurface),
+        backgroundColor: colorScheme.inverseSurface,
+        contentTextStyle: TextStyle(color: colorScheme.onInverseSurface),
+        actionTextColor: colorScheme.inversePrimary,
+        closeIconColor: colorScheme.onInverseSurface,
         behavior: SnackBarBehavior.floating,
+        elevation: 6.0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12.0),
         ),
+        insetPadding: const EdgeInsets.all(16.0),
       ),
 
       // Чекбоксы

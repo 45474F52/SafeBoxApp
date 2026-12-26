@@ -1106,12 +1106,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String neededSharesCount(int count) {
-    return 'At least $count are needed for recovery';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count shares',
+      one: '$count share',
+    );
+    return 'At least $_temp0 needed for recovery';
   }
 
   @override
   String emergencyShareItem(int index) {
-    return 'Emergency Share $index';
+    return 'Share $index';
   }
 
   @override
@@ -1120,7 +1126,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String storeInSecureLocation(int index) {
-    return 'Store in secure location $index';
+    return 'Store share $index in a secure location';
   }
 
   @override
@@ -2993,8 +2999,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '# shares generated',
-      one: '# share generated',
+      other: '$count shares generated',
+      one: '$count share generated',
     );
     return '$_temp0';
   }
@@ -4728,7 +4734,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navPanelDialogHint =>
-      'Pick 2 to 5 sections. The rest go to the ⋮ menu.';
+      'Pick 2 to 5 sections. The rest go to the More menu.';
 
   @override
   String navPanelSelectedCount(int count, int max) {
@@ -5459,6 +5465,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String notificationCloudBackupBody(int days) {
     return 'Cloud backup has not been created for $days days. Creating a backup is recommended';
   }
+
+  @override
+  String get notificationsOpenSettings => 'Open settings';
 
   @override
   String get notificationsTitle => 'Notifications';

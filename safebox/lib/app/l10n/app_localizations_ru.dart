@@ -1021,20 +1021,20 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String sharesLoadingProgress(int count, int total) {
-    return 'Загружено $count из $total необходимых частей';
+    return 'Загружено $count из $total необходимых фрагментов';
   }
 
   @override
-  String get loadedShares => 'Загруженные части:';
+  String get loadedShares => 'Загруженные фрагменты:';
 
   @override
   String shareItemTitle(int index) {
-    return 'Часть $index';
+    return 'Фрагмент $index';
   }
 
   @override
   String restoreWithShares(int count) {
-    return 'Восстановить с помощью $count частей';
+    return 'Восстановить с помощью $count фрагментов';
   }
 
   @override
@@ -1053,9 +1053,9 @@ class AppLocalizationsRu extends AppLocalizations {
       count,
       locale: localeName,
       other: 'шт.',
-      many: 'частей',
-      few: 'части',
-      one: 'часть',
+      many: 'фрагментов',
+      few: 'фрагмента',
+      one: 'фрагмент',
     );
     return 'Всего загружено $count $_temp0';
   }
@@ -1077,7 +1077,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не верный формат данных для аварийного доступа';
 
   @override
-  String get shareHasBeenLoaded => 'Эта часть уже загружена';
+  String get shareHasBeenLoaded => 'Этот фрагмент уже загружен';
 
   @override
   String get restoreFromSharesFailed =>
@@ -1085,11 +1085,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String shareLoaded(int index) {
-    return 'Часть $index загружена!';
+    return 'Фрагмент $index загружен!';
   }
 
   @override
-  String get sharesTitle => 'Файлы восстановления';
+  String get sharesTitle => 'Фрагменты восстановления';
 
   @override
   String get shareQRs => 'Поделиться всеми QR-кодами';
@@ -1109,12 +1109,20 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String neededSharesCount(int count) {
-    return 'Для восстановления необходимо как минимум $count';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count шт.',
+      many: '$count фрагментов',
+      few: '$count фрагмента',
+      one: '$count фрагмент',
+    );
+    return 'Для восстановления нужно минимум $_temp0';
   }
 
   @override
   String emergencyShareItem(int index) {
-    return 'Часть $index';
+    return 'Фрагмент $index';
   }
 
   @override
@@ -1123,7 +1131,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String storeInSecureLocation(int index) {
-    return 'Храните в безопасном месте $index';
+    return 'Храните фрагмент $index в безопасном месте';
   }
 
   @override
@@ -1151,11 +1159,11 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp1 = intl.Intl.pluralLogic(
       needed,
       locale: localeName,
-      many: 'частей',
-      few: 'части',
+      many: 'фрагментов',
+      few: 'фрагмента',
       other: 'неизвестно',
     );
-    return '$count $_temp0 - это все части для экстренного доступа к SafeBox. Любые $needed $_temp1 могут восстановить доступ.';
+    return '$count $_temp0 - это все фрагменты для экстренного доступа к SafeBox. Любые $needed $_temp1 могут восстановить доступ.';
   }
 
   @override
@@ -1212,16 +1220,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get recoverySettingsQuestion =>
-      'Сколько частей необходимо для восстановления?';
+      'Сколько фрагментов необходимо для восстановления?';
 
   @override
   String recoveryShareItem(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      many: 'частей',
-      few: 'части',
-      one: 'часть',
+      many: 'фрагментов',
+      few: 'фрагмента',
+      one: 'фрагмент',
       other: 'неизвестно',
     );
     return '$count $_temp0';
@@ -1259,11 +1267,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get generatingEmergencyShares =>
-      'Генерирование частей для восстановления доступа...';
+      'Генерирование фрагментов для восстановления доступа...';
 
   @override
   String emergencyAccessFirstInfo(int count) {
-    return 'Разделите свой мастер-ключ на $count частей. ';
+    return 'Разделите свой мастер-ключ на $count aрагментов.';
   }
 
   @override
@@ -1272,16 +1280,16 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get numberOfShares => 'Количество частей';
+  String get numberOfShares => 'Количество фрагментов';
 
   @override
   String sharesCountLabel(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      many: 'частей',
-      few: 'части',
-      one: 'часть',
+      many: 'фрагментов',
+      few: 'фрагмента',
+      one: 'фрагмент',
       other: 'неизвестно',
     );
     return '$count $_temp0';
@@ -1289,11 +1297,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sharesCountSetting =>
-      'Больше частей = больше мест для хранения, но сложнее управлять';
+      'Больше фрагментов = больше мест для хранения, но сложнее управлять';
 
   @override
   String get thresholdTitle =>
-      'Минимум частей для восстановления (пороговое значение)';
+      'Минимум фрагментов для восстановления (пороговое значение)';
 
   @override
   String get securityLevelHigh => 'Высокий';
@@ -1311,9 +1319,8 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       lost,
       locale: localeName,
-      many: 'частей',
-      few: 'частей',
-      one: 'части',
+      many: 'фрагментов',
+      one: 'фрагмента',
       other: 'неизвестно',
     );
     return 'При использовании $threshold из $total вы можете потерять до $lost $_temp0 и при этом восстановить доступ. ';
@@ -1324,9 +1331,9 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       threshold,
       locale: localeName,
-      many: 'частей',
-      few: 'части',
-      one: 'часть',
+      many: 'фрагментов',
+      few: 'фрагмента',
+      one: 'фрагмент',
       other: 'неизвестно',
     );
     return 'Злоумышленнику потребуется украсть как минимум $threshold $_temp0, чтобы скомпрометировать данные';
@@ -1479,7 +1486,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get emergencyAccessDescription =>
-      'Доверенное лицо может восстановить доступ, используя экстренный код и части ключа';
+      'Доверенное лицо может восстановить доступ, используя экстренный код и фрагменты ключа';
 
   @override
   String get emergencyAccess => 'Экстренный доступ';
@@ -1502,10 +1509,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get emergencyModeDescriptionLong =>
-      'Экстренный режим активирован из-за длительной неактивности.\nПожалуйста, используйте экстренные части (QR-коды или текстовые файлы), которые были распространены при настройке, для восстановления доступа.';
+      'Экстренный режим активирован из-за длительной неактивности.\nПожалуйста, используйте экстренные фрагменты (QR-коды или текстовые файлы), которые были распространены при настройке, для восстановления доступа.';
 
   @override
-  String get restoreAccessWithShares => 'Восстановить доступ через части';
+  String get restoreAccessWithShares => 'Восстановить доступ через фрагменты';
 
   @override
   String fileNotFoundOrReadError(Object error) {
@@ -1514,11 +1521,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get howManySharesNeeded =>
-      'Сколько частей необходимо для восстановления доступа?';
+      'Сколько фрагментов необходимо для восстановления доступа?';
 
   @override
   String sharesValue(int value) {
-    return '$value частей';
+    return '$value фрагментов';
   }
 
   @override
@@ -2897,7 +2904,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Фраза для восстановления не соответствует этому хранилищу';
 
   @override
-  String get recoveryNotEnoughShares => 'Собрано недостаточно шар';
+  String get recoveryNotEnoughShares => 'Собрано недостаточно фрагментов';
 
   @override
   String get emergencyAccessSetup => 'Экстренный доступ';
@@ -2911,15 +2918,15 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get emergencyNumberOfShares => 'Количество шар';
+  String get emergencyNumberOfShares => 'Количество фрагментов';
 
   @override
   String get emergencyThreshold =>
-      'Порог (количество шар, необходимое для восстановления)';
+      'Порог (количество фрагментов, необходимое для восстановления)';
 
   @override
   String emergencySharesExplanation(int threshold, int total) {
-    return 'Соберите $threshold из $total шар, чтобы восстановить доступ.';
+    return 'Соберите $threshold из $total фрагментов, чтобы восстановить доступ.';
   }
 
   @override
@@ -2927,11 +2934,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get emergencyGenerateFailed =>
-      'Не удалось сгенерировать аварийные доли';
+      'Не удалось сгенерировать аварийные фрагменты';
 
   @override
   String sharesWarning(int threshold, int total) {
-    return 'Для восстановления необходимо собрать $threshold из $total долей.';
+    return 'Для восстановления необходимо собрать $threshold из $total фрагментов.';
   }
 
   @override
@@ -2939,7 +2946,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String sharesShareAllText(int count, int threshold) {
-    return 'Аварийные доли SafeBox ($count всего, требуется $threshold). Храните каждую долю в отдельном безопасном месте.';
+    return 'Фрагменты восстановления SafeBox ($count всего, нужно $threshold). Храните каждый фрагмент в отдельном безопасном месте.';
   }
 
   @override
@@ -2954,7 +2961,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String emergencyShareIndex(int index) {
-    return 'Поделиться #$index';
+    return 'Поделиться $index';
   }
 
   @override
@@ -2987,7 +2994,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsEmergencyAccessHint =>
-      'Настройте доли Шамира для доверенных контактов';
+      'Настройте фрагменты для доверенных контактов';
 
   @override
   String get settingsResetPassword => 'Сбросить мастер-пароль';
@@ -3022,7 +3029,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get splashAlmostReady => 'Почти готово…';
 
   @override
-  String get skipBackupForNow => 'Пропустить (напомню позже)';
+  String get skipBackupForNow => 'Пропустить сейчас';
 
   @override
   String get settingsBackupDoneHint => 'Резервная фраза сохранена';
@@ -3052,8 +3059,10 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Сгенерировано # фрагментов',
-      one: 'Сгенерирован # фрагмент',
+      other: 'Сгенерировано - $count',
+      many: 'Сгенерировано $count фрагментов',
+      few: 'Сгенерировано $count фрагмента',
+      one: 'Сгенерирован $count фрагмент',
     );
     return '$_temp0';
   }
@@ -3233,7 +3242,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get emergencyDisableConfirmMessage =>
-      'Аварийный вход будет выключен, даже если срок неактивности уже истёк. Выданные доли останутся у владельцев — чтобы они перестали открывать хранилище, сбросьте мастер-пароль с новой мнемоникой.';
+      'Аварийный вход будет выключен, даже если срок неактивности уже истёк. Выданные фрагменты останутся у владельцев — чтобы они перестали открывать хранилище, сбросьте мастер-пароль с новой мнемоникой.';
 
   @override
   String get emergencyDisabledMsg => 'Аварийный доступ отключён';
@@ -4812,7 +4821,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsNavPanelHint => 'Выберите разделы для нижней панели';
 
   @override
-  String get navPanelDialogHint => 'От 2 до 5 разделов. Остальные — в меню ⋮.';
+  String get navPanelDialogHint =>
+      'От 2 до 5 разделов. Остальные — в меню «Ещё».';
 
   @override
   String navPanelSelectedCount(int count, int max) {
@@ -5580,6 +5590,9 @@ class AppLocalizationsRu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get notificationsOpenSettings => 'Открыть настройки';
 
   @override
   String get notificationsTitle => 'Уведомления';

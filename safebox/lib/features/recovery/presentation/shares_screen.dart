@@ -17,6 +17,7 @@ import 'package:safebox/features/recovery/presentation/widgets/recovery_kit_down
 import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/theme/app_typography.dart';
 import 'package:safebox/shared/widgets/app_card.dart';
+import 'package:safebox/shared/widgets/app_snackbar.dart';
 import 'package:share_plus/share_plus.dart';
 
 class SharesScreen extends ConsumerStatefulWidget {
@@ -36,12 +37,14 @@ class _SharesScreenState extends ConsumerState<SharesScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(emergencySetupControllerProvider);
+
     if (!state.hasGenerated) {
       return Scaffold(
         appBar: AppBar(title: Text(context.l10n.sharesTitle)),
         body: Center(child: Text(context.l10n.emergencyNotConfigured)),
       );
     }
+
     final shares = state.shares;
     final threshold = state.generatedThreshold;
 
@@ -265,13 +268,10 @@ class _SharesScreenState extends ConsumerState<SharesScreen> {
   }
 
   void _toast(String message, {bool isError = false}) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: isError
-            ? Theme.of(context).colorScheme.errorContainer
-            : Theme.of(context).colorScheme.primaryContainer,
-      ),
+    AppSnackBar.show(
+      context,
+      message,
+      type: isError ? AppSnackBarType.error : AppSnackBarType.info,
     );
   }
 }

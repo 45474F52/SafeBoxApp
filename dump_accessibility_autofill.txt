@@ -1,0 +1,4421 @@
+// === FILE: .\safebox\pubspec.yaml ===
+name: safebox
+description: "Modern password manager and secure storage with P2P sinchronization."
+
+publish_to: 'none'
+version: 2.6.4
+
+platforms:
+  android:
+  windows:
+  linux:
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  archive: ^4.7.1
+  bip39: ^1.0.6
+  convert: ^3.1.2
+  crypto: ^3.0.3
+  csv: ^8.0.0
+  desktop_drop: ^0.7.1
+  file_picker: ^12.0.0
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_native_splash: ^2.4.7
+  flutter_riverpod: ^3.5.0
+  flutter_screenshot_blocker: ^1.0.4
+  flutter_secure_storage: ^11.0.0
+  freezed_annotation: ^3.1.0
+  go_router: ^18.1.4
+  hashlib: ^2.4.2
+  hotkey_manager: ^0.4.1
+  http: ^1.5.0
+  intl: ^0.20.2
+  json_annotation: ^4.12.0
+  local_auth: ^3.0.2
+  local_auth_android: ^2.0.9
+  local_auth_platform_interface: ^1.1.0
+  local_notifier: ^0.1.6
+  mobile_scanner: ^7.2.0
+  otp: ^3.2.0
+  path_provider: ^2.1.2
+  pointycastle: ^3.9.1
+  qr_flutter: ^4.1.0
+  riverpod: ^3.5.0
+  share_plus: ^13.3.0
+  shelf: ^1.4.2
+  shelf_router: ^1.1.4
+  tray_manager: ^0.9.2
+  uuid: ^4.4.2
+  window_manager: ^0.7.2
+  material_ui: any
+  zxing2: ^0.2.4
+  local_auth_windows: ^2.0.2
+  pool: ^1.5.3
+  ffi: ^2.2.0
+  win32: ^6.4.0
+  safebox_bridge:
+    path: ../safebox_bridge
+  url_launcher: ^6.3.3
+  flutter_background_service: ^5.1.0
+  flutter_local_notifications: ^23.2.0
+  workmanager: ^0.10.11
+  pdf: ^3.14.0
+dev_dependencies:
+  build_runner: ^2.17.1
+  flutter_launcher_icons: ^0.14.4
+  flutter_lints: ^6.0.0
+  freezed: ^4.0.3
+  json_serializable: ^6.15.2
+  yaml: ^3.1.3
+
+flutter:
+  uses-material-design: true
+  generate: true
+  assets:
+    - assets/files/
+    - assets/icons/
+
+// === END: .\safebox\pubspec.yaml ===
+
+// === FILE: .\safebox\lib\main.dart ===
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_native_splash/flutter_native_splash.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hotkey_manager/hotkey_manager.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:safebox/app/app.dart';
+import 'package:safebox/app/providers/app_overrides.dart';
+import 'package:safebox/app/providers/contracts.dart';
+import 'package:safebox/app/providers/providers.dart';
+import 'package:safebox/app/router/app_router.dart';
+import 'package:safebox/core/logging/app_logger.dart';
+import 'package:safebox/core/platform/notification_l10n.dart';
+import 'package:safebox/core/utils/platform_extensions.dart';
+import 'package:safebox/data/autofill/instance_lock.dart';
+import 'package:safebox/data/notifications/notification_background_worker.dart';
+import 'package:safebox/data/platform/notification_service.dart';
+import 'package:safebox/data/sync/background_receiver.dart';
+import 'package:safebox/domain/session/app_foreground.dart';
+import 'package:safebox/features/autofill/application/autofill_controller.dart';
+import 'package:window_manager/window_manager.dart' as native;
+
+Future<void> _setMinWindowSize() async {
+  final window = native.WindowManager.instance.getCurrent();
+  if (window == null) {
+    AppLogger.warning('Set min window size error: current window is empty.');
+    return;
+  }
+  window.minimumSize = const Size(360, 500).toNative();
+}
+
+Future<void> _guarded(
+  String label,
+  Future<void> Function() op, {
+  Duration timeout = const Duration(seconds: 5),
+}) async {
+  try {
+    await op().timeout(timeout);
+  } on TimeoutException {
+    AppLogger.warning('$label timed out after ${timeout.inSeconds}s');
+  } catch (e) {
+    AppLogger.warning('$label failed (${e.runtimeType})');
+  }
+}
+
+Future<void> _initMobileUi(ProviderContainer container) async {
+  await _guarded(
+    'setPreferredOrientations',
+    () => SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]),
+  );
+
+  bool screenshotProtectionEnabled = true;
+  try {
+    final settings = await container.read(settingsRepositoryProvider).get();
+    screenshotProtectionEnabled = settings.screenshotProtectionEnabled;
+  } catch (e) {
+    AppLogger.error('Settings load at boot failed (${e.runtimeType})');
+  }
+
+  await _guarded(
+    'screenshotProtection',
+    () => container
+        .read(screenshotProtectionProvider)
+        .setEnabled(screenshotProtectionEnabled),
+  );
+}
+
+Future<void> _initDesktopUi(
+  ProviderContainer container, {
+  required bool startInTray,
+}) async {
+  container.listen(trayServiceProvider, (_, _) {});
+  await _guarded('tray init', () => container.read(trayServiceProvider).init());
+  await _guarded('hotkey cleanup', () => hotKeyManager.unregisterAll());
+  await _guarded('min window size', _setMinWindowSize);
+  if (startInTray) {
+    await _guarded('start in tray', () async {
+      final window = native.WindowManager.instance.getCurrent();
+      window?.hide();
+    });
+  }
+}
+
+Future<void> _initBackgroundServices(ProviderContainer container) async {
+  if (Platform.isAndroid) {
+    bool initialized = false;
+    try {
+      initialized = await BackgroundServiceManager.initialize().timeout(
+        const Duration(seconds: 5),
+      );
+    } on TimeoutException {
+      AppLogger.warning('Background service init timed out');
+    } catch (e) {
+      AppLogger.warning('Background service init failed (${e.runtimeType})');
+    }
+    if (initialized) {
+      try {
+        final settings = await container.read(settingsRepositoryProvider).get();
+        if (settings.crossDeviceAutofillBackgroundEnabled) {
+          unawaited(BackgroundServiceManager.start());
+        }
+      } catch (e) {
+        AppLogger.warning('Background service start failed (${e.runtimeType})');
+      }
+    }
+    await _guarded(
+      'notification worker init',
+      NotificationBackgroundWorker.initialize,
+    );
+  }
+
+  await _guarded(
+    'notification setup',
+    () => container
+        .read(notificationServiceProvider)
+        .setup(
+          // Локаль читается на каждый вызов — смена языка применяется сразу.
+          l10n: (key, args) => resolveNotificationL10n(
+            container.read(appLocaleProvider) ??
+                PlatformDispatcher.instance.locale,
+            key,
+            args,
+          ),
+          onOpenSyncReport: () =>
+              container.read(appRouterProvider).go('/vault/sync'),
+          settings: container.read(settingsRepositoryProvider),
+          isAppInBackground: () => !container.read(appForegroundProvider),
+        ),
+  );
+}
+
+Future<void> main(List<String> args) async {
+  final binding = WidgetsFlutterBinding.ensureInitialized();
+  final startInTray = args.contains('--tray');
+  final instance = Platform.environment['SAFEBOX_INSTANCE'] ?? '';
+  final base = await getApplicationSupportDirectory();
+  final supportDir = instance.isEmpty
+      ? base
+      : Directory('${base.path}${Platform.pathSeparator}$instance');
+  if (!await supportDir.exists()) await supportDir.create(recursive: true);
+
+  if (PlatformExtensions.isDesktop) {
+    if (!await acquireInstanceLock(supportDir)) {
+      await wakeExistingInstance();
+      exit(0);
+    }
+  }
+
+  final container = ProviderContainer(
+    overrides: [
+      appSupportDirProvider.overrideWithValue(supportDir),
+      ...appOverrides,
+    ],
+  );
+
+  if (PlatformExtensions.isMobile) {
+    FlutterNativeSplash.preserve(widgetsBinding: binding);
+    await _initMobileUi(container);
+  } else if (PlatformExtensions.isDesktop) {
+    await _initDesktopUi(container, startInTray: startInTray);
+  }
+
+  container.listen(autofillControllerProvider, (_, _) {});
+
+  runApp(
+    UncontrolledProviderScope(container: container, child: const SafeBoxApp()),
+  );
+
+  binding.addPostFrameCallback((_) {
+    unawaited(_initBackgroundServices(container));
+  });
+}
+
+// === END: .\safebox\lib\main.dart ===
+
+// === FILE: .\safebox\lib\core\utils\autofill_host.dart ===
+String autofillHost(String raw) {
+  var value = raw.trim();
+  if (value.isEmpty || value.length > 2048) return '';
+
+  final scheme = value.indexOf('://');
+  if (scheme >= 0) value = value.substring(scheme + 3);
+
+  for (final separator in const ['/', '?', '#']) {
+    final index = value.indexOf(separator);
+    if (index >= 0) value = value.substring(0, index);
+  }
+
+  final at = value.lastIndexOf('@');
+  if (at >= 0) value = value.substring(at + 1);
+
+  if (value.startsWith('[')) {
+    final end = value.indexOf(']');
+    if (end < 0) return '';
+    value = value.substring(1, end);
+  } else {
+    final colon = value.indexOf(':');
+    if (colon >= 0) value = value.substring(0, colon);
+  }
+
+  var host = value.toLowerCase();
+  if (host.startsWith('www.')) host = host.substring(4);
+  if (host.isEmpty || host.length > 253) return '';
+  if (!RegExp(r'^[a-z0-9.\-]+$').hasMatch(host)) return '';
+  if (host.startsWith('.') || host.endsWith('.') || host.contains('..')) {
+    return '';
+  }
+  return host;
+}
+
+// === END: .\safebox\lib\core\utils\autofill_host.dart ===
+
+// === FILE: .\safebox\lib\data\platform\autofill_sync_channel.dart ===
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:safebox/core/crypto/vault_key.dart';
+import 'package:safebox/core/logging/app_logger.dart';
+
+abstract interface class AutofillSyncChannel {
+  Future<void> updateVaultKey(VaultKey key, {required String vaultDir});
+
+  Future<void> clearVaultKey();
+
+  Future<void> invalidateCache();
+
+  /// Статусное уведомление: строки уже локализованы в Dart (ARB).
+  Future<void> showNotification({
+    required int id,
+    required String title,
+    required String body,
+    bool openApp = false,
+    bool highPriority = false,
+  });
+
+  /// Pending lookup, сохранённый native, когда Dart был недоступен.
+  Future<PendingAutofillLookup?> consumePendingLookup();
+
+  Stream<AutofillSaveRequest> get saveRequests;
+
+  Stream<void> get unlockRequests;
+
+  Stream<CrossDeviceAutofillLookupRequest> get crossDeviceLookupRequests;
+}
+
+class AutofillSaveRequest {
+  const AutofillSaveRequest({
+    required this.webDomain,
+    required this.username,
+    required this.password,
+  });
+
+  final String webDomain;
+  final String username;
+  final String password;
+}
+
+/// Запрос фонового cross-device lookup от native AutofillService.
+class CrossDeviceAutofillLookupRequest {
+  const CrossDeviceAutofillLookupRequest({
+    required this.url,
+    required this.host,
+    required this.requestId,
+  });
+
+  final String url;
+  final String host;
+  final String requestId;
+}
+
+class PendingAutofillLookup {
+  const PendingAutofillLookup({required this.host, required this.requestId});
+
+  final String host;
+  final String requestId;
+}
+
+final class MethodChannelAutofillSync implements AutofillSyncChannel {
+  static const _channelName = 'safebox/autofill';
+
+  final _channel = const MethodChannel(_channelName);
+  final _saveController = StreamController<AutofillSaveRequest>.broadcast();
+  final _unlockController = StreamController<void>.broadcast();
+  final _crossDeviceController =
+      StreamController<CrossDeviceAutofillLookupRequest>.broadcast();
+
+  MethodChannelAutofillSync() {
+    _channel.setMethodCallHandler(_handleMethod);
+  }
+
+  @override
+  Stream<AutofillSaveRequest> get saveRequests => _saveController.stream;
+
+  @override
+  Stream<void> get unlockRequests => _unlockController.stream;
+
+  @override
+  Stream<CrossDeviceAutofillLookupRequest> get crossDeviceLookupRequests =>
+      _crossDeviceController.stream;
+
+  @override
+  Future<void> updateVaultKey(VaultKey key, {required String vaultDir}) async {
+    try {
+      await _channel.invokeMethod('updateVaultKey', {
+        'vaultKey': base64Encode(key.bytes),
+        'vaultDir': vaultDir,
+      });
+    } catch (e) {
+      AppLogger.error(
+        'Autofill sync: updateVaultKey failed (${e.runtimeType})',
+      );
+    }
+  }
+
+  @override
+  Future<void> clearVaultKey() async {
+    try {
+      await _channel.invokeMethod('clearVaultKey');
+    } catch (e) {
+      AppLogger.error('Autofill sync: clearVaultKey failed (${e.runtimeType})');
+    }
+  }
+
+  @override
+  Future<void> invalidateCache() async {
+    try {
+      await _channel.invokeMethod('invalidateCache');
+    } catch (e) {
+      AppLogger.error(
+        'Autofill sync: invalidateCache failed (${e.runtimeType})',
+      );
+    }
+  }
+
+  @override
+  Future<void> showNotification({
+    required int id,
+    required String title,
+    required String body,
+    bool openApp = false,
+    bool highPriority = false,
+  }) async {
+    try {
+      await _channel.invokeMethod('showAutofillNotification', {
+        'id': id,
+        'title': title,
+        'body': body,
+        'openApp': openApp,
+        'highPriority': highPriority,
+      });
+    } catch (e) {
+      AppLogger.warning(
+        'Autofill sync: notification failed (${e.runtimeType})',
+      );
+    }
+  }
+
+  @override
+  Future<PendingAutofillLookup?> consumePendingLookup() async {
+    try {
+      final answer = await _channel.invokeMethod<Map<dynamic, dynamic>>(
+        'consumePendingCrossDeviceAutofillLookup',
+      );
+      if (answer == null || answer['found'] != true) return null;
+      final host = answer['host'] as String? ?? '';
+      if (host.isEmpty) return null;
+      return PendingAutofillLookup(
+        host: host,
+        requestId: answer['requestId'] as String? ?? '',
+      );
+    } catch (e) {
+      AppLogger.warning(
+        'Autofill sync: pending lookup failed (${e.runtimeType})',
+      );
+      return null;
+    }
+  }
+
+  /// Ответ обязан быть быстрым: реальная работа уходит в стрим.
+  Future<dynamic> _handleMethod(MethodCall call) async {
+    switch (call.method) {
+      case 'requestSave':
+        final args = call.arguments as Map;
+        _saveController.add(
+          AutofillSaveRequest(
+            webDomain: args['webDomain'] as String? ?? '',
+            username: args['username'] as String? ?? '',
+            password: args['password'] as String? ?? '',
+          ),
+        );
+      case 'requestUnlock':
+        _unlockController.add(null);
+      case 'startCrossDeviceAutofillLookup':
+        final args = call.arguments as Map?;
+        final host = args?['host'] as String? ?? '';
+        final url = args?['url'] as String? ?? host;
+        if (host.isEmpty || _crossDeviceController.isClosed) {
+          return {'status': 'unavailable'};
+        }
+        _crossDeviceController.add(
+          CrossDeviceAutofillLookupRequest(
+            url: url,
+            host: host,
+            requestId: args?['requestId'] as String? ?? '',
+          ),
+        );
+        return {'status': 'started'};
+    }
+    return null;
+  }
+}
+
+final class NoopAutofillSync implements AutofillSyncChannel {
+  @override
+  Future<void> updateVaultKey(VaultKey key, {required String vaultDir}) async {}
+
+  @override
+  Future<void> clearVaultKey() async {}
+
+  @override
+  Future<void> invalidateCache() async {}
+
+  @override
+  Future<void> showNotification({
+    required int id,
+    required String title,
+    required String body,
+    bool openApp = false,
+    bool highPriority = false,
+  }) async {}
+
+  @override
+  Future<PendingAutofillLookup?> consumePendingLookup() async => null;
+
+  @override
+  Stream<AutofillSaveRequest> get saveRequests => const Stream.empty();
+
+  @override
+  Stream<void> get unlockRequests => const Stream.empty();
+
+  @override
+  Stream<CrossDeviceAutofillLookupRequest> get crossDeviceLookupRequests =>
+      const Stream.empty();
+}
+
+// === END: .\safebox\lib\data\platform\autofill_sync_channel.dart ===
+
+// === FILE: .\safebox\lib\data\autofill\cross_device_autofill_service.dart ===
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:safebox/core/crypto/sync_crypto.dart';
+import 'package:safebox/core/error/sync_exception.dart';
+import 'package:safebox/core/logging/app_logger.dart';
+import 'package:safebox/core/utils/autofill_host.dart';
+import 'package:safebox/core/utils/sensitive.dart';
+import 'package:safebox/data/mappers/cross_device_autofill_dto.dart';
+import 'package:safebox/data/mappers/sync_protocol_dto.dart';
+import 'package:safebox/data/sync/discovery/discovery_service_impl.dart';
+import 'package:safebox/data/sync/pairing/pairing_service_impl.dart';
+import 'package:safebox/data/sync/transport/sync_http_client.dart';
+import 'package:safebox/data/sync/transport/sync_protocol.dart';
+import 'package:safebox/data/sync/transport/sync_session_registry.dart';
+import 'package:safebox/domain/autofill/autofill_remote_result.dart';
+import 'package:safebox/domain/autofill/cross_device_autofill_contracts.dart';
+import 'package:safebox/domain/autofill/cross_device_autofill_status.dart';
+import 'package:safebox/domain/entities/audit_event.dart';
+import 'package:safebox/domain/entities/peer.dart';
+import 'package:safebox/domain/repositories/audit_log_repository.dart';
+import 'package:safebox/domain/repositories/paired_devices_repository.dart';
+import 'package:safebox/domain/repositories/settings_repository.dart';
+import 'package:safebox/domain/sync/discovery_service.dart';
+import 'package:uuid/uuid.dart';
+
+/// Fallback autofill поверх существующего sync-транспорта.
+///
+/// Устойчивость к переходам пира (lock/unlock, перезапуск, фоновый приёмник):
+/// endpoint всегда берётся из актуального снимка discovery; при 409/refused
+/// мёртвая сессия выбрасывается и выполняется тихий reconnect доверенного
+/// пира (без SAS), затем запрос повторяется вторым проходом.
+final class CrossDeviceAutofillService implements CrossDeviceAutofillLookup {
+  CrossDeviceAutofillService({
+    required SettingsRepository settings,
+    required PairedDevicesRepository paired,
+    required SyncSessionRegistry registry,
+    required SyncHttpClient client,
+    required SyncCrypto crypto,
+    required AuditLogRepository audit,
+    required PairingServiceImpl pairing,
+    required DiscoveryService discovery,
+    required bool Function() isUnlocked,
+    void Function(CrossDeviceAutofillStatus status)? onStatus,
+  }) : _settings = settings,
+       _paired = paired,
+       _registry = registry,
+       _client = client,
+       _crypto = crypto,
+       _audit = audit,
+       _pairing = pairing,
+       _discovery = discovery,
+       _isUnlocked = isUnlocked,
+       _onStatus = onStatus;
+
+  final SettingsRepository _settings;
+  final PairedDevicesRepository _paired;
+  final SyncSessionRegistry _registry;
+  final SyncHttpClient _client;
+  final SyncCrypto _crypto;
+  final AuditLogRepository _audit;
+  final PairingServiceImpl _pairing;
+  final DiscoveryService _discovery;
+  final bool Function() _isUnlocked;
+  final void Function(CrossDeviceAutofillStatus status)? _onStatus;
+
+  static const _discoverySnapshotTimeout = Duration(seconds: 2);
+  static const _maxAttemptsPerPass = 2;
+
+  @override
+  Future<AutofillRemoteResult?> lookup(String url) async =>
+      (await request(url)).result;
+
+  @override
+  Future<CrossDeviceAutofillOutcome> request(String url) async {
+    final host = autofillHost(url);
+    final outcome = await _request(host);
+    await _report(host, outcome);
+    return outcome;
+  }
+
+  /// Освобождает ресурсы (вызывается из ref.onDispose биндинга).
+  void dispose() {
+    _client.close();
+  }
+
+  Future<CrossDeviceAutofillOutcome> _request(String host) async {
+    if (host.isEmpty) {
+      return const CrossDeviceAutofillOutcome(
+        reason: CrossDeviceAutofillReason.protocol,
+      );
+    }
+    if (!_isUnlocked()) {
+      return const CrossDeviceAutofillOutcome(
+        reason: CrossDeviceAutofillReason.locked,
+      );
+    }
+
+    final settings = await _settings.get();
+    if (!settings.crossDeviceAutofillEnabled) {
+      return const CrossDeviceAutofillOutcome(
+        reason: CrossDeviceAutofillReason.disabled,
+      );
+    }
+
+    final deadline = DateTime.now().add(SyncProtocol.autofillLookupTimeout);
+    final identity = await _crypto.identity();
+
+    var peers = await _activePeers();
+    if (peers.isEmpty) {
+      return const CrossDeviceAutofillOutcome(
+        reason: CrossDeviceAutofillReason.noSession,
+      );
+    }
+
+    await _log(
+      AuditEventType.crossDeviceAutofillRequest,
+      'url=$host, peers=${peers.length}',
+    );
+
+    var outcome = await _race(
+      peers,
+      host,
+      const Uuid().v4(),
+      identity.fingerprint,
+      deadline,
+    );
+
+    // Второй проход: на первом мёртвые сессии были выброшены (_dropStale),
+    // теперь _activePeers выполнит тихий reconnect по свежему снимку.
+    final retryable =
+        outcome.reason == CrossDeviceAutofillReason.noSession ||
+        outcome.reason == CrossDeviceAutofillReason.network;
+    if (retryable && _isUnlocked() && DateTime.now().isBefore(deadline)) {
+      final refreshed = await _activePeers();
+      if (refreshed.isNotEmpty) {
+        AppLogger.info(
+          'Autofill: second pass after ${outcome.reason.wire}, '
+          'peers=${refreshed.length}',
+        );
+        final second = await _race(
+          refreshed,
+          host,
+          const Uuid().v4(),
+          identity.fingerprint,
+          deadline,
+        );
+        if (second.result != null ||
+            _priority(second.reason) > _priority(outcome.reason)) {
+          outcome = second;
+        }
+      }
+    }
+
+    if (!_isUnlocked()) {
+      return const CrossDeviceAutofillOutcome(
+        reason: CrossDeviceAutofillReason.locked,
+      );
+    }
+    return outcome;
+  }
+
+  /// Доверенные устройства + сверка endpoint'а с актуальным снимком discovery.
+  Future<List<_PeerTarget>> _activePeers() async {
+    final devices = await _paired.getAll();
+    if (devices.isEmpty) return const [];
+
+    final discovered = await _discoverySnapshot();
+    final byFingerprint = {
+      for (final peer in discovered) peer.fingerprint: peer,
+    };
+
+    final result = <_PeerTarget>[];
+    for (final device in devices) {
+      if (result.length >= SyncProtocol.maxAutofillLookupPeers) break;
+      final peer = byFingerprint[device.fingerprint];
+      var record = _registry.confirmedByFingerprint(device.fingerprint);
+
+      if (peer != null &&
+          (record == null ||
+              record.ip != peer.ip ||
+              record.port != peer.port)) {
+        record = await _silentRepair(peer);
+      }
+
+      if (record == null) continue;
+      if (record.channel.isDestroyed) continue;
+      if (record.remotePublicKeyBase64 != device.publicKeyBase64) continue;
+      if (!SyncProtocol.isValidPort(record.port)) continue;
+      result.add(_PeerTarget(alias: device.alias, record: record, peer: peer));
+    }
+    return result;
+  }
+
+  /// Синхронный снимок: не ждём следующего изменения сети (анонсы
+  /// идентичны → стрим молчит). Fallback — разовая подписка на стрим.
+  Future<List<Peer>> _discoverySnapshot() async {
+    final impl = _discovery;
+    if (impl is DiscoveryServiceImpl) {
+      try {
+        return await impl.snapshot();
+      } catch (e) {
+        AppLogger.warning(
+          'Autofill discovery snapshot failed (${e.runtimeType})',
+        );
+        return const [];
+      }
+    }
+    try {
+      return await _discovery.peers.first.timeout(
+        _discoverySnapshotTimeout,
+        onTimeout: () => const <Peer>[],
+      );
+    } catch (_) {
+      return const <Peer>[];
+    }
+  }
+
+  Future<SyncSessionRecord?> _silentRepair(Peer peer) async {
+    try {
+      await _pairing.ensurePaired(peer, force: true, silent: true);
+      return _registry.confirmedByFingerprint(peer.fingerprint);
+    } on SyncNotTrustedException {
+      return null;
+    } catch (e) {
+      // Warning, а не debug: именно здесь раньше молча умирал reconnect.
+      AppLogger.warning(
+        'Autofill silent repair failed for ${peer.alias} (${e.runtimeType})',
+      );
+      return null;
+    }
+  }
+
+  /// Мёртвая сессия убирается сразу: следующий проход выполнит reconnect.
+  void _dropStale(String fingerprint) {
+    _registry.dropByFingerprint(fingerprint);
+  }
+
+  Future<CrossDeviceAutofillOutcome> _race(
+    List<_PeerTarget> peers,
+    String host,
+    String requestId,
+    String fingerprint,
+    DateTime deadline,
+  ) {
+    final completer = Completer<CrossDeviceAutofillOutcome>();
+    var remaining = peers.length;
+    var worst = CrossDeviceAutofillReason.notFound;
+    Timer? timer;
+
+    void finish(CrossDeviceAutofillOutcome outcome) {
+      if (completer.isCompleted) return;
+      timer?.cancel();
+      completer.complete(outcome);
+    }
+
+    void settle(CrossDeviceAutofillReason reason) {
+      if (completer.isCompleted) return;
+      if (_priority(reason) > _priority(worst)) worst = reason;
+      remaining--;
+      if (remaining == 0) {
+        finish(CrossDeviceAutofillOutcome(reason: worst));
+      }
+    }
+
+    final left = deadline.difference(DateTime.now());
+    if (left <= Duration.zero) {
+      return Future.value(
+        const CrossDeviceAutofillOutcome(
+          reason: CrossDeviceAutofillReason.timeout,
+        ),
+      );
+    }
+    timer = Timer(
+      left,
+      () => finish(
+        const CrossDeviceAutofillOutcome(
+          reason: CrossDeviceAutofillReason.timeout,
+        ),
+      ),
+    );
+
+    for (final peer in peers) {
+      unawaited(
+        _query(peer, host, requestId, fingerprint, deadline).then(
+          (outcome) {
+            if (completer.isCompleted) return;
+            if (outcome.result != null) {
+              finish(outcome);
+              return;
+            }
+            settle(outcome.reason);
+          },
+          onError: (Object e) {
+            AppLogger.debug('Autofill peer failed (${e.runtimeType})');
+            settle(CrossDeviceAutofillReason.error);
+          },
+        ),
+      );
+    }
+
+    return completer.future;
+  }
+
+  Future<CrossDeviceAutofillOutcome> _query(
+    _PeerTarget target,
+    String host,
+    String requestId,
+    String fingerprint,
+    DateTime deadline,
+  ) async {
+    var record = target.record;
+    var last = const CrossDeviceAutofillOutcome(
+      reason: CrossDeviceAutofillReason.error,
+    );
+    for (var attempt = 0; attempt < _maxAttemptsPerPass; attempt++) {
+      last = await _attempt(record, host, requestId, fingerprint, deadline);
+      if (last.result != null) return last;
+      final retryable =
+          last.reason == CrossDeviceAutofillReason.noSession ||
+          last.reason == CrossDeviceAutofillReason.network;
+      final peer = target.peer;
+      if (!retryable || peer == null || attempt == _maxAttemptsPerPass - 1) {
+        return last;
+      }
+      final fresh = await _silentRepair(peer);
+      if (fresh == null) return last;
+      record = fresh;
+    }
+    return last;
+  }
+
+  Future<CrossDeviceAutofillOutcome> _attempt(
+    SyncSessionRecord record,
+    String host,
+    String requestId,
+    String fingerprint,
+    DateTime deadline,
+  ) async {
+    try {
+      final left = deadline.difference(DateTime.now());
+      if (left <= Duration.zero) {
+        return const CrossDeviceAutofillOutcome(
+          reason: CrossDeviceAutofillReason.timeout,
+        );
+      }
+      if (record.channel.isDestroyed || !_isUnlocked()) {
+        return const CrossDeviceAutofillOutcome(
+          reason: CrossDeviceAutofillReason.noSession,
+        );
+      }
+
+      final sealed = record.channel.seal(
+        utf8.encode(
+          jsonEncode(
+            CrossDeviceAutofillLookupRequestDto(
+              url: host,
+              requestId: requestId,
+            ).toJson(),
+          ),
+        ),
+        route: SyncProtocol.aadAutofillLookupRequest,
+      );
+
+      final answer = SyncEnvelopeDto.fromJson(
+        await _client.postJson(
+          record.ip,
+          record.port,
+          SyncProtocol.routeAutofillLookup,
+          SyncEnvelopeDto(
+            sessionId: record.sessionId,
+            fingerprint: fingerprint,
+            iv: base64Encode(sealed.iv),
+            data: base64Encode(sealed.cipherText),
+          ).toJson(),
+          timeout: left,
+        ),
+      );
+      if (answer.sessionId != record.sessionId) {
+        return const CrossDeviceAutofillOutcome(
+          reason: CrossDeviceAutofillReason.protocol,
+        );
+      }
+
+      final plain = record.channel.open(
+        SyncSealedPayload(
+          iv: base64Decode(answer.iv),
+          cipherText: base64Decode(answer.data),
+        ),
+        route: SyncProtocol.aadAutofillLookupResponse,
+      );
+      final dto = CrossDeviceAutofillLookupResponseDto.fromJson(
+        syncJsonMap(jsonDecode(utf8.decode(plain))),
+      );
+      if (!dto.found) {
+        return const CrossDeviceAutofillOutcome(
+          reason: CrossDeviceAutofillReason.notFound,
+        );
+      }
+
+      final id = dto.id;
+      final login = dto.login;
+      final password = dto.password;
+      if (id == null || id.isEmpty || id.length > 128) {
+        return const CrossDeviceAutofillOutcome(
+          reason: CrossDeviceAutofillReason.protocol,
+        );
+      }
+      if (login == null || login.length > 1024) {
+        return const CrossDeviceAutofillOutcome(
+          reason: CrossDeviceAutofillReason.protocol,
+        );
+      }
+      if (password == null || password.isEmpty || password.length > 4096) {
+        return const CrossDeviceAutofillOutcome(
+          reason: CrossDeviceAutofillReason.protocol,
+        );
+      }
+      if (!_isUnlocked()) {
+        return const CrossDeviceAutofillOutcome(
+          reason: CrossDeviceAutofillReason.locked,
+        );
+      }
+
+      final rawTitle = dto.title ?? '';
+      return CrossDeviceAutofillOutcome(
+        reason: CrossDeviceAutofillReason.found,
+        result: AutofillRemoteResult(
+          id: id,
+          title: rawTitle.length > 512 ? rawTitle.substring(0, 512) : rawTitle,
+          login: login,
+          password: Sensitive(password),
+          peerAlias: SyncProtocol.sanitizeAlias(record.alias),
+          host: host,
+        ),
+      );
+    } on SyncAutofillDeniedException {
+      return const CrossDeviceAutofillOutcome(
+        reason: CrossDeviceAutofillReason.denied,
+      );
+    } on SyncNotTrustedException {
+      return const CrossDeviceAutofillOutcome(
+        reason: CrossDeviceAutofillReason.denied,
+      );
+    } on SyncNoSessionException {
+      _dropStale(record.fingerprint);
+      return const CrossDeviceAutofillOutcome(
+        reason: CrossDeviceAutofillReason.noSession,
+      );
+    } on SyncTimeoutException {
+      return const CrossDeviceAutofillOutcome(
+        reason: CrossDeviceAutofillReason.timeout,
+      );
+    } on SyncNetworkException {
+      _dropStale(record.fingerprint);
+      return const CrossDeviceAutofillOutcome(
+        reason: CrossDeviceAutofillReason.network,
+      );
+    } on SyncNotRunningException {
+      _dropStale(record.fingerprint);
+      return const CrossDeviceAutofillOutcome(
+        reason: CrossDeviceAutofillReason.network,
+      );
+    } on SyncProtocolException {
+      return const CrossDeviceAutofillOutcome(
+        reason: CrossDeviceAutofillReason.protocol,
+      );
+    } on SyncCryptoException {
+      return const CrossDeviceAutofillOutcome(
+        reason: CrossDeviceAutofillReason.protocol,
+      );
+    } catch (e) {
+      AppLogger.debug('Autofill lookup peer error (${e.runtimeType})');
+      return const CrossDeviceAutofillOutcome(
+        reason: CrossDeviceAutofillReason.error,
+      );
+    }
+  }
+
+  int _priority(CrossDeviceAutofillReason reason) => switch (reason) {
+    CrossDeviceAutofillReason.denied => 5,
+    CrossDeviceAutofillReason.protocol => 4,
+    CrossDeviceAutofillReason.network => 3,
+    CrossDeviceAutofillReason.error => 2,
+    CrossDeviceAutofillReason.noSession => 1,
+    _ => 0,
+  };
+
+  Future<void> _report(String host, CrossDeviceAutofillOutcome outcome) async {
+    final found = outcome.result != null;
+    final peerAlias = outcome.result?.peerAlias;
+    await _log(
+      AuditEventType.crossDeviceAutofillResult,
+      'found=$found, '
+      'peer=${peerAlias == null ? '-' : SyncProtocol.sanitizeAlias(peerAlias)}, '
+      'reason=${outcome.reason.wire}',
+    );
+    _onStatus?.call(
+      CrossDeviceAutofillStatus(
+        reason: outcome.reason,
+        host: host,
+        at: DateTime.now(),
+        peerAlias: peerAlias,
+        found: found,
+      ),
+    );
+  }
+
+  Future<void> _log(AuditEventType type, String details) async {
+    try {
+      await _audit.log(type, details: details);
+    } catch (e) {
+      AppLogger.warning('Autofill audit failed (${e.runtimeType})');
+    }
+  }
+}
+
+final class _PeerTarget {
+  const _PeerTarget({
+    required this.alias,
+    required this.record,
+    required this.peer,
+  });
+
+  final String alias;
+  final SyncSessionRecord record;
+  final Peer? peer;
+}
+
+// === END: .\safebox\lib\data\autofill\cross_device_autofill_service.dart ===
+
+// === FILE: .\safebox\lib\domain\autofill\autofill_remote_result.dart ===
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:safebox/core/utils/sensitive.dart';
+
+part 'autofill_remote_result.freezed.dart';
+
+/// Причина итога cross-device lookup. Уходит в аудит и в статус уведомления.
+enum CrossDeviceAutofillReason {
+  found,
+  disabled,
+  locked,
+  noSession,
+  notFound,
+  denied,
+  timeout,
+  network,
+  protocol,
+  error,
+}
+
+extension CrossDeviceAutofillReasonX on CrossDeviceAutofillReason {
+  String get wire => switch (this) {
+    CrossDeviceAutofillReason.found => 'found',
+    CrossDeviceAutofillReason.disabled => 'disabled',
+    CrossDeviceAutofillReason.locked => 'locked',
+    CrossDeviceAutofillReason.noSession => 'no_session',
+    CrossDeviceAutofillReason.notFound => 'not_found',
+    CrossDeviceAutofillReason.denied => 'denied',
+    CrossDeviceAutofillReason.timeout => 'timeout',
+    CrossDeviceAutofillReason.network => 'network',
+    CrossDeviceAutofillReason.protocol => 'protocol',
+    CrossDeviceAutofillReason.error => 'error',
+  };
+}
+
+/// Одна запись, полученная по уже шифрованному sync-каналу.
+@Freezed(toStringOverride: false)
+abstract class AutofillRemoteResult with _$AutofillRemoteResult {
+  const AutofillRemoteResult._();
+
+  const factory AutofillRemoteResult({
+    required String id,
+    required String title,
+    required String login,
+    required Sensitive<String> password,
+    required String peerAlias,
+    required String host,
+  }) = _AutofillRemoteResult;
+
+  @override
+  String toString() => 'AutofillRemoteResult(id: $id, host: $host)';
+}
+
+@Freezed(toStringOverride: false)
+abstract class CrossDeviceAutofillOutcome with _$CrossDeviceAutofillOutcome {
+  const CrossDeviceAutofillOutcome._();
+
+  const factory CrossDeviceAutofillOutcome({
+    required CrossDeviceAutofillReason reason,
+    AutofillRemoteResult? result,
+  }) = _CrossDeviceAutofillOutcome;
+
+  @override
+  String toString() => 'CrossDeviceAutofillOutcome($reason)';
+}
+
+// === END: .\safebox\lib\domain\autofill\autofill_remote_result.dart ===
+
+// === FILE: .\safebox\lib\domain\autofill\cross_device_autofill_contracts.dart ===
+import 'package:safebox/domain/autofill/autofill_remote_result.dart';
+
+/// Один id на весь lookup: каждое обновление статуса заменяет предыдущее.
+const kCrossDeviceAutofillNotificationId = 4101;
+
+/// Отдельный id для запроса подтверждения на принимающей стороне.
+const kCrossDeviceAutofillConfirmationNotificationId = 4102;
+
+abstract interface class CrossDeviceAutofillLookup {
+  /// Полный итог с причиной — нужен для уведомлений Android.
+  Future<CrossDeviceAutofillOutcome> request(String url);
+
+  /// Только результат — для desktop autofill.
+  Future<AutofillRemoteResult?> lookup(String url);
+}
+
+/// Локальное подтверждение на принимающем устройстве. Pure Dart.
+abstract interface class CrossDeviceAutofillConfirmationService {
+  Future<bool> requestConfirmation({
+    required String peerAlias,
+    required String host,
+    required Duration timeout,
+  });
+}
+
+// === END: .\safebox\lib\domain\autofill\cross_device_autofill_contracts.dart ===
+
+// === FILE: .\safebox\lib\domain\autofill\cross_device_autofill_status.dart ===
+import 'package:safebox/domain/autofill/autofill_remote_result.dart';
+
+/// Снимок последнего cross-device lookup для диагностики в настройках.
+final class CrossDeviceAutofillStatus {
+  const CrossDeviceAutofillStatus({
+    required this.reason,
+    required this.host,
+    required this.at,
+    this.peerAlias,
+    this.found = false,
+  });
+
+  final CrossDeviceAutofillReason reason;
+  final String host;
+  final DateTime at;
+  final String? peerAlias;
+  final bool found;
+}
+
+// === END: .\safebox\lib\domain\autofill\cross_device_autofill_status.dart ===
+
+// === FILE: .\safebox\lib\features\autofill\application\autofill_controller.dart ===
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/app/l10n/autofill_notification_l10n.dart';
+import 'package:safebox/app/providers/contracts.dart';
+import 'package:safebox/app/providers/providers.dart';
+import 'package:safebox/app/router/app_router.dart';
+import 'package:safebox/core/logging/app_logger.dart';
+import 'package:safebox/core/utils/autofill_host.dart';
+import 'package:safebox/core/utils/platform_extensions.dart';
+import 'package:safebox/core/utils/sensitive.dart';
+import 'package:safebox/data/autofill/named_pipe_server.dart';
+import 'package:safebox/data/platform/autofill_sync_channel.dart';
+import 'package:safebox/data/platform/notification_service.dart';
+import 'package:safebox/domain/autofill/autofill_remote_result.dart';
+import 'package:safebox/domain/autofill/cross_device_autofill_contracts.dart';
+import 'package:safebox/domain/entities/password_item.dart';
+import 'package:safebox/domain/session/session_state.dart';
+import 'package:safebox/features/settings/application/settings_controller.dart';
+import 'package:safebox_bridge/autofill_ipc.dart';
+import 'package:window_manager/window_manager.dart';
+
+enum AutofillStatus { disabled, stopped, running, error }
+
+final autofillControllerProvider =
+    NotifierProvider<AutofillController, AutofillStatus>(
+      AutofillController.new,
+    );
+
+final class AutofillController extends Notifier<AutofillStatus> {
+  AutofillIpcServer? _server;
+  StreamSubscription<AutofillSaveRequest>? _saveSub;
+  StreamSubscription<void>? _unlockSub;
+  StreamSubscription<CrossDeviceAutofillLookupRequest>? _crossDeviceSub;
+  DateTime? _lastUnlockAttempt;
+  bool _syncing = false;
+  bool _pending = false;
+  bool _shuttingDown = false;
+  bool _consumingPending = false;
+  final Set<String> _crossDeviceInFlight = <String>{};
+
+  @override
+  AutofillStatus build() {
+    ref.onDispose(() {
+      _server?.stop();
+      _deleteDiscovery();
+      _saveSub?.cancel();
+      _unlockSub?.cancel();
+      _crossDeviceSub?.cancel();
+    });
+
+    if (PlatformExtensions.isMobile) {
+      _setupMobileSync();
+      return AutofillStatus.disabled;
+    }
+
+    ref.listen(settingsControllerProvider, (_, _) => _sync());
+    ref.listen(sessionControllerProvider, (_, _) => _sync());
+    Future.microtask(_sync);
+    return AutofillStatus.stopped;
+  }
+
+  /// Полная остановка IPC перед завершением процесса (трей → «Выход»).
+  Future<void> shutdown() async {
+    _shuttingDown = true;
+    await _stop();
+  }
+
+  void _setupMobileSync() {
+    final sync = ref.read(autofillSyncProvider);
+    final vaultDir = ref.read(appSupportDirProvider).path;
+
+    _saveSub = sync.saveRequests.listen(_handleSaveRequest);
+    _unlockSub = sync.unlockRequests.listen((_) {
+      ref.read(appRouterProvider).go('/login');
+    });
+    _crossDeviceSub = sync.crossDeviceLookupRequests.listen((request) {
+      unawaited(
+        _runCrossDeviceLookup(
+          request.host.isNotEmpty ? request.host : request.url,
+        ),
+      );
+    });
+
+    ref.listen<SessionState>(sessionControllerProvider, (prev, next) async {
+      if (next is SessionUnlocked) {
+        await sync.updateVaultKey(next.key, vaultDir: vaultDir);
+        await sync.invalidateCache();
+        await _consumePendingLookup();
+      } else if (prev is SessionUnlocked) {
+        await sync.clearVaultKey();
+      }
+    }, fireImmediately: true);
+  }
+
+  Future<void> _consumePendingLookup() async {
+    if (_consumingPending) return;
+    if (ref.read(sessionControllerProvider) is! SessionUnlocked) return;
+    _consumingPending = true;
+    try {
+      final pending = await ref
+          .read(autofillSyncProvider)
+          .consumePendingLookup();
+      if (pending == null) return;
+      await _runCrossDeviceLookup(pending.host);
+    } catch (e) {
+      AppLogger.warning('Autofill pending lookup failed (${e.runtimeType})');
+    } finally {
+      _consumingPending = false;
+    }
+  }
+
+  /// Android: фоновый поиск + локальное сохранение + статус-уведомление.
+  Future<void> _runCrossDeviceLookup(String rawUrl) async {
+    final host = autofillHost(rawUrl);
+    if (host.isEmpty) return;
+    if (!_crossDeviceInFlight.add(host)) return;
+
+    try {
+      final texts = autofillNotificationTexts(ref.read(appLocaleProvider));
+
+      if (ref.read(sessionControllerProvider) is! SessionUnlocked) {
+        await _notify(
+          texts.unavailableTitle,
+          texts.unavailableBody,
+          openApp: true,
+        );
+        return;
+      }
+
+      final settings = await ref.read(settingsRepositoryProvider).get();
+      if (!settings.crossDeviceAutofillEnabled) {
+        await _notify(texts.disabledTitle, texts.disabledBody, openApp: true);
+        return;
+      }
+
+      await _notify(texts.searchingTitle, texts.searchingBody);
+
+      final outcome = await ref
+          .read(crossDeviceAutofillLookupProvider)
+          .request(host);
+
+      final result = outcome.result;
+      if (result != null) {
+        final saved = await _persistRemote(result);
+        if (saved == null) {
+          await _notify(texts.failedTitle, texts.hostBody(host));
+          return;
+        }
+        await _notify(texts.addedTitle, texts.addedBody);
+        return;
+      }
+
+      switch (outcome.reason) {
+        case CrossDeviceAutofillReason.notFound:
+          await _notify(texts.notFoundTitle, texts.hostBody(host));
+        case CrossDeviceAutofillReason.denied:
+          await _notify(texts.deniedTitle, texts.hostBody(host));
+        case CrossDeviceAutofillReason.timeout:
+          await _notify(texts.noAnswerTitle, texts.hostBody(host));
+        case CrossDeviceAutofillReason.locked:
+          await _notify(
+            texts.unavailableTitle,
+            texts.unavailableBody,
+            openApp: true,
+          );
+        case CrossDeviceAutofillReason.disabled:
+          await _notify(texts.disabledTitle, texts.disabledBody, openApp: true);
+        case CrossDeviceAutofillReason.noSession:
+          await _notify(
+            texts.unavailableTitle,
+            texts.unavailableBody,
+            openApp: true,
+          );
+        case CrossDeviceAutofillReason.found:
+        case CrossDeviceAutofillReason.network:
+        case CrossDeviceAutofillReason.protocol:
+        case CrossDeviceAutofillReason.error:
+          await _notify(texts.failedTitle, texts.hostBody(host));
+      }
+    } catch (e) {
+      AppLogger.error('Cross-device autofill failed (${e.runtimeType})');
+    } finally {
+      _crossDeviceInFlight.remove(host);
+    }
+  }
+
+  Future<void> _notify(String title, String body, {bool openApp = false}) => ref
+      .read(notificationServiceProvider)
+      .showAutofill(
+        id: kCrossDeviceAutofillNotificationId,
+        title: title,
+        body: body,
+        openApp: openApp,
+      );
+
+  /// Сохранение remote-записи локально. Новый локальный id (remote id не
+  /// переиспользуется — иначе конфликт identity/vector clock при sync).
+  Future<PasswordItem?> _persistRemote(AutofillRemoteResult remote) async {
+    if (ref.read(sessionControllerProvider) is! SessionUnlocked) return null;
+
+    try {
+      final repo = ref.read(passwordsRepositoryProvider);
+      final host = autofillHost(remote.host);
+      if (host.isEmpty) return null;
+
+      final items = await repo.getAll();
+      for (final item in items) {
+        if (item.deletedAt != null) continue;
+        if (!AutofillMatcher.matches(host, item.url)) continue;
+        if (item.login != remote.login) continue;
+        return item; // дубль не создаём
+      }
+
+      final item = PasswordItem.create(
+        login: remote.login,
+        password: Sensitive(remote.password.value),
+        url: host,
+        title: remote.title.isNotEmpty
+            ? remote.title
+            : (remote.login.isNotEmpty ? remote.login : host),
+      );
+
+      await repo.add(item);
+      await ref.read(autofillSyncProvider).invalidateCache();
+      return item;
+    } catch (e) {
+      AppLogger.error('Autofill remote save failed (${e.runtimeType})');
+      return null;
+    }
+  }
+
+  Future<void> _handleSaveRequest(AutofillSaveRequest req) async {
+    if (ref.read(sessionControllerProvider) is! SessionUnlocked) {
+      ref.read(appRouterProvider).go('/login');
+      return;
+    }
+    if (req.password.isEmpty) return;
+
+    final item = PasswordItem.create(
+      login: req.username,
+      password: Sensitive(req.password),
+      url: req.webDomain,
+      title: req.webDomain.isNotEmpty ? req.webDomain : req.username,
+    );
+
+    try {
+      await ref.read(passwordsRepositoryProvider).add(item);
+      await ref.read(autofillSyncProvider).invalidateCache();
+    } catch (e) {
+      AppLogger.error('Autofill save failed (${e.runtimeType})');
+    }
+  }
+
+  Future<void> _sync() async {
+    if (_shuttingDown) return;
+    if (_syncing) {
+      _pending = true;
+      return;
+    }
+
+    _syncing = true;
+    try {
+      do {
+        _pending = false;
+        if (_shuttingDown) return;
+
+        final enabled =
+            ref.read(settingsControllerProvider).value?.autofillEnabled ??
+            false;
+        final want = enabled;
+
+        if (want && _server == null) {
+          await _start();
+        } else if (!want && _server != null) {
+          await _stop();
+        }
+
+        state = _server != null
+            ? AutofillStatus.running
+            : (enabled ? AutofillStatus.stopped : AutofillStatus.disabled);
+      } while (_pending);
+    } finally {
+      _syncing = false;
+    }
+  }
+
+  Future<void> _start() async {
+    try {
+      final server = createAutofillServer(AppLogger.error);
+      await server.start(_handle);
+      _server = server;
+      _writeDiscovery(server);
+      _writeInstall();
+
+      try {
+        final stamp = AutofillPaths.launchStampFile();
+        if (stamp.existsSync()) stamp.deleteSync();
+      } catch (_) {}
+    } catch (e) {
+      AppLogger.error('Autofill start failed (${e.runtimeType})');
+      _server = null;
+      state = AutofillStatus.error;
+    }
+  }
+
+  Future<void> _stop() async {
+    final s = _server;
+    _server = null;
+    _deleteDiscovery();
+    _deleteInstall();
+
+    try {
+      await s?.stop();
+    } catch (e) {
+      AppLogger.error('Autofill stop failed (${e.runtimeType})');
+    }
+  }
+
+  Future<Map<String, dynamic>> _handle(Map<String, dynamic> req) async {
+    switch (req['action']) {
+      case 'lookup':
+        return _lookup((req['url'] as String?) ?? '');
+      case 'unlock':
+        return _unlock((req['masterPassword'] as String?) ?? '');
+      case 'status':
+        return {
+          'ok': true,
+          'locked': ref.read(sessionControllerProvider) is! SessionUnlocked,
+        };
+      case 'show':
+        _showWindow();
+        return {'ok': true};
+      default:
+        return {'error': 'unknown_action'};
+    }
+  }
+
+  /// Локальный поиск первый; при пустом результате — cross-device fallback.
+  /// Протокол моста не меняется: bridge получает только финальный JSON.
+  Future<Map<String, dynamic>> _lookup(String url) async {
+    if (ref.read(sessionControllerProvider) is! SessionUnlocked) {
+      return {'error': 'locked'};
+    }
+
+    try {
+      final items = await ref.read(passwordsRepositoryProvider).getAll();
+      final matched = items
+          .where((i) => AutofillMatcher.matches(url, i.url))
+          .take(kAutofillMaxResults)
+          .toList();
+
+      if (matched.isEmpty) {
+        final remote = await ref
+            .read(crossDeviceAutofillLookupProvider)
+            .lookup(url);
+        if (remote == null) return {'passwords': []};
+
+        if (ref.read(sessionControllerProvider) is! SessionUnlocked) {
+          return {'error': 'locked'};
+        }
+
+        final saved = await _persistRemote(remote);
+        return {
+          'passwords': [
+            {
+              'id': saved?.id ?? remote.id,
+              'title': remote.title.isNotEmpty
+                  ? remote.title
+                  : (remote.login.isNotEmpty ? remote.login : remote.host),
+              'username': remote.login,
+              'password': remote.password.value,
+            },
+          ],
+        };
+      }
+
+      return {
+        'passwords': [
+          for (final i in matched)
+            {
+              'id': i.id,
+              'title': i.title.isNotEmpty
+                  ? i.title
+                  : (i.login.isNotEmpty ? i.login : i.url),
+              'username': i.login,
+              'password': i.password.value,
+            },
+        ],
+      };
+    } catch (e) {
+      AppLogger.error('Autofill lookup failed (${e.runtimeType})');
+      return {'error': 'lookup failed'};
+    }
+  }
+
+  Future<Map<String, dynamic>> _unlock(String password) async {
+    if (ref.read(sessionControllerProvider) is SessionUnlocked) {
+      return {'ok': true};
+    }
+    if (password.isEmpty) return {'error': 'wrong_password'};
+
+    final now = DateTime.now();
+    final last = _lastUnlockAttempt;
+    _lastUnlockAttempt = now;
+
+    if (last != null &&
+        now.difference(last) < const Duration(milliseconds: 1500)) {
+      return {'error': 'throttled'};
+    }
+
+    try {
+      final key = await ref
+          .read(sessionMasterKeyProvider)
+          .unlockWithPassword(password);
+      await ref.read(sessionControllerProvider.notifier).unlock(key);
+      return {'ok': true};
+    } catch (_) {
+      return {'error': 'wrong_password'};
+    }
+  }
+
+  void _showWindow() {
+    if (!PlatformExtensions.isDesktop) return;
+    final window = WindowManager.instance.getCurrent();
+    if (window == null) return;
+    window.show();
+    window.focus();
+  }
+
+  void _writeInstall() {
+    final f = AutofillPaths.installFile();
+    f.parent.createSync(recursive: true);
+    f.writeAsStringSync(
+      jsonEncode(
+        AutofillInstall(
+          appPath: Platform.resolvedExecutable,
+          instance: AutofillPaths.instance,
+        ).toJson(),
+      ),
+    );
+  }
+
+  void _deleteInstall() {
+    try {
+      final f = AutofillPaths.installFile();
+      if (f.existsSync()) f.deleteSync();
+    } catch (_) {}
+  }
+
+  void _writeDiscovery(AutofillIpcServer s) {
+    final f = AutofillPaths.discoveryFile();
+    f.parent.createSync(recursive: true);
+    f.writeAsStringSync(
+      jsonEncode(
+        AutofillEndpoint(
+          transport: s.transport,
+          address: s.address,
+          pid: pid,
+          instance: AutofillPaths.instance,
+        ).toJson(),
+      ),
+    );
+  }
+
+  void _deleteDiscovery() {
+    try {
+      final f = AutofillPaths.discoveryFile();
+      if (f.existsSync()) f.deleteSync();
+    } catch (_) {}
+  }
+}
+
+// === END: .\safebox\lib\features\autofill\application\autofill_controller.dart ===
+
+// === FILE: .\safebox\lib\features\autofill\application\cross_device_autofill_confirmation_controller.dart ===
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/app/providers/providers.dart';
+import 'package:safebox/domain/autofill/cross_device_autofill_contracts.dart';
+import 'package:safebox/domain/session/session_state.dart';
+import 'package:uuid/uuid.dart';
+
+/// Состояние диалога подтверждения (presentation-state, не entity).
+final class CrossDeviceAutofillConfirmationRequest {
+  const CrossDeviceAutofillConfirmationRequest({
+    required this.id,
+    required this.peerAlias,
+    required this.host,
+    required this.expiresAt,
+  });
+
+  final String id;
+  final String peerAlias;
+  final String host;
+  final DateTime expiresAt;
+}
+
+final crossDeviceAutofillConfirmationProvider =
+    NotifierProvider<
+      CrossDeviceAutofillConfirmationController,
+      CrossDeviceAutofillConfirmationRequest?
+    >(CrossDeviceAutofillConfirmationController.new);
+
+/// Один активный запрос. Всё остальное — fail closed.
+final class CrossDeviceAutofillConfirmationController
+    extends Notifier<CrossDeviceAutofillConfirmationRequest?> {
+  Completer<bool>? _pending;
+  String? _pendingId;
+  Timer? _timer;
+
+  @override
+  CrossDeviceAutofillConfirmationRequest? build() {
+    ref.onDispose(_dispose);
+    ref.listen(sessionControllerProvider, (_, next) {
+      if (next is! SessionUnlocked) _resolve(false);
+    });
+    return null;
+  }
+
+  Future<bool> request({
+    required String peerAlias,
+    required String host,
+    required Duration timeout,
+  }) {
+    if (state != null) return Future<bool>.value(false);
+    if (ref.read(sessionControllerProvider) is! SessionUnlocked) {
+      return Future<bool>.value(false);
+    }
+    final id = const Uuid().v4();
+    final completer = Completer<bool>();
+    _pending = completer;
+    _pendingId = id;
+    state = CrossDeviceAutofillConfirmationRequest(
+      id: id,
+      peerAlias: peerAlias,
+      host: host,
+      expiresAt: DateTime.now().add(timeout),
+    );
+    _timer = Timer(timeout, () => _resolve(false));
+    return completer.future;
+  }
+
+  void allow(String id) {
+    if (id == _pendingId) _resolve(true);
+  }
+
+  void deny(String id) {
+    if (id == _pendingId) _resolve(false);
+  }
+
+  void _resolve(bool approved) {
+    final completer = _pending;
+    _timer?.cancel();
+    _timer = null;
+    _pending = null;
+    _pendingId = null;
+    if (state != null) state = null;
+    if (completer != null && !completer.isCompleted) {
+      completer.complete(approved);
+    }
+  }
+
+  void _dispose() {
+    _timer?.cancel();
+    _timer = null;
+    final completer = _pending;
+    _pending = null;
+    _pendingId = null;
+    if (completer != null && !completer.isCompleted) {
+      completer.complete(false);
+    }
+  }
+}
+
+/// Адаптер domain-контракта: только диалог.
+/// Уведомление о входящем запросе шлёт SyncServer — иначе было бы два сигнала.
+final class CrossDeviceAutofillConfirmationAdapter
+    implements CrossDeviceAutofillConfirmationService {
+  CrossDeviceAutofillConfirmationAdapter({required Ref ref}) : _ref = ref;
+
+  final Ref _ref;
+
+  @override
+  Future<bool> requestConfirmation({
+    required String peerAlias,
+    required String host,
+    required Duration timeout,
+  }) async {
+    if (_ref.read(sessionControllerProvider) is! SessionUnlocked) return false;
+    return _ref
+        .read(crossDeviceAutofillConfirmationProvider.notifier)
+        .request(peerAlias: peerAlias, host: host, timeout: timeout);
+  }
+}
+
+// === END: .\safebox\lib\features\autofill\application\cross_device_autofill_confirmation_controller.dart ===
+
+// === FILE: .\safebox\lib\features\autofill\application\cross_device_autofill_status_controller.dart ===
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/domain/autofill/cross_device_autofill_status.dart';
+
+final crossDeviceAutofillStatusProvider =
+    NotifierProvider<
+      CrossDeviceAutofillStatusController,
+      CrossDeviceAutofillStatus?
+    >(CrossDeviceAutofillStatusController.new);
+
+/// Последний итог фонового поиска — для диагностики в настройках.
+final class CrossDeviceAutofillStatusController
+    extends Notifier<CrossDeviceAutofillStatus?> {
+  @override
+  CrossDeviceAutofillStatus? build() => null;
+
+  void set(CrossDeviceAutofillStatus status) => state = status;
+}
+
+// === END: .\safebox\lib\features\autofill\application\cross_device_autofill_status_controller.dart ===
+
+// === FILE: .\safebox\lib\features\autofill\presentation\widgets\cross_device_autofill_confirmation_host.dart ===
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/features/autofill/application/cross_device_autofill_confirmation_controller.dart';
+
+/// Глобальный хост подтверждения cross-device autofill (по образцу
+/// PairingDialogHost). Оборачивает корень разблокированного приложения.
+class CrossDeviceAutofillConfirmationHost extends ConsumerStatefulWidget {
+  const CrossDeviceAutofillConfirmationHost({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  ConsumerState<CrossDeviceAutofillConfirmationHost> createState() =>
+      _CrossDeviceAutofillConfirmationHostState();
+}
+
+class _CrossDeviceAutofillConfirmationHostState
+    extends ConsumerState<CrossDeviceAutofillConfirmationHost> {
+  String? _dialogId;
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(crossDeviceAutofillConfirmationProvider, (_, next) {
+      if (next == null) return;
+      if (_dialogId != null) {
+        ref
+            .read(crossDeviceAutofillConfirmationProvider.notifier)
+            .deny(next.id);
+        return;
+      }
+      _show(next);
+    });
+    return widget.child;
+  }
+
+  void _show(CrossDeviceAutofillConfirmationRequest request) {
+    _dialogId = request.id;
+    showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => _CrossDeviceAutofillConfirmationDialog(request: request),
+    ).then((approved) {
+      _dialogId = null;
+      if (!mounted) return;
+      final controller = ref.read(
+        crossDeviceAutofillConfirmationProvider.notifier,
+      );
+      if (approved == true) {
+        controller.allow(request.id);
+      } else {
+        controller.deny(request.id);
+      }
+    });
+  }
+}
+
+class _CrossDeviceAutofillConfirmationDialog extends StatefulWidget {
+  const _CrossDeviceAutofillConfirmationDialog({required this.request});
+
+  final CrossDeviceAutofillConfirmationRequest request;
+
+  @override
+  State<_CrossDeviceAutofillConfirmationDialog> createState() =>
+      _CrossDeviceAutofillConfirmationDialogState();
+}
+
+class _CrossDeviceAutofillConfirmationDialogState
+    extends State<_CrossDeviceAutofillConfirmationDialog> {
+  Timer? _timer;
+  late int _remaining = _secondsLeft();
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() => _remaining = _secondsLeft());
+      if (_remaining <= 0) {
+        _timer?.cancel();
+        Navigator.of(context).pop(false);
+      }
+    });
+  }
+
+  int _secondsLeft() =>
+      widget.request.expiresAt.difference(DateTime.now()).inSeconds;
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final request = widget.request;
+    final theme = Theme.of(context);
+    return AlertDialog(
+      scrollable: true,
+      title: Text(context.l10n.crossDeviceAutofillConfirmationTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            context.l10n.crossDeviceAutofillConfirmationMessage(
+              request.peerAlias,
+              request.host,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(request.host, style: theme.textTheme.titleMedium),
+          const SizedBox(height: 12),
+          Text(
+            context.l10n.crossDeviceAutofillConfirmationTimeLeft(
+              _remaining < 0 ? 0 : _remaining,
+            ),
+            style: theme.textTheme.bodySmall,
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(context.l10n.crossDeviceAutofillConfirmationDeny),
+        ),
+        FilledButton(
+          onPressed: _remaining > 0
+              ? () => Navigator.of(context).pop(true)
+              : null,
+          child: Text(context.l10n.crossDeviceAutofillConfirmationAllow),
+        ),
+      ],
+    );
+  }
+}
+
+// === END: .\safebox\lib\features\autofill\presentation\widgets\cross_device_autofill_confirmation_host.dart ===
+
+// === FILE: .\safebox\lib\features\settings\application\settings_controller.dart ===
+import 'dart:io';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:local_auth_android/local_auth_android.dart';
+import 'package:safebox/app/hotkeys/hotkey_handlers.dart';
+import 'package:safebox/app/providers/contracts.dart';
+import 'package:safebox/app/providers/providers.dart';
+import 'package:safebox/core/crypto/vault_key.dart';
+import 'package:safebox/core/error/biometrics_exception.dart';
+import 'package:safebox/core/error/hotkey_exception.dart';
+import 'package:safebox/core/logging/app_logger.dart';
+import 'package:safebox/data/platform/autostart_service.dart';
+import 'package:safebox/data/platform/hotkey_service.dart';
+import 'package:safebox/data/sync/background_receiver.dart';
+import 'package:safebox/domain/entities/app_settings.dart';
+import 'package:safebox/domain/entities/device_icon.dart';
+import 'package:safebox/domain/entities/hotkey_action.dart';
+import 'package:safebox/domain/entities/hotkey_config.dart';
+import 'package:safebox/domain/entities/nav_section.dart';
+import 'package:safebox/domain/entities/hotkeys_defaults.dart';
+import 'package:safebox/domain/security/master_password_strength.dart';
+import 'package:safebox/domain/session/session_state.dart';
+
+/// keepAlive: настройки не зависят от ключа сессии (plain JSON).
+final settingsControllerProvider =
+    AsyncNotifierProvider<SettingsController, AppSettings>(
+      SettingsController.new,
+    );
+
+/// Поддержка биометрии устройством. Screen-scoped: при заходе в настройки
+/// перечитываем (пользователь мог записать палец в системных настройках).
+final biometricsAvailabilityProvider = FutureProvider.autoDispose<bool>(
+  (ref) => ref.read(biometricsRepositoryProvider).isDeviceSupported(),
+);
+
+final class SettingsController extends AsyncNotifier<AppSettings> {
+  @override
+  Future<AppSettings> build() async {
+    final repo = ref.watch(settingsRepositoryProvider);
+    final settings = await repo.get();
+    // Source of truth — secure storage; UI-флаг мог разойтись.
+    final enabled = await ref.read(biometricsRepositoryProvider).isEnabled();
+    if (enabled == settings.biometricsEnabled) return settings;
+    final synced = settings.copyWith(biometricsEnabled: enabled);
+    try {
+      await repo.save(synced);
+    } catch (e) {
+      AppLogger.error('Settings sync failed (${e.runtimeType})');
+    }
+    return synced;
+  }
+
+  Future<bool> setAutoLockTimeout(Duration? timeout) =>
+      _save((s) => s.copyWith(autoLockTimeout: timeout));
+
+  Future<bool> setLockOnBackground(bool enabled) =>
+      _save((s) => s.copyWith(lockOnBackground: enabled));
+
+  Future<bool> setBackupCompleted(bool value) =>
+      _save((s) => s.copyWith(isBackupCompleted: value));
+
+  Future<bool> setTheme(AppThemeMode mode) =>
+      _save((s) => s.copyWith(theme: mode));
+
+  Future<bool> setAccentColor(AppAccentColor color) =>
+      _save((s) => s.copyWith(accentColor: color));
+
+  /// null = системный язык.
+  Future<bool> setLocale(String? languageTag) =>
+      _save((s) => s.copyWith(locale: languageTag));
+
+  Future<bool> setBottomNavSections(List<NavSection> sections) =>
+      _save((s) => s.copyWith(bottomNavSections: sections));
+
+  Future<bool> setBiometricsEnabled(bool value) =>
+      _save((s) => s.copyWith(biometricsEnabled: value));
+
+  Future<bool> setCloseToTray(bool value) =>
+      _save((s) => s.copyWith(closeToTray: value));
+
+  Future<bool> setScreenshotProtection(bool value) =>
+      _save((s) => s.copyWith(screenshotProtectionEnabled: value));
+
+  Future<bool> setSecureKeyboardEnabled(bool value) =>
+      _save((s) => s.copyWith(secureKeyboardEnabled: value));
+
+  Future<bool> setAutofillEnabled(bool value) =>
+      _save((s) => s.copyWith(autofillEnabled: value));
+
+  /// Cross-device fallback. Таймаут не настраивается (SyncProtocol).
+  Future<bool> setCrossDeviceAutofillEnabled(bool value) =>
+      _save((s) => s.copyWith(crossDeviceAutofillEnabled: value));
+
+  Future<bool> setCrossDeviceAutofillRequireConfirmation(bool value) =>
+      _save((s) => s.copyWith(crossDeviceAutofillRequireConfirmation: value));
+
+  /// Android: удержание процесса foreground-сервисом для приёма запросов.
+  Future<bool> setCrossDeviceAutofillBackgroundEnabled(bool value) async {
+    final ok = await _save(
+      (s) => s.copyWith(crossDeviceAutofillBackgroundEnabled: value),
+    );
+    if (ok && Platform.isAndroid) {
+      try {
+        if (value) {
+          await BackgroundServiceManager.start();
+        } else {
+          await BackgroundServiceManager.stop();
+        }
+      } catch (e) {
+        AppLogger.warning(
+          'Background service toggle failed (${e.runtimeType})',
+        );
+      }
+    }
+    return ok;
+  }
+
+  Future<bool> setAutostartEnabled(bool value) async {
+    try {
+      await ref.read(autostartServiceProvider).setEnabled(value);
+    } catch (e) {
+      AppLogger.error('Autostart update failed (${e.runtimeType})');
+      return false;
+    }
+    return _save((s) => s.copyWith(autostartEnabled: value));
+  }
+
+  Future<bool> setDeviceAlias(String value) =>
+      _save((s) => s.copyWith(deviceAlias: value));
+
+  Future<bool> setDeviceIcon(DeviceIcon icon) =>
+      _save((s) => s.copyWith(deviceIcon: icon));
+
+  Future<bool> setMasterPasswordStrength(MasterPasswordStrength? strength) =>
+      _save((s) => s.copyWith(masterPasswordStrength: strength));
+
+  Future<bool> setLastMasterPasswordChange(DateTime value) =>
+      _save((s) => s.copyWith(lastMasterPasswordChange: value.toUtc()));
+
+  Future<bool> setMasterPasswordReminderDays(int days) =>
+      _save((s) => s.copyWith(masterPasswordReminderDays: days));
+
+  Future<bool> setMasterPasswordReminderShownAt(DateTime value) =>
+      _save((s) => s.copyWith(masterPasswordReminderShownAt: value.toUtc()));
+
+  // --- Горячие клавиши (desktop) ---
+
+  /// Временно снимает все хоткеи (пока открыт диалог записи сочетания).
+  Future<void> suspendHotkeys() =>
+      ref.read(hotkeyServiceProvider).unregisterAll();
+
+  /// Восстанавливает регистрацию из сохранённых настроек.
+  /// Возвращает действия, которые ОС отклонила.
+  Future<List<HotkeyAction>> resumeHotkeys() async {
+    final settings = await ref.read(settingsRepositoryProvider).get();
+    return ref
+        .read(hotkeyServiceProvider)
+        .registerAll(settings.hotkeys, ref.read(hotkeyHandlersProvider));
+  }
+
+  /// null при успехе, иначе ключ ARB-строки ошибки.
+  Future<String?> setHotkey(HotkeyAction action, HotKeyConfig config) async {
+    if (!config.isValid) return 'hotkeyModifierRequired';
+    final current = await ref.read(settingsRepositoryProvider).get();
+    if (current.hotkeys.conflictFor(config, except: action) != null) {
+      return 'hotkeyConflict';
+    }
+    final next = {...current.hotkeys, action: config};
+    return _saveHotkeys(current, next, probes: {action: config});
+  }
+
+  /// Назначает сочетание, меняясь местами с конфликтующим действием.
+  Future<String?> swapHotkey(HotkeyAction action, HotKeyConfig config) async {
+    if (!config.isValid) return 'hotkeyModifierRequired';
+    final current = await ref.read(settingsRepositoryProvider).get();
+    final other = current.hotkeys.conflictFor(config, except: action);
+    if (other == null) return setHotkey(action, config);
+    final old = current.hotkeys[action];
+    final next = {...current.hotkeys, action: config};
+    final probes = <HotkeyAction, HotKeyConfig>{action: config};
+    if (old == null) {
+      next.remove(other);
+    } else {
+      next[other] = old;
+      probes[other] = old;
+    }
+    return _saveHotkeys(
+      current,
+      next,
+      probes: probes,
+      unregisters: old == null ? [other] : const [],
+    );
+  }
+
+  Future<bool> resetHotkeys() async {
+    final repo = ref.read(settingsRepositoryProvider);
+    try {
+      await repo.resetHotkeysToDefaults();
+      state = AsyncData(await repo.get());
+      return true;
+    } catch (e) {
+      AppLogger.error('Hotkeys reset failed (${e.runtimeType})');
+      return false;
+    }
+  }
+
+  /// Пробная регистрация в ОС → сохранение. При отказе — откат регистраций,
+  /// настройки остаются старыми.
+  Future<String?> _saveHotkeys(
+    AppSettings current,
+    Map<HotkeyAction, HotKeyConfig> next, {
+    required Map<HotkeyAction, HotKeyConfig> probes,
+    List<HotkeyAction> unregisters = const [],
+  }) async {
+    final service = ref.read(hotkeyServiceProvider);
+    final handlers = ref.read(hotkeyHandlersProvider);
+    final done = <HotkeyAction>[];
+    try {
+      for (final entry in probes.entries) {
+        await service.updateHotkey(
+          entry.key,
+          entry.value,
+          handlers[entry.key]!,
+        );
+        done.add(entry.key);
+      }
+      for (final action in unregisters) {
+        await service.unregister(action);
+        done.add(action);
+      }
+    } on HotkeyRegistrationException {
+      await _rollbackHotkeys(service, handlers, current.hotkeys, done);
+      return 'hotkeyOsRejected';
+    } catch (e) {
+      AppLogger.error('Hotkey probe failed (${e.runtimeType})');
+      await _rollbackHotkeys(service, handlers, current.hotkeys, done);
+      return 'hotkeyOsRejected';
+    }
+    final updated = current.copyWith(hotkeys: next);
+    try {
+      await ref.read(settingsRepositoryProvider).save(updated);
+      state = AsyncData(updated);
+      return null;
+    } catch (e) {
+      AppLogger.error('Settings save failed (${e.runtimeType})');
+      await _rollbackHotkeys(service, handlers, current.hotkeys, done);
+      return 'hotkeySaveFailed';
+    }
+  }
+
+  Future<void> _rollbackHotkeys(
+    HotkeyService service,
+    Map<HotkeyAction, void Function()> handlers,
+    Map<HotkeyAction, HotKeyConfig> original,
+    List<HotkeyAction> done,
+  ) async {
+    for (final action in done) {
+      final config = original[action];
+      try {
+        if (config == null) {
+          await service.unregister(action);
+        } else {
+          await service.updateHotkey(action, config, handlers[action]!);
+        }
+      } catch (e) {
+        AppLogger.warning('Hotkey rollback failed (${e.runtimeType})');
+      }
+    }
+  }
+
+  Future<bool> canUseBiometrics() =>
+      ref.read(biometricsRepositoryProvider).isDeviceSupported();
+
+  /// Включение: подтверждение паролем → authenticate → secure storage.
+  /// Возвращает null при успехе, иначе ключ ARB-строки.
+  /// [messages] — Android-строки промпта; на Windows не передаются.
+  Future<String?> enableBiometrics(
+    String masterPassword, {
+    required String reason,
+    AndroidAuthMessages? messages,
+  }) async {
+    if (masterPassword.isEmpty) return 'fieldRequired';
+    final session = ref.read(sessionControllerProvider);
+    if (session is! SessionUnlocked) return 'biometricsFailed';
+    // Системный диалог уводит приложение в фон — авто-lock не должен стрелять.
+    final busy = ref.read(vaultBusyProvider.notifier)..begin();
+    try {
+      if (!await _passwordMatches(masterPassword, session.key)) {
+        return 'biometricsWrongPassword';
+      }
+      await ref
+          .read(biometricsRepositoryProvider)
+          .enable(
+            masterPassword: masterPassword,
+            reason: reason,
+            messages: messages,
+          );
+      await setBiometricsEnabled(true);
+      return null;
+    } on BiometricsException catch (e) {
+      return biometricsErrorMessageKey(e);
+    } catch (e) {
+      AppLogger.error('Enable biometrics failed (${e.runtimeType})');
+      return 'biometricsFailed';
+    } finally {
+      busy.end();
+    }
+  }
+
+  /// Выключение: удаляем пароль + снимаем флаг.
+  Future<String?> disableBiometrics() async {
+    try {
+      await ref.read(biometricsRepositoryProvider).disable();
+      await setBiometricsEnabled(false);
+      return null;
+    } on BiometricsException catch (e) {
+      return biometricsErrorMessageKey(e);
+    } catch (e) {
+      AppLogger.error('Disable biometrics failed (${e.runtimeType})');
+      return 'biometricsFailed';
+    }
+  }
+
+  /// Проверка пароля без изменения сессии.
+  Future<bool> _passwordMatches(String password, VaultKey sessionKey) async {
+    try {
+      final probe = await ref
+          .read(sessionMasterKeyProvider)
+          .unlockWithPassword(password);
+      // Адаптер может вернуть тот же инстанс — обнулять его нельзя.
+      if (!identical(probe, sessionKey)) probe.zeroize();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> _save(AppSettings Function(AppSettings) mutate) async {
+    final repo = ref.read(settingsRepositoryProvider);
+    // Кэш репозитория — source of truth: его пишут generator/backup контроллеры.
+    final current = await repo.get();
+    final next = mutate(current);
+    try {
+      await repo.save(next);
+      state = AsyncData(next);
+      return true;
+    } catch (e) {
+      AppLogger.error('Settings save failed (${e.runtimeType})');
+      state = AsyncData(current);
+      return false;
+    }
+  }
+}
+
+// === END: .\safebox\lib\features\settings\application\settings_controller.dart ===
+
+// === FILE: .\safebox\lib\features\settings\presentation\widgets\autofill_section.dart ===
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/core/utils/platform_extensions.dart';
+import 'package:safebox/domain/autofill/autofill_remote_result.dart';
+import 'package:safebox/domain/autofill/cross_device_autofill_status.dart';
+import 'package:safebox/domain/entities/app_settings.dart';
+import 'package:safebox/features/autofill/application/autofill_controller.dart';
+import 'package:safebox/features/autofill/application/cross_device_autofill_status_controller.dart';
+import 'package:safebox/features/settings/application/settings_controller.dart';
+import 'package:safebox/features/settings/presentation/widgets/settings_feedback.dart';
+import 'package:safebox/features/settings/presentation/widgets/settings_section.dart';
+
+class AutofillSection extends ConsumerWidget {
+  const AutofillSection({super.key, required this.settings});
+
+  final AppSettings settings;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final crossDevice = _crossDeviceTiles(context, ref);
+
+    // Mobile: только cross-device fallback, без desktop-обвязки.
+    if (!PlatformExtensions.isDesktop) {
+      return SettingsSection(
+        title: context.l10n.autofillSection,
+        children: crossDevice,
+      );
+    }
+
+    final status = ref.watch(autofillControllerProvider);
+    final String statusText;
+    switch (status) {
+      case AutofillStatus.running:
+        statusText = context.l10n.autofillStatusRunning;
+      case AutofillStatus.error:
+        statusText = context.l10n.autofillStatusError;
+      case AutofillStatus.stopped:
+        statusText = context.l10n.autofillStatusLocked;
+      case AutofillStatus.disabled:
+        statusText = context.l10n.autofillStatusDisabled;
+    }
+
+    return SettingsSection(
+      title: context.l10n.autofillSection,
+      children: [
+        ListTile(
+          leading: const Icon(Icons.password_outlined),
+          title: Text(context.l10n.autofillEnable),
+          subtitle: Text(context.l10n.autofillEnableHint),
+          trailing: Switch(
+            value: settings.autofillEnabled,
+            onChanged: (v) => ref
+                .read(settingsControllerProvider.notifier)
+                .setAutofillEnabled(v),
+          ),
+        ),
+        ListTile(
+          leading: const Icon(Icons.rocket_launch_outlined),
+          title: Text(context.l10n.autostartEnable),
+          subtitle: Text(context.l10n.autostartEnableHint),
+          trailing: Switch(
+            value: settings.autostartEnabled,
+            onChanged: (v) => ref
+                .read(settingsControllerProvider.notifier)
+                .setAutostartEnabled(v),
+          ),
+        ),
+        ...crossDevice,
+        ListTile(
+          leading: const Icon(Icons.info_outline),
+          title: Text(context.l10n.autofillStatusTitle),
+          subtitle: Text(statusText),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+          child: Text(
+            context.l10n.autofillInstructions,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ),
+        ListTile(
+          leading: const Icon(Icons.folder_open_outlined),
+          title: Text(context.l10n.autofillOpenFolder),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => _openFolder(context),
+        ),
+        ListTile(
+          leading: const Icon(Icons.terminal_outlined),
+          title: Text(context.l10n.autofillCopyCommand),
+          trailing: const Icon(Icons.copy_outlined),
+          onTap: () => _copyCommand(context),
+        ),
+      ],
+    );
+  }
+
+  List<Widget> _crossDeviceTiles(BuildContext context, WidgetRef ref) {
+    final enabled = settings.crossDeviceAutofillEnabled;
+    final controller = ref.read(settingsControllerProvider.notifier);
+    final last = ref.watch(crossDeviceAutofillStatusProvider);
+    return [
+      ListTile(
+        leading: const Icon(Icons.devices_other_outlined),
+        title: Text(context.l10n.crossDeviceAutofillEnable),
+        subtitle: Text(context.l10n.crossDeviceAutofillEnableHint),
+        trailing: Switch(
+          value: enabled,
+          onChanged: controller.setCrossDeviceAutofillEnabled,
+        ),
+      ),
+      ListTile(
+        leading: const Icon(Icons.verified_user_outlined),
+        title: Text(context.l10n.crossDeviceAutofillRequireConfirmation),
+        subtitle: Text(context.l10n.crossDeviceAutofillRequireConfirmationHint),
+        trailing: Switch(
+          value: settings.crossDeviceAutofillRequireConfirmation,
+          onChanged: enabled
+              ? controller.setCrossDeviceAutofillRequireConfirmation
+              : null,
+        ),
+      ),
+      if (Platform.isAndroid)
+        ListTile(
+          leading: const Icon(Icons.notifications_active_outlined),
+          title: Text(context.l10n.crossDeviceAutofillBackgroundEnable),
+          subtitle: Text(context.l10n.crossDeviceAutofillBackgroundEnableHint),
+          trailing: Switch(
+            value: settings.crossDeviceAutofillBackgroundEnabled,
+            onChanged: enabled
+                ? controller.setCrossDeviceAutofillBackgroundEnabled
+                : null,
+          ),
+        ),
+      if (PlatformExtensions.isDesktop)
+        ListTile(
+          leading: const Icon(Icons.desktop_windows_outlined),
+          title: Text(context.l10n.crossDeviceAutofillDesktopReceiverTitle),
+          subtitle: Text(context.l10n.crossDeviceAutofillDesktopReceiverHint),
+        ),
+      ListTile(
+        leading: const Icon(Icons.timer_outlined),
+        title: Text(context.l10n.crossDeviceAutofillTimeoutLabel),
+        subtitle: Text(context.l10n.crossDeviceAutofillTimeoutHint),
+      ),
+      ListTile(
+        leading: const Icon(Icons.history_outlined),
+        title: Text(context.l10n.crossDeviceAutofillLastLookup),
+        subtitle: Text(
+          last == null
+              ? context.l10n.crossDeviceAutofillNever
+              : _lastLookupLine(context, last),
+        ),
+      ),
+    ];
+  }
+
+  String _lastLookupLine(BuildContext context, CrossDeviceAutofillStatus last) {
+    final time = _formatTime(last.at);
+    final reason = _reasonLabel(context, last.reason);
+    final peer = last.peerAlias == null ? '' : ' · ${last.peerAlias}';
+    return '$time · $reason$peer · ${last.host}';
+  }
+
+  String _formatTime(DateTime utc) {
+    final local = utc.toLocal();
+    String two(int value) => value.toString().padLeft(2, '0');
+    return '${two(local.day)}.${two(local.month)} '
+        '${two(local.hour)}:${two(local.minute)}:${two(local.second)}';
+  }
+
+  String _reasonLabel(BuildContext context, CrossDeviceAutofillReason reason) =>
+      switch (reason) {
+        CrossDeviceAutofillReason.found =>
+          context.l10n.crossDeviceAutofillReasonFound,
+        CrossDeviceAutofillReason.disabled =>
+          context.l10n.crossDeviceAutofillReasonDisabled,
+        CrossDeviceAutofillReason.locked =>
+          context.l10n.crossDeviceAutofillReasonLocked,
+        CrossDeviceAutofillReason.noSession =>
+          context.l10n.crossDeviceAutofillReasonNoSession,
+        CrossDeviceAutofillReason.notFound =>
+          context.l10n.crossDeviceAutofillReasonNotFound,
+        CrossDeviceAutofillReason.denied =>
+          context.l10n.crossDeviceAutofillReasonDenied,
+        CrossDeviceAutofillReason.timeout =>
+          context.l10n.crossDeviceAutofillReasonTimeout,
+        CrossDeviceAutofillReason.network =>
+          context.l10n.crossDeviceAutofillReasonNetwork,
+        CrossDeviceAutofillReason.protocol =>
+          context.l10n.crossDeviceAutofillReasonProtocol,
+        CrossDeviceAutofillReason.error =>
+          context.l10n.crossDeviceAutofillReasonError,
+      };
+
+  Future<void> _openFolder(BuildContext context) async {
+    final dir = File(Platform.resolvedExecutable).parent.path;
+    try {
+      if (Platform.isWindows) {
+        await Process.start('explorer', [dir], mode: ProcessStartMode.detached);
+      } else if (Platform.isMacOS) {
+        await Process.start('open', [dir], mode: ProcessStartMode.detached);
+      } else {
+        await Process.start('xdg-open', [dir], mode: ProcessStartMode.detached);
+      }
+    } catch (_) {
+      if (context.mounted) {
+        showSettingsMessage(context, context.l10n.autofillFolderError);
+      }
+    }
+  }
+
+  Future<void> _copyCommand(BuildContext context) async {
+    final cmd = Platform.isWindows
+        ? r'.\register_host.ps1 -ExtensionId <EXTENSION_ID>'
+        : './register_host.sh <EXTENSION_ID>';
+    await Clipboard.setData(ClipboardData(text: cmd));
+    if (context.mounted) {
+      showSettingsMessage(context, context.l10n.autofillCommandCopied);
+    }
+  }
+}
+
+// === END: .\safebox\lib\features\settings\presentation\widgets\autofill_section.dart ===
+
+// === FILE: .\safebox\lib\data\repositories\settings_repository_impl.dart ===
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:safebox/core/logging/app_logger.dart';
+import 'package:safebox/data/mappers/app_settings_dto.dart';
+import 'package:safebox/data/storage/plain_json_storage.dart';
+import 'package:safebox/domain/entities/app_settings.dart';
+import 'package:safebox/domain/entities/hotkey_action.dart';
+import 'package:safebox/domain/entities/hotkey_config.dart';
+import 'package:safebox/domain/entities/hotkeys_defaults.dart';
+import 'package:safebox/domain/entities/nav_section.dart';
+import 'package:safebox/domain/repositories/settings_repository.dart';
+
+/// Настройки UI не шифруются: файл — plain JSON AppSettingsDto.
+/// Читаются до unlock (тема/язык/флаг биометрии нужны на LoginScreen).
+final class SettingsRepositoryImpl implements SettingsRepository {
+  SettingsRepositoryImpl({required PlainJsonStorage storage})
+    : _storage = storage;
+
+  final PlainJsonStorage _storage;
+
+  AppSettings? _cache;
+  Future<void> _queue = Future<void>.value();
+
+  Future<void> warmUp() => _serialized(() async {
+    _cache ??= await _load();
+  });
+
+  @override
+  Future<AppSettings> get() async {
+    final cached = _cache;
+    if (cached != null) return cached;
+    await warmUp();
+    return _cache!;
+  }
+
+  @override
+  Future<void> save(AppSettings settings) => _serialized(() async {
+    final normalized = settings.copyWith(
+      bottomNavSections: NavSection.normalizeBottomBar(
+        settings.bottomNavSections,
+      ),
+    );
+    _validateHotkeys(normalized.hotkeys);
+    await _storage.write(
+      jsonEncode(AppSettingsMapper.fromEntity(normalized).toJson()),
+    );
+    _cache = normalized;
+  });
+
+  @override
+  Future<void> reset() => save(const AppSettings());
+
+  @override
+  Future<void> resetHotkeysToDefaults() => _serialized(() async {
+    final current = _cache ?? await _load();
+    final next = current.copyWith(hotkeys: HotkeysDefaults.configs);
+    await _storage.write(
+      jsonEncode(AppSettingsMapper.fromEntity(next).toJson()),
+    );
+    _cache = next;
+  });
+
+  /// Дубликаты сочетаний недопустимы (контроллер проверяет заранее,
+  /// это защита инварианта на границе хранилища).
+  static void _validateHotkeys(Map<HotkeyAction, HotKeyConfig> hotkeys) {
+    final seen = <String>{};
+    for (final config in hotkeys.values) {
+      if (!seen.add(config.signature)) {
+        throw ArgumentError('Duplicate hotkey combination');
+      }
+    }
+  }
+
+  Future<AppSettings> _load() async {
+    final raw = await _storage.read();
+    if (raw == null) return const AppSettings();
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map<String, dynamic>) return const AppSettings();
+      final settings = AppSettingsMapper.toEntity(
+        AppSettingsDto.fromJson(decoded),
+      );
+      // Порядок/состав навигации нормализуем и при чтении:
+      // битый файл не должен ронять нижнюю панель.
+      return settings.copyWith(
+        bottomNavSections: NavSection.normalizeBottomBar(
+          settings.bottomNavSections,
+        ),
+      );
+    } catch (e) {
+      // Битые настройки не критичны — откат к дефолтам, содержимое не логируем.
+      AppLogger.error('Settings file corrupt (${e.runtimeType})');
+      return const AppSettings();
+    }
+  }
+
+  Future<T> _serialized<T>(Future<T> Function() action) {
+    final completer = Completer<T>();
+    _queue = _queue.then((_) async {
+      try {
+        completer.complete(await action());
+      } catch (e, s) {
+        completer.completeError(e, s);
+      }
+    });
+    return completer.future;
+  }
+}
+
+// === END: .\safebox\lib\data\repositories\settings_repository_impl.dart ===
+
+// === FILE: .\safebox\lib\domain\entities\app_settings.dart ===
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:safebox/domain/entities/device_icon.dart';
+import 'package:safebox/domain/entities/generator_defaults.dart';
+import 'package:safebox/domain/entities/hotkey_action.dart';
+import 'package:safebox/domain/entities/hotkey_config.dart';
+import 'package:safebox/domain/entities/nav_section.dart';
+import 'package:safebox/domain/entities/passphrase_defaults.dart';
+import 'package:safebox/domain/entities/hotkeys_defaults.dart';
+import 'package:safebox/domain/security/master_password_strength.dart';
+
+part 'app_settings.freezed.dart';
+
+enum AppThemeMode { system, light, dark }
+
+enum AppAccentColor { purple, indigo, blue, teal, green, orange, red, pink }
+
+@freezed
+abstract class AppSettings with _$AppSettings {
+  const factory AppSettings({
+    @Default(Duration(minutes: 5)) Duration? autoLockTimeout,
+    @Default(false) bool biometricsEnabled,
+    @Default(AppThemeMode.system) AppThemeMode theme,
+    @Default(AppAccentColor.purple) AppAccentColor accentColor,
+    String? locale,
+    @Default(NavSection.defaultBottomBar) List<NavSection> bottomNavSections,
+    @Default(true) bool lockOnBackground,
+    @Default(true) bool closeToTray,
+    @Default(true) bool screenshotProtectionEnabled,
+    @Default(true) bool secureKeyboardEnabled,
+    @Default(false) bool autofillEnabled,
+    @Default(false) bool autostartEnabled,
+    @Default("localhost") String deviceAlias,
+    @Default(DeviceIcon.auto) DeviceIcon deviceIcon,
+    @Default(HotkeysDefaults.configs) Map<HotkeyAction, HotKeyConfig> hotkeys,
+    @Default(GeneratorDefaults()) GeneratorDefaults generatorDefaults,
+    @Default(PassphraseDefaults()) PassphraseDefaults passphraseDefaults,
+    @Default(false) bool isBackupCompleted,
+    @Default(0) int lastSyncedRevision,
+    @Default(<String, int>{}) Map<String, int> peerSyncCursors,
+    MasterPasswordStrength? masterPasswordStrength,
+    DateTime? lastMasterPasswordChange,
+    @Default(180) int masterPasswordReminderDays,
+    DateTime? masterPasswordReminderShownAt,
+    // Cloud Backup Settings
+    String? cloudBackupFolderPath,
+    DateTime? lastCloudBackupAt,
+    @Default(5) int cloudBackupRetentionCount,
+    // Cross-device autofill fallback (таймаут зашит в SyncProtocol).
+    @Default(false) bool crossDeviceAutofillEnabled,
+    @Default(true) bool crossDeviceAutofillRequireConfirmation,
+    // Android: foreground-сервис, удерживающий процесс для приёма запросов.
+    @Default(false) bool crossDeviceAutofillBackgroundEnabled,
+    // ── Уведомления: глобальный → категория → тип ──
+    @Default(true) bool notificationsEnabled,
+    @Default(true) bool securityNotificationsEnabled,
+    @Default(true) bool syncNotificationsEnabled,
+    @Default(true) bool remindersNotificationsEnabled,
+    @Default(true) bool hibpLeakAlertEnabled,
+    @Default(true) bool weakReusedAlertEnabled,
+    @Default(true) bool masterPasswordReminderEnabled,
+    @Default(true) bool pairingRequestAlertEnabled,
+    @Default(true) bool legacyInactivityWarningEnabled,
+    @Default(true) bool legacyActivationAlertEnabled,
+    @Default(true) bool syncCompletedAlertEnabled,
+    @Default(true) bool cloudBackupReminderEnabled,
+    // Периоды проверок/напоминаний. 0 = выключено.
+    @Default(0) int hibpCheckIntervalHours,
+    @Default(168) int weakReusedReminderIntervalHours,
+    @Default(30) int cloudBackupReminderDays,
+    // Тихие часы (минуты от полуночи). null = 23:00–08:00.
+    @Default(false) bool quietHoursEnabled,
+    int? quietHoursStartMinutes,
+    int? quietHoursEndMinutes,
+  }) = _AppSettings;
+}
+
+// === END: .\safebox\lib\domain\entities\app_settings.dart ===
+
+// === FILE: .\safebox\lib\data\mappers\app_settings_dto.dart ===
+import 'dart:io';
+
+import 'package:json_annotation/json_annotation.dart';
+import 'package:safebox/core/utils/platform_extensions.dart';
+import 'package:safebox/data/mappers/dto_utils.dart';
+import 'package:safebox/data/mappers/generator_defaults_dto.dart';
+import 'package:safebox/data/mappers/hotkey_config_dto.dart';
+import 'package:safebox/data/mappers/passphrase_defaults_dto.dart';
+import 'package:safebox/domain/entities/app_settings.dart';
+import 'package:safebox/domain/entities/device_icon.dart';
+import 'package:safebox/domain/entities/generator_defaults.dart';
+import 'package:safebox/domain/entities/hotkey_action.dart';
+import 'package:safebox/domain/entities/hotkey_config.dart';
+import 'package:safebox/domain/entities/hotkeys_defaults.dart';
+import 'package:safebox/domain/entities/nav_section.dart';
+import 'package:safebox/domain/entities/passphrase_defaults.dart';
+import 'package:safebox/domain/security/master_password_strength.dart';
+
+part 'app_settings_dto.g.dart';
+
+@JsonSerializable(explicitToJson: true, includeIfNull: false)
+final class AppSettingsDto {
+  const AppSettingsDto({
+    this.autoLockSeconds,
+    this.biometricsEnabled,
+    this.theme,
+    this.accentColor,
+    this.locale,
+    this.bottomNavSections,
+    this.generatorDefaults,
+    this.passphraseDefaults,
+    this.lockOnBackground,
+    this.closeToTray,
+    this.screenshotProtectionEnabled,
+    this.secureKeyboardEnabled,
+    this.autofillEnabled,
+    this.autostartEnabled,
+    this.deviceAlias,
+    this.deviceIcon,
+    this.hotkeys,
+    this.isBackupCompleted = false,
+    this.lastSyncedRevision,
+    this.peerSyncCursors,
+    this.masterPasswordStrength,
+    this.lastMasterPasswordChange,
+    this.masterPasswordReminderDays,
+    this.masterPasswordReminderShownAt,
+    this.cloudBackupFolderPath,
+    this.lastCloudBackupAt,
+    this.cloudBackupRetentionCount,
+    this.crossDeviceAutofillEnabled,
+    this.crossDeviceAutofillRequireConfirmation,
+    this.crossDeviceAutofillBackgroundEnabled,
+    this.notificationsEnabled,
+    this.securityNotificationsEnabled,
+    this.syncNotificationsEnabled,
+    this.remindersNotificationsEnabled,
+    this.hibpLeakAlertEnabled,
+    this.weakReusedAlertEnabled,
+    this.masterPasswordReminderEnabled,
+    this.pairingRequestAlertEnabled,
+    this.legacyInactivityWarningEnabled,
+    this.legacyActivationAlertEnabled,
+    this.syncCompletedAlertEnabled,
+    this.cloudBackupReminderEnabled,
+    this.hibpCheckIntervalHours,
+    this.weakReusedReminderIntervalHours,
+    this.cloudBackupReminderDays,
+    this.quietHoursEnabled,
+    this.quietHoursStartMinutes,
+    this.quietHoursEndMinutes,
+  });
+
+  factory AppSettingsDto.fromJson(Map<String, dynamic> json) =>
+      _$AppSettingsDtoFromJson(json);
+
+  final int? autoLockSeconds;
+  final bool? biometricsEnabled;
+  final String? theme;
+  final String? accentColor;
+  final String? locale;
+  final List<String>? bottomNavSections;
+  final GeneratorDefaultsDto? generatorDefaults;
+  final PassphraseDefaultsDto? passphraseDefaults;
+  final bool? lockOnBackground;
+  final bool? closeToTray;
+  final bool? screenshotProtectionEnabled;
+  final bool? secureKeyboardEnabled;
+  final bool? autofillEnabled;
+  final bool? autostartEnabled;
+  final String? deviceAlias;
+  final String? deviceIcon;
+  final Map<String, HotKeyConfigDto>? hotkeys;
+  final bool isBackupCompleted;
+  final int? lastSyncedRevision;
+  final Map<String, int>? peerSyncCursors;
+  final String? masterPasswordStrength;
+  final String? lastMasterPasswordChange;
+  final int? masterPasswordReminderDays;
+  final String? masterPasswordReminderShownAt;
+  final String? cloudBackupFolderPath;
+  final String? lastCloudBackupAt;
+  final int? cloudBackupRetentionCount;
+  final bool? crossDeviceAutofillEnabled;
+  final bool? crossDeviceAutofillRequireConfirmation;
+  final bool? crossDeviceAutofillBackgroundEnabled;
+  final bool? notificationsEnabled;
+  final bool? securityNotificationsEnabled;
+  final bool? syncNotificationsEnabled;
+  final bool? remindersNotificationsEnabled;
+  final bool? hibpLeakAlertEnabled;
+  final bool? weakReusedAlertEnabled;
+  final bool? masterPasswordReminderEnabled;
+  final bool? pairingRequestAlertEnabled;
+  final bool? legacyInactivityWarningEnabled;
+  final bool? legacyActivationAlertEnabled;
+  final bool? syncCompletedAlertEnabled;
+  final bool? cloudBackupReminderEnabled;
+  final int? hibpCheckIntervalHours;
+  final int? weakReusedReminderIntervalHours;
+  final int? cloudBackupReminderDays;
+  final bool? quietHoursEnabled;
+  final int? quietHoursStartMinutes;
+  final int? quietHoursEndMinutes;
+
+  Map<String, dynamic> toJson() => _$AppSettingsDtoToJson(this);
+}
+
+abstract final class AppSettingsMapper {
+  static AppSettings toEntity(AppSettingsDto dto) => AppSettings(
+    autoLockTimeout: dto.autoLockSeconds == null
+        ? null
+        : Duration(seconds: dto.autoLockSeconds!),
+    biometricsEnabled: dto.biometricsEnabled ?? false,
+    theme: DtoUtils.enumOr(AppThemeMode.values, dto.theme, AppThemeMode.system),
+    accentColor: DtoUtils.enumOr(
+      AppAccentColor.values,
+      dto.accentColor,
+      AppAccentColor.purple,
+    ),
+    locale: dto.locale,
+    bottomNavSections: _navSectionsFromNames(dto.bottomNavSections),
+    generatorDefaults: dto.generatorDefaults == null
+        ? const GeneratorDefaults()
+        : GeneratorDefaultsMapper.toEntity(dto.generatorDefaults!),
+    passphraseDefaults: dto.passphraseDefaults == null
+        ? const PassphraseDefaults()
+        : PassphraseDefaultsMapper.toEntity(dto.passphraseDefaults!),
+    lockOnBackground: dto.lockOnBackground ?? PlatformExtensions.isMobile,
+    closeToTray: dto.closeToTray ?? PlatformExtensions.isDesktop,
+    screenshotProtectionEnabled:
+        dto.screenshotProtectionEnabled ?? PlatformExtensions.isMobile,
+    secureKeyboardEnabled:
+        dto.secureKeyboardEnabled ?? PlatformExtensions.isMobile,
+    autofillEnabled: dto.autofillEnabled ?? false,
+    autostartEnabled: dto.autostartEnabled ?? false,
+    deviceAlias: dto.deviceAlias ?? Platform.localHostname,
+    deviceIcon: DtoUtils.enumOr(
+      DeviceIcon.values,
+      dto.deviceIcon,
+      DeviceIcon.auto,
+    ),
+    hotkeys: _hotkeysFromDto(dto.hotkeys),
+    isBackupCompleted: dto.isBackupCompleted,
+    lastSyncedRevision: dto.lastSyncedRevision ?? 0,
+    peerSyncCursors: dto.peerSyncCursors ?? const {},
+    masterPasswordStrength: _strengthOrNull(dto.masterPasswordStrength),
+    lastMasterPasswordChange: _dateOrNull(dto.lastMasterPasswordChange),
+    masterPasswordReminderDays: dto.masterPasswordReminderDays ?? 180,
+    masterPasswordReminderShownAt: _dateOrNull(
+      dto.masterPasswordReminderShownAt,
+    ),
+    cloudBackupFolderPath: dto.cloudBackupFolderPath,
+    lastCloudBackupAt: _dateOrNull(dto.lastCloudBackupAt),
+    cloudBackupRetentionCount: dto.cloudBackupRetentionCount ?? 5,
+    crossDeviceAutofillEnabled: dto.crossDeviceAutofillEnabled ?? false,
+    crossDeviceAutofillRequireConfirmation:
+        dto.crossDeviceAutofillRequireConfirmation ?? true,
+    crossDeviceAutofillBackgroundEnabled:
+        dto.crossDeviceAutofillBackgroundEnabled ?? false,
+    notificationsEnabled: dto.notificationsEnabled ?? true,
+    securityNotificationsEnabled: dto.securityNotificationsEnabled ?? true,
+    syncNotificationsEnabled: dto.syncNotificationsEnabled ?? true,
+    remindersNotificationsEnabled: dto.remindersNotificationsEnabled ?? true,
+    hibpLeakAlertEnabled: dto.hibpLeakAlertEnabled ?? true,
+    weakReusedAlertEnabled: dto.weakReusedAlertEnabled ?? true,
+    masterPasswordReminderEnabled: dto.masterPasswordReminderEnabled ?? true,
+    pairingRequestAlertEnabled: dto.pairingRequestAlertEnabled ?? true,
+    legacyInactivityWarningEnabled: dto.legacyInactivityWarningEnabled ?? true,
+    legacyActivationAlertEnabled: dto.legacyActivationAlertEnabled ?? true,
+    syncCompletedAlertEnabled: dto.syncCompletedAlertEnabled ?? true,
+    cloudBackupReminderEnabled: dto.cloudBackupReminderEnabled ?? true,
+    hibpCheckIntervalHours: dto.hibpCheckIntervalHours ?? 0,
+    weakReusedReminderIntervalHours: dto.weakReusedReminderIntervalHours ?? 168,
+    cloudBackupReminderDays: dto.cloudBackupReminderDays ?? 30,
+    quietHoursEnabled: dto.quietHoursEnabled ?? false,
+    quietHoursStartMinutes: dto.quietHoursStartMinutes,
+    quietHoursEndMinutes: dto.quietHoursEndMinutes,
+  );
+
+  static AppSettingsDto fromEntity(AppSettings settings) => AppSettingsDto(
+    autoLockSeconds: settings.autoLockTimeout?.inSeconds,
+    biometricsEnabled: settings.biometricsEnabled,
+    theme: settings.theme.name,
+    accentColor: settings.accentColor.name,
+    locale: settings.locale,
+    bottomNavSections: settings.bottomNavSections.map((s) => s.name).toList(),
+    generatorDefaults: GeneratorDefaultsMapper.fromEntity(
+      settings.generatorDefaults,
+    ),
+    passphraseDefaults: PassphraseDefaultsMapper.fromEntity(
+      settings.passphraseDefaults,
+    ),
+    lockOnBackground: settings.lockOnBackground,
+    closeToTray: settings.closeToTray,
+    screenshotProtectionEnabled: settings.screenshotProtectionEnabled,
+    secureKeyboardEnabled: settings.secureKeyboardEnabled,
+    autofillEnabled: settings.autofillEnabled,
+    autostartEnabled: settings.autostartEnabled,
+    deviceAlias: settings.deviceAlias,
+    deviceIcon: settings.deviceIcon.name,
+    hotkeys: {
+      for (final entry in settings.hotkeys.entries)
+        entry.key.name: HotKeyConfigMapper.fromEntity(entry.value),
+    },
+    isBackupCompleted: settings.isBackupCompleted,
+    lastSyncedRevision: settings.lastSyncedRevision,
+    peerSyncCursors: settings.peerSyncCursors,
+    masterPasswordStrength: settings.masterPasswordStrength?.name,
+    lastMasterPasswordChange: settings.lastMasterPasswordChange
+        ?.toUtc()
+        .toIso8601String(),
+    masterPasswordReminderDays: settings.masterPasswordReminderDays,
+    masterPasswordReminderShownAt: settings.masterPasswordReminderShownAt
+        ?.toUtc()
+        .toIso8601String(),
+    cloudBackupFolderPath: settings.cloudBackupFolderPath,
+    lastCloudBackupAt: settings.lastCloudBackupAt?.toUtc().toIso8601String(),
+    cloudBackupRetentionCount: settings.cloudBackupRetentionCount,
+    crossDeviceAutofillEnabled: settings.crossDeviceAutofillEnabled,
+    crossDeviceAutofillRequireConfirmation:
+        settings.crossDeviceAutofillRequireConfirmation,
+    crossDeviceAutofillBackgroundEnabled:
+        settings.crossDeviceAutofillBackgroundEnabled,
+    notificationsEnabled: settings.notificationsEnabled,
+    securityNotificationsEnabled: settings.securityNotificationsEnabled,
+    syncNotificationsEnabled: settings.syncNotificationsEnabled,
+    remindersNotificationsEnabled: settings.remindersNotificationsEnabled,
+    hibpLeakAlertEnabled: settings.hibpLeakAlertEnabled,
+    weakReusedAlertEnabled: settings.weakReusedAlertEnabled,
+    masterPasswordReminderEnabled: settings.masterPasswordReminderEnabled,
+    pairingRequestAlertEnabled: settings.pairingRequestAlertEnabled,
+    legacyInactivityWarningEnabled: settings.legacyInactivityWarningEnabled,
+    legacyActivationAlertEnabled: settings.legacyActivationAlertEnabled,
+    syncCompletedAlertEnabled: settings.syncCompletedAlertEnabled,
+    cloudBackupReminderEnabled: settings.cloudBackupReminderEnabled,
+    hibpCheckIntervalHours: settings.hibpCheckIntervalHours,
+    weakReusedReminderIntervalHours: settings.weakReusedReminderIntervalHours,
+    cloudBackupReminderDays: settings.cloudBackupReminderDays,
+    quietHoursEnabled: settings.quietHoursEnabled,
+    quietHoursStartMinutes: settings.quietHoursStartMinutes,
+    quietHoursEndMinutes: settings.quietHoursEndMinutes,
+  );
+
+  static Map<HotkeyAction, HotKeyConfig> _hotkeysFromDto(
+    Map<String, HotKeyConfigDto>? raw,
+  ) {
+    final parsed = <HotkeyAction, HotKeyConfig>{};
+    if (raw != null) {
+      for (final entry in raw.entries) {
+        for (final action in HotkeyAction.values) {
+          if (action.name != entry.key) continue;
+          final config = HotKeyConfigMapper.toEntity(entry.value);
+          if (config != null) parsed[action] = config;
+        }
+      }
+    }
+
+    final result = <HotkeyAction, HotKeyConfig>{};
+    final used = <String>{};
+    for (final action in HotkeyAction.values) {
+      final fallback = HotkeysDefaults.configs[action]!;
+      final candidate = parsed[action] ?? fallback;
+      if (used.add(candidate.signature)) {
+        result[action] = candidate;
+        continue;
+      }
+      if (used.add(fallback.signature)) {
+        result[action] = fallback;
+      }
+    }
+    return result;
+  }
+
+  static MasterPasswordStrength? _strengthOrNull(String? name) {
+    if (name == null) return null;
+    for (final value in MasterPasswordStrength.values) {
+      if (value.name == name) return value;
+    }
+    return null;
+  }
+
+  static DateTime? _dateOrNull(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
+    return DateTime.tryParse(raw)?.toUtc();
+  }
+
+  static List<NavSection> _navSectionsFromNames(List<String>? names) {
+    if (names == null) return NavSection.defaultBottomBar;
+    final result = [
+      for (final section in NavSection.values)
+        if (names.contains(section.name)) section,
+    ];
+    if (result.length < NavSection.minBottomBar) {
+      return NavSection.defaultBottomBar;
+    }
+    return result.length <= NavSection.maxBottomBar
+        ? result
+        : result.sublist(0, NavSection.maxBottomBar);
+  }
+}
+
+// === END: .\safebox\lib\data\mappers\app_settings_dto.dart ===
+
+// === FILE: .\safebox\android\app\src\main\AndroidManifest.xml ===
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:tools="http://schemas.android.com/tools">
+
+  <uses-feature
+    android:name="android.hardware.camera"
+    android:required="false" />
+
+  <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+  <uses-permission android:name="android.permission.CAMERA" />
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+  <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+  <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <uses-permission
+    android:name="android.permission.FOREGROUND_SERVICE"
+    tools:ignore="ForegroundServicesPolicy" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+  <uses-permission
+    android:name="android.permission.BIND_AUTOFILL_SERVICE"
+    tools:ignore="ProtectedPermissions" />
+
+  <application
+    android:name="android.app.Application"
+    android:icon="@mipmap/ic_launcher"
+    android:localeConfig="@xml/locales_config"
+    android:label="SafeBox">
+
+    <activity
+      android:name=".MainActivity"
+      android:allowBackup="false"
+      android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+      android:exported="true"
+      android:fullBackupContent="false"
+      android:hardwareAccelerated="true"
+      android:launchMode="singleTop"
+      android:screenOrientation="portrait"
+      android:taskAffinity=""
+      android:theme="@style/LaunchTheme"
+      android:windowSoftInputMode="adjustResize"
+      tools:ignore="DiscouragedApi,LockedOrientationActivity">
+
+      <meta-data
+        android:name="io.flutter.embedding.android.NormalTheme"
+        android:resource="@style/NormalTheme" />
+
+      <meta-data
+        android:name="android.app.shortcuts"
+        android:resource="@xml/shortcuts" />
+
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+
+        <data android:scheme="safebox" />
+      </intent-filter>
+    </activity>
+
+    <service
+      android:name=".autofill.SafeBoxAutofillService"
+      android:exported="true"
+      android:permission="android.permission.BIND_AUTOFILL_SERVICE">
+      <intent-filter>
+        <action android:name="android.service.autofill.AutofillService" />
+      </intent-filter>
+      <meta-data
+        android:name="android.autofill"
+        android:resource="@xml/autofill_service_config" />
+    </service>
+
+    <service
+      android:name="id.flutter.flutter_background_service.BackgroundService"
+      android:foregroundServiceType="specialUse"
+      tools:node="merge">
+      <property
+        android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+        android:value="Receives LAN autofill requests from paired SafeBox devices" />
+    </service>
+
+    <meta-data
+      android:name="flutterEmbedding"
+      android:value="2" />
+  </application>
+
+  <queries>
+    <intent>
+      <action android:name="android.intent.action.PROCESS_TEXT" />
+      <data android:mimeType="text/plain" />
+    </intent>
+  </queries>
+</manifest>
+
+// === END: .\safebox\android\app\src\main\AndroidManifest.xml ===
+
+// === FILE: .\safebox\android\app\src\main\kotlin\com\aes\safebox\MainActivity.kt ===
+package com.aes.safebox
+
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import com.aes.safebox.autofill.AutofillBridge
+import io.flutter.embedding.android.FlutterFragmentActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+
+class MainActivity : FlutterFragmentActivity() {
+    private lateinit var multicastManager: MulticastLockManager
+    private lateinit var intentHandler: ShortcutIntentHandler
+    private lateinit var shortcutBridge: ShortcutChannelBridge
+    private lateinit var usbKeyBridge: UsbKeyBridge
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        ensureReceiverChannel()
+        AutofillBridge.ensure(this)
+        // POST_NOTIFICATIONS больше НЕ запрашивается при старте.
+        // Запрос — только при включении Switch в настройках уведомлений
+        // (NotificationService.requestPermission из Dart).
+        multicastManager = MulticastLockManager(applicationContext)
+        intentHandler = ShortcutIntentHandler()
+        shortcutBridge = ShortcutChannelBridge(intentHandler)
+        usbKeyBridge = UsbKeyBridge(this)
+        intentHandler.handleIntent(intent)
+    }
+
+    private fun ensureReceiverChannel() {
+        val manager = getSystemService(NOTIFICATION_SERVICE)
+                as? NotificationManager ?: return
+        val channelId = "safebox_receiver"
+        if (manager.getNotificationChannel(channelId) != null) return
+        val channel = NotificationChannel(
+            channelId,
+            getString(R.string.receiverChannelName),
+            NotificationManager.IMPORTANCE_LOW,
+        ).apply {
+            description = getString(R.string.receiverText)
+            setShowBadge(false)
+            setSound(null, null)
+            enableVibration(false)
+        }
+        manager.createNotificationChannel(channel)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        intentHandler.handleIntent(intent)
+        shortcutBridge.flushPending()
+    }
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        setupMulticastChannel(flutterEngine)
+        setupSystemSettingsChannel(flutterEngine)
+        shortcutBridge.setup(flutterEngine)
+        shortcutBridge.flushPending()
+        AutofillBridge.attach(flutterEngine) {}
+        usbKeyBridge.attach(flutterEngine)
+    }
+
+    private fun setupMulticastChannel(flutterEngine: FlutterEngine) {
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "safebox/sync_multicast"
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "acquire" -> {
+                    if (multicastManager.acquire()) result.success(true)
+                    else result.error("multicast_lock", "acquire failed", null)
+                }
+                "release" -> {
+                    if (multicastManager.release()) result.success(true)
+                    else result.error("multicast_lock", "release failed", null)
+                }
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    private fun setupSystemSettingsChannel(flutterEngine: FlutterEngine) {
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "safebox/system_settings"
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "openNotificationSettings" -> {
+                    openAppNotificationSettings()
+                    result.success(true)
+                }
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    private fun openAppNotificationSettings() {
+        val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+        } else {
+            appDetailsIntent()
+        }
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            startActivity(intent)
+        } catch (_: Exception) {
+            startActivity(appDetailsIntent().addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+    }
+
+    private fun appDetailsIntent(): Intent =
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+            .setData(Uri.parse("package:$packageName"))
+
+    override fun onDestroy() {
+        AutofillBridge.detach()
+        shortcutBridge.destroy()
+        usbKeyBridge.detach()
+        intentHandler.reset()
+        multicastManager.destroy()
+        super.onDestroy()
+    }
+}
+// === END: .\safebox\android\app\src\main\kotlin\com\aes\safebox\MainActivity.kt ===
+
+// === FILE: .\safebox\android\app\src\main\kotlin\com\aes\safebox\autofill\AutofillBridge.kt ===
+package com.aes.safebox.autofill
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.SharedPreferences
+import android.os.Handler
+import android.os.Looper
+import android.util.Base64
+import com.aes.safebox.MainActivity
+import com.aes.safebox.R
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodCall
+import io.flutter.plugin.common.MethodChannel
+import java.util.UUID
+import androidx.core.content.edit
+
+object AutofillBridge {
+    private const val CHANNEL = "safebox/autofill"
+    private const val PREFS = "safebox_autofill"
+    private const val KEY_PENDING_HOST = "safebox_autofill_pending_host"
+    private const val KEY_PENDING_REQUEST_ID = "safebox_autofill_pending_request_id"
+    private const val KEY_PENDING_CREATED_AT = "safebox_autofill_pending_created_at"
+    private const val PENDING_TTL_MS = 5 * 60 * 1000L
+    private const val LOOKUP_THROTTLE_MS = 15_000L
+    private const val CHANNEL_STATUS = "safebox_autofill_status"
+    private const val CHANNEL_CONFIRM = "safebox_autofill_confirm"
+    const val NOTIFICATION_ID_STATUS = 4101
+
+    private var appContext: Context? = null
+    private var prefs: SharedPreferences? = null
+    private var reader: VaultReader? = null
+    private var channel: MethodChannel? = null
+    private var saveHandler: ((SaveData) -> Unit)? = null
+    private val main = Handler(Looper.getMainLooper())
+
+    private var lastHost: String? = null
+    private var lastAt = 0L
+
+    fun ensure(ctx: Context): VaultReader {
+        appContext = ctx.applicationContext
+        val p = prefs
+            ?: ctx.applicationContext
+                .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .also { prefs = it }
+        return reader ?: VaultReader(p).also { reader = it }
+    }
+
+    fun attach(engine: FlutterEngine, onSave: (SaveData) -> Unit) {
+        saveHandler = onSave
+        channel = MethodChannel(engine.dartExecutor.binaryMessenger, CHANNEL)
+            .also { it.setMethodCallHandler(::onMethodCall) }
+
+        // UI переподключился: сбрасываем возможный stale-кэш,
+        // даже если Dart не успел вызвать invalidateCache() раньше.
+        reader?.invalidateCache()
+    }
+
+    /// Activity уничтожена — движка больше нет. Вызовы в Dart запрещены,
+    /// foreground-сервис бессмысленен: гасим, чтобы не висело уведомление.
+    fun detach() {
+        channel?.setMethodCallHandler(null)
+        channel = null
+        saveHandler = null
+    }
+
+    fun requestUnlock() {
+        invokeOnMain("requestUnlock", null)
+    }
+
+    fun requestSave(data: SaveData) {
+        val ch = channel
+        if (ch == null) {
+            saveHandler?.invoke(data)
+                ?: android.util.Log.w("SafeBoxAutofill", "save dropped: no handler")
+            return
+        }
+        invokeOnMain(
+            "requestSave",
+            mapOf(
+                "webDomain" to data.webDomain,
+                "username" to data.username,
+                "password" to data.password,
+            ),
+        )
+    }
+
+    /// Локально пусто, vault разблокирован: фоновый cross-device lookup.
+    fun onLocalMiss(ctx: Context, host: String) {
+        val app = ctx.applicationContext
+        appContext = app
+        if (throttled(host)) return
+
+        val requestId = UUID.randomUUID().toString()
+        val ch = channel
+        if (ch == null) {
+            savePending(app, host, requestId)
+            showOpenApp(app)
+            return
+        }
+
+        showNotification(
+            app,
+            NOTIFICATION_ID_STATUS,
+            app.getString(R.string.autofillSearchingTitle),
+            app.getString(R.string.autofillSearchingBody),
+            openApp = false,
+            highPriority = false,
+        )
+
+        main.post {
+            try {
+                ch.invokeMethod(
+                    "startCrossDeviceAutofillLookup",
+                    mapOf("url" to host, "requestId" to requestId, "host" to host),
+                    object : MethodChannel.Result {
+                        override fun success(result: Any?) {
+                            val status = (result as? Map<*, *>)?.get("status") as? String
+                            if (status != "started") {
+                                savePending(app, host, requestId)
+                                showOpenApp(app)
+                            }
+                        }
+
+                        override fun error(code: String, message: String?, details: Any?) {
+                            savePending(app, host, requestId)
+                            showOpenApp(app)
+                        }
+
+                        override fun notImplemented() {
+                            savePending(app, host, requestId)
+                            showOpenApp(app)
+                        }
+                    },
+                )
+            } catch (_: Exception) {
+                savePending(app, host, requestId)
+                showOpenApp(app)
+            }
+        }
+    }
+
+    /// Vault заблокирован: только pending + приглашение открыть приложение.
+    fun onVaultLocked(ctx: Context, host: String) {
+        val app = ctx.applicationContext
+        appContext = app
+        savePending(app, host, UUID.randomUUID().toString())
+        if (throttled(host)) return
+        showOpenApp(app)
+    }
+
+    private fun throttled(host: String): Boolean {
+        val now = System.currentTimeMillis()
+        if (host == lastHost && now - lastAt < LOOKUP_THROTTLE_MS) return true
+        lastHost = host
+        lastAt = now
+        return false
+    }
+
+    private fun invokeOnMain(method: String, args: Any?) {
+        val ch = channel ?: return
+        main.post {
+            try {
+                ch.invokeMethod(method, args)
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    // --- pending lookup: только host + requestId, TTL 5 минут ---
+    private fun prefs(ctx: Context): SharedPreferences =
+        prefs
+            ?: ctx.applicationContext
+                .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .also { prefs = it }
+
+    private fun savePending(ctx: Context, host: String, requestId: String) {
+        prefs(ctx).edit {
+            putString(KEY_PENDING_HOST, host)
+            putString(KEY_PENDING_REQUEST_ID, requestId)
+            putLong(KEY_PENDING_CREATED_AT, System.currentTimeMillis())
+        }
+    }
+
+    private fun clearPending(ctx: Context) {
+        prefs(ctx).edit {
+            remove(KEY_PENDING_HOST)
+            remove(KEY_PENDING_REQUEST_ID)
+            remove(KEY_PENDING_CREATED_AT)
+        }
+    }
+
+    private fun consumePending(ctx: Context): Map<String, Any> {
+        val p = prefs(ctx)
+        val host = p.getString(KEY_PENDING_HOST, null)
+        val requestId = p.getString(KEY_PENDING_REQUEST_ID, null)
+        val createdAt = p.getLong(KEY_PENDING_CREATED_AT, 0L)
+        clearPending(ctx)
+
+        if (host.isNullOrEmpty() || requestId.isNullOrEmpty()) {
+            return mapOf("found" to false)
+        }
+        if (System.currentTimeMillis() - createdAt > PENDING_TTL_MS) {
+            return mapOf("found" to false)
+        }
+        return mapOf("found" to true, "host" to host, "requestId" to requestId)
+    }
+
+    // --- уведомления: строки из Dart (ARB) либо из string resources ---
+    private fun showOpenApp(ctx: Context) {
+        showNotification(
+            ctx,
+            NOTIFICATION_ID_STATUS,
+            ctx.getString(R.string.autofillOpenAppTitle),
+            ctx.getString(R.string.autofillOpenAppBody),
+            openApp = true,
+            highPriority = false,
+        )
+    }
+
+    fun showNotification(
+        ctx: Context,
+        id: Int,
+        title: String,
+        body: String,
+        openApp: Boolean,
+        highPriority: Boolean,
+    ) {
+        try {
+            val manager = ctx.getSystemService(Context.NOTIFICATION_SERVICE)
+                as NotificationManager
+            ensureChannels(ctx, manager)
+
+            val channelId = if (highPriority) CHANNEL_CONFIRM else CHANNEL_STATUS
+            val builder = Notification.Builder(ctx, channelId)
+                .setSmallIcon(R.drawable.vpn_key_24px)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(Notification.BigTextStyle().bigText(body))
+                .setAutoCancel(true)
+
+            if (openApp) {
+                val intent = Intent(ctx, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                }
+                builder.setContentIntent(
+                    PendingIntent.getActivity(
+                        ctx,
+                        id,
+                        intent,
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                    ),
+                )
+            }
+
+            manager.notify(id, builder.build())
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun ensureChannels(ctx: Context, manager: NotificationManager) {
+        if (manager.getNotificationChannel(CHANNEL_STATUS) == null) {
+            manager.createNotificationChannel(
+                NotificationChannel(
+                    CHANNEL_STATUS,
+                    ctx.getString(R.string.autofillChannelStatus),
+                    NotificationManager.IMPORTANCE_LOW,
+                ),
+            )
+        }
+        if (manager.getNotificationChannel(CHANNEL_CONFIRM) == null) {
+            manager.createNotificationChannel(
+                NotificationChannel(
+                    CHANNEL_CONFIRM,
+                    ctx.getString(R.string.autofillChannelConfirm),
+                    NotificationManager.IMPORTANCE_HIGH,
+                ),
+            )
+        }
+    }
+
+    private fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
+        val r = reader
+        when (call.method) {
+            "updateVaultKey" -> {
+                val key = call.argument<String>("vaultKey")
+                val dir = call.argument<String>("vaultDir")
+                if (key == null || dir == null) {
+                    result.error("INVALID_ARG", "vaultKey/vaultDir is null", null)
+                    return
+                }
+                val bytes = Base64.decode(key, Base64.DEFAULT)
+                try {
+                    r?.storeVaultKey(bytes, dir)
+                    result.success(true)
+                } finally {
+                    bytes.fill(0)
+                }
+            }
+
+            "clearVaultKey" -> {
+                r?.clearVaultKey()
+                result.success(true)
+            }
+
+            "invalidateCache" -> {
+                r?.invalidateCache()
+                result.success(true)
+            }
+
+            "showAutofillNotification" -> {
+                val ctx = appContext
+                if (ctx == null) {
+                    result.success(false)
+                    return
+                }
+                showNotification(
+                    ctx,
+                    call.argument<Int>("id") ?: NOTIFICATION_ID_STATUS,
+                    call.argument<String>("title") ?: "",
+                    call.argument<String>("body") ?: "",
+                    call.argument<Boolean>("openApp") ?: false,
+                    call.argument<Boolean>("highPriority") ?: false,
+                )
+                result.success(true)
+            }
+
+            "consumePendingCrossDeviceAutofillLookup" -> {
+                val ctx = appContext
+                if (ctx == null) {
+                    result.success(mapOf("found" to false))
+                    return
+                }
+                result.success(consumePending(ctx))
+            }
+
+            else -> result.notImplemented()
+        }
+    }
+}
+// === END: .\safebox\android\app\src\main\kotlin\com\aes\safebox\autofill\AutofillBridge.kt ===
+
+// === FILE: .\safebox\android\app\src\main\kotlin\com\aes\safebox\autofill\SafeBoxAutofillService.kt ===
+package com.aes.safebox.autofill
+
+import android.app.PendingIntent
+import android.app.assist.AssistStructure
+import android.content.Intent
+import android.content.IntentSender
+import android.os.Build
+import android.os.CancellationSignal
+import android.service.autofill.*
+import android.text.InputType
+import android.view.View
+import android.view.autofill.AutofillId
+import android.view.autofill.AutofillValue
+import android.widget.RemoteViews
+import com.aes.safebox.MainActivity
+import com.aes.safebox.R
+
+class SafeBoxAutofillService : AutofillService() {
+
+  private enum class FieldKind { USERNAME, PASSWORD, OTHER }
+
+  private data class FieldInfo(
+    val id: AutofillId,
+    val kind: FieldKind,
+    val hints: List<String>,
+    val currentValue: String?,
+    val editable: Boolean,
+  )
+
+  private lateinit var vaultReader: VaultReader
+
+  override fun onCreate() {
+    super.onCreate()
+    vaultReader = AutofillBridge.ensure(this)
+  }
+
+  override fun onFillRequest(
+    request: FillRequest,
+    cancellationSignal: CancellationSignal,
+    callback: FillCallback,
+  ) {
+    val structure = request.fillContexts.lastOrNull()?.structure
+    if (structure == null) {
+      callback.onSuccess(null)
+      return
+    }
+
+    val webDomain = extractWebDomain(structure)
+    val fields = collectFields(structure)
+    if (fields.isEmpty()) {
+      callback.onSuccess(null)
+      return
+    }
+
+    cancellationSignal.setOnCancelListener { }
+
+    Thread {
+      try {
+        val passwords = if (webDomain != null) {
+          vaultReader.getPasswordsForDomain(webDomain)
+        } else {
+          vaultReader.getAllPasswords()
+        }
+        val host = sanitizeHost(webDomain)
+
+        when {
+          passwords.isNotEmpty() ->
+            callback.onSuccess(createFillResponse(passwords, fields))
+
+          !vaultReader.isUnlocked() -> {
+            callback.onSuccess(createUnlockResponse(fields))
+            if (host != null) AutofillBridge.onVaultLocked(this, host)
+          }
+
+          else -> {
+            // FillCallback однократный: закрываем сразу,
+            // удалённый поиск идёт фоном, результат — в локальный vault.
+            callback.onSuccess(null)
+            if (host != null) AutofillBridge.onLocalMiss(this, host)
+          }
+        }
+      } catch (_: Exception) {
+        callback.onFailure("Autofill failed")
+      }
+    }.start()
+  }
+
+  override fun onSaveRequest(request: SaveRequest, callback: SaveCallback) {
+    val structure = request.fillContexts.lastOrNull()?.structure ?: run {
+      callback.onSuccess()
+      return
+    }
+    val data = extractSaveData(structure)
+    if (data == null) {
+      callback.onSuccess()
+      return
+    }
+    AutofillBridge.requestSave(data)
+    callback.onSuccess()
+  }
+
+  /// Только host: без схемы, credentials, порта, path/query.
+  private fun sanitizeHost(raw: String?): String? {
+    var value = raw?.trim()?.lowercase() ?: return null
+    if (value.isEmpty() || value.length > 2048) return null
+    value = value.substringAfter("://", value)
+    value = value.substringBefore('/').substringBefore('?').substringBefore('#')
+    value = value.substringAfterLast('@')
+    value = value.substringBefore(':')
+    if (value.startsWith("www.")) value = value.substring(4)
+    if (value.isEmpty() || value.length > 253) return null
+    if (!value.all { it in 'a'..'z' || it in '0'..'9' || it == '.' || it == '-' }) {
+      return null
+    }
+    if (value.startsWith(".") || value.endsWith(".") || value.contains("..")) {
+      return null
+    }
+    return value
+  }
+
+  // --- Обход дерева ---
+
+  private fun extractWebDomain(structure: AssistStructure): String? {
+    for (i in 0 until structure.windowNodeCount) {
+      traverseForDomain(structure.getWindowNodeAt(i).rootViewNode)?.let { return it }
+    }
+    return null
+  }
+
+  private fun traverseForDomain(node: AssistStructure.ViewNode): String? {
+    node.webDomain?.takeIf { it.isNotEmpty() }?.let { return it }
+    for (i in 0 until node.childCount) {
+      traverseForDomain(node.getChildAt(i))?.let { return it }
+    }
+    return null
+  }
+
+  private fun collectFields(structure: AssistStructure): List<FieldInfo> {
+    val candidates = mutableListOf<FieldInfo>()
+    for (i in 0 until structure.windowNodeCount) {
+      traverseForFields(structure.getWindowNodeAt(i).rootViewNode, candidates)
+    }
+    val firstPasswordIndex = candidates.indexOfFirst { it.kind == FieldKind.PASSWORD }
+    return candidates.mapIndexedNotNull { index, field ->
+      when {
+        field.kind != FieldKind.OTHER -> field
+        firstPasswordIndex >= 0 && index < firstPasswordIndex && field.editable ->
+          field.copy(kind = FieldKind.USERNAME)
+        else -> null
+      }
+    }
+  }
+
+  private fun traverseForFields(
+    node: AssistStructure.ViewNode,
+    out: MutableList<FieldInfo>,
+  ) {
+    node.autofillId?.let { id ->
+      if (isFillable(node)) {
+        val hints = node.autofillHints?.toList() ?: emptyList()
+        out.add(
+          FieldInfo(
+            id = id,
+            kind = classifyField(node, hints),
+            hints = hints,
+            currentValue = node.autofillValue?.textValue?.toString(),
+            editable = true,
+          ),
+        )
+      }
+    }
+    for (i in 0 until node.childCount) {
+      traverseForFields(node.getChildAt(i), out)
+    }
+  }
+
+  private fun isFillable(node: AssistStructure.ViewNode): Boolean {
+    if (node.autofillType == View.AUTOFILL_TYPE_TEXT) return true
+    val inputClass = node.inputType and InputType.TYPE_MASK_CLASS
+    if (
+      inputClass == InputType.TYPE_CLASS_TEXT ||
+      inputClass == InputType.TYPE_CLASS_NUMBER ||
+      inputClass == InputType.TYPE_CLASS_PHONE
+    ) {
+      return true
+    }
+    val tag = node.htmlInfo?.tag?.lowercase()
+    return tag == "input" || tag == "textarea"
+  }
+
+  private fun classifyField(
+    node: AssistStructure.ViewNode,
+    hints: List<String>,
+  ): FieldKind {
+    for (hint in hints) {
+      when (hint) {
+        View.AUTOFILL_HINT_PASSWORD -> return FieldKind.PASSWORD
+        View.AUTOFILL_HINT_USERNAME,
+        View.AUTOFILL_HINT_EMAIL_ADDRESS,
+        View.AUTOFILL_HINT_PHONE -> return FieldKind.USERNAME
+      }
+    }
+
+    val inputClass = node.inputType and InputType.TYPE_MASK_CLASS
+    val variation = node.inputType and InputType.TYPE_MASK_VARIATION
+
+    if (inputClass == InputType.TYPE_CLASS_TEXT) {
+      when (variation) {
+        InputType.TYPE_TEXT_VARIATION_PASSWORD,
+        InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD,
+        InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD ->
+          return FieldKind.PASSWORD
+        InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,
+        InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS,
+        InputType.TYPE_TEXT_VARIATION_URI ->
+          return FieldKind.USERNAME
+      }
+    }
+
+    if (
+      inputClass == InputType.TYPE_CLASS_NUMBER &&
+      variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD
+    ) {
+      return FieldKind.PASSWORD
+    }
+
+    if (inputClass == InputType.TYPE_CLASS_PHONE) return FieldKind.USERNAME
+
+    val htmlType = htmlAttribute(node, "type")?.lowercase()
+    when {
+      htmlType?.contains("password") == true -> return FieldKind.PASSWORD
+      htmlType == "email" || htmlType == "tel" || htmlType == "text" ->
+        return FieldKind.USERNAME
+    }
+
+    val markers = buildString {
+      node.idEntry?.let { append(it) }
+      append(' ')
+      node.hint?.let { append(it) }
+      append(' ')
+      node.contentDescription?.takeIf { it.isNotEmpty() }?.let { append(it) }
+    }.lowercase()
+
+    val passwordMarkers = listOf("password", "passwd", "пароль", "pin", "secret")
+    val usernameMarkers = listOf(
+      "username", "user", "login", "email", "e-mail",
+      "account", "логин", "почта", "nickname",
+    )
+
+    if (passwordMarkers.any(markers::contains)) return FieldKind.PASSWORD
+    if (usernameMarkers.any(markers::contains)) return FieldKind.USERNAME
+    return FieldKind.OTHER
+  }
+
+  @Suppress("SameParameterValue")
+  private fun htmlAttribute(
+    node: AssistStructure.ViewNode,
+    name: String,
+  ): String? = node.htmlInfo?.attributes
+    ?.firstOrNull { it.first.equals(name, ignoreCase = true) }
+    ?.second
+
+  private fun extractSaveData(structure: AssistStructure): SaveData? {
+    val fields = mutableListOf<FieldInfo>()
+    for (i in 0 until structure.windowNodeCount) {
+      traverseForFields(structure.getWindowNodeAt(i).rootViewNode, fields)
+    }
+    val webDomain = extractWebDomain(structure) ?: ""
+    val username = fields.firstOrNull { it.kind == FieldKind.USERNAME }?.currentValue
+    val password = fields.firstOrNull { it.kind == FieldKind.PASSWORD }?.currentValue
+    return if (username != null || password != null) {
+      SaveData(webDomain, username ?: "", password ?: "")
+    } else {
+      null
+    }
+  }
+
+  // --- Построение ответов ---
+
+  private fun createFillResponse(
+    passwords: List<PasswordEntry>,
+    fields: List<FieldInfo>,
+  ): FillResponse {
+    val builder = FillResponse.Builder()
+    for ([_, title, _, login, password] in passwords.take(10)) {
+      val dataset = Dataset.Builder()
+      fields.forEach { field ->
+        val value = when (field.kind) {
+          FieldKind.PASSWORD -> AutofillValue.forText(password)
+          FieldKind.USERNAME -> AutofillValue.forText(login)
+          FieldKind.OTHER -> return@forEach
+        }
+        val menu = createMenuPresentation(title, login)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+          val presentations = Presentations.Builder()
+            .setMenuPresentation(menu)
+            .build()
+          dataset.setField(
+            field.id,
+            Field.Builder()
+              .setValue(value)
+              .setPresentations(presentations)
+              .build(),
+          )
+        } else {
+          setValueLegacy(dataset, field.id, value, menu)
+        }
+      }
+      builder.addDataset(dataset.build())
+    }
+    return builder.build()
+  }
+
+  private fun createUnlockResponse(fields: List<FieldInfo>): FillResponse {
+    val builder = FillResponse.Builder()
+    val intent = Intent(this, MainActivity::class.java).apply {
+      flags = Intent.FLAG_ACTIVITY_NEW_TASK
+      putExtra("autofill_unlock", true)
+    }
+    val pendingIntent = PendingIntent.getActivity(
+      this, 0, intent,
+      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+    val menu = createMenuPresentation(
+      getString(R.string.autofillUnlockTitle),
+      getString(R.string.autofillUnlockSubtitle),
+    )
+    val firstId = fields.first().id
+    val ids = fields.map { it.id }.toTypedArray()
+    val dataset = Dataset.Builder()
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+      val presentations = Presentations.Builder()
+        .setMenuPresentation(menu)
+        .build()
+      dataset.setField(
+        firstId,
+        Field.Builder()
+          .setValue(AutofillValue.forText(""))
+          .setPresentations(presentations)
+          .build(),
+      )
+      builder.addDataset(dataset.build())
+      builder.setAuthentication(ids, pendingIntent.intentSender, presentations)
+    } else {
+      setValueLegacy(dataset, firstId, AutofillValue.forText(""), menu)
+      builder.addDataset(dataset.build())
+      setAuthenticationLegacy(builder, ids, pendingIntent.intentSender, menu)
+    }
+    return builder.build()
+  }
+
+  @Suppress("DEPRECATION")
+  private fun setAuthenticationLegacy(
+    builder: FillResponse.Builder,
+    ids: Array<AutofillId>,
+    intentSender: IntentSender?,
+    presentation: RemoteViews?,
+  ) {
+    builder.setAuthentication(ids, intentSender, presentation)
+  }
+
+  @Suppress("DEPRECATION")
+  private fun setValueLegacy(
+    dataset: Dataset.Builder,
+    id: AutofillId,
+    value: AutofillValue,
+    presentation: RemoteViews,
+  ) {
+    dataset.setValue(id, value, presentation)
+  }
+
+  private fun createMenuPresentation(title: String, subtitle: String): RemoteViews {
+    return RemoteViews(packageName, R.layout.autofill_suggestion).apply {
+      setTextViewText(R.id.title, title)
+      setTextViewText(R.id.subtitle, subtitle)
+    }
+  }
+}
+
+data class SaveData(
+  val webDomain: String,
+  val username: String,
+  val password: String,
+)
+
+// === END: .\safebox\android\app\src\main\kotlin\com\aes\safebox\autofill\SafeBoxAutofillService.kt ===
+
+// === FILE: .\safebox\android\app\src\main\kotlin\com\aes\safebox\autofill\VaultReader.kt ===
+package com.aes.safebox.autofill
+
+import android.content.SharedPreferences
+import androidx.core.content.edit
+import androidx.core.net.toUri
+import org.json.JSONObject
+import java.io.ByteArrayInputStream
+import java.io.File
+import java.security.KeyStore
+import java.util.zip.GZIPInputStream
+import javax.crypto.Cipher
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
+
+class VaultReader(private val prefs: SharedPreferences) {
+  private val crypto = VaultCrypto()
+  private var cachedPasswords: List<PasswordEntry>? = null
+  private var cachedSignature: String? = null
+  private var cachedVaultKey: ByteArray? = null
+
+  fun isUnlocked(): Boolean =
+    cachedVaultKey != null || readKeyFromDisk() != null
+
+  fun getPasswordsForDomain(domain: String): List<PasswordEntry> {
+    val passwords = passwordsSnapshot() ?: return emptyList()
+    return passwords.filter { matchesDomain(it.url, domain) }
+  }
+
+  fun getAllPasswords(): List<PasswordEntry> =
+    passwordsSnapshot() ?: emptyList()
+
+  fun invalidateCache() {
+    cachedPasswords = null
+    cachedSignature = null
+  }
+
+  fun storeVaultKey(key: ByteArray, vaultDir: String) {
+    cachedVaultKey?.fill(0)
+    cachedVaultKey = key.copyOf()
+    cachedPasswords = null
+    cachedSignature = null
+    prefs.edit { putString(KEY_DIR, vaultDir) }
+    saveKeyToDisk(key)
+  }
+
+  fun clearVaultKey() {
+    cachedVaultKey?.fill(0)
+    cachedVaultKey = null
+    cachedPasswords = null
+    cachedSignature = null
+    deleteKeyFromDisk()
+  }
+
+  /// Само-healing кэш по сигнатуре файла. Ошибка чтения/расшифровки НЕ
+  /// означает lock: ключ не стираем, сессия жива во Flutter, следующий
+  /// запрос перечитает файл. Locked определяется только наличием ключа.
+  private fun passwordsSnapshot(): List<PasswordEntry>? {
+    val dir = prefs.getString(KEY_DIR, null) ?: return null
+    val file = File(dir, FILE_PASSWORDS)
+    val signature = fileSignature(file)
+    if (cachedPasswords != null && cachedSignature == signature) {
+      return cachedPasswords
+    }
+    val key = cachedVaultKey ?: readKeyFromDisk() ?: run {
+      AutofillBridge.requestUnlock()
+      return null
+    }
+    cachedVaultKey = key
+    if (!file.exists()) {
+      cachedPasswords = emptyList()
+      cachedSignature = signature
+      return cachedPasswords
+    }
+    // current → bak, как EncryptedFileStorage.readEntries.
+    val entries = readContainer(file, key)
+      ?: readContainer(File(file.path + ".bak"), key)
+      ?: return null
+    cachedPasswords = entries
+    cachedSignature = signature
+    return entries
+  }
+
+  /// SBFR-контейнер: manifest + per-entry frames (AES-GCM, AAD=purpose),
+  /// каждый frame — gzip(JSON одной записи). Зеркало EncryptedFileStorage.
+  private fun readContainer(file: File, key: ByteArray): List<PasswordEntry>? {
+    return try {
+      if (!file.exists()) return null
+      val bytes = file.readBytes()
+      if (bytes.isEmpty()) return emptyList()
+      val parsed = VaultContainer.parse(bytes)
+      val manifest = JSONObject(crypto.decrypt(parsed.manifest, key, PURPOSE_PASSWORDS))
+      if (manifest.optInt("v") != VaultContainer.VERSION) return null
+      if (manifest.optInt("count") != parsed.frames.size) return null
+      val hashes = parsed.frames.map { VaultContainer.frameHash(it.id, it.payload) }
+      if (VaultContainer.rootHash(hashes) != manifest.optString("root")) return null
+      val entries = ArrayList<PasswordEntry>(parsed.frames.size)
+      for (frame in parsed.frames) {
+        val json = gunzip(crypto.decryptBytes(frame.payload, key, PURPOSE_PASSWORDS))
+        toEntry(JSONObject(json))?.let(entries::add)
+      }
+      entries
+    } catch (_: Exception) {
+      null
+    }
+  }
+
+  private fun gunzip(bytes: ByteArray): String =
+    GZIPInputStream(ByteArrayInputStream(bytes)).use { input ->
+      String(input.readBytes(), Charsets.UTF_8)
+    }
+
+  private fun fileSignature(file: File): String? = try {
+    if (!file.exists()) null else "${file.length()}|${file.lastModified()}"
+  } catch (_: Exception) {
+    null
+  }
+
+  private fun toEntry(item: JSONObject): PasswordEntry? {
+    if (!item.isNull("deletedAt") && item.optString("deletedAt").isNotEmpty()) return null
+    val password = unwrapSensitive(item.opt("password")) ?: return null
+    val id = item.optString("id").ifEmpty { return null }
+    return PasswordEntry(
+      id = id,
+      title = item.optString("title", ""),
+      url = item.optString("url", ""),
+      login = item.optString("login", ""),
+      password = password,
+    )
+  }
+
+  private fun unwrapSensitive(raw: Any?): String? = when (raw) {
+    is String -> raw
+    is JSONObject -> raw.optString("value").ifEmpty { null }
+    else -> null
+  }
+
+  private fun matchesDomain(itemUrl: String, requestDomain: String): Boolean {
+    val itemHost = extractHost(itemUrl) ?: return false
+    val reqHost = extractHost(requestDomain) ?: return false
+    return itemHost == reqHost ||
+      itemHost.removePrefix("www.") == reqHost.removePrefix("www.") ||
+      reqHost.endsWith(".${itemHost.removePrefix("www.")}") ||
+      itemHost.endsWith(".${reqHost.removePrefix("www.")}")
+  }
+
+  private fun extractHost(url: String): String? = try {
+    val s = url.trim()
+    if (s.isEmpty()) return null
+    val uri = if (s.contains("://")) s.toUri() else "https://$s".toUri()
+    uri.host?.lowercase()?.removePrefix("www.")
+  } catch (_: Exception) {
+    null
+  }
+
+  // --- ключ: Keystore-шифрование, материал в файле внутри vaultDir ---
+  private fun keyFile(): File? =
+    prefs.getString(KEY_DIR, null)?.let { File(it, FILE_KEY) }
+
+  private fun saveKeyToDisk(key: ByteArray) {
+    val file = keyFile() ?: return
+    try {
+      val secret = getOrCreateKeystoreKey() ?: return
+      val cipher = Cipher.getInstance(TRANSFORM)
+      cipher.init(Cipher.ENCRYPT_MODE, secret)
+      val enc = cipher.doFinal(key)
+      // iv(12) + ciphertext+tag
+      val blob = cipher.iv + enc
+      file.writeBytes(blob)
+    } catch (_: Exception) {
+      // Keystore недоступен — ключ только в RAM
+    }
+  }
+
+  private fun readKeyFromDisk(): ByteArray? {
+    val file = keyFile() ?: return null
+    return try {
+      val blob = file.readBytes()
+      if (blob.size <= IV_LEN) return null
+      val iv = blob.copyOfRange(0, IV_LEN)
+      val enc = blob.copyOfRange(IV_LEN, blob.size)
+      val secret = getOrCreateKeystoreKey() ?: return null
+      val cipher = Cipher.getInstance(TRANSFORM)
+      cipher.init(Cipher.DECRYPT_MODE, secret, GCMParameterSpec(TAG_BITS, iv))
+      cipher.doFinal(enc)
+    } catch (_: Exception) {
+      null
+    }
+  }
+
+  private fun deleteKeyFromDisk() {
+    try {
+      keyFile()?.delete()
+      val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+      if (ks.containsAlias(ALIAS)) ks.deleteEntry(ALIAS)
+    } catch (_: Exception) {
+    }
+  }
+
+  private fun getOrCreateKeystoreKey(): SecretKey? {
+    val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+    (ks.getKey(ALIAS, null) as? SecretKey)?.let { return it }
+    val generator = javax.crypto.KeyGenerator.getInstance("AES", "AndroidKeyStore")
+    generator.init(
+      android.security.keystore.KeyGenParameterSpec.Builder(
+        ALIAS,
+        android.security.keystore.KeyProperties.PURPOSE_ENCRYPT or
+          android.security.keystore.KeyProperties.PURPOSE_DECRYPT,
+      )
+        .setKeySize(256)
+        .setBlockModes(android.security.keystore.KeyProperties.BLOCK_MODE_GCM)
+        .setEncryptionPaddings(android.security.keystore.KeyProperties.ENCRYPTION_PADDING_NONE)
+        .build(),
+    )
+    return generator.generateKey()
+  }
+
+  private companion object {
+    const val ALIAS = "safebox_autofill_key"
+    const val TRANSFORM = "AES/GCM/NoPadding"
+    const val TAG_BITS = 128
+    const val IV_LEN = 12
+    const val KEY_DIR = "vault_dir"
+    const val FILE_KEY = "autofill_key.bin"
+    const val FILE_PASSWORDS = "vault-passwords.enc"
+    const val PURPOSE_PASSWORDS = "vault-passwords"
+  }
+}
+
+data class PasswordEntry(
+  val id: String,
+  val title: String,
+  val url: String,
+  val login: String,
+  val password: String,
+)
+
+// === END: .\safebox\android\app\src\main\kotlin\com\aes\safebox\autofill\VaultReader.kt ===
+
+// === FILE: .\safebox\android\app\src\main\kotlin\com\aes\safebox\autofill\VaultCrypto.kt ===
+package com.aes.safebox.autofill
+
+import android.util.Base64
+import javax.crypto.Cipher
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
+import javax.crypto.spec.SecretKeySpec
+
+class VaultCrypto {
+  companion object {
+    private const val GCM_TAG_LENGTH_BITS = 128
+    private const val AES_GCM = "AES/GCM/NoPadding"
+  }
+
+  fun decrypt(ciphertext: String, key: ByteArray, purpose: String): String =
+    String(decryptBytes(ciphertext, key, purpose), Charsets.UTF_8)
+
+  /// Расшифровка в байты: per-entry frame содержит gzip, не UTF-8 текст.
+  fun decryptBytes(ciphertext: String, key: ByteArray, purpose: String): ByteArray {
+    try {
+      val envelope = VaultEnvelope.decode(ciphertext)
+      val cipher = Cipher.getInstance(AES_GCM)
+      val secretKey: SecretKey = SecretKeySpec(key, "AES")
+      val spec = GCMParameterSpec(GCM_TAG_LENGTH_BITS, envelope.iv)
+      cipher.init(Cipher.DECRYPT_MODE, secretKey, spec)
+      cipher.updateAAD(purpose.toByteArray(Charsets.UTF_8))
+      return cipher.doFinal(envelope.ciphertext)
+    } catch (e: Exception) {
+      throw VaultException("Decryption failed", e)
+    }
+  }
+}
+
+class VaultEnvelope(
+  val version: Int,
+  val iv: ByteArray,
+  val ciphertext: ByteArray
+) {
+  companion object {
+    private const val CURRENT_VERSION = 1
+    fun decode(raw: String): VaultEnvelope {
+      val bytes = try {
+        Base64.decode(raw.trim(), Base64.DEFAULT)
+      } catch (e: Exception) {
+        throw VaultException("Invalid envelope base64", e)
+      }
+      if (bytes.size < 3) {
+        throw VaultException("Envelope too short")
+      }
+      val version = bytes[0].toInt() and 0xFF
+      if (version != CURRENT_VERSION) {
+        throw VaultException("Unknown envelope version: $version")
+      }
+      val ivLength = bytes[1].toInt() and 0xFF
+      if (ivLength == 0 || bytes.size < 2 + ivLength) {
+        throw VaultException("Envelope truncated")
+      }
+      val iv = bytes.copyOfRange(2, 2 + ivLength)
+      val ciphertext = bytes.copyOfRange(2 + ivLength, bytes.size)
+      return VaultEnvelope(version, iv, ciphertext)
+    }
+  }
+}
+
+class VaultException(message: String, cause: Throwable? = null) : Exception(message, cause)
+
+// === END: .\safebox\android\app\src\main\kotlin\com\aes\safebox\autofill\VaultCrypto.kt ===
+
+// === FILE: .\safebox\android\app\src\main\res\xml\autofill_service_config.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<autofill-service
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="com.aes.safebox.MainActivity" />
+// === END: .\safebox\android\app\src\main\res\xml\autofill_service_config.xml ===
+
+// === FILE: .\safebox\android\app\src\main\res\layout\autofill_suggestion.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="12dp"
+    android:background="?android:attr/selectableItemBackground">
+
+    <TextView
+        android:id="@+id/title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:textColor="?android:attr/textColorPrimary" />
+
+    <TextView
+        android:id="@+id/subtitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="14sp"
+        android:textColor="?android:attr/textColorSecondary"
+        android:layout_marginTop="4dp" />
+
+</LinearLayout>
+// === END: .\safebox\android\app\src\main\res\layout\autofill_suggestion.xml ===
+
+// === FILE: .\safebox\android\app\src\main\res\values\strings.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SafeBox</string>
+    <string name="shortcutScanQrShort">Scan QR</string>
+    <string name="shortcutScanQrLong">Scan a QR code</string>
+    <string name="shortcutNewPasswordShort">New password</string>
+    <string name="shortcutNewPasswordLong">Create a new password</string>
+    <string name="shortcutSyncShort">Sync</string>
+    <string name="shortcutSyncLong">Sync your devices</string>
+    <string name="autofillUnlockTitle">Unlock SafeBox</string>
+    <string name="autofillUnlockSubtitle">Tap to enter your master password</string>
+    <string name="autofillChannelStatus">Autofill</string>
+    <string name="autofillChannelConfirm">Autofill requests</string>
+    <string name="autofillSearchingTitle">Not found locally</string>
+    <string name="autofillSearchingBody">Searching on other devices…</string>
+    <string name="autofillOpenAppTitle">Open SafeBox</string>
+    <string name="autofillOpenAppBody">Open SafeBox to search on other devices</string>
+    <string name="receiverChannelName">Autofill receiver</string>
+    <string name="receiverTitle">SafeBox is ready</string>
+    <string name="receiverText">Waiting for autofill requests from your paired devices</string>
+</resources>
+// === END: .\safebox\android\app\src\main\res\values\strings.xml ===
+
+// === FILE: .\safebox\android\app\src\main\res\values-ru\strings.xml ===
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SafeBox</string>
+    <string name="shortcutScanQrShort">Сканировать QR</string>
+    <string name="shortcutScanQrLong">Сканировать QR-код</string>
+    <string name="shortcutNewPasswordShort">Новый пароль</string>
+    <string name="shortcutNewPasswordLong">Создать новый пароль</string>
+    <string name="shortcutSyncShort">Синхронизация</string>
+    <string name="shortcutSyncLong">Синхронизация устройств</string>
+    <string name="autofillUnlockTitle">Разблокировать SafeBox</string>
+    <string name="autofillUnlockSubtitle">Нажмите для ввода мастер-пароля</string>
+    <string name="autofillChannelStatus">Автозаполнение</string>
+    <string name="autofillChannelConfirm">Запросы автозаполнения</string>
+    <string name="autofillSearchingTitle">Локально не найдено</string>
+    <string name="autofillSearchingBody">Ищу на других устройствах…</string>
+    <string name="autofillOpenAppTitle">Откройте SafeBox</string>
+    <string name="autofillOpenAppBody">Откройте SafeBox, чтобы выполнить поиск на других устройствах</string>
+    <string name="receiverChannelName">Приём автозаполнения</string>
+    <string name="receiverTitle">SafeBox готов</string>
+    <string name="receiverText">Ожидаю запросы автозаполнения от сопряжённых устройств</string>
+</resources>
+// === END: .\safebox\android\app\src\main\res\values-ru\strings.xml ===
+
