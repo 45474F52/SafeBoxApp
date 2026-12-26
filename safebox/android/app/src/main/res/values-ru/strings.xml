@@ -11,6 +11,7 @@
     <string name="autofillUnlockSubtitle">Нажмите для ввода мастер-пароля</string>
     <string name="autofillChannelStatus">Автозаполнение</string>
     <string name="autofillChannelConfirm">Запросы автозаполнения</string>
+    <string name="autofillChannelConfirmDescription">Входящие запросы паролей от сопряжённых устройств</string>
     <string name="autofillSearchingTitle">Локально не найдено</string>
     <string name="autofillSearchingBody">Ищу на других устройствах…</string>
     <string name="autofillOpenAppTitle">Откройте SafeBox</string>
@@ -18,4 +19,13 @@
     <string name="receiverChannelName">Приём автозаполнения</string>
     <string name="receiverTitle">SafeBox готов</string>
     <string name="receiverText">Ожидаю запросы автозаполнения от сопряжённых устройств</string>
+    <string name="accessibility_service_description">Показывает плавающую иконку SafeBox над полями логина и пароля в других приложениях. Нажмите на иконку, выберите запись — и поля заполнятся. SafeBox не читает ваш ввод и ничего не заполняет без вашего нажатия.</string>
+    <string name="accessibility_icon_description">Автозаполнение SafeBox</string>
+    <string name="accessibility_search_hint">Поиск записей</string>
+    <string name="accessibility_empty">Нет подходящих записей</string>
+    <string name="accessibility_locked">Хранилище заблокировано</string>
+    <string name="accessibility_open_app">Открыть SafeBox</string>
+    <string name="accessibility_loading">Загрузка…</string>
+    <string name="accessibility_close">Закрыть</string>
+    <string name="accessibility_fill_failed">Не удалось заполнить поля</string>
 </resources>

@@ -2689,6 +2689,7 @@
     "notificationChannelSyncDescription": "Sync results and pairing requests",
     "notificationChannelReminders": "Reminders",
     "notificationChannelRemindersDescription": "Master password, backup and emergency access",
+    "autofillChannelConfirmDescription": "Incoming password requests from paired devices",
     "notificationHibpTitle": "Breaches found",
     "notificationHibpBody": "{count, plural, one{Breaches found for {count} password} other{Breaches found for {count} passwords}}",
     "@notificationHibpBody": {
@@ -3003,5 +3004,14 @@
     "notificationsEnabledHint": "Breaches, sync and reminders.",
     "navPanelOrderHint": "Drag sections by the handle to reorder them.",
     "navPanelAvailableSections": "Available sections",
-    "navPanelDragHandle": "Reorder section"
+    "navPanelDragHandle": "Reorder section",
+    "accessibilityAutofillEnable": "Accessibility autofill",
+    "accessibilityAutofillEnableHint": "Floating SafeBox icon over password fields in other apps. Works where system autofill is not available.",
+    "accessibilityAutofillStatusTitle": "Service status",
+    "accessibilityAutofillStatusEnabled": "Enabled in system settings",
+    "accessibilityAutofillStatusDisabled": "Disabled. Turn on SafeBox in accessibility settings.",
+    "accessibilityAutofillStatusError": "Could not read service status. Tap to retry.",
+    "accessibilityAutofillOpenSettings": "Open accessibility settings",
+    "accessibilityAutofillDescription": "Android requires the accessibility permission for the floating icon. SafeBox only detects focused input fields and fills credentials after you pick an entry. It never records your input.",
+    "accessibilityAutofillToggleError": "Could not save the setting"
 }

@@ -9328,6 +9328,12 @@ abstract class AppLocalizations {
   /// **'Master password, backup and emergency access'**
   String get notificationChannelRemindersDescription;
 
+  /// No description provided for @autofillChannelConfirmDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming password requests from paired devices'**
+  String get autofillChannelConfirmDescription;
+
   /// No description provided for @notificationHibpTitle.
   ///
   /// In en, this message translates to:
@@ -10179,6 +10185,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reorder section'**
   String get navPanelDragHandle;
+
+  /// No description provided for @accessibilityAutofillEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessibility autofill'**
+  String get accessibilityAutofillEnable;
+
+  /// No description provided for @accessibilityAutofillEnableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Floating SafeBox icon over password fields in other apps. Works where system autofill is not available.'**
+  String get accessibilityAutofillEnableHint;
+
+  /// No description provided for @accessibilityAutofillStatusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Service status'**
+  String get accessibilityAutofillStatusTitle;
+
+  /// No description provided for @accessibilityAutofillStatusEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled in system settings'**
+  String get accessibilityAutofillStatusEnabled;
+
+  /// No description provided for @accessibilityAutofillStatusDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled. Turn on SafeBox in accessibility settings.'**
+  String get accessibilityAutofillStatusDisabled;
+
+  /// No description provided for @accessibilityAutofillStatusError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read service status. Tap to retry.'**
+  String get accessibilityAutofillStatusError;
+
+  /// No description provided for @accessibilityAutofillOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open accessibility settings'**
+  String get accessibilityAutofillOpenSettings;
+
+  /// No description provided for @accessibilityAutofillDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Android requires the accessibility permission for the floating icon. SafeBox only detects focused input fields and fills credentials after you pick an entry. It never records your input.'**
+  String get accessibilityAutofillDescription;
+
+  /// No description provided for @accessibilityAutofillToggleError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the setting'**
+  String get accessibilityAutofillToggleError;
 }
 
 class _AppLocalizationsDelegate

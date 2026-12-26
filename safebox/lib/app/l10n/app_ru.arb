@@ -1625,6 +1625,7 @@
     "notificationChannelSyncDescription": "Результаты обмена и запросы сопряжения",
     "notificationChannelReminders": "Напоминания",
     "notificationChannelRemindersDescription": "Мастер-пароль, резервные копии и аварийный доступ",
+    "autofillChannelConfirmDescription": "Входящие запросы паролей от сопряжённых устройств",
     "notificationHibpTitle": "Обнаружены утечки",
     "notificationHibpBody": "{count, plural, one{Найдены утечки для {count} пароля} few{Найдены утечки для {count} паролей} many{Найдены утечки для {count} паролей} other{Найдены утечки для {count} паролей}}",
     "notificationWeakReusedTitle": "Проверка паролей",
@@ -1765,5 +1766,14 @@
     "notificationsEnabledHint": "Утечки, синхронизация и напоминания.",
     "navPanelOrderHint": "Перетаскивайте разделы за ручку, чтобы изменить порядок.",
     "navPanelAvailableSections": "Доступные разделы",
-    "navPanelDragHandle": "Переместить раздел"
+    "navPanelDragHandle": "Переместить раздел",
+    "accessibilityAutofillEnable": "Автозаполнение через специальные возможности",
+    "accessibilityAutofillEnableHint": "Плавающая иконка SafeBox над полями пароля в других приложениях. Работает там, где системное автозаполнение недоступно.",
+    "accessibilityAutofillStatusTitle": "Состояние сервиса",
+    "accessibilityAutofillStatusEnabled": "Включён в системных настройках",
+    "accessibilityAutofillStatusDisabled": "Выключен. Включите SafeBox в настройках специальных возможностей.",
+    "accessibilityAutofillStatusError": "Не удалось получить статус сервиса. Нажмите, чтобы повторить.",
+    "accessibilityAutofillOpenSettings": "Открыть настройки специальных возможностей",
+    "accessibilityAutofillDescription": "Android требует разрешение специальных возможностей для плавающей иконки. SafeBox только определяет сфокусированные поля ввода и заполняет данные после выбора записи. Ваш ввод не записывается.",
+    "accessibilityAutofillToggleError": "Не удалось сохранить настройку"
 }

@@ -5341,6 +5341,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Master password, backup and emergency access';
 
   @override
+  String get autofillChannelConfirmDescription =>
+      'Incoming password requests from paired devices';
+
+  @override
   String get notificationHibpTitle => 'Breaches found';
 
   @override
@@ -5879,4 +5883,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navPanelDragHandle => 'Reorder section';
+
+  @override
+  String get accessibilityAutofillEnable => 'Accessibility autofill';
+
+  @override
+  String get accessibilityAutofillEnableHint =>
+      'Floating SafeBox icon over password fields in other apps. Works where system autofill is not available.';
+
+  @override
+  String get accessibilityAutofillStatusTitle => 'Service status';
+
+  @override
+  String get accessibilityAutofillStatusEnabled => 'Enabled in system settings';
+
+  @override
+  String get accessibilityAutofillStatusDisabled =>
+      'Disabled. Turn on SafeBox in accessibility settings.';
+
+  @override
+  String get accessibilityAutofillStatusError =>
+      'Could not read service status. Tap to retry.';
+
+  @override
+  String get accessibilityAutofillOpenSettings => 'Open accessibility settings';
+
+  @override
+  String get accessibilityAutofillDescription =>
+      'Android requires the accessibility permission for the floating icon. SafeBox only detects focused input fields and fills credentials after you pick an entry. It never records your input.';
+
+  @override
+  String get accessibilityAutofillToggleError => 'Could not save the setting';
 }

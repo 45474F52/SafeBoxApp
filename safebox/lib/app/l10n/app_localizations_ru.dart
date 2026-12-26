@@ -5436,6 +5436,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Мастер-пароль, резервные копии и аварийный доступ';
 
   @override
+  String get autofillChannelConfirmDescription =>
+      'Входящие запросы паролей от сопряжённых устройств';
+
+  @override
   String get notificationHibpTitle => 'Обнаружены утечки';
 
   @override
@@ -6006,4 +6010,39 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get navPanelDragHandle => 'Переместить раздел';
+
+  @override
+  String get accessibilityAutofillEnable =>
+      'Автозаполнение через специальные возможности';
+
+  @override
+  String get accessibilityAutofillEnableHint =>
+      'Плавающая иконка SafeBox над полями пароля в других приложениях. Работает там, где системное автозаполнение недоступно.';
+
+  @override
+  String get accessibilityAutofillStatusTitle => 'Состояние сервиса';
+
+  @override
+  String get accessibilityAutofillStatusEnabled =>
+      'Включён в системных настройках';
+
+  @override
+  String get accessibilityAutofillStatusDisabled =>
+      'Выключен. Включите SafeBox в настройках специальных возможностей.';
+
+  @override
+  String get accessibilityAutofillStatusError =>
+      'Не удалось получить статус сервиса. Нажмите, чтобы повторить.';
+
+  @override
+  String get accessibilityAutofillOpenSettings =>
+      'Открыть настройки специальных возможностей';
+
+  @override
+  String get accessibilityAutofillDescription =>
+      'Android требует разрешение специальных возможностей для плавающей иконки. SafeBox только определяет сфокусированные поля ввода и заполняет данные после выбора записи. Ваш ввод не записывается.';
+
+  @override
+  String get accessibilityAutofillToggleError =>
+      'Не удалось сохранить настройку';
 }

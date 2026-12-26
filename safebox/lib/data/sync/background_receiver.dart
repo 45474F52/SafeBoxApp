@@ -22,12 +22,6 @@ import 'package:safebox/data/sync/transport/sync_session_registry.dart';
 import 'package:safebox/data/storage/plain_json_storage.dart';
 import 'package:safebox/domain/entities/pairing_request.dart';
 
-/// Точка входа фонового изолята (FlutterBackgroundService).
-/// Top-level функция без замыканий — требование плагина.
-///
-/// ВАЖНО: фоновый изолят — отдельный root-изолят со своим движком.
-/// Без инициализации биндинга и реестра плагинов любой MethodChannel /
-/// path_provider падает, и приёмник молча не стартует.
 @pragma('vm:entry-point')
 Future<void> backgroundReceiverStart(ServiceInstance service) async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -54,12 +48,6 @@ Future<void> backgroundReceiverStart(ServiceInstance service) async {
   service.on('ping').listen((_) {});
 }
 
-/// Автономный приёмник LAN-запросов. Пароли не читает и не отдаёт:
-/// passwords = null, isUnlocked = false → всегда deny + уведомление.
-///
-/// Dormant-логика: пока главный (UI) транспорт шлёт heartbeat, фоновый
-/// сервер не поднимается — иначе два сервера в одном процессе делят
-/// порт и реестр сессий (split-brain, мигающий discovery).
 final class BackgroundReceiver {
   static const String _channelId = 'safebox_receiver';
   static const _monitorInterval = Duration(seconds: 3);
@@ -92,6 +80,7 @@ final class BackgroundReceiver {
   Future<void> _tick() async {
     final dir = _dir;
     if (dir == null) return;
+
     final mainAlive = await ReceiverHeartbeat.isMainAlive(dir);
     if (mainAlive && _serverUp) {
       AppLogger.info('[BackgroundReceiver] main transport alive → dormant');
@@ -111,20 +100,25 @@ final class BackgroundReceiver {
       final current = await settings.get();
       if (!current.crossDeviceAutofillBackgroundEnabled) return;
       if (!current.crossDeviceAutofillEnabled) return;
+
       AppLogger.info('[BackgroundReceiver] starting (main transport dead)');
 
       await _initNotifications();
 
       final crypto = SyncCryptoImpl(store: SyncIdentityStore());
       await crypto.identity();
+
       final alias = current.deviceAlias;
       final icon = current.deviceIcon;
+
       _registry = SyncSessionRegistry();
       _client = SyncHttpClient();
+
       final paired = PairedDevicesRepositoryImpl(
         storage: PlainJsonStorage(fileName: 'paired_devices.json'),
       );
       final audit = AuditLoggerImpl(appSupportDir: dir);
+
       _pairing = PairingServiceImpl(
         crypto: crypto,
         registry: _registry!,
@@ -134,6 +128,7 @@ final class BackgroundReceiver {
         deviceIcon: () => icon,
         port: () => _server?.port ?? SyncProtocol.preferredHttpPort,
       );
+
       _server = SyncServer(
         crypto: crypto,
         pairing: _pairing!,
@@ -150,7 +145,9 @@ final class BackgroundReceiver {
         },
         confirmation: null,
       );
+
       await _server!.start();
+
       _discovery = DiscoveryServiceImpl(
         crypto: crypto,
         paired: paired,
@@ -159,10 +156,11 @@ final class BackgroundReceiver {
         port: () => _server!.port,
       );
       await _discovery!.start();
+
       _pairingSub = _pairing!.pendingRequests.listen((_) {
-        // В фоне SAS не показываем: доверенные reconnect тихий,
-        // недоверенные игнорируются до открытия приложения.
+        // В фоне SAS не показываем
       });
+
       _serverUp = true;
       AppLogger.info('[BackgroundReceiver] listening on port $port');
     } catch (e) {
@@ -204,16 +202,17 @@ final class BackgroundReceiver {
     }
   }
 
-  /// Уведомление о входящем запросе. Vault в фоне всегда locked →
-  /// пароль не отдаётся; пользователь видит только факт запроса.
-  /// Строки — из ARB (background-изолят резолвит их без BuildContext).
   Future<void> _showIncoming(String peerAlias, String host) async {
     final plugin = _notifications;
     if (plugin == null) {
       AppLogger.warning('[BackgroundReceiver] notifications unavailable');
       return;
     }
-    final texts = autofillNotificationTexts(null);
+
+    // Получаем текущую системную локаль
+    final locale = PlatformDispatcher.instance.locale;
+    final texts = autofillNotificationTexts(locale);
+
     final title = texts.incomingLockedTitle;
     final body = texts.incomingLockedBody(peerAlias, host);
 
@@ -221,8 +220,8 @@ final class BackgroundReceiver {
       try {
         final android = AndroidNotificationDetails(
           'safebox_autofill_confirm',
-          'Autofill requests',
-          channelDescription: 'Incoming password requests from paired devices',
+          texts.confirmationTitle, // Используем локализованную строку
+          channelDescription: texts.incomingLockedBody('', ''), // Fallback
           importance: Importance.high,
           priority: Priority.high,
           icon: 'vpn_key_24px',
@@ -230,12 +229,14 @@ final class BackgroundReceiver {
           autoCancel: true,
           styleInformation: BigTextStyleInformation(body, contentTitle: title),
         );
+
         await plugin.show(
           id: 4103,
           title: title,
           body: body,
           notificationDetails: NotificationDetails(android: android),
         );
+
         AppLogger.info(
           '[BackgroundReceiver] notification shown: $peerAlias → $host',
         );
@@ -250,14 +251,18 @@ final class BackgroundReceiver {
   }
 }
 
-/// Обёртка над FlutterBackgroundService для UI.
 abstract final class BackgroundServiceManager {
   static const int _foregroundId = 4100;
 
   static Future<bool> initialize() async {
     if (!Platform.isAndroid) return false;
+
     final service = FlutterBackgroundService();
     try {
+      // Получаем текущую локаль для FGS-уведомления
+      final locale = PlatformDispatcher.instance.locale;
+      final texts = autofillNotificationTexts(locale);
+
       await service.configure(
         androidConfiguration: AndroidConfiguration(
           onStart: backgroundReceiverStart,
@@ -265,9 +270,9 @@ abstract final class BackgroundServiceManager {
           autoStartOnBoot: true,
           isForegroundMode: true,
           notificationChannelId: BackgroundReceiver._channelId,
-          initialNotificationTitle: 'SafeBox готов',
+          initialNotificationTitle: texts.searchingTitle, // "SafeBox готов"
           initialNotificationContent:
-              'Ожидаю запросы автозаполнения от сопряжённых устройств',
+              texts.searchingBody, // "Ожидаю запросы..."
           foregroundServiceNotificationId: _foregroundId,
         ),
         iosConfiguration: IosConfiguration(autoStart: false),

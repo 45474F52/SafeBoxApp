@@ -11,6 +11,7 @@
     <string name="autofillUnlockSubtitle">Tap to enter your master password</string>
     <string name="autofillChannelStatus">Autofill</string>
     <string name="autofillChannelConfirm">Autofill requests</string>
+    <string name="autofillChannelConfirmDescription">Incoming password requests from paired devices</string>
     <string name="autofillSearchingTitle">Not found locally</string>
     <string name="autofillSearchingBody">Searching on other devices…</string>
     <string name="autofillOpenAppTitle">Open SafeBox</string>
@@ -18,4 +19,13 @@
     <string name="receiverChannelName">Autofill receiver</string>
     <string name="receiverTitle">SafeBox is ready</string>
     <string name="receiverText">Waiting for autofill requests from your paired devices</string>
+    <string name="accessibility_service_description">Shows a floating SafeBox icon over login and password fields in other apps. Tap the icon to pick an entry and fill it. SafeBox never reads what you type and never fills anything without your tap.</string>
+    <string name="accessibility_icon_description">SafeBox autofill</string>
+    <string name="accessibility_search_hint">Search entries</string>
+    <string name="accessibility_empty">No matching entries</string>
+    <string name="accessibility_locked">Vault is locked</string>
+    <string name="accessibility_open_app">Open SafeBox</string>
+    <string name="accessibility_loading">Loading…</string>
+    <string name="accessibility_close">Close</string>
+    <string name="accessibility_fill_failed">Could not fill the fields</string>
 </resources>
