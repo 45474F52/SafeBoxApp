@@ -16,7 +16,6 @@ import androidx.core.net.toUri
 import com.aes.safebox.clipboard.ClipboardChannelBridge
 
 class MainActivity : FlutterFragmentActivity() {
-
   private lateinit var multicastManager: MulticastLockManager
   private lateinit var intentHandler: ShortcutIntentHandler
   private lateinit var shortcutBridge: ShortcutChannelBridge
@@ -62,8 +61,6 @@ class MainActivity : FlutterFragmentActivity() {
   }
 
   override fun onPause() {
-    // Заглушка ДО super.onPause: PrivacyCoverManager сам проверяет
-    // FLAG_SECURE и не показывается при включённой защите.
     privacyCover.onPaused()
     super.onPause()
   }
@@ -73,9 +70,6 @@ class MainActivity : FlutterFragmentActivity() {
     privacyCover.onResumed()
   }
 
-  /// Немедленное применение защиты скриншотов (FLAG_SECURE).
-  /// PrivacyCoverManager читает флаг окна динамически — конфликтов нет;
-  /// при включении защиты прячем уже показанный cover.
   private fun setupScreenshotProtectionChannel(flutterEngine: FlutterEngine) {
     MethodChannel(
       flutterEngine.dartExecutor.binaryMessenger,

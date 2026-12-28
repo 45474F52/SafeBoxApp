@@ -2,7 +2,7 @@
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
   <shortcut
     android:enabled="true"
-    android:icon="@drawable/shortcut_new_password"
+    android:icon="@drawable/ic_sc_add_password"
     android:shortcutId="new_password"
     android:shortcutLongLabel="@string/shortcutNewPasswordLong"
     android:shortcutShortLabel="@string/shortcutNewPasswordShort">
@@ -14,7 +14,7 @@
   </shortcut>
   <shortcut
     android:enabled="true"
-    android:icon="@drawable/shortcut_otp"
+    android:icon="@drawable/ic_sc_otp"
     android:shortcutId="otp"
     android:shortcutLongLabel="@string/shortcutOtpLong"
     android:shortcutShortLabel="@string/shortcutOtpShort">
@@ -26,7 +26,7 @@
   </shortcut>
   <shortcut
     android:enabled="true"
-    android:icon="@drawable/shortcut_sync"
+    android:icon="@drawable/ic_sc_sync"
     android:shortcutId="open_sync"
     android:shortcutLongLabel="@string/shortcutSyncLong"
     android:shortcutShortLabel="@string/shortcutSyncShort">
@@ -38,7 +38,7 @@
   </shortcut>
   <shortcut
     android:enabled="true"
-    android:icon="@drawable/shortcut_scan"
+    android:icon="@drawable/ic_sc_qr"
     android:shortcutId="smart_scan"
     android:shortcutLongLabel="@string/shortcutScanQrLong"
     android:shortcutShortLabel="@string/shortcutScanQrShort">
