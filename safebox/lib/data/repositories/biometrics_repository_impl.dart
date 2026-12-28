@@ -8,6 +8,7 @@ import 'package:safebox/core/crypto/vault_key.dart';
 import 'package:safebox/core/error/auth_exception.dart';
 import 'package:safebox/core/error/biometrics_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
+import 'package:safebox/core/platform/biometric_channel.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/domain/entities/audit_event.dart';
 import 'package:safebox/domain/repositories/audit_log_repository.dart';
@@ -19,10 +20,12 @@ final class BiometricsRepositoryImpl implements BiometricsRepository {
     required AuditLogRepository audit,
     LocalAuthentication? auth,
     FlutterSecureStorage? storage,
+    BiometricChannel? biometricChannel,
   }) : _masterKey = masterKey,
        _audit = audit,
        _auth = auth ?? LocalAuthentication(),
-       _storage = storage ?? FlutterSecureStorage();
+       _storage = storage ?? FlutterSecureStorage(),
+       _biometricChannel = biometricChannel ?? BiometricChannel();
 
   static const _passwordKey = 'safebox.biometrics.masterPassword';
 
@@ -30,9 +33,10 @@ final class BiometricsRepositoryImpl implements BiometricsRepository {
   final AuditLogRepository _audit;
   final LocalAuthentication _auth;
   final FlutterSecureStorage _storage;
+  final BiometricChannel _biometricChannel;
 
-  /// Android/iOS — BiometricPrompt; Windows — Windows Hello (PIN/биометрия).
-  /// Linux/macOS плагин не поддерживает.
+  /// Android — нативный BiometricPrompt (weak+strong); Windows — Windows Hello.
+  /// Linux/macOS не поддерживаются.
   bool get _supportedPlatform =>
       PlatformExtensions.isMobile || Platform.isWindows;
 
@@ -40,6 +44,12 @@ final class BiometricsRepositoryImpl implements BiometricsRepository {
   Future<bool> isDeviceSupported() async {
     if (!_supportedPlatform) return false;
     try {
+      if (Platform.isAndroid) {
+        // Перепроверка на каждый вызов: пользователь мог добавить/удалить
+        // палец/лицо в системных настройках.
+        final caps = await _biometricChannel.getCapabilities();
+        return caps.canAuthenticate;
+      }
       if (!await _auth.isDeviceSupported()) return false;
       if (Platform.isWindows) {
         // Windows не раскрывает список enrolled-типов: доступность
@@ -51,6 +61,31 @@ final class BiometricsRepositoryImpl implements BiometricsRepository {
     } catch (e) {
       AppLogger.error('Biometrics availability failed (${e.runtimeType})');
       return false;
+    }
+  }
+
+  @override
+  Future<Set<BiometricKind>> availableKinds() async {
+    if (!Platform.isAndroid) return const <BiometricKind>{};
+    try {
+      final caps = await _biometricChannel.getCapabilities();
+      if (!caps.canAuthenticate) return const <BiometricKind>{};
+      return caps.kinds
+          .map(
+            (k) => switch (k) {
+              'face' => BiometricKind.face,
+              'fingerprint' => BiometricKind.fingerprint,
+              'iris' => BiometricKind.iris,
+              'weak' => BiometricKind.weak,
+              'strong' => BiometricKind.strong,
+              _ => null,
+            },
+          )
+          .whereType<BiometricKind>()
+          .toSet();
+    } catch (e) {
+      AppLogger.error('Biometrics kinds failed (${e.runtimeType})');
+      return const <BiometricKind>{};
     }
   }
 
@@ -155,6 +190,16 @@ final class BiometricsRepositoryImpl implements BiometricsRepository {
     String reason,
     AndroidAuthMessages? messages,
   ) async {
+    if (Platform.isAndroid) {
+      // Нативный мост: BIOMETRIC_WEAK, без device-credential fallback.
+      // Исключения BiometricsException пробрасываются как есть.
+      await _biometricChannel.authenticate(
+        title: messages?.signInTitle ?? reason,
+        subtitle: reason,
+        cancelLabel: messages?.cancelButton ?? '',
+      );
+      return;
+    }
     try {
       final ok = await _auth.authenticate(
         localizedReason: reason,

@@ -13,9 +13,11 @@ final class OtpAccountDto {
     this.issuer,
     this.account,
     required this.secret,
+    this.type,
     this.algorithm,
     this.digits,
     this.periodSeconds,
+    this.counter,
     this.tags,
     this.favorite,
     required this.createdAt,
@@ -31,9 +33,11 @@ final class OtpAccountDto {
   final String? issuer;
   final String? account;
   final String secret;
+  final String? type;
   final String? algorithm;
   final int? digits;
   final int? periodSeconds;
+  final int? counter;
   final List<String>? tags;
   final bool? favorite;
   final String createdAt;
@@ -50,6 +54,7 @@ abstract final class OtpAccountMapper {
     issuer: dto.issuer ?? '',
     account: dto.account ?? '',
     secret: Sensitive(dto.secret),
+    type: DtoUtils.enumOr(OtpType.values, dto.type, OtpType.totp),
     algorithm: DtoUtils.enumOr(
       OtpAlgorithm.values,
       dto.algorithm,
@@ -57,6 +62,7 @@ abstract final class OtpAccountMapper {
     ),
     digits: dto.digits ?? 6,
     periodSeconds: dto.periodSeconds ?? 30,
+    counter: (dto.counter ?? 0) < 0 ? 0 : (dto.counter ?? 0),
     tags: dto.tags ?? const [],
     favorite: dto.favorite ?? false,
     createdAt: DtoUtils.requiredDate(dto.createdAt),
@@ -70,9 +76,11 @@ abstract final class OtpAccountMapper {
     issuer: item.issuer,
     account: item.account,
     secret: item.secret.value,
+    type: item.type.name,
     algorithm: item.algorithm.name,
     digits: item.digits,
     periodSeconds: item.periodSeconds,
+    counter: item.counter,
     tags: item.tags,
     favorite: item.favorite,
     createdAt: DtoUtils.encodeDate(item.createdAt),

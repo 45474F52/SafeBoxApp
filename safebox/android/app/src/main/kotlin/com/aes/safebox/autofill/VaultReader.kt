@@ -13,9 +13,12 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 class VaultReader(private val prefs: SharedPreferences) {
+
   private val crypto = VaultCrypto()
   private var cachedPasswords: List<PasswordEntry>? = null
-  private var cachedSignature: String? = null
+  private var cachedPasswordsSignature: String? = null
+  private var cachedOtp: List<OtpEntry>? = null
+  private var cachedOtpSignature: String? = null
   private var cachedVaultKey: ByteArray? = null
 
   fun isUnlocked(): Boolean =
@@ -29,16 +32,20 @@ class VaultReader(private val prefs: SharedPreferences) {
   fun getAllPasswords(): List<PasswordEntry> =
     passwordsSnapshot() ?: emptyList()
 
+  /** Все неудалённые OTP-записи (TOTP + HOTP). Locked/сбой чтения — []. */
+  fun getOtpEntries(): List<OtpEntry> = otpSnapshot() ?: emptyList()
+
   fun invalidateCache() {
     cachedPasswords = null
-    cachedSignature = null
+    cachedPasswordsSignature = null
+    cachedOtp = null
+    cachedOtpSignature = null
   }
 
   fun storeVaultKey(key: ByteArray, vaultDir: String) {
     cachedVaultKey?.fill(0)
     cachedVaultKey = key.copyOf()
-    cachedPasswords = null
-    cachedSignature = null
+    invalidateCache()
     prefs.edit { putString(KEY_DIR, vaultDir) }
     saveKeyToDisk(key)
   }
@@ -46,8 +53,7 @@ class VaultReader(private val prefs: SharedPreferences) {
   fun clearVaultKey() {
     cachedVaultKey?.fill(0)
     cachedVaultKey = null
-    cachedPasswords = null
-    cachedSignature = null
+    invalidateCache()
     deleteKeyFromDisk()
   }
 
@@ -58,7 +64,7 @@ class VaultReader(private val prefs: SharedPreferences) {
     val dir = prefs.getString(KEY_DIR, null) ?: return null
     val file = File(dir, FILE_PASSWORDS)
     val signature = fileSignature(file)
-    if (cachedPasswords != null && cachedSignature == signature) {
+    if (cachedPasswords != null && cachedPasswordsSignature == signature) {
       return cachedPasswords
     }
     val key = cachedVaultKey ?: readKeyFromDisk() ?: run {
@@ -68,34 +74,61 @@ class VaultReader(private val prefs: SharedPreferences) {
     cachedVaultKey = key
     if (!file.exists()) {
       cachedPasswords = emptyList()
-      cachedSignature = signature
+      cachedPasswordsSignature = signature
       return cachedPasswords
     }
     // current → bak, как EncryptedFileStorage.readEntries.
-    val entries = readContainer(file, key)
-      ?: readContainer(File(file.path + ".bak"), key)
+    val entries = readContainer(file, key, PURPOSE_PASSWORDS, ::toPasswordEntry)
+      ?: readContainer(File(file.path + ".bak"), key, PURPOSE_PASSWORDS, ::toPasswordEntry)
       ?: return null
     cachedPasswords = entries
-    cachedSignature = signature
+    cachedPasswordsSignature = signature
+    return entries
+  }
+
+  private fun otpSnapshot(): List<OtpEntry>? {
+    val dir = prefs.getString(KEY_DIR, null) ?: return null
+    val file = File(dir, FILE_OTP)
+    val signature = fileSignature(file)
+    if (cachedOtp != null && cachedOtpSignature == signature) {
+      return cachedOtp
+    }
+    val key = cachedVaultKey ?: readKeyFromDisk() ?: return null
+    cachedVaultKey = key
+    if (!file.exists()) {
+      cachedOtp = emptyList()
+      cachedOtpSignature = signature
+      return cachedOtp
+    }
+    val entries = readContainer(file, key, PURPOSE_OTP, ::toOtpEntry)
+      ?: readContainer(File(file.path + ".bak"), key, PURPOSE_OTP, ::toOtpEntry)
+      ?: return null
+    cachedOtp = entries
+    cachedOtpSignature = signature
     return entries
   }
 
   /// SBFR-контейнер: manifest + per-entry frames (AES-GCM, AAD=purpose),
   /// каждый frame — gzip(JSON одной записи). Зеркало EncryptedFileStorage.
-  private fun readContainer(file: File, key: ByteArray): List<PasswordEntry>? {
+  private fun <T> readContainer(
+    file: File,
+    key: ByteArray,
+    purpose: String,
+    toEntry: (JSONObject) -> T?,
+  ): List<T>? {
     return try {
       if (!file.exists()) return null
       val bytes = file.readBytes()
       if (bytes.isEmpty()) return emptyList()
       val parsed = VaultContainer.parse(bytes)
-      val manifest = JSONObject(crypto.decrypt(parsed.manifest, key, PURPOSE_PASSWORDS))
+      val manifest = JSONObject(crypto.decrypt(parsed.manifest, key, purpose))
       if (manifest.optInt("v") != VaultContainer.VERSION) return null
       if (manifest.optInt("count") != parsed.frames.size) return null
       val hashes = parsed.frames.map { VaultContainer.frameHash(it.id, it.payload) }
       if (VaultContainer.rootHash(hashes) != manifest.optString("root")) return null
-      val entries = ArrayList<PasswordEntry>(parsed.frames.size)
-      for (frame in parsed.frames) {
-        val json = gunzip(crypto.decryptBytes(frame.payload, key, PURPOSE_PASSWORDS))
+      val entries = ArrayList<T>(parsed.frames.size)
+      for ([_, payload] in parsed.frames) {
+        val json = gunzip(crypto.decryptBytes(payload, key, purpose))
         toEntry(JSONObject(json))?.let(entries::add)
       }
       entries
@@ -115,7 +148,7 @@ class VaultReader(private val prefs: SharedPreferences) {
     null
   }
 
-  private fun toEntry(item: JSONObject): PasswordEntry? {
+  private fun toPasswordEntry(item: JSONObject): PasswordEntry? {
     if (!item.isNull("deletedAt") && item.optString("deletedAt").isNotEmpty()) return null
     val password = unwrapSensitive(item.opt("password")) ?: return null
     val id = item.optString("id").ifEmpty { return null }
@@ -125,6 +158,23 @@ class VaultReader(private val prefs: SharedPreferences) {
       url = item.optString("url", ""),
       login = item.optString("login", ""),
       password = password,
+    )
+  }
+
+  private fun toOtpEntry(item: JSONObject): OtpEntry? {
+    if (!item.isNull("deletedAt") && item.optString("deletedAt").isNotEmpty()) return null
+    val secret = unwrapSensitive(item.opt("secret")) ?: return null
+    val id = item.optString("id").ifEmpty { return null }
+    return OtpEntry(
+      id = id,
+      issuer = item.optString("issuer", ""),
+      account = item.optString("account", ""),
+      secret = secret,
+      type = item.optString("type", "totp"),
+      algorithm = item.optString("algorithm", "sha1"),
+      digits = item.optInt("digits", 6),
+      periodSeconds = item.optInt("periodSeconds", 30),
+      counter = item.optLong("counter", 0L),
     )
   }
 
@@ -153,6 +203,7 @@ class VaultReader(private val prefs: SharedPreferences) {
   }
 
   // --- ключ: Keystore-шифрование, материал в файле внутри vaultDir ---
+
   private fun keyFile(): File? =
     prefs.getString(KEY_DIR, null)?.let { File(it, FILE_KEY) }
 
@@ -223,6 +274,8 @@ class VaultReader(private val prefs: SharedPreferences) {
     const val FILE_KEY = "autofill_key.bin"
     const val FILE_PASSWORDS = "vault-passwords.enc"
     const val PURPOSE_PASSWORDS = "vault-passwords"
+    const val FILE_OTP = "vault-otp.enc"
+    const val PURPOSE_OTP = "vault-otp"
   }
 }
 
@@ -233,3 +286,17 @@ data class PasswordEntry(
   val login: String,
   val password: String,
 )
+
+data class OtpEntry(
+  val id: String,
+  val issuer: String,
+  val account: String,
+  val secret: String,
+  val type: String,
+  val algorithm: String,
+  val digits: Int,
+  val periodSeconds: Int,
+  val counter: Long,
+) {
+  fun displayName(): String = issuer.ifEmpty { account }.ifEmpty { id }
+}

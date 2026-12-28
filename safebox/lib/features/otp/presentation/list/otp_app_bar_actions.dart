@@ -60,6 +60,8 @@ class OtpAppBarActions extends ConsumerWidget {
         algorithmLabel: otpAlgorithmLabel(context.l10n, params.algorithm),
         digits: params.digits,
         periodSeconds: params.periodSeconds,
+        type: params.type,
+        counter: params.counter,
       ),
     );
     if (!context.mounted || confirmed != true) return;

@@ -33,6 +33,7 @@ final class AppSettingsDto {
     this.lockOnBackground,
     this.closeToTray,
     this.screenshotProtectionEnabled,
+    this.privacyCoverEnabled,
     this.secureKeyboardEnabled,
     this.autofillEnabled,
     this.autostartEnabled,
@@ -73,6 +74,8 @@ final class AppSettingsDto {
     this.quietHoursEnabled,
     this.quietHoursStartMinutes,
     this.quietHoursEndMinutes,
+    this.securityPreset,
+    this.showAdvancedSettings,
   });
 
   factory AppSettingsDto.fromJson(Map<String, dynamic> json) =>
@@ -89,6 +92,7 @@ final class AppSettingsDto {
   final bool? lockOnBackground;
   final bool? closeToTray;
   final bool? screenshotProtectionEnabled;
+  final bool? privacyCoverEnabled;
   final bool? secureKeyboardEnabled;
   final bool? autofillEnabled;
   final bool? autostartEnabled;
@@ -129,6 +133,8 @@ final class AppSettingsDto {
   final bool? quietHoursEnabled;
   final int? quietHoursStartMinutes;
   final int? quietHoursEndMinutes;
+  final String? securityPreset;
+  final bool? showAdvancedSettings;
 
   Map<String, dynamic> toJson() => _$AppSettingsDtoToJson(this);
 }
@@ -157,6 +163,7 @@ abstract final class AppSettingsMapper {
     closeToTray: dto.closeToTray ?? PlatformExtensions.isDesktop,
     screenshotProtectionEnabled:
         dto.screenshotProtectionEnabled ?? PlatformExtensions.isMobile,
+    privacyCoverEnabled: dto.privacyCoverEnabled ?? true,
     secureKeyboardEnabled:
         dto.secureKeyboardEnabled ?? PlatformExtensions.isMobile,
     autofillEnabled: dto.autofillEnabled ?? false,
@@ -210,6 +217,12 @@ abstract final class AppSettingsMapper {
     quietHoursEnabled: dto.quietHoursEnabled ?? false,
     quietHoursStartMinutes: dto.quietHoursStartMinutes,
     quietHoursEndMinutes: dto.quietHoursEndMinutes,
+    securityPreset: DtoUtils.enumOr(
+      SecurityPreset.values,
+      dto.securityPreset,
+      SecurityPreset.custom,
+    ),
+    showAdvancedSettings: dto.showAdvancedSettings ?? false,
   );
 
   static AppSettingsDto fromEntity(AppSettings settings) => AppSettingsDto(
@@ -228,6 +241,7 @@ abstract final class AppSettingsMapper {
     lockOnBackground: settings.lockOnBackground,
     closeToTray: settings.closeToTray,
     screenshotProtectionEnabled: settings.screenshotProtectionEnabled,
+    privacyCoverEnabled: settings.privacyCoverEnabled,
     secureKeyboardEnabled: settings.secureKeyboardEnabled,
     autofillEnabled: settings.autofillEnabled,
     autostartEnabled: settings.autostartEnabled,
@@ -277,6 +291,8 @@ abstract final class AppSettingsMapper {
     quietHoursEnabled: settings.quietHoursEnabled,
     quietHoursStartMinutes: settings.quietHoursStartMinutes,
     quietHoursEndMinutes: settings.quietHoursEndMinutes,
+    securityPreset: settings.securityPreset.name,
+    showAdvancedSettings: settings.showAdvancedSettings,
   );
 
   static Map<HotkeyAction, HotKeyConfig> _hotkeysFromDto(

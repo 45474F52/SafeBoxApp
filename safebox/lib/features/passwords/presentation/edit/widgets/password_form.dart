@@ -246,6 +246,8 @@ class _PasswordFormState extends ConsumerState<PasswordForm> {
         OtpUriParseError.invalidDigits => context.l10n.otpQrInvalidParams,
         OtpUriParseError.invalidPeriod => context.l10n.otpQrInvalidParams,
         OtpUriParseError.invalidSecret => context.l10n.otpQrInvalidSecret,
+        OtpUriParseError.missingCounter => context.l10n.otpQrInvalidParams,
+        OtpUriParseError.invalidCounter => context.l10n.otpQrInvalidParams,
       };
       ScaffoldMessenger.of(
         context,

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/domain/entities/otp_account.dart';
 import 'package:safebox/shared/layout/dialog_tokens.dart';
 
 class OtpQrConfirmDialog extends StatelessWidget {
@@ -10,18 +11,26 @@ class OtpQrConfirmDialog extends StatelessWidget {
     required this.algorithmLabel,
     required this.digits,
     required this.periodSeconds,
+    this.title,
+    this.type = OtpType.totp,
+    this.counter = 0,
   });
+
+  /// null — заголовок QR-сканирования; для ссылок передаётся свой.
+  final String? title;
   final String issuer;
   final String account;
   final String algorithmLabel;
   final int digits;
   final int periodSeconds;
+  final OtpType type;
+  final int counter;
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
       scrollable: true,
-      title: Text(context.l10n.otpQrConfirmTitle),
+      title: Text(title ?? context.l10n.otpQrConfirmTitle),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: DialogTokens.small),
         child: Column(
@@ -38,10 +47,13 @@ class OtpQrConfirmDialog extends StatelessWidget {
             ),
             _Row(label: context.l10n.otpFieldAlgorithm, value: algorithmLabel),
             _Row(label: context.l10n.otpFieldDigits, value: '$digits'),
-            _Row(
-              label: context.l10n.otpFieldPeriod,
-              value: '$periodSeconds ${context.l10n.otpSecondsSuffix}',
-            ),
+            if (type == OtpType.hotp)
+              _Row(label: context.l10n.otpFieldCounter, value: '$counter')
+            else
+              _Row(
+                label: context.l10n.otpFieldPeriod,
+                value: '$periodSeconds ${context.l10n.otpSecondsSuffix}',
+              ),
           ],
         ),
       ),
@@ -61,6 +73,7 @@ class OtpQrConfirmDialog extends StatelessWidget {
 
 class _Row extends StatelessWidget {
   const _Row({required this.label, required this.value});
+
   final String label;
   final String value;
 

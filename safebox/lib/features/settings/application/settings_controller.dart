@@ -4,11 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth_android/local_auth_android.dart';
 import 'package:safebox/app/hotkeys/hotkey_handlers.dart';
 import 'package:safebox/app/providers/contracts.dart';
+import 'package:safebox/app/providers/privacy_providers.dart';
 import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/core/crypto/vault_key.dart';
 import 'package:safebox/core/error/biometrics_exception.dart';
 import 'package:safebox/core/error/hotkey_exception.dart';
 import 'package:safebox/core/logging/app_logger.dart';
+import 'package:safebox/core/platform/screenshot_protection.dart';
 import 'package:safebox/data/platform/autostart_service.dart';
 import 'package:safebox/data/platform/hotkey_service.dart';
 import 'package:safebox/data/sync/background_receiver.dart';
@@ -21,6 +23,7 @@ import 'package:safebox/domain/entities/nav_section.dart';
 import 'package:safebox/domain/entities/hotkeys_defaults.dart';
 import 'package:safebox/domain/security/master_password_strength.dart';
 import 'package:safebox/domain/session/session_state.dart';
+import 'package:safebox/features/settings/application/security_presets.dart';
 
 /// keepAlive: настройки не зависят от ключа сессии (plain JSON).
 final settingsControllerProvider =
@@ -29,28 +32,45 @@ final settingsControllerProvider =
     );
 
 /// Поддержка биометрии устройством. Screen-scoped: при заходе в настройки
-/// перечитываем (пользователь мог записать палец в системных настройках).
+/// перечитываем (пользователь мог записать палец/лицо в системных настройках).
 final biometricsAvailabilityProvider = FutureProvider.autoDispose<bool>(
   (ref) => ref.read(biometricsRepositoryProvider).isDeviceSupported(),
 );
+
+/// Результат применения пресета: успех + статус мгновенного применения
+/// защиты скриншотов (для UI-уведомления о перезапуске/неподдержке).
+typedef SecurityPresetApplyResult = ({
+  bool ok,
+  ScreenshotProtectionStatus screenshot,
+});
 
 final class SettingsController extends AsyncNotifier<AppSettings> {
   @override
   Future<AppSettings> build() async {
     final repo = ref.watch(settingsRepositoryProvider);
-    final settings = await repo.get();
+    var settings = await repo.get();
     final enabled = await ref.read(biometricsRepositoryProvider).isEnabled();
+    var changed = false;
     if (enabled != settings.biometricsEnabled) {
-      final synced = settings.copyWith(biometricsEnabled: enabled);
+      settings = settings.copyWith(biometricsEnabled: enabled);
+      changed = true;
+    }
+    // Правки в обход контроллера (экран уведомлений и т.п.) → custom.
+    if (settings.securityPreset != SecurityPreset.custom &&
+        !SecurityPresets.matches(settings, settings.securityPreset)) {
+      settings = settings.copyWith(securityPreset: SecurityPreset.custom);
+      changed = true;
+    }
+    if (changed) {
       try {
-        await repo.save(synced);
+        await repo.save(settings);
       } catch (e) {
         AppLogger.error('Settings sync failed (${e.runtimeType})');
       }
-      await _pushClipboardConfig();
-      return synced;
     }
     await _pushClipboardConfig();
+    await _pushPrivacyCoverConfig();
+    await _applyScreenshotProtection(settings.screenshotProtectionEnabled);
     return settings;
   }
 
@@ -82,8 +102,25 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
   Future<bool> setCloseToTray(bool value) =>
       _save((s) => s.copyWith(closeToTray: value));
 
-  Future<bool> setScreenshotProtection(bool value) =>
-      _save((s) => s.copyWith(screenshotProtectionEnabled: value));
+  /// Расширенный режим UI. На пресет безопасности не влияет.
+  Future<bool> setShowAdvancedSettings(bool value) =>
+      _save((s) => s.copyWith(showAdvancedSettings: value));
+
+  /// Сохранение + немедленное применение нативного флага.
+  Future<ScreenshotProtectionStatus> setScreenshotProtection(bool value) async {
+    final ok = await _save(
+      (s) => s.copyWith(screenshotProtectionEnabled: value),
+    );
+    if (!ok) return ScreenshotProtectionStatus.failed;
+    return _applyScreenshotProtection(value);
+  }
+
+  /// Privacy-заглушка (Recents/фон). Нативный флаг пушится сразу.
+  Future<bool> setPrivacyCoverEnabled(bool value) async {
+    final ok = await _save((s) => s.copyWith(privacyCoverEnabled: value));
+    await _pushPrivacyCoverConfig();
+    return ok;
+  }
 
   Future<bool> setSecureKeyboardEnabled(bool value) =>
       _save((s) => s.copyWith(secureKeyboardEnabled: value));
@@ -166,6 +203,61 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
   Future<bool> setMasterPasswordReminderShownAt(DateTime value) =>
       _save((s) => s.copyWith(masterPasswordReminderShownAt: value.toUtc()));
 
+  // --- Пресеты безопасности ---
+
+  /// Применяет пресет одним сохранением + немедленные сайд-эффекты
+  /// (screenshot, clipboard, privacy cover, остановка FGS).
+  /// Включение биометрии для strong — отдельный UI-шаг после применения.
+  Future<SecurityPresetApplyResult> applySecurityPreset(
+    SecurityPreset preset,
+  ) async {
+    const failed = (ok: false, screenshot: ScreenshotProtectionStatus.failed);
+    if (preset == SecurityPreset.custom) return failed;
+
+    final repo = ref.read(settingsRepositoryProvider);
+    final current = await repo.get();
+    var target = SecurityPresets.apply(preset, current);
+
+    // weak: выключение биометрии = удаление пароля из secure storage.
+    if (current.biometricsEnabled && !target.biometricsEnabled) {
+      try {
+        await ref.read(biometricsRepositoryProvider).disable();
+      } catch (e) {
+        AppLogger.error('Preset biometrics disable failed (${e.runtimeType})');
+        // Не смогли удалить пароль — флаг оставляем включённым,
+        // пресет на следующей загрузке сам станет custom.
+        target = target.copyWith(biometricsEnabled: true);
+      }
+    }
+
+    try {
+      await repo.save(target);
+      state = AsyncData(target);
+    } catch (e) {
+      AppLogger.error('Settings save failed (${e.runtimeType})');
+      state = AsyncData(current);
+      return failed;
+    }
+
+    await _pushClipboardConfig();
+    await _pushPrivacyCoverConfig();
+    final screenshot = await _applyScreenshotProtection(
+      target.screenshotProtectionEnabled,
+    );
+
+    if (Platform.isAndroid &&
+        current.crossDeviceAutofillBackgroundEnabled &&
+        !target.crossDeviceAutofillBackgroundEnabled) {
+      try {
+        await BackgroundServiceManager.stop();
+      } catch (e) {
+        AppLogger.warning('Background service stop failed (${e.runtimeType})');
+      }
+    }
+
+    return (ok: true, screenshot: screenshot);
+  }
+
   // --- Горячие клавиши (desktop) ---
 
   /// Временно снимает все хоткеи (пока открыт диалог записи сочетания).
@@ -198,6 +290,7 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
     final current = await ref.read(settingsRepositoryProvider).get();
     final other = current.hotkeys.conflictFor(config, except: action);
     if (other == null) return setHotkey(action, config);
+
     final old = current.hotkeys[action];
     final next = {...current.hotkeys, action: config};
     final probes = <HotkeyAction, HotKeyConfig>{action: config};
@@ -238,6 +331,7 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
     final service = ref.read(hotkeyServiceProvider);
     final handlers = ref.read(hotkeyHandlersProvider);
     final done = <HotkeyAction>[];
+
     try {
       for (final entry in probes.entries) {
         await service.updateHotkey(
@@ -259,6 +353,7 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
       await _rollbackHotkeys(service, handlers, current.hotkeys, done);
       return 'hotkeyOsRejected';
     }
+
     final updated = current.copyWith(hotkeys: next);
     try {
       await ref.read(settingsRepositoryProvider).save(updated);
@@ -305,6 +400,7 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
     if (masterPassword.isEmpty) return 'fieldRequired';
     final session = ref.read(sessionControllerProvider);
     if (session is! SessionUnlocked) return 'biometricsFailed';
+
     // Системный диалог уводит приложение в фон — авто-lock не должен стрелять.
     final busy = ref.read(vaultBusyProvider.notifier)..begin();
     try {
@@ -373,11 +469,43 @@ final class SettingsController extends AsyncNotifier<AppSettings> {
     }
   }
 
+  Future<void> _pushPrivacyCoverConfig() async {
+    if (!Platform.isAndroid) return;
+    try {
+      final settings = await ref.read(settingsRepositoryProvider).get();
+      await ref
+          .read(privacyCoverProvider)
+          .setEnabled(settings.privacyCoverEnabled);
+    } catch (e) {
+      AppLogger.warning('Privacy cover push failed (${e.runtimeType})');
+    }
+  }
+
+  Future<ScreenshotProtectionStatus> _applyScreenshotProtection(
+    bool value,
+  ) async {
+    try {
+      return await ref.read(screenshotProtectionProvider).setEnabled(value);
+    } catch (e) {
+      AppLogger.error('Screenshot protection apply failed (${e.runtimeType})');
+      return ScreenshotProtectionStatus.failed;
+    }
+  }
+
   Future<bool> _save(AppSettings Function(AppSettings) mutate) async {
     final repo = ref.read(settingsRepositoryProvider);
     // Кэш репозитория — source of truth: его пишут generator/backup контроллеры.
     final current = await repo.get();
-    final next = mutate(current);
+    var next = mutate(current);
+    // Ручная правка закреплённого поля → пресет больше не активен.
+    if (current.securityPreset != SecurityPreset.custom &&
+        SecurityPresets.hasGovernedChanges(
+          current,
+          next,
+          current.securityPreset,
+        )) {
+      next = next.copyWith(securityPreset: SecurityPreset.custom);
+    }
     try {
       await repo.save(next);
       state = AsyncData(next);

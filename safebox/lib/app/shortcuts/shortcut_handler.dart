@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:safebox/app/otp/otp_link_dispatcher.dart';
 import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/app/router/app_router.dart';
 import 'package:safebox/app/scanner/scan_dispatcher.dart';
@@ -16,16 +17,17 @@ final shortcutHandlerProvider = Provider<ShortcutHandler>((ref) {
     channel: ShortcutChannel(),
     openScanner: () => ref.read(scanDispatcherProvider).openScanner(),
     isUnlocked: () => ref.read(sessionControllerProvider) is SessionUnlocked,
+    onOtpLink: (uri) => ref.read(otpLinkDispatcherProvider).handle(uri),
   );
-
   ref.listen<SessionState>(sessionControllerProvider, (_, next) {
     if (next is SessionUnlocked) {
       handler.onUnlocked();
+      ref.read(otpLinkDispatcherProvider).onUnlocked();
     } else {
       handler.onLocked();
+      ref.read(otpLinkDispatcherProvider).onLocked();
     }
   });
-
   ref.onDispose(handler.dispose);
   return handler;
 });
@@ -36,14 +38,17 @@ final class ShortcutHandler {
     required ShortcutChannel channel,
     required Future<void> Function() openScanner,
     required bool Function() isUnlocked,
+    required void Function(String uri) onOtpLink,
   }) : _router = router,
        _channel = channel,
        _openScanner = openScanner,
-       _isUnlocked = isUnlocked;
+       _isUnlocked = isUnlocked,
+       _onOtpLink = onOtpLink;
 
   static const _newPasswordRoute = '/vault/passwords/edit';
   static const _scanRoute = '/vault/scan';
   static const _syncRoute = '/vault/sync';
+  static const _otpRoute = '/vault/otp';
   static const _vaultRoute = '/vault/passwords';
   static const _loginRoute = '/login';
   static const _splashRoute = '/';
@@ -52,20 +57,24 @@ final class ShortcutHandler {
   final ShortcutChannel _channel;
   final Future<void> Function() _openScanner;
   final bool Function() _isUnlocked;
+  final void Function(String uri) _onOtpLink;
 
   StreamSubscription<String>? _sub;
+  StreamSubscription<String>? _otpAuthSub;
   String? _pendingRoute;
   bool _disposed = false;
 
   Future<void> start() async {
     if (_disposed || _sub != null) return;
     _sub = _channel.stream.listen(handle);
+    _otpAuthSub = _channel.otpAuthStream.listen((uri) {
+      if (!_disposed) _onOtpLink(uri);
+    });
     await _channel.start();
   }
 
   void handle(String path) {
     if (_disposed) return;
-
     switch (path) {
       case ShortcutPath.newPassword:
         _open(_newPasswordRoute, stacked: false);
@@ -73,6 +82,8 @@ final class ShortcutHandler {
         _open(_syncRoute, stacked: false);
       case ShortcutPath.scanQr:
         _open(_scanRoute, stacked: true);
+      case ShortcutPath.otp:
+        _open(_otpRoute, stacked: false);
     }
   }
 
@@ -81,7 +92,6 @@ final class ShortcutHandler {
     final route = _pendingRoute;
     if (route == null) return;
     _pendingRoute = null;
-
     // Двойной post-frame: первый — после того как redirect применил /vault,
     // второй — гарантированно после построения дерева для новой ветки.
     _afterFrame(() {
@@ -105,12 +115,10 @@ final class ShortcutHandler {
 
   void _navigate(String route, {required bool stacked}) {
     if (_disposed) return;
-
     if (!_isUnlocked()) {
       _pendingRoute = route;
       return;
     }
-
     if (route == _scanRoute) {
       // Диспетчер сам подложит vault и обработает результат скана.
       unawaited(
@@ -120,9 +128,7 @@ final class ShortcutHandler {
       );
       return;
     }
-
     if (_currentPath == route) return; // анти-дубль при повторном нажатии
-
     if (stacked) {
       // Сканер вне shell: подкладываем vault, чтобы back возвращался в хранилище.
       if (!_currentPath.startsWith('/vault')) _router.go(_vaultRoute);
@@ -149,6 +155,8 @@ final class ShortcutHandler {
     _pendingRoute = null;
     unawaited(_sub?.cancel());
     _sub = null;
+    unawaited(_otpAuthSub?.cancel());
+    _otpAuthSub = null;
     unawaited(_channel.dispose());
   }
 }

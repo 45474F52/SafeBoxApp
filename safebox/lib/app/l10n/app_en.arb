@@ -3040,5 +3040,99 @@
                 "type": "int"
             }
         }
-    }
+    },
+    "loginWithFace": "Sign in with Face Unlock",
+    "loginWithFingerprint": "Sign in with fingerprint",
+    "loginWithBiometricsGeneric": "Sign in with biometrics",
+    "settingsFaceUnlock": "Face Unlock",
+    "settingsFingerprint": "Fingerprint unlock",
+    "settingsBiometricsGeneric": "Biometric unlock",
+    "otpLinkConfirmTitle": "Add OTP account from link?",
+    "otpLinkAlreadyExists": "This OTP account already exists",
+    "otpFieldType": "Type",
+    "otpTypeTotp": "Time-based (TOTP)",
+    "otpTypeHotp": "Counter-based (HOTP)",
+    "otpFieldCounter": "Counter",
+    "otpNextCode": "Next code",
+    "settingsPrivacyCover": "Hide content when switching apps",
+    "settingsPrivacyCoverHint": "Show a privacy screen instead of your data in the app switcher and when the window loses focus",
+    "privacyCoverHidden": "Content hidden",
+    "securityPresetSection": "Quick security setup",
+    "securityPresetSectionHint": "Ready-made protection profiles. Changing individual settings manually switches the level to Custom.",
+    "securityPresetWeak": "Weak",
+    "securityPresetMedium": "Medium",
+    "securityPresetStrong": "Strong",
+    "securityPresetCustom": "Custom",
+    "securityPresetWeakHint": "Minimal restrictions",
+    "securityPresetMediumHint": "Balance of security and convenience",
+    "securityPresetStrongHint": "Maximum protection",
+    "securityPresetCurrent": "Current level: {preset}",
+    "@securityPresetCurrent": {
+        "placeholders": {
+            "preset": {
+                "type": "String"
+            }
+        }
+    },
+    "securityPresetConfirmTitle": "Apply the \"{preset}\" preset?",
+    "@securityPresetConfirmTitle": {
+        "placeholders": {
+            "preset": {
+                "type": "String"
+            }
+        }
+    },
+    "securityPresetConfirmHint": "The following settings will change:",
+    "securityPresetNoChanges": "Settings already match this preset.",
+    "securityPresetApply": "Apply",
+    "securityPresetApplied": "Preset \"{preset}\" applied",
+    "@securityPresetApplied": {
+        "placeholders": {
+            "preset": {
+                "type": "String"
+            }
+        }
+    },
+    "securityPresetApplyError": "Failed to apply the preset",
+    "securityPresetBiometricsOffer": "You will be offered to enable biometrics after applying.",
+    "securityPresetBiometricsRemoveHint": "The stored biometric password will be removed.",
+    "securityPresetFieldAutoLock": "Auto-lock",
+    "securityPresetFieldBiometrics": "Biometrics",
+    "securityPresetFieldScreenshot": "Screenshot protection",
+    "securityPresetFieldPrivacyCover": "Privacy cover",
+    "securityPresetFieldClipboard": "Clipboard clearing",
+    "securityPresetFieldCrossDevice": "Cross-device autofill",
+    "securityPresetFieldCrossDeviceConfirmation": "Autofill confirmation",
+    "securityPresetFieldCrossDeviceBackground": "Background autofill receiver",
+    "securityPresetFieldNotifications": "Notifications",
+    "securityPresetFieldWeakReused": "Weak password reminders",
+    "securityPresetOn": "On",
+    "securityPresetOff": "Off",
+    "securityPresetNever": "Never",
+    "securityPresetMinutes": "{minutes} min",
+    "@securityPresetMinutes": {
+        "placeholders": {
+            "minutes": {
+                "type": "int"
+            }
+        }
+    },
+    "securityPresetSeconds": "{seconds} s",
+    "@securityPresetSeconds": {
+        "placeholders": {
+            "seconds": {
+                "type": "int"
+            }
+        }
+    },
+    "securityPresetNotificationsAll": "On (all categories)",
+    "settingsAdvancedSection": "Advanced settings",
+    "settingsShowAdvanced": "Show advanced settings",
+    "settingsShowAdvancedHint": "Notifications, clipboard, autofill, hotkeys, device and more",
+    "screenshotProtectionRestartTitle": "Restart required",
+    "screenshotProtectionRestartMessage": "The screenshot protection change will take effect after the app restarts.",
+    "screenshotProtectionRestartNow": "Restart",
+    "screenshotProtectionRestartLater": "Later",
+    "screenshotProtectionUnsupported": "Screenshot protection is not supported on this platform.",
+    "screenshotProtectionApplyError": "Failed to apply screenshot protection."
 }

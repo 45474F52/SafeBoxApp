@@ -1,39 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
-    <shortcut
-        android:shortcutId="new_password"
-        android:enabled="true"
-        android:icon="@drawable/shortcut_new_password"
-        android:shortcutShortLabel="@string/shortcutNewPasswordShort"
-        android:shortcutLongLabel="@string/shortcutNewPasswordLong">
-        <intent
-            android:action="android.intent.action.VIEW"
-            android:targetPackage="com.aes.safebox"
-            android:targetClass="com.aes.safebox.MainActivity"
-            android:data="safebox://new-password" />
-    </shortcut>
-    <shortcut
-        android:shortcutId="open_sync"
-        android:enabled="true"
-        android:icon="@drawable/shortcut_sync"
-        android:shortcutShortLabel="@string/shortcutSyncShort"
-        android:shortcutLongLabel="@string/shortcutSyncLong">
-        <intent
-            android:action="android.intent.action.VIEW"
-            android:targetPackage="com.aes.safebox"
-            android:targetClass="com.aes.safebox.MainActivity"
-            android:data="safebox://sync" />
-    </shortcut>
-    <shortcut
-        android:shortcutId="smart_scan"
-        android:enabled="true"
-        android:icon="@drawable/shortcut_scan"
-        android:shortcutShortLabel="@string/shortcutScanQrShort"
-        android:shortcutLongLabel="@string/shortcutScanQrLong">
-        <intent
-            android:action="android.intent.action.VIEW"
-            android:targetPackage="com.aes.safebox"
-            android:targetClass="com.aes.safebox.MainActivity"
-            android:data="safebox://scan-qr" />
-    </shortcut>
+  <shortcut
+    android:enabled="true"
+    android:icon="@drawable/shortcut_new_password"
+    android:shortcutId="new_password"
+    android:shortcutLongLabel="@string/shortcutNewPasswordLong"
+    android:shortcutShortLabel="@string/shortcutNewPasswordShort">
+    <intent
+      android:action="android.intent.action.VIEW"
+      android:data="safebox://new-password"
+      android:targetClass="com.aes.safebox.MainActivity"
+      android:targetPackage="com.aes.safebox" />
+  </shortcut>
+  <shortcut
+    android:enabled="true"
+    android:icon="@drawable/shortcut_otp"
+    android:shortcutId="otp"
+    android:shortcutLongLabel="@string/shortcutOtpLong"
+    android:shortcutShortLabel="@string/shortcutOtpShort">
+    <intent
+      android:action="android.intent.action.VIEW"
+      android:data="safebox://otp"
+      android:targetClass="com.aes.safebox.MainActivity"
+      android:targetPackage="com.aes.safebox" />
+  </shortcut>
+  <shortcut
+    android:enabled="true"
+    android:icon="@drawable/shortcut_sync"
+    android:shortcutId="open_sync"
+    android:shortcutLongLabel="@string/shortcutSyncLong"
+    android:shortcutShortLabel="@string/shortcutSyncShort">
+    <intent
+      android:action="android.intent.action.VIEW"
+      android:data="safebox://sync"
+      android:targetClass="com.aes.safebox.MainActivity"
+      android:targetPackage="com.aes.safebox" />
+  </shortcut>
+  <shortcut
+    android:enabled="true"
+    android:icon="@drawable/shortcut_scan"
+    android:shortcutId="smart_scan"
+    android:shortcutLongLabel="@string/shortcutScanQrLong"
+    android:shortcutShortLabel="@string/shortcutScanQrShort">
+    <intent
+      android:action="android.intent.action.VIEW"
+      android:data="safebox://scan-qr"
+      android:targetClass="com.aes.safebox.MainActivity"
+      android:targetPackage="com.aes.safebox" />
+  </shortcut>
 </shortcuts>

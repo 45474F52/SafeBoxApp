@@ -19,10 +19,12 @@ abstract final class OtpSecret {
   }
 }
 
-/// Генерация TOTP. Секрет и код не логируются никогда.
+/// Генерация TOTP/HOTP. Секрет и код не логируются никогда.
 abstract final class OtpCodeGenerator {
   /// null — секрет невалиден (битый импорт). Исключения наружу не пускаем.
+  /// Для HOTP использует сохранённый counter аккаунта.
   static String? generate(OtpAccount account, {int? nowMs}) {
+    if (account.type == OtpType.hotp) return generateHotp(account);
     final secret = OtpSecret.normalize(account.secret.value);
     if (!OtpSecret.isValid(secret)) return null;
     try {
@@ -34,6 +36,25 @@ abstract final class OtpCodeGenerator {
         length: account.digits,
         // Обязательно: base32-decode секрета без паддинга (Google Authenticator).
         // false => utf8-байты секрета + SHA256 => коды не совпадут ни с чем.
+        isGoogle: true,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// HOTP (RFC 4226) по счётчику. [counter] — override (превью следующего).
+  static String? generateHotp(OtpAccount account, {int? counter}) {
+    final secret = OtpSecret.normalize(account.secret.value);
+    if (!OtpSecret.isValid(secret)) return null;
+    final value = counter ?? account.counter;
+    if (value < 0) return null;
+    try {
+      return OTP.generateHOTPCodeString(
+        secret,
+        value,
+        algorithm: _algorithm(account.algorithm),
+        length: account.digits,
         isGoogle: true,
       );
     } catch (_) {

@@ -11,7 +11,7 @@ import 'package:safebox/features/otp/application/otp_code_generator.dart';
 
 typedef OtpScanParse = ({OtpAuthParams? params, String? errorKey});
 
-/// keepAlive: вызывается из двух экранов, состояние — isSaving.
+/// keepAlive: вызывается из экранов сканирования и диспетчера ссылок.
 final otpScanControllerProvider = NotifierProvider<OtpScanController, bool>(
   OtpScanController.new,
 );
@@ -32,16 +32,16 @@ final class OtpScanController extends Notifier<bool> {
         OtpUriParseError.invalidDigits => 'otpQrInvalidParams',
         OtpUriParseError.invalidPeriod => 'otpQrInvalidParams',
         OtpUriParseError.invalidSecret => 'otpQrInvalidSecret',
+        OtpUriParseError.missingCounter => 'otpQrInvalidParams',
+        OtpUriParseError.invalidCounter => 'otpQrInvalidParams',
       };
       return (params: null, errorKey: errorKey);
     }
-
     final data = result.data!;
     final secret = OtpSecret.normalize(data.secret.value);
     if (!OtpSecret.isValid(secret)) {
       return (params: null, errorKey: 'otpQrInvalidSecret');
     }
-
     return (
       params: OtpAuthParams(
         secret: Sensitive(secret),
@@ -50,12 +50,14 @@ final class OtpScanController extends Notifier<bool> {
         algorithm: data.algorithm,
         digits: data.digits,
         periodSeconds: data.periodSeconds,
+        type: data.type,
+        counter: data.counter,
       ),
       errorKey: null,
     );
   }
 
-  /// Создание записи из подтверждённого QR. null = успех.
+  /// Создание записи из подтверждённого QR/ссылки. null = успех.
   Future<String?> save(OtpAuthParams params) async {
     if (state) return null;
     state = true;
@@ -65,9 +67,11 @@ final class OtpScanController extends Notifier<bool> {
         secret: params.secret,
         issuer: params.issuer,
         account: params.account,
+        type: params.type,
         algorithm: params.algorithm,
         digits: params.digits,
         periodSeconds: params.periodSeconds,
+        counter: params.counter,
       );
       await ref.read(otpRepositoryProvider).add(account);
       // add() журнал не пишет; список перечитает по revision.

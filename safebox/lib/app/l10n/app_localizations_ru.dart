@@ -6099,4 +6099,202 @@ class AppLocalizationsRu extends AppLocalizations {
   String clipboardCopiedSensitive(int seconds) {
     return 'Скопировано. Буфер очистится через $seconds сек';
   }
+
+  @override
+  String get loginWithFace => 'Войти по лицу';
+
+  @override
+  String get loginWithFingerprint => 'Войти по отпечатку';
+
+  @override
+  String get loginWithBiometricsGeneric => 'Войти по биометрии';
+
+  @override
+  String get settingsFaceUnlock => 'Разблокировка лицом';
+
+  @override
+  String get settingsFingerprint => 'Вход по отпечатку';
+
+  @override
+  String get settingsBiometricsGeneric => 'Биометрический вход';
+
+  @override
+  String get otpLinkConfirmTitle => 'Добавить OTP-аккаунт из ссылки?';
+
+  @override
+  String get otpLinkAlreadyExists => 'Такой OTP-аккаунт уже есть';
+
+  @override
+  String get otpFieldType => 'Тип';
+
+  @override
+  String get otpTypeTotp => 'По времени (TOTP)';
+
+  @override
+  String get otpTypeHotp => 'По счётчику (HOTP)';
+
+  @override
+  String get otpFieldCounter => 'Счётчик';
+
+  @override
+  String get otpNextCode => 'Следующий код';
+
+  @override
+  String get settingsPrivacyCover => 'Скрывать содержимое при сворачивании';
+
+  @override
+  String get settingsPrivacyCoverHint =>
+      'Показывать экран-заглушку вместо данных в переключателе приложений и при потере фокуса окна';
+
+  @override
+  String get privacyCoverHidden => 'Содержимое скрыто';
+
+  @override
+  String get securityPresetSection => 'Быстрая настройка безопасности';
+
+  @override
+  String get securityPresetSectionHint =>
+      'Готовые профили защиты. Ручное изменение отдельных настроек переведёт уровень в «Свой».';
+
+  @override
+  String get securityPresetWeak => 'Слабый';
+
+  @override
+  String get securityPresetMedium => 'Средний';
+
+  @override
+  String get securityPresetStrong => 'Сильный';
+
+  @override
+  String get securityPresetCustom => 'Свой';
+
+  @override
+  String get securityPresetWeakHint => 'Минимум ограничений';
+
+  @override
+  String get securityPresetMediumHint => 'Баланс защиты и удобства';
+
+  @override
+  String get securityPresetStrongHint => 'Максимальная защита';
+
+  @override
+  String securityPresetCurrent(String preset) {
+    return 'Текущий уровень: $preset';
+  }
+
+  @override
+  String securityPresetConfirmTitle(String preset) {
+    return 'Применить пресет «$preset»?';
+  }
+
+  @override
+  String get securityPresetConfirmHint => 'Будут изменены следующие настройки:';
+
+  @override
+  String get securityPresetNoChanges =>
+      'Настройки уже соответствуют этому пресету.';
+
+  @override
+  String get securityPresetApply => 'Применить';
+
+  @override
+  String securityPresetApplied(String preset) {
+    return 'Пресет «$preset» применён';
+  }
+
+  @override
+  String get securityPresetApplyError => 'Не удалось применить пресет';
+
+  @override
+  String get securityPresetBiometricsOffer =>
+      'После применения будет предложено включить биометрию.';
+
+  @override
+  String get securityPresetBiometricsRemoveHint =>
+      'Сохранённый пароль для биометрии будет удалён.';
+
+  @override
+  String get securityPresetFieldAutoLock => 'Автоблокировка';
+
+  @override
+  String get securityPresetFieldBiometrics => 'Биометрия';
+
+  @override
+  String get securityPresetFieldScreenshot => 'Защита скриншотов';
+
+  @override
+  String get securityPresetFieldPrivacyCover => 'Privacy-заглушка';
+
+  @override
+  String get securityPresetFieldClipboard => 'Очистка буфера обмена';
+
+  @override
+  String get securityPresetFieldCrossDevice => 'Cross-device autofill';
+
+  @override
+  String get securityPresetFieldCrossDeviceConfirmation =>
+      'Подтверждение autofill';
+
+  @override
+  String get securityPresetFieldCrossDeviceBackground =>
+      'Фоновый приём autofill';
+
+  @override
+  String get securityPresetFieldNotifications => 'Уведомления';
+
+  @override
+  String get securityPresetFieldWeakReused => 'Напоминания о слабых паролях';
+
+  @override
+  String get securityPresetOn => 'Вкл';
+
+  @override
+  String get securityPresetOff => 'Выкл';
+
+  @override
+  String get securityPresetNever => 'Никогда';
+
+  @override
+  String securityPresetMinutes(int minutes) {
+    return '$minutes мин';
+  }
+
+  @override
+  String securityPresetSeconds(int seconds) {
+    return '$seconds с';
+  }
+
+  @override
+  String get securityPresetNotificationsAll => 'Вкл (все категории)';
+
+  @override
+  String get settingsAdvancedSection => 'Расширенные настройки';
+
+  @override
+  String get settingsShowAdvanced => 'Показать расширенные настройки';
+
+  @override
+  String get settingsShowAdvancedHint =>
+      'Уведомления, буфер обмена, autofill, хоткеи, устройство и другое';
+
+  @override
+  String get screenshotProtectionRestartTitle => 'Требуется перезапуск';
+
+  @override
+  String get screenshotProtectionRestartMessage =>
+      'Изменение защиты скриншотов вступит в силу после перезапуска приложения.';
+
+  @override
+  String get screenshotProtectionRestartNow => 'Перезапустить';
+
+  @override
+  String get screenshotProtectionRestartLater => 'Позже';
+
+  @override
+  String get screenshotProtectionUnsupported =>
+      'Защита скриншотов не поддерживается на этой платформе.';
+
+  @override
+  String get screenshotProtectionApplyError =>
+      'Не удалось применить защиту скриншотов.';
 }

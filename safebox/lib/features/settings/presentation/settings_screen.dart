@@ -12,7 +12,9 @@ import 'package:safebox/features/settings/presentation/widgets/cloud_backup_sect
 import 'package:safebox/features/settings/presentation/widgets/data_section.dart';
 import 'package:safebox/features/settings/presentation/widgets/device_section.dart';
 import 'package:safebox/features/settings/presentation/widgets/hotkeys_section.dart';
+import 'package:safebox/features/settings/presentation/widgets/security_preset_section.dart';
 import 'package:safebox/features/settings/presentation/widgets/security_section.dart';
+import 'package:safebox/features/settings/presentation/widgets/settings_feedback.dart';
 import 'package:safebox/features/settings/presentation/widgets/settings_section.dart';
 import 'package:safebox/shared/layout/responsive_builder.dart';
 import 'package:safebox/shared/widgets/app_error_retry.dart';
@@ -24,7 +26,6 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(settingsControllerProvider);
-
     return Scaffold(
       body: async.when(
         loading: () => const AppSkeletonList(
@@ -41,27 +42,55 @@ class SettingsScreen extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.only(bottom: 24),
             children: [
+              // ── Обычные настройки ──
+              SecurityPresetSection(settings: settings),
               SecuritySection(settings: settings),
-              ClipboardSection(settings: settings),
+              AppearanceSection(settings: settings),
+              CloudBackupSection(settings: settings),
+              DataSection(settings: settings),
+              const AboutSection(),
+              // ── Переключатель расширенного режима ──
               SettingsSection(
-                title: context.l10n.notificationsTitle,
+                title: context.l10n.settingsAdvancedSection,
                 children: [
-                  ListTile(
-                    leading: const Icon(Icons.notifications_outlined),
-                    title: Text(context.l10n.notificationsTitle),
-                    subtitle: Text(context.l10n.notificationsSubtitle),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => context.push('/vault/settings/notifications'),
+                  SwitchListTile(
+                    secondary: const Icon(Icons.tune),
+                    title: Text(context.l10n.settingsShowAdvanced),
+                    subtitle: Text(context.l10n.settingsShowAdvancedHint),
+                    value: settings.showAdvancedSettings,
+                    onChanged: (value) => saveSetting(
+                      context,
+                      () => ref
+                          .read(settingsControllerProvider.notifier)
+                          .setShowAdvancedSettings(value),
+                    ),
                   ),
                 ],
               ),
-              CloudBackupSection(settings: settings),
-              DataSection(settings: settings),
-              AutofillSection(settings: settings),
-              AppearanceSection(settings: settings),
-              DeviceSection(settings: settings),
-              const HotkeysSection(),
-              const AboutSection(),
+              // ── Расширенные настройки ──
+              if (settings.showAdvancedSettings) ...[
+                SecuritySection(settings: settings, advanced: true),
+                ClipboardSection(settings: settings),
+                SettingsSection(
+                  title: context.l10n.notificationsTitle,
+                  children: [
+                    ListTile(
+                      leading: const Icon(Icons.notifications_outlined),
+                      title: Text(context.l10n.notificationsTitle),
+                      subtitle: Text(context.l10n.notificationsSubtitle),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () =>
+                          context.push('/vault/settings/notifications'),
+                    ),
+                  ],
+                ),
+                DataSection(settings: settings, advanced: true),
+                AutofillSection(settings: settings),
+                AppearanceSection(settings: settings, advanced: true),
+                DeviceSection(settings: settings),
+                const HotkeysSection(),
+                const AboutSection(advanced: true),
+              ],
               const SizedBox(height: 24),
               const _LockVaultButton(),
             ],
@@ -78,7 +107,6 @@ class _LockVaultButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isLocking = ref.watch(lockControllerProvider);
-
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: FilledButton.icon(

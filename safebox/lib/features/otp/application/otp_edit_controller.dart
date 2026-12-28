@@ -61,9 +61,11 @@ final class OtpEditController extends Notifier<OtpEditViewState> {
         issuer: item.issuer,
         account: item.account,
         secret: item.secret,
+        type: item.type,
         algorithm: item.algorithm,
         digits: item.digits,
         periodSeconds: item.periodSeconds,
+        counter: item.counter,
         tags: List<String>.of(item.tags),
         favorite: item.favorite,
       );
@@ -77,12 +79,21 @@ final class OtpEditController extends Notifier<OtpEditViewState> {
   }
 
   void setIssuer(String v) => _updateDraft((d) => d.copyWith(issuer: v));
+
   void setAccount(String v) => _updateDraft((d) => d.copyWith(account: v));
+
   void setSecret(Sensitive<String> v) =>
       _updateDraft((d) => d.copyWith(secret: v));
+
+  void setType(OtpType v) => _updateDraft((d) => d.copyWith(type: v));
+
   void setAlgorithm(OtpAlgorithm v) =>
       _updateDraft((d) => d.copyWith(algorithm: v));
+
   void setDigits(int v) => _updateDraft((d) => d.copyWith(digits: v));
+
+  void setCounter(int v) =>
+      _updateDraft((d) => d.copyWith(counter: v < 0 ? 0 : v));
 
   void addTag(String tag) {
     final t = tag.trim();
@@ -110,9 +121,11 @@ final class OtpEditController extends Notifier<OtpEditViewState> {
         issuer: params.issuer.isNotEmpty ? params.issuer : d.issuer,
         account: params.account.isNotEmpty ? params.account : d.account,
         secret: params.secret,
+        type: params.type,
         algorithm: params.algorithm,
         digits: params.digits,
         periodSeconds: params.periodSeconds,
+        counter: params.counter,
       ),
       errors: const {},
     );
@@ -216,9 +229,11 @@ final class OtpEditController extends Notifier<OtpEditViewState> {
         issuer: issuer,
         account: account,
         secret: secret,
+        type: d.type,
         algorithm: d.algorithm,
         digits: d.digits,
         periodSeconds: d.periodSeconds,
+        counter: d.counter,
         tags: List<String>.of(d.tags),
         favorite: d.favorite,
         createdAt: _originalCreatedAt ?? DateTime.now().toUtc(),
@@ -230,9 +245,11 @@ final class OtpEditController extends Notifier<OtpEditViewState> {
       secret: secret,
       issuer: issuer,
       account: account,
+      type: d.type,
       algorithm: d.algorithm,
       digits: d.digits,
       periodSeconds: d.periodSeconds,
+      counter: d.counter,
       tags: d.tags,
       favorite: d.favorite,
     );

@@ -80,6 +80,15 @@ Future<void> _initDesktopUi(
   await _guarded('tray init', () => container.read(trayServiceProvider).init());
   await _guarded('hotkey cleanup', () => hotKeyManager.unregisterAll());
   await _guarded('min window size', _setMinWindowSize);
+
+  // Windows: SetWindowDisplayAffinity до первого кадра. Linux: no-op.
+  await _guarded('screenshotProtection', () async {
+    final settings = await container.read(settingsRepositoryProvider).get();
+    await container
+        .read(screenshotProtectionProvider)
+        .setEnabled(settings.screenshotProtectionEnabled);
+  });
+
   if (startInTray) {
     await _guarded('start in tray', () async {
       final window = native.WindowManager.instance.getCurrent();
@@ -100,6 +109,7 @@ Future<void> _initBackgroundServices(ProviderContainer container) async {
     } catch (e) {
       AppLogger.warning('Background service init failed (${e.runtimeType})');
     }
+
     if (initialized) {
       try {
         final settings = await container.read(settingsRepositoryProvider).get();
@@ -110,6 +120,7 @@ Future<void> _initBackgroundServices(ProviderContainer container) async {
         AppLogger.warning('Background service start failed (${e.runtimeType})');
       }
     }
+
     await _guarded(
       'notification worker init',
       NotificationBackgroundWorker.initialize,
@@ -140,6 +151,7 @@ Future<void> main(List<String> args) async {
   final binding = WidgetsFlutterBinding.ensureInitialized();
   final startInTray = args.contains('--tray');
   final instance = Platform.environment['SAFEBOX_INSTANCE'] ?? '';
+
   final base = await getApplicationSupportDirectory();
   final supportDir = instance.isEmpty
       ? base

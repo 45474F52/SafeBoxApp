@@ -10317,6 +10317,360 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copied. Clipboard will be cleared in {seconds}s'**
   String clipboardCopiedSensitive(int seconds);
+
+  /// No description provided for @loginWithFace.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Face Unlock'**
+  String get loginWithFace;
+
+  /// No description provided for @loginWithFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with fingerprint'**
+  String get loginWithFingerprint;
+
+  /// No description provided for @loginWithBiometricsGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with biometrics'**
+  String get loginWithBiometricsGeneric;
+
+  /// No description provided for @settingsFaceUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Face Unlock'**
+  String get settingsFaceUnlock;
+
+  /// No description provided for @settingsFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fingerprint unlock'**
+  String get settingsFingerprint;
+
+  /// No description provided for @settingsBiometricsGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometric unlock'**
+  String get settingsBiometricsGeneric;
+
+  /// No description provided for @otpLinkConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add OTP account from link?'**
+  String get otpLinkConfirmTitle;
+
+  /// No description provided for @otpLinkAlreadyExists.
+  ///
+  /// In en, this message translates to:
+  /// **'This OTP account already exists'**
+  String get otpLinkAlreadyExists;
+
+  /// No description provided for @otpFieldType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get otpFieldType;
+
+  /// No description provided for @otpTypeTotp.
+  ///
+  /// In en, this message translates to:
+  /// **'Time-based (TOTP)'**
+  String get otpTypeTotp;
+
+  /// No description provided for @otpTypeHotp.
+  ///
+  /// In en, this message translates to:
+  /// **'Counter-based (HOTP)'**
+  String get otpTypeHotp;
+
+  /// No description provided for @otpFieldCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'Counter'**
+  String get otpFieldCounter;
+
+  /// No description provided for @otpNextCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Next code'**
+  String get otpNextCode;
+
+  /// No description provided for @settingsPrivacyCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide content when switching apps'**
+  String get settingsPrivacyCover;
+
+  /// No description provided for @settingsPrivacyCoverHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a privacy screen instead of your data in the app switcher and when the window loses focus'**
+  String get settingsPrivacyCoverHint;
+
+  /// No description provided for @privacyCoverHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Content hidden'**
+  String get privacyCoverHidden;
+
+  /// No description provided for @securityPresetSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick security setup'**
+  String get securityPresetSection;
+
+  /// No description provided for @securityPresetSectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready-made protection profiles. Changing individual settings manually switches the level to Custom.'**
+  String get securityPresetSectionHint;
+
+  /// No description provided for @securityPresetWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak'**
+  String get securityPresetWeak;
+
+  /// No description provided for @securityPresetMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get securityPresetMedium;
+
+  /// No description provided for @securityPresetStrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong'**
+  String get securityPresetStrong;
+
+  /// No description provided for @securityPresetCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get securityPresetCustom;
+
+  /// No description provided for @securityPresetWeakHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimal restrictions'**
+  String get securityPresetWeakHint;
+
+  /// No description provided for @securityPresetMediumHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance of security and convenience'**
+  String get securityPresetMediumHint;
+
+  /// No description provided for @securityPresetStrongHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum protection'**
+  String get securityPresetStrongHint;
+
+  /// No description provided for @securityPresetCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current level: {preset}'**
+  String securityPresetCurrent(String preset);
+
+  /// No description provided for @securityPresetConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply the \"{preset}\" preset?'**
+  String securityPresetConfirmTitle(String preset);
+
+  /// No description provided for @securityPresetConfirmHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The following settings will change:'**
+  String get securityPresetConfirmHint;
+
+  /// No description provided for @securityPresetNoChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings already match this preset.'**
+  String get securityPresetNoChanges;
+
+  /// No description provided for @securityPresetApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get securityPresetApply;
+
+  /// No description provided for @securityPresetApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset \"{preset}\" applied'**
+  String securityPresetApplied(String preset);
+
+  /// No description provided for @securityPresetApplyError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to apply the preset'**
+  String get securityPresetApplyError;
+
+  /// No description provided for @securityPresetBiometricsOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'You will be offered to enable biometrics after applying.'**
+  String get securityPresetBiometricsOffer;
+
+  /// No description provided for @securityPresetBiometricsRemoveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The stored biometric password will be removed.'**
+  String get securityPresetBiometricsRemoveHint;
+
+  /// No description provided for @securityPresetFieldAutoLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-lock'**
+  String get securityPresetFieldAutoLock;
+
+  /// No description provided for @securityPresetFieldBiometrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometrics'**
+  String get securityPresetFieldBiometrics;
+
+  /// No description provided for @securityPresetFieldScreenshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot protection'**
+  String get securityPresetFieldScreenshot;
+
+  /// No description provided for @securityPresetFieldPrivacyCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy cover'**
+  String get securityPresetFieldPrivacyCover;
+
+  /// No description provided for @securityPresetFieldClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Clipboard clearing'**
+  String get securityPresetFieldClipboard;
+
+  /// No description provided for @securityPresetFieldCrossDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Cross-device autofill'**
+  String get securityPresetFieldCrossDevice;
+
+  /// No description provided for @securityPresetFieldCrossDeviceConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Autofill confirmation'**
+  String get securityPresetFieldCrossDeviceConfirmation;
+
+  /// No description provided for @securityPresetFieldCrossDeviceBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'Background autofill receiver'**
+  String get securityPresetFieldCrossDeviceBackground;
+
+  /// No description provided for @securityPresetFieldNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get securityPresetFieldNotifications;
+
+  /// No description provided for @securityPresetFieldWeakReused.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak password reminders'**
+  String get securityPresetFieldWeakReused;
+
+  /// No description provided for @securityPresetOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get securityPresetOn;
+
+  /// No description provided for @securityPresetOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get securityPresetOff;
+
+  /// No description provided for @securityPresetNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get securityPresetNever;
+
+  /// No description provided for @securityPresetMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String securityPresetMinutes(int minutes);
+
+  /// No description provided for @securityPresetSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String securityPresetSeconds(int seconds);
+
+  /// No description provided for @securityPresetNotificationsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'On (all categories)'**
+  String get securityPresetNotificationsAll;
+
+  /// No description provided for @settingsAdvancedSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced settings'**
+  String get settingsAdvancedSection;
+
+  /// No description provided for @settingsShowAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Show advanced settings'**
+  String get settingsShowAdvanced;
+
+  /// No description provided for @settingsShowAdvancedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications, clipboard, autofill, hotkeys, device and more'**
+  String get settingsShowAdvancedHint;
+
+  /// No description provided for @screenshotProtectionRestartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart required'**
+  String get screenshotProtectionRestartTitle;
+
+  /// No description provided for @screenshotProtectionRestartMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The screenshot protection change will take effect after the app restarts.'**
+  String get screenshotProtectionRestartMessage;
+
+  /// No description provided for @screenshotProtectionRestartNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get screenshotProtectionRestartNow;
+
+  /// No description provided for @screenshotProtectionRestartLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get screenshotProtectionRestartLater;
+
+  /// No description provided for @screenshotProtectionUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot protection is not supported on this platform.'**
+  String get screenshotProtectionUnsupported;
+
+  /// No description provided for @screenshotProtectionApplyError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to apply screenshot protection.'**
+  String get screenshotProtectionApplyError;
 }
 
 class _AppLocalizationsDelegate

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth_android/local_auth_android.dart';
+import 'package:safebox/app/providers/biometrics_providers.dart';
 import 'package:safebox/app/providers/contracts.dart';
 import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/core/error/biometrics_exception.dart';
@@ -47,6 +48,11 @@ final class BiometricsLoginController extends Notifier<bool> {
       await _dropFlag();
       return 'biometricsNotEnabled';
     } on BiometricsException catch (e) {
+      if (e is BiometricsUnavailableException) {
+        // Палец/лицо удалили из системы — прячем кнопку, fallback мастер-пароль.
+        ref.invalidate(biometricsLoginAvailableProvider);
+        ref.invalidate(biometricsKindsProvider);
+      }
       return biometricsErrorMessageKey(e);
     } catch (e) {
       AppLogger.error('Biometric login failed (${e.runtimeType})');
@@ -68,5 +74,6 @@ final class BiometricsLoginController extends Notifier<bool> {
       AppLogger.error('Biometrics flag sync failed (${e.runtimeType})');
     }
     ref.invalidate(biometricsLoginAvailableProvider);
+    ref.invalidate(biometricsKindsProvider);
   }
 }

@@ -9,6 +9,8 @@ final class OtpUriData {
     required this.algorithm,
     required this.digits,
     required this.periodSeconds,
+    this.type = OtpType.totp,
+    this.counter = 0,
   });
 
   final String issuer;
@@ -17,6 +19,8 @@ final class OtpUriData {
   final OtpAlgorithm algorithm;
   final int digits;
   final int periodSeconds;
+  final OtpType type;
+  final int counter;
 
   @override
   String toString() => 'OtpUriData(issuer: $issuer, account: $account)';
@@ -30,11 +34,12 @@ enum OtpUriParseError {
   invalidDigits,
   invalidPeriod,
   invalidSecret,
+  missingCounter,
+  invalidCounter,
 }
 
 abstract final class OtpUriParser {
   static const _maxPeriodSeconds = 3600;
-
   static final _base32Pattern = RegExp(r'^[A-Z2-7]+=*$');
 
   static ({OtpUriData? data, OtpUriParseError? error}) parse(String raw) {
@@ -43,10 +48,11 @@ abstract final class OtpUriParser {
       if (uri == null || uri.scheme.toLowerCase() != 'otpauth') {
         return (data: null, error: OtpUriParseError.invalidUri);
       }
-      if (uri.host.toLowerCase() != 'totp') {
+      final host = uri.host.toLowerCase();
+      if (host != 'totp' && host != 'hotp') {
         return (data: null, error: OtpUriParseError.unsupportedType);
       }
-
+      final type = host == 'hotp' ? OtpType.hotp : OtpType.totp;
       final query = uri.queryParameters;
       final secret = (query['secret'] ?? '').trim().toUpperCase();
       if (secret.isEmpty) {
@@ -55,7 +61,18 @@ abstract final class OtpUriParser {
       if (!_base32Pattern.hasMatch(secret)) {
         return (data: null, error: OtpUriParseError.invalidSecret);
       }
-
+      var counter = 0;
+      if (type == OtpType.hotp) {
+        final rawCounter = (query['counter'] ?? '').trim();
+        if (rawCounter.isEmpty) {
+          return (data: null, error: OtpUriParseError.missingCounter);
+        }
+        final parsed = int.tryParse(rawCounter);
+        if (parsed == null || parsed < 0) {
+          return (data: null, error: OtpUriParseError.invalidCounter);
+        }
+        counter = parsed;
+      }
       final label = uri.pathSegments.isEmpty ? '' : uri.pathSegments.join('/');
       final separator = label.indexOf(':');
       final labelIssuer = separator < 0
@@ -65,7 +82,6 @@ abstract final class OtpUriParser {
           ? label.trim()
           : label.substring(separator + 1).trim();
       final issuerParam = (query['issuer'] ?? '').trim();
-
       final algorithm = _algorithm(query['algorithm']);
       if (algorithm == null) {
         return (data: null, error: OtpUriParseError.invalidAlgorithm);
@@ -78,7 +94,6 @@ abstract final class OtpUriParser {
       if (period == null) {
         return (data: null, error: OtpUriParseError.invalidPeriod);
       }
-
       return (
         data: OtpUriData(
           issuer: issuerParam.isNotEmpty ? issuerParam : labelIssuer,
@@ -87,6 +102,8 @@ abstract final class OtpUriParser {
           algorithm: algorithm,
           digits: digits,
           periodSeconds: period,
+          type: type,
+          counter: counter,
         ),
         error: null,
       );

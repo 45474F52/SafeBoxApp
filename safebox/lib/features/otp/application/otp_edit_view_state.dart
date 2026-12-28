@@ -17,9 +17,11 @@ abstract class OtpAccountDraft with _$OtpAccountDraft {
     @Default('') String issuer,
     @Default('') String account,
     required Sensitive<String> secret,
+    @Default(OtpType.totp) OtpType type,
     @Default(OtpAlgorithm.sha1) OtpAlgorithm algorithm,
     @Default(6) int digits,
     @Default(30) int periodSeconds,
+    @Default(0) int counter,
     @Default(<String>[]) List<String> tags,
     @Default(false) bool favorite,
   }) = _OtpAccountDraft;
@@ -61,16 +63,20 @@ abstract class OtpEditViewState with _$OtpEditViewState {
           d.account.isNotEmpty ||
           d.secret.value.isNotEmpty ||
           d.tags.isNotEmpty ||
-          d.favorite;
+          d.favorite ||
+          d.type != OtpType.totp ||
+          d.counter != 0;
     }
     final o = original;
     if (o == null) return false;
     return d.issuer != o.issuer ||
         d.account != o.account ||
         d.secret.value != o.secret.value ||
+        d.type != o.type ||
         d.algorithm != o.algorithm ||
         d.digits != o.digits ||
         d.periodSeconds != o.periodSeconds ||
+        d.counter != o.counter ||
         !_listEquals(d.tags, o.tags) ||
         d.favorite != o.favorite;
   }

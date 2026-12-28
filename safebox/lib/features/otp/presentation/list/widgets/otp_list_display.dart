@@ -7,6 +7,7 @@ import 'package:safebox/app/providers/contracts.dart';
 import 'package:safebox/core/utils/sensitive.dart';
 import 'package:safebox/domain/entities/otp_account.dart';
 import 'package:safebox/features/otp/application/otp_code_generator.dart';
+import 'package:safebox/features/otp/application/otp_hotp_controller.dart';
 
 const Duration _kTick = Duration(seconds: 1);
 const double _kRingSize = 28;
@@ -19,8 +20,8 @@ const EdgeInsets _kCodePadding = EdgeInsets.symmetric(
 );
 const SizedBox _kGap = SizedBox(width: 4);
 
-/// Код + обратный отсчёт. Тикер локальный: setState перерисовывает
-/// только этот виджет, ListView не rebuild-ится.
+/// Код + обратный отсчёт (TOTP) / счётчик + «следующий код» (HOTP).
+/// Тикер локальный: setState перерисовывает только этот виджет.
 class OtpCodeDisplay extends ConsumerStatefulWidget {
   const OtpCodeDisplay({super.key, required this.account});
 
@@ -36,11 +37,15 @@ class _OtpCodeDisplayState extends ConsumerState<OtpCodeDisplay> {
   int _step = -1;
   int _remaining = 0;
 
+  bool get _isHotp => widget.account.type == OtpType.hotp;
+
   @override
   void initState() {
     super.initState();
     _recompute(DateTime.now().millisecondsSinceEpoch);
-    _ticker = Timer.periodic(_kTick, (_) => _onTick());
+    if (!_isHotp) {
+      _ticker = Timer.periodic(_kTick, (_) => _onTick());
+    }
   }
 
   @override
@@ -49,10 +54,19 @@ class _OtpCodeDisplayState extends ConsumerState<OtpCodeDisplay> {
     final a = widget.account;
     final b = oldWidget.account;
     if (a.secret.value != b.secret.value ||
+        a.type != b.type ||
         a.algorithm != b.algorithm ||
         a.digits != b.digits ||
-        a.periodSeconds != b.periodSeconds) {
+        a.periodSeconds != b.periodSeconds ||
+        a.counter != b.counter) {
       setState(() => _recompute(DateTime.now().millisecondsSinceEpoch));
+    }
+    if (a.type != b.type) {
+      _ticker?.cancel();
+      _ticker = null;
+      if (!_isHotp) {
+        _ticker = Timer.periodic(_kTick, (_) => _onTick());
+      }
     }
   }
 
@@ -101,10 +115,62 @@ class _OtpCodeDisplayState extends ConsumerState<OtpCodeDisplay> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final code = _code;
-    final color = _remaining <= _kExpiringSeconds
+    final color = !_isHotp && _remaining <= _kExpiringSeconds
         ? scheme.error
         : scheme.primary;
-
+    if (_isHotp) {
+      final busy = ref.watch(otpHotpControllerProvider);
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          InkWell(
+            borderRadius: _kCodeRadius,
+            onTap: code == null ? null : _copy,
+            child: Padding(
+              padding: _kCodePadding,
+              child: code == null
+                  ? Text(
+                      context.l10n.otpCodeUnavailable,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: scheme.error,
+                      ),
+                    )
+                  : Text(
+                      OtpCodeGenerator.format(code),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: color,
+                        letterSpacing: 1.2,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+            ),
+          ),
+          _kGap,
+          Text(
+            '#${widget.account.counter}',
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+          SizedBox(
+            width: _kRingSize,
+            height: _kRingSize,
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              iconSize: 20,
+              tooltip: context.l10n.otpNextCode,
+              onPressed: busy
+                  ? null
+                  : () => ref
+                        .read(otpHotpControllerProvider.notifier)
+                        .increment(widget.account),
+              icon: const Icon(Icons.refresh),
+            ),
+          ),
+        ],
+      );
+    }
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

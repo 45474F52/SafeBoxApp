@@ -15,6 +15,9 @@ enum AppThemeMode { system, light, dark }
 
 enum AppAccentColor { purple, indigo, blue, teal, green, orange, red, pink }
 
+/// Активный пресет безопасности. custom — настройки изменены вручную.
+enum SecurityPreset { weak, medium, strong, custom }
+
 @freezed
 abstract class AppSettings with _$AppSettings {
   const factory AppSettings({
@@ -27,6 +30,8 @@ abstract class AppSettings with _$AppSettings {
     @Default(true) bool lockOnBackground,
     @Default(true) bool closeToTray,
     @Default(true) bool screenshotProtectionEnabled,
+    // Privacy-заглушка в Recents / при потере фокуса (независима от FLAG_SECURE).
+    @Default(true) bool privacyCoverEnabled,
     @Default(true) bool secureKeyboardEnabled,
     @Default(false) bool autofillEnabled,
     @Default(false) bool autostartEnabled,
@@ -73,5 +78,8 @@ abstract class AppSettings with _$AppSettings {
     @Default(false) bool quietHoursEnabled,
     int? quietHoursStartMinutes,
     int? quietHoursEndMinutes,
+    // ── Быстрая настройка безопасности / расширенный режим ──
+    @Default(SecurityPreset.custom) SecurityPreset securityPreset,
+    @Default(false) bool showAdvancedSettings,
   }) = _AppSettings;
 }

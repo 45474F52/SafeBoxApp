@@ -10,55 +10,64 @@ import 'package:safebox/features/settings/presentation/widgets/license_dialog.da
 import 'package:safebox/features/settings/presentation/widgets/settings_feedback.dart';
 import 'package:safebox/features/settings/presentation/widgets/settings_section.dart';
 
+/// advanced = false: версия, разработчик, контакты.
+/// advanced = true: репозиторий, лицензия, сторонние лицензии.
 class AboutSection extends StatelessWidget {
-  const AboutSection({super.key});
+  const AboutSection({super.key, this.advanced = false});
+
+  final bool advanced;
 
   @override
   Widget build(BuildContext context) {
+    final children = advanced
+        ? <Widget>[
+            ListTile(
+              leading: const Icon(Icons.code),
+              title: Text(context.l10n.settingsRepository),
+              subtitle: Text(context.l10n.settingsRepositoryHint),
+              trailing: const Icon(Icons.open_in_new),
+              onTap: () => _openLink(context, AboutLinks.repository),
+            ),
+            ListTile(
+              leading: const Icon(Icons.gavel_outlined),
+              title: Text(context.l10n.settingsLicense),
+              subtitle: Text(context.l10n.settingsLicenseValue),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _showLicense(context),
+            ),
+            ListTile(
+              leading: const Icon(Icons.description_outlined),
+              title: Text(context.l10n.settingsThirdPartyLicenses),
+              subtitle: Text(context.l10n.settingsThirdPartyLicensesHint),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _showThirdPartyLicenses(context),
+            ),
+          ]
+        : <Widget>[
+            ListTile(
+              leading: const Icon(Icons.info_outline),
+              title: Text(context.l10n.appName),
+              subtitle: Text(
+                context.l10n.settingsVersion(_buildVersionText(context.l10n)),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.person_outline),
+              title: Text(context.l10n.settingsDeveloper),
+              subtitle: Text(context.l10n.settingsDeveloperValue),
+            ),
+            ListTile(
+              leading: const Icon(Icons.alternate_email),
+              title: Text(context.l10n.settingsContacts),
+              subtitle: Text(context.l10n.settingsContactsHint),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _showContacts(context),
+            ),
+          ];
+
     return SettingsSection(
       title: context.l10n.settingsAboutSection,
-      children: [
-        ListTile(
-          leading: const Icon(Icons.info_outline),
-          title: Text(context.l10n.appName),
-          subtitle: Text(
-            context.l10n.settingsVersion(_buildVersionText(context.l10n)),
-          ),
-        ),
-        ListTile(
-          leading: const Icon(Icons.person_outline),
-          title: Text(context.l10n.settingsDeveloper),
-          subtitle: Text(context.l10n.settingsDeveloperValue),
-        ),
-        ListTile(
-          leading: const Icon(Icons.code),
-          title: Text(context.l10n.settingsRepository),
-          subtitle: Text(context.l10n.settingsRepositoryHint),
-          trailing: const Icon(Icons.open_in_new),
-          onTap: () => _openLink(context, AboutLinks.repository),
-        ),
-        ListTile(
-          leading: const Icon(Icons.alternate_email),
-          title: Text(context.l10n.settingsContacts),
-          subtitle: Text(context.l10n.settingsContactsHint),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => _showContacts(context),
-        ),
-        ListTile(
-          leading: const Icon(Icons.gavel_outlined),
-          title: Text(context.l10n.settingsLicense),
-          subtitle: Text(context.l10n.settingsLicenseValue),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => _showLicense(context),
-        ),
-        ListTile(
-          leading: const Icon(Icons.description_outlined),
-          title: Text(context.l10n.settingsThirdPartyLicenses),
-          subtitle: Text(context.l10n.settingsThirdPartyLicensesHint),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => _showThirdPartyLicenses(context),
-        ),
-      ],
+      children: children,
     );
   }
 

@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$OtpAccountDraft {
 
- String get issuer; String get account; Sensitive<String> get secret; OtpAlgorithm get algorithm; int get digits; int get periodSeconds; List<String> get tags; bool get favorite;
+ String get issuer; String get account; Sensitive<String> get secret; OtpType get type; OtpAlgorithm get algorithm; int get digits; int get periodSeconds; int get counter; List<String> get tags; bool get favorite;
 /// Create a copy of OtpAccountDraft
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,14 +27,14 @@ $OtpAccountDraftCopyWith<OtpAccountDraft> get copyWith => _$OtpAccountDraftCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as OtpAccountDraft;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OtpAccountDraft&&(identical(other.issuer, _this.issuer) || other.issuer == _this.issuer)&&(identical(other.account, _this.account) || other.account == _this.account)&&(identical(other.secret, _this.secret) || other.secret == _this.secret)&&(identical(other.algorithm, _this.algorithm) || other.algorithm == _this.algorithm)&&(identical(other.digits, _this.digits) || other.digits == _this.digits)&&(identical(other.periodSeconds, _this.periodSeconds) || other.periodSeconds == _this.periodSeconds)&&const DeepCollectionEquality().equals(other.tags, _this.tags)&&(identical(other.favorite, _this.favorite) || other.favorite == _this.favorite));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OtpAccountDraft&&(identical(other.issuer, _this.issuer) || other.issuer == _this.issuer)&&(identical(other.account, _this.account) || other.account == _this.account)&&(identical(other.secret, _this.secret) || other.secret == _this.secret)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.algorithm, _this.algorithm) || other.algorithm == _this.algorithm)&&(identical(other.digits, _this.digits) || other.digits == _this.digits)&&(identical(other.periodSeconds, _this.periodSeconds) || other.periodSeconds == _this.periodSeconds)&&(identical(other.counter, _this.counter) || other.counter == _this.counter)&&const DeepCollectionEquality().equals(other.tags, _this.tags)&&(identical(other.favorite, _this.favorite) || other.favorite == _this.favorite));
 }
 
 
 @override
 int get hashCode {
   final _this = this as OtpAccountDraft;
-  return Object.hash(runtimeType,_this.issuer,_this.account,_this.secret,_this.algorithm,_this.digits,_this.periodSeconds,const DeepCollectionEquality().hash(_this.tags),_this.favorite);
+  return Object.hash(runtimeType,_this.issuer,_this.account,_this.secret,_this.type,_this.algorithm,_this.digits,_this.periodSeconds,_this.counter,const DeepCollectionEquality().hash(_this.tags),_this.favorite);
 }
 
 
@@ -46,7 +46,7 @@ abstract mixin class $OtpAccountDraftCopyWith<$Res>  {
   factory $OtpAccountDraftCopyWith(OtpAccountDraft value, $Res Function(OtpAccountDraft) _then) = _$OtpAccountDraftCopyWithImpl;
 @useResult
 $Res call({
- String issuer, String account, Sensitive<String> secret, OtpAlgorithm algorithm, int digits, int periodSeconds, List<String> tags, bool favorite
+ String issuer, String account, Sensitive<String> secret, OtpType type, OtpAlgorithm algorithm, int digits, int periodSeconds, int counter, List<String> tags, bool favorite
 });
 
 
@@ -63,14 +63,16 @@ class _$OtpAccountDraftCopyWithImpl<$Res>
 
 /// Create a copy of OtpAccountDraft
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? issuer = null,Object? account = null,Object? secret = null,Object? algorithm = null,Object? digits = null,Object? periodSeconds = null,Object? tags = null,Object? favorite = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? issuer = null,Object? account = null,Object? secret = null,Object? type = null,Object? algorithm = null,Object? digits = null,Object? periodSeconds = null,Object? counter = null,Object? tags = null,Object? favorite = null,}) {
   return _then(OtpAccountDraft(
 issuer: null == issuer ? _self.issuer : issuer // ignore: cast_nullable_to_non_nullable
 as String,account: null == account ? _self.account : account // ignore: cast_nullable_to_non_nullable
 as String,secret: null == secret ? _self.secret : secret // ignore: cast_nullable_to_non_nullable
-as Sensitive<String>,algorithm: null == algorithm ? _self.algorithm : algorithm // ignore: cast_nullable_to_non_nullable
+as Sensitive<String>,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
+as OtpType,algorithm: null == algorithm ? _self.algorithm : algorithm // ignore: cast_nullable_to_non_nullable
 as OtpAlgorithm,digits: null == digits ? _self.digits : digits // ignore: cast_nullable_to_non_nullable
 as int,periodSeconds: null == periodSeconds ? _self.periodSeconds : periodSeconds // ignore: cast_nullable_to_non_nullable
+as int,counter: null == counter ? _self.counter : counter // ignore: cast_nullable_to_non_nullable
 as int,tags: null == tags ? _self.tags : tags // ignore: cast_nullable_to_non_nullable
 as List<String>,favorite: null == favorite ? _self.favorite : favorite // ignore: cast_nullable_to_non_nullable
 as bool,
@@ -158,10 +160,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String issuer,  String account,  Sensitive<String> secret,  OtpAlgorithm algorithm,  int digits,  int periodSeconds,  List<String> tags,  bool favorite)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String issuer,  String account,  Sensitive<String> secret,  OtpType type,  OtpAlgorithm algorithm,  int digits,  int periodSeconds,  int counter,  List<String> tags,  bool favorite)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OtpAccountDraft() when $default != null:
-return $default(_that.issuer,_that.account,_that.secret,_that.algorithm,_that.digits,_that.periodSeconds,_that.tags,_that.favorite);case _:
+return $default(_that.issuer,_that.account,_that.secret,_that.type,_that.algorithm,_that.digits,_that.periodSeconds,_that.counter,_that.tags,_that.favorite);case _:
   return orElse();
 
 }
@@ -179,10 +181,10 @@ return $default(_that.issuer,_that.account,_that.secret,_that.algorithm,_that.di
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String issuer,  String account,  Sensitive<String> secret,  OtpAlgorithm algorithm,  int digits,  int periodSeconds,  List<String> tags,  bool favorite)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String issuer,  String account,  Sensitive<String> secret,  OtpType type,  OtpAlgorithm algorithm,  int digits,  int periodSeconds,  int counter,  List<String> tags,  bool favorite)  $default,) {final _that = this;
 switch (_that) {
 case _OtpAccountDraft():
-return $default(_that.issuer,_that.account,_that.secret,_that.algorithm,_that.digits,_that.periodSeconds,_that.tags,_that.favorite);case _:
+return $default(_that.issuer,_that.account,_that.secret,_that.type,_that.algorithm,_that.digits,_that.periodSeconds,_that.counter,_that.tags,_that.favorite);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -199,10 +201,10 @@ return $default(_that.issuer,_that.account,_that.secret,_that.algorithm,_that.di
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String issuer,  String account,  Sensitive<String> secret,  OtpAlgorithm algorithm,  int digits,  int periodSeconds,  List<String> tags,  bool favorite)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String issuer,  String account,  Sensitive<String> secret,  OtpType type,  OtpAlgorithm algorithm,  int digits,  int periodSeconds,  int counter,  List<String> tags,  bool favorite)?  $default,) {final _that = this;
 switch (_that) {
 case _OtpAccountDraft() when $default != null:
-return $default(_that.issuer,_that.account,_that.secret,_that.algorithm,_that.digits,_that.periodSeconds,_that.tags,_that.favorite);case _:
+return $default(_that.issuer,_that.account,_that.secret,_that.type,_that.algorithm,_that.digits,_that.periodSeconds,_that.counter,_that.tags,_that.favorite);case _:
   return null;
 
 }
@@ -214,15 +216,17 @@ return $default(_that.issuer,_that.account,_that.secret,_that.algorithm,_that.di
 
 
 class _OtpAccountDraft extends OtpAccountDraft {
-  const _OtpAccountDraft({this.issuer = '', this.account = '', required this.secret, this.algorithm = OtpAlgorithm.sha1, this.digits = 6, this.periodSeconds = 30,  List<String> tags = const <String>[], this.favorite = false}): _tags = tags,super._();
+  const _OtpAccountDraft({this.issuer = '', this.account = '', required this.secret, this.type = OtpType.totp, this.algorithm = OtpAlgorithm.sha1, this.digits = 6, this.periodSeconds = 30, this.counter = 0,  List<String> tags = const <String>[], this.favorite = false}): _tags = tags,super._();
   
 
 @override@JsonKey() final  String issuer;
 @override@JsonKey() final  String account;
 @override final  Sensitive<String> secret;
+@override@JsonKey() final  OtpType type;
 @override@JsonKey() final  OtpAlgorithm algorithm;
 @override@JsonKey() final  int digits;
 @override@JsonKey() final  int periodSeconds;
+@override@JsonKey() final  int counter;
  final  List<String> _tags;
 @override@JsonKey() List<String> get tags {
   if (_tags is EqualUnmodifiableListView) return _tags;
@@ -242,13 +246,13 @@ _$OtpAccountDraftCopyWith<_OtpAccountDraft> get copyWith => __$OtpAccountDraftCo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OtpAccountDraft&&(identical(other.issuer, issuer) || other.issuer == issuer)&&(identical(other.account, account) || other.account == account)&&(identical(other.secret, secret) || other.secret == secret)&&(identical(other.algorithm, algorithm) || other.algorithm == algorithm)&&(identical(other.digits, digits) || other.digits == digits)&&(identical(other.periodSeconds, periodSeconds) || other.periodSeconds == periodSeconds)&&const DeepCollectionEquality().equals(other.tags, _tags)&&(identical(other.favorite, favorite) || other.favorite == favorite));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OtpAccountDraft&&(identical(other.issuer, issuer) || other.issuer == issuer)&&(identical(other.account, account) || other.account == account)&&(identical(other.secret, secret) || other.secret == secret)&&(identical(other.type, type) || other.type == type)&&(identical(other.algorithm, algorithm) || other.algorithm == algorithm)&&(identical(other.digits, digits) || other.digits == digits)&&(identical(other.periodSeconds, periodSeconds) || other.periodSeconds == periodSeconds)&&(identical(other.counter, counter) || other.counter == counter)&&const DeepCollectionEquality().equals(other.tags, _tags)&&(identical(other.favorite, favorite) || other.favorite == favorite));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,issuer,account,secret,algorithm,digits,periodSeconds,const DeepCollectionEquality().hash(_tags),favorite);
+    return Object.hash(runtimeType,issuer,account,secret,type,algorithm,digits,periodSeconds,counter,const DeepCollectionEquality().hash(_tags),favorite);
 }
 
 
@@ -260,7 +264,7 @@ abstract mixin class _$OtpAccountDraftCopyWith<$Res> implements $OtpAccountDraft
   factory _$OtpAccountDraftCopyWith(_OtpAccountDraft value, $Res Function(_OtpAccountDraft) _then) = __$OtpAccountDraftCopyWithImpl;
 @override @useResult
 $Res call({
- String issuer, String account, Sensitive<String> secret, OtpAlgorithm algorithm, int digits, int periodSeconds, List<String> tags, bool favorite
+ String issuer, String account, Sensitive<String> secret, OtpType type, OtpAlgorithm algorithm, int digits, int periodSeconds, int counter, List<String> tags, bool favorite
 });
 
 
@@ -277,14 +281,16 @@ class __$OtpAccountDraftCopyWithImpl<$Res>
 
 /// Create a copy of OtpAccountDraft
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? issuer = null,Object? account = null,Object? secret = null,Object? algorithm = null,Object? digits = null,Object? periodSeconds = null,Object? tags = null,Object? favorite = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? issuer = null,Object? account = null,Object? secret = null,Object? type = null,Object? algorithm = null,Object? digits = null,Object? periodSeconds = null,Object? counter = null,Object? tags = null,Object? favorite = null,}) {
   return _then(_OtpAccountDraft(
 issuer: null == issuer ? _self.issuer : issuer // ignore: cast_nullable_to_non_nullable
 as String,account: null == account ? _self.account : account // ignore: cast_nullable_to_non_nullable
 as String,secret: null == secret ? _self.secret : secret // ignore: cast_nullable_to_non_nullable
-as Sensitive<String>,algorithm: null == algorithm ? _self.algorithm : algorithm // ignore: cast_nullable_to_non_nullable
+as Sensitive<String>,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
+as OtpType,algorithm: null == algorithm ? _self.algorithm : algorithm // ignore: cast_nullable_to_non_nullable
 as OtpAlgorithm,digits: null == digits ? _self.digits : digits // ignore: cast_nullable_to_non_nullable
 as int,periodSeconds: null == periodSeconds ? _self.periodSeconds : periodSeconds // ignore: cast_nullable_to_non_nullable
+as int,counter: null == counter ? _self.counter : counter // ignore: cast_nullable_to_non_nullable
 as int,tags: null == tags ? _self._tags : tags // ignore: cast_nullable_to_non_nullable
 as List<String>,favorite: null == favorite ? _self.favorite : favorite // ignore: cast_nullable_to_non_nullable
 as bool,

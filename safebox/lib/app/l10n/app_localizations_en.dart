@@ -5966,4 +5966,201 @@ class AppLocalizationsEn extends AppLocalizations {
   String clipboardCopiedSensitive(int seconds) {
     return 'Copied. Clipboard will be cleared in ${seconds}s';
   }
+
+  @override
+  String get loginWithFace => 'Sign in with Face Unlock';
+
+  @override
+  String get loginWithFingerprint => 'Sign in with fingerprint';
+
+  @override
+  String get loginWithBiometricsGeneric => 'Sign in with biometrics';
+
+  @override
+  String get settingsFaceUnlock => 'Face Unlock';
+
+  @override
+  String get settingsFingerprint => 'Fingerprint unlock';
+
+  @override
+  String get settingsBiometricsGeneric => 'Biometric unlock';
+
+  @override
+  String get otpLinkConfirmTitle => 'Add OTP account from link?';
+
+  @override
+  String get otpLinkAlreadyExists => 'This OTP account already exists';
+
+  @override
+  String get otpFieldType => 'Type';
+
+  @override
+  String get otpTypeTotp => 'Time-based (TOTP)';
+
+  @override
+  String get otpTypeHotp => 'Counter-based (HOTP)';
+
+  @override
+  String get otpFieldCounter => 'Counter';
+
+  @override
+  String get otpNextCode => 'Next code';
+
+  @override
+  String get settingsPrivacyCover => 'Hide content when switching apps';
+
+  @override
+  String get settingsPrivacyCoverHint =>
+      'Show a privacy screen instead of your data in the app switcher and when the window loses focus';
+
+  @override
+  String get privacyCoverHidden => 'Content hidden';
+
+  @override
+  String get securityPresetSection => 'Quick security setup';
+
+  @override
+  String get securityPresetSectionHint =>
+      'Ready-made protection profiles. Changing individual settings manually switches the level to Custom.';
+
+  @override
+  String get securityPresetWeak => 'Weak';
+
+  @override
+  String get securityPresetMedium => 'Medium';
+
+  @override
+  String get securityPresetStrong => 'Strong';
+
+  @override
+  String get securityPresetCustom => 'Custom';
+
+  @override
+  String get securityPresetWeakHint => 'Minimal restrictions';
+
+  @override
+  String get securityPresetMediumHint => 'Balance of security and convenience';
+
+  @override
+  String get securityPresetStrongHint => 'Maximum protection';
+
+  @override
+  String securityPresetCurrent(String preset) {
+    return 'Current level: $preset';
+  }
+
+  @override
+  String securityPresetConfirmTitle(String preset) {
+    return 'Apply the \"$preset\" preset?';
+  }
+
+  @override
+  String get securityPresetConfirmHint => 'The following settings will change:';
+
+  @override
+  String get securityPresetNoChanges => 'Settings already match this preset.';
+
+  @override
+  String get securityPresetApply => 'Apply';
+
+  @override
+  String securityPresetApplied(String preset) {
+    return 'Preset \"$preset\" applied';
+  }
+
+  @override
+  String get securityPresetApplyError => 'Failed to apply the preset';
+
+  @override
+  String get securityPresetBiometricsOffer =>
+      'You will be offered to enable biometrics after applying.';
+
+  @override
+  String get securityPresetBiometricsRemoveHint =>
+      'The stored biometric password will be removed.';
+
+  @override
+  String get securityPresetFieldAutoLock => 'Auto-lock';
+
+  @override
+  String get securityPresetFieldBiometrics => 'Biometrics';
+
+  @override
+  String get securityPresetFieldScreenshot => 'Screenshot protection';
+
+  @override
+  String get securityPresetFieldPrivacyCover => 'Privacy cover';
+
+  @override
+  String get securityPresetFieldClipboard => 'Clipboard clearing';
+
+  @override
+  String get securityPresetFieldCrossDevice => 'Cross-device autofill';
+
+  @override
+  String get securityPresetFieldCrossDeviceConfirmation =>
+      'Autofill confirmation';
+
+  @override
+  String get securityPresetFieldCrossDeviceBackground =>
+      'Background autofill receiver';
+
+  @override
+  String get securityPresetFieldNotifications => 'Notifications';
+
+  @override
+  String get securityPresetFieldWeakReused => 'Weak password reminders';
+
+  @override
+  String get securityPresetOn => 'On';
+
+  @override
+  String get securityPresetOff => 'Off';
+
+  @override
+  String get securityPresetNever => 'Never';
+
+  @override
+  String securityPresetMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String securityPresetSeconds(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get securityPresetNotificationsAll => 'On (all categories)';
+
+  @override
+  String get settingsAdvancedSection => 'Advanced settings';
+
+  @override
+  String get settingsShowAdvanced => 'Show advanced settings';
+
+  @override
+  String get settingsShowAdvancedHint =>
+      'Notifications, clipboard, autofill, hotkeys, device and more';
+
+  @override
+  String get screenshotProtectionRestartTitle => 'Restart required';
+
+  @override
+  String get screenshotProtectionRestartMessage =>
+      'The screenshot protection change will take effect after the app restarts.';
+
+  @override
+  String get screenshotProtectionRestartNow => 'Restart';
+
+  @override
+  String get screenshotProtectionRestartLater => 'Later';
+
+  @override
+  String get screenshotProtectionUnsupported =>
+      'Screenshot protection is not supported on this platform.';
+
+  @override
+  String get screenshotProtectionApplyError =>
+      'Failed to apply screenshot protection.';
 }

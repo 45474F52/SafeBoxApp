@@ -63,7 +63,7 @@ class _OtpFormState extends ConsumerState<OtpForm> {
   Widget build(BuildContext context) {
     final d = widget.state.draft;
     final errors = widget.state.errors;
-
+    final isHotp = d.type == OtpType.hotp;
     return ListView(
       padding: const EdgeInsets.all(16),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -113,6 +113,26 @@ class _OtpFormState extends ConsumerState<OtpForm> {
             ),
           ),
         const SizedBox(height: 8),
+        DropdownButtonFormField<OtpType>(
+          key: ValueKey('type-${d.type}'),
+          initialValue: d.type,
+          decoration: InputDecoration(labelText: context.l10n.otpFieldType),
+          items: [
+            DropdownMenuItem(
+              value: OtpType.totp,
+              child: Text(context.l10n.otpTypeTotp),
+            ),
+            DropdownMenuItem(
+              value: OtpType.hotp,
+              child: Text(context.l10n.otpTypeHotp),
+            ),
+          ],
+          onChanged: (value) {
+            if (value == null) return;
+            widget.controller.setType(value);
+          },
+        ),
+        const SizedBox(height: 16),
         DropdownButtonFormField<OtpAlgorithm>(
           key: ValueKey(d.algorithm),
           initialValue: d.algorithm,
@@ -143,15 +163,29 @@ class _OtpFormState extends ConsumerState<OtpForm> {
           ),
         ),
         const SizedBox(height: 16),
-        TextFormField(
-          key: ValueKey(d.periodSeconds),
-          initialValue: '${d.periodSeconds}',
-          enabled: false,
-          decoration: InputDecoration(
-            labelText: context.l10n.otpFieldPeriod,
-            suffixText: context.l10n.otpSecondsSuffix,
+        if (isHotp)
+          TextFormField(
+            key: ValueKey('counter-${d.counter}'),
+            initialValue: '${d.counter}',
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              labelText: context.l10n.otpFieldCounter,
+            ),
+            onChanged: (value) {
+              final parsed = int.tryParse(value.trim());
+              widget.controller.setCounter(parsed ?? 0);
+            },
+          )
+        else
+          TextFormField(
+            key: ValueKey(d.periodSeconds),
+            initialValue: '${d.periodSeconds}',
+            enabled: false,
+            decoration: InputDecoration(
+              labelText: context.l10n.otpFieldPeriod,
+              suffixText: context.l10n.otpSecondsSuffix,
+            ),
           ),
-        ),
         const SizedBox(height: 16),
         TagsField(
           tags: d.tags,

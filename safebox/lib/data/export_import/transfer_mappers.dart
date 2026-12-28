@@ -343,9 +343,11 @@ abstract final class OtpCsvMapper {
     'issuer',
     'account',
     'secret',
+    'type',
     'algorithm',
     'digits',
     'period',
+    'counter',
     'tags',
     'favorite',
   ];
@@ -363,9 +365,11 @@ abstract final class OtpCsvMapper {
       'логин',
       'почта',
     ],
+    'type': ['type', 'kind', 'тип'],
     'algorithm': ['algorithm', 'algo', 'алгоритм'],
     'digits': ['digits', 'length', 'цифр', 'длина'],
     'period': ['period', 'interval', 'step', 'seconds', 'период', 'шаг'],
+    'counter': ['counter', 'счётчик', 'счетчик'],
     'tags': _tagsKeywords,
     'favorite': _favoriteKeywords,
   };
@@ -376,9 +380,11 @@ abstract final class OtpCsvMapper {
     'issuer': item.issuer,
     'account': item.account,
     'secret': item.secret.value,
+    'type': item.type.name,
     'algorithm': item.algorithm.name,
     'digits': item.digits,
     'period': item.periodSeconds,
+    'counter': item.counter,
     'tags': item.tags.join(tagSeparator),
     'favorite': item.favorite,
   };
@@ -386,6 +392,12 @@ abstract final class OtpCsvMapper {
   static OtpAccount fromRow(Map<String, String> row) {
     final secret = (row['secret'] ?? '').trim();
     if (secret.isEmpty) throw const FormatException('empty secret');
+    final typeRaw = (row['type'] ?? '').trim().toLowerCase();
+    final type = switch (typeRaw) {
+      '' || 'totp' => OtpType.totp,
+      'hotp' => OtpType.hotp,
+      _ => throw const FormatException('invalid otp type'),
+    };
     final algoRaw = (row['algorithm'] ?? '').trim().toLowerCase().replaceAll(
       RegExp(r'[-_\s]'),
       '',
@@ -401,13 +413,16 @@ abstract final class OtpCsvMapper {
       throw const FormatException('invalid digits');
     }
     final period = _intOrDefault(row['period'], 30, 'invalid period');
+    final counter = _counterOrZero(row['counter']);
     return OtpAccount.create(
       secret: Sensitive(secret),
       issuer: row['issuer'] ?? '',
       account: row['account'] ?? '',
+      type: type,
       algorithm: algorithm,
       digits: digits,
       periodSeconds: period,
+      counter: counter,
       tags: parseTags(row['tags'] ?? ''),
       favorite: parseBoolFlag(row['favorite']),
     );
@@ -418,6 +433,17 @@ abstract final class OtpCsvMapper {
     if (trimmed.isEmpty) return fallback;
     final value = int.tryParse(trimmed);
     if (value == null || value <= 0) throw FormatException(error);
+    return value;
+  }
+
+  /// HOTP-счётчик: 0 допустим (в отличие от period/digits).
+  static int _counterOrZero(String? raw) {
+    final trimmed = (raw ?? '').trim();
+    if (trimmed.isEmpty) return 0;
+    final value = int.tryParse(trimmed);
+    if (value == null || value < 0) {
+      throw const FormatException('invalid counter');
+    }
     return value;
   }
 }

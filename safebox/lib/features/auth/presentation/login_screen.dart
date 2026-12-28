@@ -7,12 +7,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:safebox/app/l10n/biometrics_messages.dart';
 import 'package:safebox/app/l10n/l10n_extension.dart';
+import 'package:safebox/app/providers/biometrics_providers.dart';
 import 'package:safebox/app/providers/contracts.dart';
 import 'package:safebox/app/providers/providers.dart';
 import 'package:safebox/core/error/auth_exception.dart';
 import 'package:safebox/core/utils/platform_extensions.dart';
 import 'package:safebox/data/platform/usb_key_service.dart';
 import 'package:safebox/domain/entities/usb_key_info.dart';
+import 'package:safebox/domain/repositories/biometrics_repository.dart';
 import 'package:safebox/features/auth/application/biometrics_login_controller.dart';
 import 'package:safebox/features/auth/application/usb_key_controller.dart';
 import 'package:safebox/features/auth/presentation/widgets/usb_pin_dialog.dart';
@@ -193,6 +195,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final biometricsAvailable =
         ref.watch(biometricsLoginAvailableProvider).value ?? false;
+    final biometricKinds =
+        ref.watch(biometricsKindsProvider).value ?? const <BiometricKind>{};
     final locked = _lockout.isActive;
     final attemptsLeft = _remainingAttempts;
     final usbBusy = ref.watch(usbLoginControllerProvider);
@@ -273,12 +277,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         : Icon(
                             Platform.isWindows
                                 ? Icons.face_unlock_outlined
-                                : Icons.fingerprint,
+                                : biometricsIcon(biometricKinds),
                           ),
                     label: Text(
                       Platform.isWindows
                           ? context.l10n.loginWithWindowsHello
-                          : context.l10n.loginWithBiometrics,
+                          : biometricsLoginLabel(context.l10n, biometricKinds),
                     ),
                   ),
                 ],

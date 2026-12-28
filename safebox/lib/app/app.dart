@@ -12,6 +12,7 @@ import 'package:safebox/app/shortcuts/shortcut_bootstrap.dart';
 import 'package:safebox/app/theme/app_theme.dart';
 import 'package:safebox/domain/session/session_state.dart';
 import 'package:safebox/features/auth/presentation/inactivity_shell.dart';
+import 'package:safebox/features/auth/presentation/privacy_shield.dart';
 import 'package:safebox/features/settings/application/settings_controller.dart';
 import 'package:safebox/shared/widgets/secure_keyboard_scope.dart';
 
@@ -53,14 +54,16 @@ final class SafeBoxApp extends ConsumerWidget {
         debugShowCheckedModeBanner: false,
         builder: (context, child) {
           return InactivityShell(
-            child: NotificationsBootstrap(
-              child: SecureKeyboardScope(
-                enabled: ref.watch(
-                  settingsControllerProvider.select(
-                    (v) => v.value?.secureKeyboardEnabled ?? true,
+            child: PrivacyShield(
+              child: NotificationsBootstrap(
+                child: SecureKeyboardScope(
+                  enabled: ref.watch(
+                    settingsControllerProvider.select(
+                      (v) => v.value?.secureKeyboardEnabled ?? true,
+                    ),
                   ),
+                  child: child ?? const SizedBox.shrink(),
                 ),
-                child: child ?? const SizedBox.shrink(),
               ),
             ),
           );

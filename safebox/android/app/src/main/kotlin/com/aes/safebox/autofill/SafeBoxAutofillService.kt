@@ -17,7 +17,7 @@ import com.aes.safebox.R
 
 class SafeBoxAutofillService : AutofillService() {
 
-  private enum class FieldKind { USERNAME, PASSWORD, OTHER }
+  private enum class FieldKind { USERNAME, PASSWORD, OTP, OTHER }
 
   private data class FieldInfo(
     val id: AutofillId,
@@ -44,31 +44,48 @@ class SafeBoxAutofillService : AutofillService() {
       callback.onSuccess(null)
       return
     }
-
     val webDomain = extractWebDomain(structure)
     val fields = collectFields(structure)
     if (fields.isEmpty()) {
       callback.onSuccess(null)
       return
     }
-
     cancellationSignal.setOnCancelListener { }
-
+    val otpFields = fields.filter { it.kind == FieldKind.OTP }
+    val credFields = fields.filter { it.kind != FieldKind.OTP }
     Thread {
       try {
+        // OTP-поля: коды из разблокированного vault, иначе unlock-датасет.
+        if (otpFields.isNotEmpty()) {
+          if (!vaultReader.isUnlocked()) {
+            callback.onSuccess(createUnlockResponse(fields))
+            return@Thread
+          }
+          val otps = matchedOtpEntries(webDomain)
+          if (otps.isNotEmpty()) {
+            callback.onSuccess(createOtpResponse(otps, otpFields))
+            return@Thread
+          }
+          if (credFields.isEmpty()) {
+            callback.onSuccess(null)
+            return@Thread
+          }
+        }
+        if (credFields.isEmpty()) {
+          callback.onSuccess(null)
+          return@Thread
+        }
         val passwords = if (webDomain != null) {
           vaultReader.getPasswordsForDomain(webDomain)
         } else {
           vaultReader.getAllPasswords()
         }
         val host = sanitizeHost(webDomain)
-
         when {
-          passwords.isNotEmpty() ->
-            callback.onSuccess(createFillResponse(passwords, fields))
+          passwords.isNotEmpty() -> callback.onSuccess(createFillResponse(passwords, credFields))
 
           !vaultReader.isUnlocked() -> {
-            callback.onSuccess(createUnlockResponse(fields))
+            callback.onSuccess(createUnlockResponse(credFields))
             if (host != null) AutofillBridge.onVaultLocked(this, host)
           }
 
@@ -143,9 +160,10 @@ class SafeBoxAutofillService : AutofillService() {
     val firstPasswordIndex = candidates.indexOfFirst { it.kind == FieldKind.PASSWORD }
     return candidates.mapIndexedNotNull { index, field ->
       when {
+        field.kind == FieldKind.OTP -> field
         field.kind != FieldKind.OTHER -> field
-        firstPasswordIndex >= 0 && index < firstPasswordIndex && field.editable ->
-          field.copy(kind = FieldKind.USERNAME)
+        firstPasswordIndex >= 0 && index < firstPasswordIndex && field.editable -> field.copy(kind = FieldKind.USERNAME)
+
         else -> null
       }
     }
@@ -177,11 +195,7 @@ class SafeBoxAutofillService : AutofillService() {
   private fun isFillable(node: AssistStructure.ViewNode): Boolean {
     if (node.autofillType == View.AUTOFILL_TYPE_TEXT) return true
     val inputClass = node.inputType and InputType.TYPE_MASK_CLASS
-    if (
-      inputClass == InputType.TYPE_CLASS_TEXT ||
-      inputClass == InputType.TYPE_CLASS_NUMBER ||
-      inputClass == InputType.TYPE_CLASS_PHONE
-    ) {
+    if (inputClass == InputType.TYPE_CLASS_TEXT || inputClass == InputType.TYPE_CLASS_NUMBER || inputClass == InputType.TYPE_CLASS_PHONE) {
       return true
     }
     val tag = node.htmlInfo?.tag?.lowercase()
@@ -192,47 +206,16 @@ class SafeBoxAutofillService : AutofillService() {
     node: AssistStructure.ViewNode,
     hints: List<String>,
   ): FieldKind {
+    // OTP — раньше password/username: поле кода не должно стать «паролем».
     for (hint in hints) {
-      when (hint) {
-        View.AUTOFILL_HINT_PASSWORD -> return FieldKind.PASSWORD
-        View.AUTOFILL_HINT_USERNAME,
-        View.AUTOFILL_HINT_EMAIL_ADDRESS,
-        View.AUTOFILL_HINT_PHONE -> return FieldKind.USERNAME
+      val h = hint.lowercase()
+      if (h == HINT_SMS_OTP || h.contains("otp") || h.contains("onetimecode") || h.contains("totp") || h.contains(
+          "2fa"
+        )
+      ) {
+        return FieldKind.OTP
       }
     }
-
-    val inputClass = node.inputType and InputType.TYPE_MASK_CLASS
-    val variation = node.inputType and InputType.TYPE_MASK_VARIATION
-
-    if (inputClass == InputType.TYPE_CLASS_TEXT) {
-      when (variation) {
-        InputType.TYPE_TEXT_VARIATION_PASSWORD,
-        InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD,
-        InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD ->
-          return FieldKind.PASSWORD
-        InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,
-        InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS,
-        InputType.TYPE_TEXT_VARIATION_URI ->
-          return FieldKind.USERNAME
-      }
-    }
-
-    if (
-      inputClass == InputType.TYPE_CLASS_NUMBER &&
-      variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD
-    ) {
-      return FieldKind.PASSWORD
-    }
-
-    if (inputClass == InputType.TYPE_CLASS_PHONE) return FieldKind.USERNAME
-
-    val htmlType = htmlAttribute(node, "type")?.lowercase()
-    when {
-      htmlType?.contains("password") == true -> return FieldKind.PASSWORD
-      htmlType == "email" || htmlType == "tel" || htmlType == "text" ->
-        return FieldKind.USERNAME
-    }
-
     val markers = buildString {
       node.idEntry?.let { append(it) }
       append(' ')
@@ -240,13 +223,41 @@ class SafeBoxAutofillService : AutofillService() {
       append(' ')
       node.contentDescription?.takeIf { it.isNotEmpty() }?.let { append(it) }
     }.lowercase()
+    val otpMarkers = listOf(
+      "otp", "totp", "2fa", "one_time", "onetime", "one-time", "one time",
+      "verification_code", "verificationcode", "verification code",
+      "код подтверждения", "одноразов", "код 2fa", "sms_code", "sms code",
+    )
+    if (otpMarkers.any(markers::contains)) return FieldKind.OTP
+    for (hint in hints) {
+      when (hint) {
+        View.AUTOFILL_HINT_PASSWORD -> return FieldKind.PASSWORD
+        View.AUTOFILL_HINT_USERNAME, View.AUTOFILL_HINT_EMAIL_ADDRESS, View.AUTOFILL_HINT_PHONE -> return FieldKind.USERNAME
+      }
+    }
+    val inputClass = node.inputType and InputType.TYPE_MASK_CLASS
+    val variation = node.inputType and InputType.TYPE_MASK_VARIATION
+    if (inputClass == InputType.TYPE_CLASS_TEXT) {
+      when (variation) {
+        InputType.TYPE_TEXT_VARIATION_PASSWORD, InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD, InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD -> return FieldKind.PASSWORD
 
+        InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS, InputType.TYPE_TEXT_VARIATION_URI -> return FieldKind.USERNAME
+      }
+    }
+    if (inputClass == InputType.TYPE_CLASS_NUMBER && variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD) {
+      return FieldKind.PASSWORD
+    }
+    if (inputClass == InputType.TYPE_CLASS_PHONE) return FieldKind.USERNAME
+    val htmlType = htmlAttribute(node, "type")?.lowercase()
+    when {
+      htmlType?.contains("password") == true -> return FieldKind.PASSWORD
+      htmlType == "email" || htmlType == "tel" || htmlType == "text" -> return FieldKind.USERNAME
+    }
     val passwordMarkers = listOf("password", "passwd", "пароль", "pin", "secret")
     val usernameMarkers = listOf(
       "username", "user", "login", "email", "e-mail",
       "account", "логин", "почта", "nickname",
     )
-
     if (passwordMarkers.any(markers::contains)) return FieldKind.PASSWORD
     if (usernameMarkers.any(markers::contains)) return FieldKind.USERNAME
     return FieldKind.OTHER
@@ -256,9 +267,8 @@ class SafeBoxAutofillService : AutofillService() {
   private fun htmlAttribute(
     node: AssistStructure.ViewNode,
     name: String,
-  ): String? = node.htmlInfo?.attributes
-    ?.firstOrNull { it.first.equals(name, ignoreCase = true) }
-    ?.second
+  ): String? =
+    node.htmlInfo?.attributes?.firstOrNull { it.first.equals(name, ignoreCase = true) }?.second
 
   private fun extractSaveData(structure: AssistStructure): SaveData? {
     val fields = mutableListOf<FieldInfo>()
@@ -275,6 +285,64 @@ class SafeBoxAutofillService : AutofillService() {
     }
   }
 
+  // --- OTP ---
+
+  /** Матч issuer ↔ host/package; без совпадений — все записи (лимит в ответе). */
+  private fun matchedOtpEntries(webDomain: String?): List<OtpEntry> {
+    val all = vaultReader.getOtpEntries()
+    if (all.isEmpty()) return emptyList()
+    val hostRoot =
+      sanitizeHost(webDomain)?.substringBefore('.')?.filter { it.isLetterOrDigit() }?.lowercase()
+        ?: ""
+    val pkgTokens = packageName.lowercase().split('.', '_', '-')
+      .filter { it.length >= 4 && it !in PKG_STOP_WORDS }
+    val matched = all.filter { entry ->
+      val issuer = entry.issuer.lowercase().filter { it.isLetterOrDigit() }
+      if (issuer.isEmpty()) return@filter false
+      if (hostRoot.isNotEmpty() && (issuer.contains(hostRoot) || hostRoot.contains(issuer))) {
+        return@filter true
+      }
+      pkgTokens.any { issuer.contains(it) || it.contains(issuer) }
+    }
+    return matched.ifEmpty { all }
+  }
+
+  private fun createOtpResponse(
+    entries: List<OtpEntry>,
+    otpFields: List<FieldInfo>,
+  ): FillResponse? {
+    val builder = FillResponse.Builder()
+    var added = 0
+    for (entry in entries.take(10)) {
+      val code = if (entry.type == "hotp") {
+        OtpGenerator.hotp(entry.secret, entry.counter, entry.digits, entry.algorithm)
+      } else {
+        OtpGenerator.totp(entry.secret, entry.periodSeconds, entry.digits, entry.algorithm)
+      } ?: continue
+      val name = entry.displayName()
+      val menu = createMenuPresentation(
+        name,
+        getString(R.string.autofillOtpSubtitle, entry.account.ifEmpty { name }),
+      )
+      val dataset = Dataset.Builder()
+      for ((id) in otpFields) {
+        val value = AutofillValue.forText(code)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+          val presentations = Presentations.Builder().setMenuPresentation(menu).build()
+          dataset.setField(
+            id,
+            Field.Builder().setValue(value).setPresentations(presentations).build(),
+          )
+        } else {
+          setValueLegacy(dataset, id, value, menu)
+        }
+      }
+      builder.addDataset(dataset.build())
+      added++
+    }
+    return if (added > 0) builder.build() else null
+  }
+
   // --- Построение ответов ---
 
   private fun createFillResponse(
@@ -288,19 +356,14 @@ class SafeBoxAutofillService : AutofillService() {
         val value = when (field.kind) {
           FieldKind.PASSWORD -> AutofillValue.forText(password)
           FieldKind.USERNAME -> AutofillValue.forText(login)
-          FieldKind.OTHER -> return@forEach
+          else -> return@forEach
         }
         val menu = createMenuPresentation(title, login)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-          val presentations = Presentations.Builder()
-            .setMenuPresentation(menu)
-            .build()
+          val presentations = Presentations.Builder().setMenuPresentation(menu).build()
           dataset.setField(
             field.id,
-            Field.Builder()
-              .setValue(value)
-              .setPresentations(presentations)
-              .build(),
+            Field.Builder().setValue(value).setPresentations(presentations).build(),
           )
         } else {
           setValueLegacy(dataset, field.id, value, menu)
@@ -329,15 +392,10 @@ class SafeBoxAutofillService : AutofillService() {
     val ids = fields.map { it.id }.toTypedArray()
     val dataset = Dataset.Builder()
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-      val presentations = Presentations.Builder()
-        .setMenuPresentation(menu)
-        .build()
+      val presentations = Presentations.Builder().setMenuPresentation(menu).build()
       dataset.setField(
         firstId,
-        Field.Builder()
-          .setValue(AutofillValue.forText(""))
-          .setPresentations(presentations)
-          .build(),
+        Field.Builder().setValue(AutofillValue.forText("")).setPresentations(presentations).build(),
       )
       builder.addDataset(dataset.build())
       builder.setAuthentication(ids, pendingIntent.intentSender, presentations)
@@ -374,6 +432,14 @@ class SafeBoxAutofillService : AutofillService() {
       setTextViewText(R.id.title, title)
       setTextViewText(R.id.subtitle, subtitle)
     }
+  }
+
+  private companion object {
+    const val HINT_SMS_OTP = "smsotpcode"
+
+    val PKG_STOP_WORDS = setOf(
+      "android", "safebox", "mobile", "client", "application",
+    )
   }
 }
 

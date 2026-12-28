@@ -30,6 +30,7 @@ AppSettingsDto _$AppSettingsDtoFromJson(
   lockOnBackground: json['lockOnBackground'] as bool?,
   closeToTray: json['closeToTray'] as bool?,
   screenshotProtectionEnabled: json['screenshotProtectionEnabled'] as bool?,
+  privacyCoverEnabled: json['privacyCoverEnabled'] as bool?,
   secureKeyboardEnabled: json['secureKeyboardEnabled'] as bool?,
   autofillEnabled: json['autofillEnabled'] as bool?,
   autostartEnabled: json['autostartEnabled'] as bool?,
@@ -81,6 +82,8 @@ AppSettingsDto _$AppSettingsDtoFromJson(
   quietHoursEnabled: json['quietHoursEnabled'] as bool?,
   quietHoursStartMinutes: (json['quietHoursStartMinutes'] as num?)?.toInt(),
   quietHoursEndMinutes: (json['quietHoursEndMinutes'] as num?)?.toInt(),
+  securityPreset: json['securityPreset'] as String?,
+  showAdvancedSettings: json['showAdvancedSettings'] as bool?,
 );
 
 Map<String, dynamic> _$AppSettingsDtoToJson(
@@ -97,6 +100,7 @@ Map<String, dynamic> _$AppSettingsDtoToJson(
   'lockOnBackground': ?instance.lockOnBackground,
   'closeToTray': ?instance.closeToTray,
   'screenshotProtectionEnabled': ?instance.screenshotProtectionEnabled,
+  'privacyCoverEnabled': ?instance.privacyCoverEnabled,
   'secureKeyboardEnabled': ?instance.secureKeyboardEnabled,
   'autofillEnabled': ?instance.autofillEnabled,
   'autostartEnabled': ?instance.autostartEnabled,
@@ -139,4 +143,6 @@ Map<String, dynamic> _$AppSettingsDtoToJson(
   'quietHoursEnabled': ?instance.quietHoursEnabled,
   'quietHoursStartMinutes': ?instance.quietHoursStartMinutes,
   'quietHoursEndMinutes': ?instance.quietHoursEndMinutes,
+  'securityPreset': ?instance.securityPreset,
+  'showAdvancedSettings': ?instance.showAdvancedSettings,
 };
