@@ -2892,12 +2892,11 @@ class AppLocalizationsRu extends AppLocalizations {
       'Критическая ошибка при сбросе пароля. Обратитесь в службу поддержки.';
 
   @override
-  String get recoveryPhraseHint =>
-      'Введите 12 или 24 слова, разделенных пробелами';
+  String get recoveryPhraseHint => 'Введите 12 слов, разделенных пробелами';
 
   @override
   String get recoveryInvalidMnemonic =>
-      'Фраза для восстановления должна содержать 12 или 24 слова';
+      'Фраза для восстановления должна содержать 12 слов';
 
   @override
   String get recoveryInvalidKey =>
@@ -2930,7 +2929,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get emergencyGenerateAction => 'Настроить и сгенерировать';
+  String get emergencyGenerateAction => 'Сохранить настройку';
 
   @override
   String get emergencyGenerateFailed =>
@@ -2990,7 +2989,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Сгенерируйте и сохраните резервную фразу из 12 слов';
 
   @override
-  String get settingsEmergencyAccess => 'Цифровой аварийный доступ';
+  String get settingsEmergencyAccess => 'Аварийный доступ';
 
   @override
   String get settingsEmergencyAccessHint =>
@@ -3257,8 +3256,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get import_more => 'Импортировать ещё';
 
   @override
-  String get import_pick_hint =>
-      'Выберите CSV-файл. Колонки определяются автоматически: title, login, password, url, notes, tags.';
+  String get import_pick_hint => 'Выберите CSV-файл.';
 
   @override
   String get settingsClipboardClear => 'Очистка буфера обмена';
@@ -4200,8 +4198,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Архив содержит другой тип записей. Выберите верный тип и повторите.';
 
   @override
-  String get settingsExportArchiveHint =>
-      'Выбранный тип записей в зашифрованный ZIP';
+  String get settingsExportArchiveHint => 'Создать зашифрованный ZIP-архив';
 
   @override
   String get exportArchiveWarning =>
@@ -4521,8 +4518,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsBackupExport => 'Экспорт настроек';
 
   @override
-  String get settingsBackupExportSubtitle =>
-      'Тема, таймауты, генератор — без секретов';
+  String get settingsBackupExportSubtitle => 'Тема, таймауты, генератор...';
 
   @override
   String get settingsBackupImport => 'Импорт настроек';
@@ -4576,7 +4572,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsSecureKeyboardHint =>
-      'Своя клавиатура приложения для секретных полей вместо системной. Системная клавиатура не видит ввод.';
+      'Своя клавиатура приложения для секретных полей вместо системной.';
 
   @override
   String get scanTitle => 'Сканировать QR';
@@ -4836,8 +4832,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsDeviceIcon => 'Иконка устройства';
 
   @override
-  String get settingsDeviceIconHint =>
-      'Отображается при шеринге и синхронизации';
+  String get settingsDeviceIconHint => 'Отображается при синхронизации';
 
   @override
   String get deviceIconAuto => 'Авто';
@@ -5631,20 +5626,19 @@ class AppLocalizationsRu extends AppLocalizations {
       'Мастер-пароль, бэкап, аварийный доступ';
 
   @override
-  String get notificationsTypesSecurity => 'Безопасность — типы';
+  String get notificationsTypesSecurity => 'Безопасность';
 
   @override
-  String get notificationsTypesSync => 'Синхронизация — типы';
+  String get notificationsTypesSync => 'Синхронизация';
 
   @override
-  String get notificationsTypesReminders => 'Напоминания — типы';
+  String get notificationsTypesReminders => 'Напоминания';
 
   @override
   String get notificationTypeHibp => 'Обнаружены утечки (HIBP)';
 
   @override
-  String get notificationTypeHibpHint =>
-      'Также ставит метку рядом с записью в списке';
+  String get notificationTypeHibpHint => 'Уведомление об обнаружении утечки';
 
   @override
   String get notificationTypeWeakReused => 'Слабые и повторяющиеся пароли';
@@ -5657,7 +5651,8 @@ class AppLocalizationsRu extends AppLocalizations {
       'Напоминание о смене мастер-пароля';
 
   @override
-  String get notificationTypeMasterPasswordHint => 'Давность важнее слабости';
+  String get notificationTypeMasterPasswordHint =>
+      'Если слишком слабый или давно не менялся';
 
   @override
   String get notificationTypePairing => 'Запрос на сопряжение';
@@ -5775,7 +5770,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get notificationsChecksHint =>
-      'Проверки утечек и паролей требуют разблокированного хранилища';
+      'Проверки утечек паролей требуют разблокированного хранилища';
 
   @override
   String get notificationsCheckDone => 'Проверка выполнена';
@@ -5908,23 +5903,23 @@ class AppLocalizationsRu extends AppLocalizations {
   String get vaultFilterOptions => 'Дополнительно';
 
   @override
-  String get recoveryKitDownloadButton => 'Скачать Recovery Kit (PDF)';
+  String get recoveryKitDownloadButton => 'Скачать набор восстановления (PDF)';
 
   @override
   String get recoveryKitWarningTitle => 'Файл содержит секреты';
 
   @override
   String get recoveryKitWarningMessage =>
-      'PDF будет содержать мнемонику и секретные фрагменты в открытом виде. Храните его отдельно от этого устройства и никому не передавайте. Безопаснее — распечатать и хранить в сейфе.';
+      'PDF будет содержать мнемонику и секретные фрагменты в открытом виде. Храните его отдельно от этого устройства и никому не передавайте.';
 
   @override
-  String get recoveryKitSaved => 'Recovery Kit сохранён';
+  String get recoveryKitSaved => 'Набор восстановления сохранён';
 
   @override
-  String get recoveryKitFailed => 'Не удалось создать Recovery Kit';
+  String get recoveryKitFailed => 'Не удалось создать набор восстановления';
 
   @override
-  String get recoveryKitPdfTitle => 'SafeBox — Recovery Kit';
+  String get recoveryKitPdfTitle => 'SafeBox — Набор восстановления';
 
   @override
   String recoveryKitPdfVersion(String version) {
@@ -5950,7 +5945,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String recoveryKitPdfSssInstruction(int threshold, int total) {
-    return 'Вариант 2 — секретные фрагменты (Digital Legacy): соберите минимум $threshold из $total фрагментов, откройте «Экстренное восстановление», отсканируйте или введите их и задайте новый мастер-пароль.';
+    return 'Вариант 2 — секретные фрагменты: соберите минимум $threshold из $total фрагментов, откройте «Экстренное восстановление», отсканируйте или введите их и задайте новый мастер-пароль.';
   }
 
   @override
@@ -5974,14 +5969,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get recoveryKitPdfWarning =>
-      'Храните этот файл отдельно от устройства. Не передавайте третьим лицам. Безопаснее — распечатать и хранить в сейфе.';
+      'Храните этот файл отдельно от устройства. Не передавайте третьим лицам.';
 
   @override
   String get settingsWindowsHello => 'Вход по Windows Hello';
 
   @override
   String get settingsWindowsHelloHint =>
-      'Разблокировка SafeBox через Windows Hello (PIN или биометрия)';
+      'Разблокировка SafeBox через Windows Hello';
 
   @override
   String get loginWithWindowsHello => 'Войти с Windows Hello';
@@ -5996,14 +5991,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get notificationsPermissionDenied =>
-      'Разрешение не выдано. Включите уведомления в настройках системы: Приложения → SafeBox → Уведомления.';
+      'Разрешение не выдано. Включите уведомления в настройках системы.';
 
   @override
-  String get notificationsEnabledHint => 'Утечки, синхронизация и напоминания.';
+  String get notificationsEnabledHint => 'Переключить все.';
 
   @override
   String get navPanelOrderHint =>
-      'Перетаскивайте разделы за ручку, чтобы изменить порядок.';
+      'Перетаскивайте разделы, чтобы изменить порядок.';
 
   @override
   String get navPanelAvailableSections => 'Доступные разделы';
@@ -6017,7 +6012,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get accessibilityAutofillEnableHint =>
-      'Плавающая иконка SafeBox над полями пароля в других приложениях. Работает там, где системное автозаполнение недоступно.';
+      'Плавающая иконка SafeBox над полями пароля в других приложениях.';
 
   @override
   String get accessibilityAutofillStatusTitle => 'Состояние сервиса';
@@ -6040,7 +6035,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get accessibilityAutofillDescription =>
-      'Android требует разрешение специальных возможностей для плавающей иконки. SafeBox только определяет сфокусированные поля ввода и заполняет данные после выбора записи. Ваш ввод не записывается.';
+      'Android требует разрешение специальных возможностей. SafeBox только определяет сфокусированные поля ввода и заполняет данные после выбора записи.';
 
   @override
   String get accessibilityAutofillToggleError =>
@@ -6054,7 +6049,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get clipboardClearEnabledHint =>
-      'Автоматически стирать sensitive-значения';
+      'Автоматически стирать чувствительные значения';
 
   @override
   String get clipboardClearSeconds => 'Очищать через';
@@ -6093,7 +6088,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get clipboardWaylandWarningHint =>
-      'Очищаются только скопированные этим приложением значения; новые копии из других приложений отследить нельзя';
+      'Очищаются только скопированные этим приложением значения.';
 
   @override
   String clipboardCopiedSensitive(int seconds) {
@@ -6116,7 +6111,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsFingerprint => 'Вход по отпечатку';
 
   @override
-  String get settingsBiometricsGeneric => 'Биометрический вход';
+  String get settingsBiometricsGeneric => 'Вход по биометрии';
 
   @override
   String get otpLinkConfirmTitle => 'Добавить OTP-аккаунт из ссылки?';
@@ -6144,7 +6139,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsPrivacyCoverHint =>
-      'Показывать экран-заглушку вместо данных в переключателе приложений и при потере фокуса окна';
+      'Показывать экран-заглушку вместо данных при потере фокуса окна';
 
   @override
   String get privacyCoverHidden => 'Содержимое скрыто';
@@ -6153,8 +6148,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get securityPresetSection => 'Быстрая настройка безопасности';
 
   @override
-  String get securityPresetSectionHint =>
-      'Готовые профили защиты. Ручное изменение отдельных настроек переведёт уровень в «Свой».';
+  String get securityPresetSectionHint => 'Готовые пресеты защиты.';
 
   @override
   String get securityPresetWeak => 'Слабый';
@@ -6179,7 +6173,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String securityPresetCurrent(String preset) {
-    return 'Текущий уровень: $preset';
+    return 'Текущий пресет: $preset';
   }
 
   @override
@@ -6229,15 +6223,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get securityPresetFieldClipboard => 'Очистка буфера обмена';
 
   @override
-  String get securityPresetFieldCrossDevice => 'Cross-device autofill';
+  String get securityPresetFieldCrossDevice =>
+      'Межустройственное автозаполнение';
 
   @override
   String get securityPresetFieldCrossDeviceConfirmation =>
-      'Подтверждение autofill';
+      'Подтверждение автозаполнения';
 
   @override
   String get securityPresetFieldCrossDeviceBackground =>
-      'Фоновый приём autofill';
+      'Фоновый приём автозаполнения';
 
   @override
   String get securityPresetFieldNotifications => 'Уведомления';
@@ -6275,14 +6270,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsShowAdvancedHint =>
-      'Уведомления, буфер обмена, autofill, хоткеи, устройство и другое';
+      'Уведомления, буфер обмена, автозаполнение, хоткеи, устройство и другое';
 
   @override
   String get screenshotProtectionRestartTitle => 'Требуется перезапуск';
 
   @override
   String get screenshotProtectionRestartMessage =>
-      'Изменение защиты скриншотов вступит в силу после перезапуска приложения.';
+      'Изменение защиты от скриншотов вступит в силу после перезапуска приложения.';
 
   @override
   String get screenshotProtectionRestartNow => 'Перезапустить';
@@ -6292,9 +6287,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get screenshotProtectionUnsupported =>
-      'Защита скриншотов не поддерживается на этой платформе.';
+      'Защита от скриншотов не поддерживается на этой платформе.';
 
   @override
   String get screenshotProtectionApplyError =>
-      'Не удалось применить защиту скриншотов.';
+      'Не удалось применить защиту от скриншотов.';
 }
